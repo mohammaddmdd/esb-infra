@@ -1,0 +1,441 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.DashboardModels;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BulkUpdateEnabledField
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Modal Id="@componentCreateId" Title="ثبت قانون" AV_Policy="@GetAccessKey(AccessMode.Create)">
+    <_BusinessRuleForm BusinessRuleEntityType="@BusinessRuleEntityType" BusinessRuleEntityId="@BusinessRuleEntityId" OnSuccess="OnEdited" />
+</_Modal>
+
+<_Modal Id="@componentEditId" Title="ویرایش قانون" AV_Policy="@GetAccessKey(AccessMode.Edit)">
+    <_BusinessRuleForm @ref="businessRuleFormComponent" BusinessRuleEntityType="@BusinessRuleEntityType" BusinessRuleEntityId="@BusinessRuleEntityId" OnSuccess="OnEdited" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف قانون"
+        OnConfirm="ConfirmRemove" />
+
+<_Modal Id="@componentUploadId" Title="انتخاب فایل قوانین" AV_Policy="@(Permission.BusinessRuleIE.GetAccessKey(AccessMode.View))">
+    <_Upload @ref="uploadBusinessRuleFile"
+             ResultType="string"
+             RestMethod="RestMethod.POST"
+             AcceptableExtentions=".txt"
+             FieldName="file"
+             OnUploaded="OnBusinessRuleUploaded_Success" />
+</_Modal>
+
+<_Card Class="mt-6" AV_Policy="@GetAccessKey(AccessMode.View)">
+    <_CardHeader Title="لیست قوانین">
+        <div class="card-toolbar">
+            @if (selectedItems.Count() > 0)
+            {
+                <AV Policy="@(Permission.BusinessRuleIE.GetAccessKey(AccessMode.View))">
+                    <button type="button" class="btn btn-info btn-sm mx-1" @onclick="OnDownloadBusinessRule">دانلود قوانین</button>
+                </AV>
+                <AV Policy="@(Permission.BusinessRuleCP.GetAccessKey(AccessMode.View))">
+                    <button type="button" class="btn btn-info btn-sm mx-1" @onclick="OnCopyBusinessRule">کپی قوانین</button>
+                </AV>
+            }
+
+            @if (isShowPaste)
+            {
+                <AV Policy="@(Permission.BusinessRuleCP.GetAccessKey(AccessMode.View))">
+                    <button type="button" class="btn btn-info btn-sm mx-1" @onclick="OnPasteBusinessRule">جایگذاری قوانین</button>
+                    <button type="button" class="btn btn-danger btn-sm mx-1" @onclick="OnRemoveBusinessRuleClipboard">پاک کردن حافظه قوانین</button>
+                </AV>
+            }
+
+            <_SelectButton Title="ثبت قانون" TItem="string" Class="btn btn-sm btn-primary">
+                <_SelectButtonItem TItem="string" Title="دستی" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler($"#{componentCreateId}",UITools.ModalState.Show);})" AV_Policy="@(GetAccessKey(AccessMode.Create))" />
+                <_SelectButtonItem TItem="string" Title="بارگذاری فایل" Data="@("")" OnClick="@(_=>{OnBusinessRuleUpload();})" AV_Policy="@(Permission.BusinessRuleIE.GetAccessKey(AccessMode.View))" />
+            </_SelectButton>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="@componentViewId">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="gridItems"
+                     SelectionMode="GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<BusinessRuleBaseDTO> items)=>OnSelectedRow(items))"
+                     SelectedItems="@selectedItems"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<BusinessRuleBaseDTO> args) =>OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+                /
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+                رکورد‌های انتخابی
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <DetailTemplate>
+                @{
+                    var currItem = context as BusinessRuleBaseDTO;
+                    if (currItem.BrtRuleTypeText_V2 == ApiGateway.Core.Business.Enums.RuleTemplateType.ServiceOriented)
+                    {
+                        <ServiceBus.Dashboard.UI.Shared.Partials.Features.BusinessRule.Details._ServiceOrientedList BusinessRuleEntityType="@BusinessRuleEntityType" BusinessRuleEntityId="@BusinessRuleEntityId" BusinessRuleId="@currItem.Id" />
+                    }
+                    else if (currItem.BrtRuleTypeText_V2 == ApiGateway.Core.Business.Enums.RuleTemplateType.Internal)
+                    {
+                        <ServiceBus.Dashboard.UI.Shared.Partials.Features.BusinessRule.Details._InternalServiceList BusinessRuleEntityType="@BusinessRuleEntityType" BusinessRuleEntityId="@BusinessRuleEntityId" BusinessRuleId="@currItem.Id" />
+                    }
+                    else if (currItem.BrtRuleTypeText_V2 == ApiGateway.Core.Business.Enums.RuleTemplateType.OuTPut)
+                    {
+                        <ServiceBus.Dashboard.UI.Shared.Partials.Features.BusinessRule.Details._OutputServiceForm BusinessRuleEntityType="@BusinessRuleEntityType" BusinessRuleEntityId="@BusinessRuleEntityId" BusinessRuleId="@currItem.Id" />
+                    }
+                    else if (currItem.BrtRuleTypeText_V2 == ApiGateway.Core.Business.Enums.RuleTemplateType.OutPutFilter)
+                    {
+                        <ServiceBus.Dashboard.UI.Shared.Partials.Features.BusinessRule.Details._OutputFilterList BusinessRuleEntityType="@BusinessRuleEntityType" BusinessRuleEntityId="@BusinessRuleEntityId" BusinessRuleId="@currItem.Id" />
+                    }
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridCheckboxColumn Visible="@(gridItems.Count>0)" Width="50px" />
+                <GridColumn Field="Title" Title="نام قانون" />
+                <GridColumn Field="BrtTitle" Title="نام قالب" />
+                <GridColumn Field="BrtRuleTypeText" Title="نوع قانون">
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleBaseDTO;
+                            <div class="badge badge-light-info">@currItem.BrtRuleTypeText_V2.ToDescriptionString()</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="ErrorStatusCode" Title="کد خطای عمومی" />
+                @*<GridColumn Field="SpecialError" Title="متن خطا" />*@
+
+                <GridColumn Field="IsActive" Title="وضعیت">
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleBaseDTO;
+
+                            var themeColor = currItem.IsActive ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+                            <TelerikToggleButton Selected="@currItem.IsActive" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+                            if (currItem.IsActive)
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-success">فعال</span>
+                            }
+                            else
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-danger">غیر فعال</span>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="180px">
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleBaseDTO;
+                            <AV Policy="@(GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public BusinessRuleEntity BusinessRuleEntityType { get; set; }
+    [Parameter] public int BusinessRuleEntityId { get; set; }
+
+    private List<BusinessRuleBaseDTO> gridItems = new();
+    IEnumerable<BusinessRuleBaseDTO> selectedItems { get; set; } = new List<BusinessRuleBaseDTO>();
+    private BusinessRuleBaseDTO? selectedRule;
+    private _BusinessRuleForm? businessRuleFormComponent;
+    private _Alert? deleteAlert;
+    private _Upload<string>? uploadBusinessRuleFile;
+
+    private bool isShowPaste = false;
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string componentCreateId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string componentEditId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string componentUploadId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    private bool isEnableSelectedRecordsButtonEnabled;
+    private bool isDisableSelectedRecordsButtonEnabled;
+    private BulkUpdateEnabledFieldCommand<Guid> bulkUpdateEnabledCommand = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<BusinessRuleBaseDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnSelectedRow(IEnumerable<BusinessRuleBaseDTO> selecteds)
+    {
+        selectedItems = selecteds;
+
+        AdaptToolbarEnableDisableButtonsStates();
+        //isShowRestoreClone = selectedItems.Any() && selectedItems.All(m => m.CloneFromApiId.HasValue);
+    }
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<List<BusinessRuleBaseDTO>>(
+            RestMethod.GET,
+            BusinessRuleEntityType == BusinessRuleEntity.ModuleApi ? $"/api/BusinessRules/RuleMapsWithRule/{BusinessRuleEntityId}/0" : $"/api/BusinessRules/RuleMapsWithRule/0/{BusinessRuleEntityId}",
+            htmlElement: $"#{componentViewId}");
+        if (data.IsSuccess)
+        {
+            gridItems = data.Data;
+            isShowPaste = false;
+            selectedItems = new List<BusinessRuleBaseDTO>();
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private string GetAccessKey(AccessMode accessMode) =>
+        BusinessRuleEntityType == BusinessRuleEntity.ModuleApi ?
+        Permission.ModuleApiBusinessRule.GetAccessKey(accessMode) :
+        Permission.ModuleApiSubscriptionBusinessRule.GetAccessKey(accessMode);
+
+    private void OnBusinessRuleUpload()
+    {
+        if (uploadBusinessRuleFile is not null)
+        {
+            uploadBusinessRuleFile.FileServiceUrl = $"/api/BusinessRules/RuleMaps/ImportRuleMapFromFile";
+            if (BusinessRuleEntityType == BusinessRuleEntity.Subscription)
+            {
+                uploadBusinessRuleFile.FormDataItems.Add("SubscriptionApiId", "30820");
+                //uploadBusinessRuleFile.FormDataItems.Add("ModuleApiId", "10");
+            }
+            else
+            {
+                uploadBusinessRuleFile.FormDataItems.Add("ModuleApiId", "30820");
+                //uploadBusinessRuleFile.FormDataItems.Add("SubscriptionApiId", "10");
+            }
+
+            uiTools.ModalHandler($"#{componentUploadId}", UITools.ModalState.Show);
+        }
+    }
+
+    private async void OnBusinessRuleUploaded_Success(byte[] file, string result)
+    {
+        if (uploadBusinessRuleFile is not null)
+        {
+            uiTools.ModalHandler($"#{componentUploadId}", UITools.ModalState.Hide);
+            await LoadData();
+        }
+    }
+
+    private async void OnCopyBusinessRule()
+    {
+        var cobj = new BusinessRuleMapExportModel { BusinessRuleMapIds = selectedItems.Select(m => m.BrmId.ToString()).ToList() };
+        if (BusinessRuleEntityType == BusinessRuleEntity.Subscription)
+        {
+            cobj.SubscriptionApiId = BusinessRuleEntityId;
+            cobj.ModuleApiId = 0;
+        }
+        else
+        {
+            cobj.SubscriptionApiId = 0;
+            cobj.ModuleApiId = BusinessRuleEntityId;
+        }
+
+        await uiTools.SetToStorage("CopyBusinessRule", cobj);
+        uiTools.Notification(UITools.MessageType.Info, "اطلاعات در حافظه کپی شد");
+        isShowPaste = await uiTools.HasKeyInStorage("CopyBusinessRule");
+        StateHasChanged();
+    }
+
+    private async void OnRemoveBusinessRuleClipboard()
+    {
+        uiTools.RemoveFromStorage("CopyBusinessRule");
+        isShowPaste = await uiTools.HasKeyInStorage("CopyBusinessRule");
+        uiTools.Notification(UITools.MessageType.Info, "اطلاعات حافطه حذف شد");
+        StateHasChanged();
+    }
+
+    private async void OnDownloadBusinessRule()
+    {
+        if (selectedItems.Any())
+        {
+            var cobj = new BusinessRuleMapExportModel { BusinessRuleMapIds = selectedItems.Select(m => m.BrmId.ToString()).ToList() };
+            if (BusinessRuleEntityType == BusinessRuleEntity.Subscription)
+            {
+                cobj.SubscriptionApiId = BusinessRuleEntityId;
+                cobj.ModuleApiId = 0;
+            }
+            else
+            {
+                cobj.SubscriptionApiId = 0;
+                cobj.ModuleApiId = BusinessRuleEntityId;
+            }
+
+            var textBusinessRuleFile = await apiInvoker.DownloadStreamAsync(
+                RestMethod.POST,
+                $"/api/BusinessRules/RuleMaps/ExportRuleMapFile",
+                cobj,
+                htmlElement: $"#{componentViewId}");
+            if (textBusinessRuleFile.IsSuccess)
+            {
+                uiTools.DownloadFile($"BusinessRules", textBusinessRuleFile.Data);
+            }
+        }
+    }
+
+    private async void OnPasteBusinessRule()
+    {
+        var cobj = await uiTools.GetFromStorageAsync<BusinessRuleMapExportModel>("CopyBusinessRule");
+        if (cobj is null)
+        {
+            uiTools.Notification(UITools.MessageType.Warning, "آیتمی کپی نشده است");
+            return;
+        }
+
+        var textBusinessRuleFile = await apiInvoker.ExecuteAsync<string>(
+                RestMethod.POST,
+                $"/api/BusinessRules/RuleMaps/ExportRuleMapString",
+                cobj,
+                htmlElement: $"#{componentViewId}");
+
+        if (textBusinessRuleFile.IsSuccess)
+        {
+            var impObj = new ImportBusinessRuleMapStringCommand { Content = textBusinessRuleFile.Data };
+            if (BusinessRuleEntityType == BusinessRuleEntity.Subscription)
+            {
+                impObj.SubscriptionApiId = BusinessRuleEntityId.ToString();
+                impObj.ModuleApiId = "0";
+            }
+            else
+            {
+                impObj.SubscriptionApiId = "0";
+                impObj.ModuleApiId = BusinessRuleEntityId.ToString();
+            }
+
+
+            var getApiListFromText = await apiInvoker.ExecuteAsync<List<ModuleApiCreateModel>>(
+            RestMethod.POST,
+            $"/api/BusinessRules/RuleMaps/ImportRuleMapFromString",
+            impObj,
+            htmlElement: $"#{componentViewId}");
+
+            var import = await apiInvoker.ExecuteAsync(
+                RestMethod.POST,
+                $"/api/BusinessRules/RuleMaps/ImportRuleMapFromString",
+                impObj,
+                htmlElement: $"#{componentViewId}");
+            if (import)
+            {
+                uiTools.RemoveFromStorage("CopyBusinessRule");
+                uiTools.Notification(UITools.MessageType.Success, "قانون(های) مورد نظر با موفقیت اضافه شد");
+                await LoadData();
+            }
+        }
+    }
+
+    private void OnEdit(BusinessRuleBaseDTO item)
+    {
+        if (businessRuleFormComponent is not null)
+        {
+            businessRuleFormComponent.SetData(item);
+            uiTools.ModalHandler($"#{componentEditId}", UITools.ModalState.Show);
+        }
+    }
+
+    private async void OnEdited()
+    {
+        uiTools.ModalHandler($"#{componentEditId}", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnDelete(BusinessRuleBaseDTO item)
+    {
+        selectedRule = item;
+        deleteAlert.ShowAlert(description: $"آیا از حذف قانون {item.Title} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemove()
+    {
+        var data = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BusinessRules/DeleteRuleMap/{selectedRule.BrmId}");
+        if (data)
+        {
+            await uiTools.Notification(UITools.MessageType.Success, $"قانون {selectedRule.Title} با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedRule = null;
+    }
+
+    private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+    {
+        var itemsToBeChanged = selectedItems.Where(x => x.IsActive == !enabled);
+
+        bulkUpdateEnabledCommand.Enabled = enabled;
+        bulkUpdateEnabledCommand.Ids = itemsToBeChanged.Select(x => x.Id);
+
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/BusinessRules/BulkUpdateBusinessRuleEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{componentViewId}");
+        if (result.IsSuccess)
+        {
+            foreach (var item in itemsToBeChanged)
+                item.IsActive = enabled;
+
+            RefreshStates();
+        }
+    }
+
+    private async Task EnableToggleChanged(bool selected, BusinessRuleBaseDTO item)
+    {
+        bulkUpdateEnabledCommand.Enabled = selected;
+        bulkUpdateEnabledCommand.Ids = [item.Id];
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/BusinessRules/BulkUpdateBusinessRuleEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{componentViewId}");
+        if (result.IsSuccess)
+        {
+            item.IsActive = selected;
+
+            RefreshStates();
+        }
+    }
+
+    private void AdaptToolbarEnableDisableButtonsStates()
+    {
+        isDisableSelectedRecordsButtonEnabled = selectedItems.Any(x => x.IsActive);
+        isEnableSelectedRecordsButtonEnabled = selectedItems.Any(x => !x.IsActive);
+    }
+
+    private void RefreshStates()
+    {
+        AdaptToolbarEnableDisableButtonsStates();
+
+        uiTools.RefreshKT();
+        StateHasChanged();
+    }
+}

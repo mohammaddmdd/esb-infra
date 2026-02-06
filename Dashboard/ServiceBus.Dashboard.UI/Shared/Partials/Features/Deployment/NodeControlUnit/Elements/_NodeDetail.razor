@@ -1,0 +1,514 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment.NCU.Analytics;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment.NCU.AppCmdModels
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment.NCU.Commands;
+@inject UITools uiTools
+
+@if (NodeDetail is not null)
+{
+    <div class="col-xl-12">
+        <!--begin::Mixed Widget 1-->
+        <div class="card card-xl-stretch mb-xl-8" id="@componentViewId">
+            <!--begin::Body-->
+            <div class="card-body p-0">
+                <!--begin::Header-->
+                <div class=@($"px-9 pt-7 card-rounded h-275px w-100 bg-{(NodeDetail.ProcessingLocked ? "danger" : (NodeDetail.LastUpdateDateTime.AddMilliseconds(NodeDetail.AnalyticsLogInterval * 18)<DateTime.Now?"warning": "success"))}")>
+                    <!--begin::Heading-->
+                    <div class="d-flex flex-stack">
+                        <!--begin::Symbol-->
+                        <div class="symbol symbol-45px w-40px me-5">
+                            <span class="symbol-label bg-lighten" style="cursor:pointer" @onclick="@(_=>ChangeRequestLockState())">
+                                <!--begin::Svg Icon | path: icons/duotune/maps/map004.svg-->
+                                @if (NodeDetail.ProcessingLocked)
+                                {
+                                    <span class="svg-icon svg-icon-primary svg-icon-2x">
+                                        <!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2021-05-14-112058/theme/html/demo1/dist/../src/media/svg/icons/General/Unlock.svg-->
+                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                <mask fill="white">
+                                                    <use xlink:href="#path-1" />
+                                                </mask>
+                                                <g />
+                                                <path d="M15.6274517,4.55882251 L14.4693753,6.2959371 C13.9280401,5.51296885 13.0239252,5 12,5 C10.3431458,5 9,6.34314575 9,8 L9,10 L14,10 L17,10 L18,10 C19.1045695,10 20,10.8954305 20,12 L20,18 C20,19.1045695 19.1045695,20 18,20 L6,20 C4.8954305,20 4,19.1045695 4,18 L4,12 C4,10.8954305 4.8954305,10 6,10 L7,10 L7,8 C7,5.23857625 9.23857625,3 12,3 C13.4280904,3 14.7163444,3.59871093 15.6274517,4.55882251 Z" fill="#000000" />
+                                            </g>
+                                        </svg><!--end::Svg Icon-->
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="svg-icon svg-icon-primary svg-icon-2x">
+                                        <!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2021-05-14-112058/theme/html/demo1/dist/../src/media/svg/icons/General/Lock.svg-->
+                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                <mask fill="white">
+                                                    <use xlink:href="#path-1" />
+                                                </mask>
+                                                <g />
+                                                <path d="M7,10 L7,8 C7,5.23857625 9.23857625,3 12,3 C14.7614237,3 17,5.23857625 17,8 L17,10 L18,10 C19.1045695,10 20,10.8954305 20,12 L20,18 C20,19.1045695 19.1045695,20 18,20 L6,20 C4.8954305,20 4,19.1045695 4,18 L4,12 C4,10.8954305 4.8954305,10 6,10 L7,10 Z M12,5 C10.3431458,5 9,6.34314575 9,8 L9,10 L15,10 L15,8 C15,6.34314575 13.6568542,5 12,5 Z" fill="#000000" />
+                                            </g>
+                                        </svg><!--end::Svg Icon-->
+                                    </span>
+                                }
+                                <!--end::Svg Icon-->
+                            </span>
+                        </div>
+                        <!--end::Symbol-->
+                        <h3 class="m-0 text-white fw-bold fs-3">@NodeDetail.NodeKey</h3>
+                        <div class="ms-1">
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-icon btn-color-white btn-active-white btn-active-color-primary border-0 me-n3" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="svg-icon svg-icon-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24">
+                                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                <rect x="5" y="5" width="5" height="5" rx="1" fill="currentColor" />
+                                                <rect x="14" y="5" width="5" height="5" rx="1" fill="currentColor" opacity="0.3" />
+                                                <rect x="5" y="14" width="5" height="5" rx="1" fill="currentColor" opacity="0.3" />
+                                                <rect x="14" y="14" width="5" height="5" rx="1" fill="currentColor" opacity="0.3" />
+                                            </g>
+                                        </svg>
+                                    </span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li>
+                                        <a class="dropdown-item p-2" style="cursor:pointer" @onclick="GetStatus">
+                                            وضعیت در وب سرور
+                                            <i class="fas fa-exclamation-circle ms-2 fs-7" data-bs-toggle="tooltip" title="نمایش وضعیت بالا بودن سایت و اپلیکیشن pool در وب سرور"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item p-2" style="cursor:pointer" @onclick="Stop">متوقف کردن سایت</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item p-2" style="cursor:pointer" @onclick="Start">راه اندازی سایت</a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    @* <li>
+                                <a class="dropdown-item p-2" style="cursor:pointer">متوقف کردن ورکر</a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li> *@
+                                    <li>
+                                        <a class="dropdown-item p-2" style="cursor:pointer" @onclick="Backup">ایجاد نسخه پشتیبان</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item p-2" style="cursor:pointer" @onclick="Versioning">نسخه گذاری جدید</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item p-2" style="cursor:pointer" @onclick="Restore">بازگردانی به نسخه پشتیبان</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <!--end::Heading-->
+                    <!--begin::Balance-->
+                    <div class="d-flex text-center flex-column text-white pt-8">
+
+                        <span class="fw-semibold fs-7">مجموع درخواست در حال پردازش</span>
+                        @if (NodeDetail.Requests != null && NodeDetail.Requests.Count > 0)
+                        {
+                            <span class="fw-bold fs-2x pt-1">@NodeDetail.Requests.ToList().Sum(m => m.Value.ProcessingRequestCount)</span>
+                        }
+                        else
+                        {
+                            <span class="fw-bold fs-2x pt-1">0</span>
+                        }
+
+                    </div>
+                    <!--end::Balance-->
+                </div>
+                <!--end::Header-->
+                @if (NodeDetail.Requests.Count > 0)
+                {
+                    <!--begin::Items-->
+                    <div class="bg-body shadow-sm card-rounded mx-9 mb-9 px-6 py-9 position-relative z-index-1" style="margin-top: -100px">
+                        <!--begin::Item-->
+                        @foreach (var request in NodeDetail.Requests.ToList())
+                        {
+                            <div class="d-flex align-items-center mb-6">
+                                <!--begin::Symbol-->
+                                <div class="symbol symbol-45px w-40px me-5">
+                                    <span class="symbol-label bg-lighten">
+                                        @if (request.Value.RequestType == Api.SharedModel.Feature.Deployment.NCU.RequestType.Http)
+                                        {
+                                            <span class="svg-icon svg-icon-primary svg-icon-2x" title="Http">
+                                                <!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2021-05-14-112058/theme/html/demo1/dist/../src/media/svg/icons/Home/Earth.svg-->
+                                                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <rect x="0" y="0" width="24" height="24" />
+                                                        <circle fill="#000000" opacity="0.3" cx="12" cy="12" r="9" />
+                                                        <path d="M11.7357634,20.9961946 C6.88740052,20.8563914 3,16.8821712 3,12 C3,11.9168367 3.00112797,11.8339369 3.00336944,11.751315 C3.66233009,11.8143341 4.85636818,11.9573854 4.91262842,12.4204038 C4.9904938,13.0609191 4.91262842,13.8615942 5.45804656,14.101772 C6.00346469,14.3419498 6.15931561,13.1409372 6.6267482,13.4612567 C7.09418079,13.7815761 8.34086797,14.0899175 8.34086797,14.6562185 C8.34086797,15.222396 8.10715168,16.1034596 8.34086797,16.2636193 C8.57458427,16.423779 9.5089688,17.54465 9.50920913,17.7048097 C9.50956962,17.8649694 9.83857487,18.6793513 9.74040201,18.9906563 C9.65905192,19.2487394 9.24857641,20.0501554 8.85059781,20.4145589 C9.75315358,20.7620621 10.7235846,20.9657742 11.7357634,20.9960544 L11.7357634,20.9961946 Z M8.28272988,3.80112099 C9.4158415,3.28656421 10.6744554,3 12,3 C15.5114513,3 18.5532143,5.01097452 20.0364482,7.94408274 C20.069657,8.72412177 20.0638332,9.39135321 20.2361262,9.6327358 C21.1131932,10.8600506 18.0995147,11.7043158 18.5573343,13.5605384 C18.7589671,14.3794892 16.5527814,14.1196773 16.0139722,14.886394 C15.4748026,15.6527403 14.1574598,15.137809 13.8520064,14.9904917 C13.546553,14.8431744 12.3766497,15.3341497 12.4789081,14.4995164 C12.5805657,13.664636 13.2922889,13.6156126 14.0555619,13.2719546 C14.8184743,12.928667 15.9189236,11.7871741 15.3781918,11.6380045 C12.8323064,10.9362407 11.963771,8.47852395 11.963771,8.47852395 C11.8110443,8.44901109 11.8493762,6.74109366 11.1883616,6.69207022 C10.5267462,6.64279981 10.170464,6.88841096 9.20435656,6.69207022 C8.23764828,6.49572949 8.44144409,5.85743687 8.2887174,4.48255778 C8.25453994,4.17415686 8.25619136,3.95717082 8.28272988,3.80112099 Z M20.9991771,11.8770357 C20.9997251,11.9179585 21,11.9589471 21,12 C21,16.9406923 17.0188468,20.9515364 12.0895088,20.9995641 C16.970233,20.9503326 20.9337111,16.888438 20.9991771,11.8770357 Z" fill="#000000" opacity="0.3" />
+                                                    </g>
+                                                </svg><!--end::Svg Icon-->
+                                            </span>
+                                        }
+                                        else if (request.Value.RequestType == Api.SharedModel.Feature.Deployment.NCU.RequestType.Queue)
+                                        {
+                                            <span class="svg-icon svg-icon-primary svg-icon-2x" title="Queue">
+                                                <!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2021-05-14-112058/theme/html/demo1/dist/../src/media/svg/icons/Design/Layers.svg-->
+                                                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <polygon points="0 0 24 0 24 24 0 24" />
+                                                        <path d="M12.9336061,16.072447 L19.36,10.9564761 L19.5181585,10.8312381 C20.1676248,10.3169571 20.2772143,9.3735535 19.7629333,8.72408713 C19.6917232,8.63415859 19.6104327,8.55269514 19.5206557,8.48129411 L12.9336854,3.24257445 C12.3871201,2.80788259 11.6128799,2.80788259 11.0663146,3.24257445 L4.47482784,8.48488609 C3.82645598,9.00054628 3.71887192,9.94418071 4.23453211,10.5925526 C4.30500305,10.6811601 4.38527899,10.7615046 4.47382636,10.8320511 L4.63,10.9564761 L11.0659024,16.0730648 C11.6126744,16.5077525 12.3871218,16.5074963 12.9336061,16.072447 Z" fill="#000000" fill-rule="nonzero" />
+                                                        <path d="M11.0563554,18.6706981 L5.33593024,14.122919 C4.94553994,13.8125559 4.37746707,13.8774308 4.06710397,14.2678211 C4.06471678,14.2708238 4.06234874,14.2738418 4.06,14.2768747 L4.06,14.2768747 C3.75257288,14.6738539 3.82516916,15.244888 4.22214834,15.5523151 C4.22358765,15.5534297 4.2250303,15.55454 4.22647627,15.555646 L11.0872776,20.8031356 C11.6250734,21.2144692 12.371757,21.2145375 12.909628,20.8033023 L19.7677785,15.559828 C20.1693192,15.2528257 20.2459576,14.6784381 19.9389553,14.2768974 C19.9376429,14.2751809 19.9363245,14.2734691 19.935,14.2717619 L19.935,14.2717619 C19.6266937,13.8743807 19.0546209,13.8021712 18.6572397,14.1104775 C18.654352,14.112718 18.6514778,14.1149757 18.6486172,14.1172508 L12.9235044,18.6705218 C12.377022,19.1051477 11.6029199,19.1052208 11.0563554,18.6706981 Z" fill="#000000" opacity="0.3" />
+                                                    </g>
+                                                </svg><!--end::Svg Icon-->
+                                            </span>
+                                        }
+                                        else if (request.Value.RequestType == Api.SharedModel.Feature.Deployment.NCU.RequestType.Event)
+                                        {
+                                            <span class="svg-icon svg-icon-primary svg-icon-2x" title="Event">
+                                                <!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2021-05-14-112058/theme/html/demo1/dist/../src/media/svg/icons/Weather/Thunder.svg-->
+                                                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <polygon points="0 0 24 0 24 24 0 24" />
+                                                        <polygon fill="#000000" opacity="0.3" points="10.0888887 24 14.5333331 18 12.3111109 18 12.3111109 14 7.86666648 20 10.0888887 20" />
+                                                        <path d="M5.74714567,14.0425758 C4.09410362,12.9740356 3,11.1147886 3,9 C3,5.6862915 5.6862915,3 9,3 C11.7957591,3 14.1449096,4.91215918 14.8109738,7.5 L17.25,7.5 C19.3210678,7.5 21,9.17893219 21,11.25 C21,13.3210678 19.3210678,15 17.25,15 L8.25,15 C7.28817895,15 6.41093178,14.6378962 5.74714567,14.0425758 Z" fill="#000000" />
+                                                    </g>
+                                                </svg><!--end::Svg Icon-->
+                                            </span>
+                                        }
+                                        else if (request.Value.RequestType == Api.SharedModel.Feature.Deployment.NCU.RequestType.Ftp)
+                                        {
+                                            <span class="svg-icon svg-icon-primary svg-icon-2x" title="Ftp">
+                                                <!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2021-05-14-112058/theme/html/demo1/dist/../src/media/svg/icons/Files/File.svg-->
+                                                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <polygon points="0 0 24 0 24 24 0 24" />
+                                                        <path d="M5.85714286,2 L13.7364114,2 C14.0910962,2 14.4343066,2.12568431 14.7051108,2.35473959 L19.4686994,6.3839416 C19.8056532,6.66894833 20,7.08787823 20,7.52920201 L20,20.0833333 C20,21.8738751 19.9795521,22 18.1428571,22 L5.85714286,22 C4.02044787,22 4,21.8738751 4,20.0833333 L4,3.91666667 C4,2.12612489 4.02044787,2 5.85714286,2 Z" fill="#000000" fill-rule="nonzero" opacity="0.3" />
+                                                        <rect fill="#000000" x="6" y="11" width="9" height="2" rx="1" />
+                                                        <rect fill="#000000" x="6" y="15" width="5" height="2" rx="1" />
+                                                    </g>
+                                                </svg><!--end::Svg Icon-->
+                                            </span>
+                                        }
+                                        else if (request.Value.RequestType == Api.SharedModel.Feature.Deployment.NCU.RequestType.Db)
+                                        {
+                                            <span class="svg-icon svg-icon-primary svg-icon-2x" title="Mail">
+                                                <!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2021-05-14-112058/theme/html/demo1/dist/../src/media/svg/icons/General/Save.svg-->
+                                                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <polygon points="0 0 24 0 24 24 0 24" />
+                                                        <path d="M17,4 L6,4 C4.79111111,4 4,4.7 4,6 L4,18 C4,19.3 4.79111111,20 6,20 L18,20 C19.2,20 20,19.3 20,18 L20,7.20710678 C20,7.07449854 19.9473216,6.94732158 19.8535534,6.85355339 L17,4 Z M17,11 L7,11 L7,4 L17,4 L17,11 Z" fill="#000000" fill-rule="nonzero" />
+                                                        <rect fill="#000000" opacity="0.3" x="12" y="4" width="3" height="5" rx="0.5" />
+                                                    </g>
+                                                </svg><!--end::Svg Icon-->
+                                            </span>
+                                        }
+                                        else if (request.Value.RequestType == Api.SharedModel.Feature.Deployment.NCU.RequestType.Mail)
+                                        {
+                                            <span class="svg-icon svg-icon-primary svg-icon-2x" title="Mail">
+                                                <!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2021-05-14-112058/theme/html/demo1/dist/../src/media/svg/icons/Communication/Mail.svg-->
+                                                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <rect x="0" y="0" width="24" height="24" />
+                                                        <path d="M5,6 L19,6 C20.1045695,6 21,6.8954305 21,8 L21,17 C21,18.1045695 20.1045695,19 19,19 L5,19 C3.8954305,19 3,18.1045695 3,17 L3,8 C3,6.8954305 3.8954305,6 5,6 Z M18.1444251,7.83964668 L12,11.1481833 L5.85557487,7.83964668 C5.4908718,7.6432681 5.03602525,7.77972206 4.83964668,8.14442513 C4.6432681,8.5091282 4.77972206,8.96397475 5.14442513,9.16035332 L11.6444251,12.6603533 C11.8664074,12.7798822 12.1335926,12.7798822 12.3555749,12.6603533 L18.8555749,9.16035332 C19.2202779,8.96397475 19.3567319,8.5091282 19.1603533,8.14442513 C18.9639747,7.77972206 18.5091282,7.6432681 18.1444251,7.83964668 Z" fill="#000000" />
+                                                    </g>
+                                                </svg><!--end::Svg Icon-->
+                                            </span>
+                                        }
+                                        else if (request.Value.RequestType == Api.SharedModel.Feature.Deployment.NCU.RequestType.Job)
+                                        {
+                                            <span class="svg-icon svg-icon-primary svg-icon-2x">
+                                                <!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2021-05-14-112058/theme/html/demo1/dist/../src/media/svg/icons/Home/Clock.svg-->
+                                                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <rect x="0" y="0" width="24" height="24" />
+                                                        <path d="M12,22 C7.02943725,22 3,17.9705627 3,13 C3,8.02943725 7.02943725,4 12,4 C16.9705627,4 21,8.02943725 21,13 C21,17.9705627 16.9705627,22 12,22 Z" fill="#000000" opacity="0.3" />
+                                                        <path d="M11.9630156,7.5 L12.0475062,7.5 C12.3043819,7.5 12.5194647,7.69464724 12.5450248,7.95024814 L13,12.5 L16.2480695,14.3560397 C16.403857,14.4450611 16.5,14.6107328 16.5,14.7901613 L16.5,15 C16.5,15.2109164 16.3290185,15.3818979 16.1181021,15.3818979 C16.0841582,15.3818979 16.0503659,15.3773725 16.0176181,15.3684413 L11.3986612,14.1087258 C11.1672824,14.0456225 11.0132986,13.8271186 11.0316926,13.5879956 L11.4644883,7.96165175 C11.4845267,7.70115317 11.7017474,7.5 11.9630156,7.5 Z" fill="#000000" />
+                                                    </g>
+                                                </svg><!--end::Svg Icon-->
+                                            </span>
+                                        }
+                                    </span>
+                                </div>
+                                <!--end::Symbol-->
+                                <!--begin::Description-->
+                                <div class="d-flex align-items-center flex-wrap w-100">
+                                    <!--begin::Title-->
+                                    <div class="mb-1 pe-3 flex-grow-1">
+                                        <a class="fs-5 text-gray-800 text-hover-primary fw-bold">@request.Key.ToString()</a>
+                                        <div class="text-gray-400 fw-semibold fs-7">@request.Value.TotalProcessedRequestCount پردازش شده</div>
+                                    </div>
+                                    <!--end::Title-->
+                                    <!--begin::Label-->
+                                    <div class="d-flex align-items-center">
+                                        <div class="fw-bold fs-5 text-gray-800 pe-1">@request.Value.ProcessingRequestCount</div>
+                                    </div>
+                                    <!--end::Label-->
+                                </div>
+                                <!--end::Description-->
+                            </div>
+                        }
+                    </div>
+                    <!--end::Items-->
+                }
+            </div>
+            <!--end::Body-->
+            <!--begin::Footer-->
+            <div class="card-footer d-flex flex-center py-1">
+                <div class="card-p pt-5 bg-body flex-grow-1">
+                    <!--begin::Row-->
+                    <div class="row g-0 mb-2">
+                        <!--begin::Col-->
+                        <div class="col mr-8">
+                            <!--begin::Label-->
+                            <div class="fs-7 text-muted fw-bold">زمان شروع نود</div>
+                            <!--end::Label-->
+                            <!--begin::Stat-->
+                            <div class="d-flex align-items-center">
+                                <div class="fs-4">@NodeDetail.StartProcessingDateTime.ToShamsiDateTime()</div>
+                            </div>
+                            <!--end::Stat-->
+                        </div>
+                        <!--end::Col-->
+                        <!--begin::Col-->
+                        <div class="col">
+                            <!--begin::Label-->
+                            <div class="fs-7 text-muted fw-bold">آخرین زمان بروزرسانی</div>
+                            <!--end::Label-->
+                            <!--begin::Stat-->
+                            <div class="fs-4">@NodeDetail.LastUpdateDateTime.ToShamsiDateTime()</div>
+                            <!--end::Stat-->
+                        </div>
+                        <!--end::Col-->
+                    </div>
+                    <!--end::Row-->
+                    <!--begin::Row-->
+                    <div class="row g-0 mb-2">
+                        <!--begin::Col-->
+                        <div class="col mr-8">
+                            <!--begin::Label-->
+                            <div class="fs-7 text-muted fw-bold">نوع نود</div>
+                            <!--end::Label-->
+                            <!--begin::Stat-->
+                            <div class="d-flex align-items-center">
+                                <div class="fs-4">@NodeDetail.NodeType.ToString()</div>
+                            </div>
+                            <!--end::Stat-->
+                        </div>
+                        <!--end::Col-->
+                        <!--begin::Col-->
+                        <div class="col">
+                            <!--begin::Label-->
+                            <div class="fs-7 text-muted fw-bold">ورژن اپلیکیشن</div>
+                            <!--end::Label-->
+                            <!--begin::Stat-->
+                            <div class="fs-4">@NodeDetail.AppVersion</div>
+                            <!--end::Stat-->
+                        </div>
+                        <!--end::Col-->
+                    </div>
+                    <!--end::Row-->
+                    <!--begin::Row-->
+                    <div class="row g-0 mb-2">
+                        <!--begin::Col-->
+                        <div class="col mr-8">
+                            <!--begin::Label-->
+                            <div class="fs-7 text-muted fw-bold">آیپی</div>
+                            <!--end::Label-->
+                            <!--begin::Stat-->
+                            <div class="d-flex align-items-center">
+                                <div class="fs-4">@NodeDetail.Ip</div>
+                            </div>
+                            <!--end::Stat-->
+                        </div>
+                        <!--end::Col-->
+                        <!--begin::Col-->
+                        <div class="col">
+                            <!--begin::Label-->
+                            <div class="fs-7 text-muted fw-bold">نام سیستم</div>
+                            <!--end::Label-->
+                            <!--begin::Stat-->
+                            <div class="fs-4">@NodeDetail.PcName</div>
+                            <!--end::Stat-->
+                        </div>
+                        <!--end::Col-->
+                    </div>
+                    <!--end::Row-->
+                    <!--begin::Row-->
+                    <div class="row g-0 mb-2">
+                        <!--begin::Col-->
+                        <div class="col mr-8">
+                            <!--begin::Label-->
+                            <div class="fs-7 text-muted fw-bold">سیستم عامل</div>
+                            <!--end::Label-->
+                            <!--begin::Stat-->
+                            <div class="d-flex align-items-center">
+                                <div class="fs-4">@NodeDetail.OsName</div>
+                            </div>
+                            <!--end::Stat-->
+                        </div>
+                        <!--end::Col-->
+                        <!--begin::Col-->
+                        <div class="col">
+                            <!--begin::Label-->
+                            <div class="fs-7 text-muted fw-bold">ورژن سیستم عامل</div>
+                            <!--end::Label-->
+                            <!--begin::Stat-->
+                            <div class="fs-4">@NodeDetail.OsVersion</div>
+                            <!--end::Stat-->
+                        </div>
+                        <!--end::Col-->
+                    </div>
+                    <!--end::Row-->
+                    <!--begin::Row-->
+                    <div class="row g-0 mb-2">
+                        <!--begin::Col-->
+                        <div class="col mr-8">
+                            <!--begin::Label-->
+                            <div class="fs-7 text-muted fw-bold">نام سایت</div>
+                            <!--end::Label-->
+                            <!--begin::Stat-->
+                            <div class="d-flex align-items-center">
+                                <div class="fs-4">@NodeDetail.WebServerSiteName</div>
+                            </div>
+                            <!--end::Stat-->
+                        </div>
+                        <!--end::Col-->
+                        <!--begin::Col-->
+                        <div class="col">
+                            <!--begin::Label-->
+                            <div class="fs-7 text-muted fw-bold">آخرین زمان بروزرسانی تنظیمات</div>
+                            <!--end::Label-->
+                            <!--begin::Stat-->
+                            <div class="fs-4">@(NodeDetail.LastSettingUpdateDateTime.HasValue ? NodeDetail.LastSettingUpdateDateTime.Value.ToShamsiDateTime() : "---")</div>
+                            <!--end::Stat-->
+                        </div>
+                        <!--end::Col-->
+                    </div>
+                    <!--end::Row-->
+                </div>
+            </div>
+
+            @if (NodeDetail.Options.Any())
+            {
+                <div class="card-footer py-1">
+                    @foreach (var option in NodeDetail.Options.ToList())
+                    {
+                        var val = option.Value.Trim();
+                        if (!string.IsNullOrWhiteSpace(val))
+                        {
+                            if (val.ToLower() == "false")
+                            {
+                                <span class="badge badge-light-danger mx-1">@option.Key</span>
+                            }
+                            else if (val.ToLower() == "true")
+                            {
+                                <span class="badge badge-light-success mx-1">@option.Key</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-light-primary mx-1">@option.Key: @((MarkupString)option.Value)</span>
+                            }
+                        }
+                    }
+                </div>
+            }
+            <!--ed::Info-->
+        </div>
+        <!--end::Mixed Widget 1-->
+    </div>
+
+}
+
+
+@code {
+    [Parameter] public NodeDetailDto NodeDetail { get; set; }
+    [Parameter] public Action? OnChange { get; set; }
+    [Parameter] public Action<string, NodeDetailDto>? ChangeModal { get; set; }
+    [Parameter] public IApiInvoker apiInvoker { get; set; }
+
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    protected override Task OnParametersSetAsync()
+    {
+        StateHasChanged();
+        return base.OnParametersSetAsync();
+    }
+
+    private async void ChangeRequestLockState()
+    {
+        var nodeResult = await apiInvoker.ExecuteAsync(
+            RestMethod.POST,
+            $"api/NodeControlManager/node-state",
+            body: new NodeChangeStateCommand
+                {
+                    NodeKey = NodeDetail.NodeKey,
+                    ProcessingLocked = !NodeDetail.ProcessingLocked
+                },
+            htmlElement: $"#{componentViewId}");
+        if (nodeResult)
+        {
+            if (OnChange is not null)
+                OnChange();
+        }
+    }
+
+    private async void GetStatus()
+    {
+        var result = await apiInvoker.ExecuteAsync<SiteAndPoolDto>(
+            RestMethod.GET,
+            $"api/NodeControlManager/webserver-site-status/{NodeDetail.NodeKey}",
+            htmlElement: $"#{componentViewId}");
+        if (result.IsSuccess)
+        {
+            string txtMessage = $"وضعیت سایت {(result.Data.Site.State.ToLower().Contains("start") ? "فعال" : "متوقف")} و وضعیت اپلیکیشن pool {(result.Data.AppPool.State.ToLower().Contains("start") ? "فعال" : "متوقف")} میباشد.";
+            uiTools.Notification(UITools.MessageType.Info, txtMessage);
+        }
+    }
+
+    private async void Stop()
+    {
+        var result = await apiInvoker.ExecuteAsync<SiteAndPoolDto>(
+            RestMethod.GET,
+            $"api/NodeControlManager/webserver-site-stop/{NodeDetail.NodeKey}",
+            htmlElement: $"#{componentViewId}");
+        if (result.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Info, $"{NodeDetail.NodeKey} با موفقیت متوقف شد");
+        }
+    }
+
+    private async void Start()
+    {
+        var result = await apiInvoker.ExecuteAsync<SiteAndPoolDto>(
+            RestMethod.GET,
+            $"api/NodeControlManager/webserver-site-start/{NodeDetail.NodeKey}",
+            htmlElement: $"#{componentViewId}");
+        if (result.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Info, $"{NodeDetail.NodeKey} با موفقیت اجرا شد");
+        }
+    }
+
+    private async void Backup()
+    {
+        var result = await apiInvoker.ExecuteAsync<SiteAndPoolDto>(
+            RestMethod.POST,
+            $"api/NodeControlManager/backup-current-version/{NodeDetail.NodeKey}",
+            htmlElement: $"#{componentViewId}");
+        if (result.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Info, $"تهیه نسخه پشتیبان از {NodeDetail.NodeKey} با موفقیت انجام شد ");
+        }
+    }
+
+    private async void Restore()
+    {
+        var result = await apiInvoker.ExecuteAsync<SiteAndPoolDto>(
+            RestMethod.POST,
+            $"api/NodeControlManager/restore-from-backup/{NodeDetail.NodeKey}",
+            htmlElement: $"#{componentViewId}");
+        if (result.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Info, $"بازگردانی نسخه پشتیبان روی {NodeDetail.NodeKey} با موفقیت انجام شد ");
+        }
+    }
+
+    private void Versioning()
+    {
+        if (ChangeModal is not null)
+        {
+            ChangeModal("Versioning", NodeDetail);
+        }
+    }
+}

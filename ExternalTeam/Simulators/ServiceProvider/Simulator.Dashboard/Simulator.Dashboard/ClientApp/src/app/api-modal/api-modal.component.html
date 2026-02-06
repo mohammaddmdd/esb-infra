@@ -1,0 +1,261 @@
+<div class="container">
+  <kendo-dialog [width]="1000" [height]="750" (close)="activeModal.dismiss('Cross click')">
+    <kendo-dialog-titlebar>
+      <div [class.col-md-11]="active">
+        {{ isNew ? 'Add new api' : 'Edit api' }}
+      </div>
+    </kendo-dialog-titlebar>
+
+    <form novalidate class="k-form" [formGroup]="editForm">
+      <div [class.row]="active">
+
+        <kendo-formfield [class.col-md-6]="active">
+          <kendo-label [for]="name" text="Name">
+            <span style="color: red">*</span>
+          </kendo-label>
+
+          <input formControlName="name" kendoTextBox #name required/>
+
+          <kendo-formerror>Error: Name is required</kendo-formerror>
+        </kendo-formfield>
+
+        <kendo-formfield [class.col-md-6]="active">
+          <kendo-label [for]="soapAction" text="Soap action"></kendo-label>
+          <input formControlName="soapAction" kendoTextBox #soapAction/>
+        </kendo-formfield>
+      </div>
+
+      <div [class.row]="active">
+        <kendo-formfield [class.col-md-6]="active">
+          <kendo-label [for]="path" text="Path">
+            <!--          <span style="color: red">*</span>-->
+          </kendo-label>
+          <input formControlName="path" kendoTextBox #path/>
+          <!--        <kendo-formerror>Error: path is required</kendo-formerror>-->
+        </kendo-formfield>
+
+        <kendo-formfield [class.col-md-6]="active">
+          <kendo-label [for]="timeOut" text="TimeOut"></kendo-label>
+          <kendo-numerictextbox formControlName="timeOut" #timeOut format="n0"></kendo-numerictextbox>
+        </kendo-formfield>
+      </div>
+
+
+      <div [class.row]="active">
+        <kendo-formfield [class.col-md-6]="active">
+          <kendo-label [for]="executeMode" text="Execute mode">
+            <span style="color: red">*</span>
+          </kendo-label>
+          <kendo-dropdownlist
+            [data]="executeModes"
+            #executeMode
+            required
+            formControlName="executeMode"
+          ></kendo-dropdownlist>
+          <kendo-formerror>Error: executeMode is required</kendo-formerror>
+        </kendo-formfield>
+
+        <kendo-formfield [class.col-md-6]="active">
+          <kendo-label [for]="contentType" text="Content type">
+            <span style="color: red">*</span>
+          </kendo-label>
+          <kendo-dropdownlist
+            [data]="contentTypes"
+            #contentType
+            required
+            formControlName="contentType"
+          ></kendo-dropdownlist>
+          <kendo-formerror>Error: contentType is required</kendo-formerror>
+        </kendo-formfield>
+      </div>
+
+      <div [class.row]="active">
+        <kendo-formfield [class.col-md-6]="active">
+          <kendo-label [for]="successHttpStatusCode" text="Success http status code">
+            <span style="color: red">*</span>
+          </kendo-label>
+          <kendo-dropdownlist
+            [data]="httpStatusCodes"
+            #successHttpStatusCode
+            required
+            formControlName="successHttpStatusCode"
+          ></kendo-dropdownlist>
+          <kendo-formerror>Error: successHttpStatusCode is required</kendo-formerror>
+        </kendo-formfield>
+
+        <kendo-formfield [class.col-md-6]="active">
+          <kendo-label [for]="failedHttpStatusCode" text="Failed http status code">
+            <span style="color: red">*</span>
+          </kendo-label>
+          <kendo-dropdownlist
+            [data]="httpStatusCodes"
+            #failedHttpStatusCode
+            required
+            formControlName="failedHttpStatusCode"
+          ></kendo-dropdownlist>
+          <kendo-formerror>Error: failedHttpStatusCode is required</kendo-formerror>
+        </kendo-formfield>
+      </div>
+
+      <div [class.row]="active">
+        <kendo-formfield [class.col-md-6]="active">
+          <kendo-label [for]="httpMethod" text="Http method">
+            <span style="color: red">*</span>
+          </kendo-label>
+          <kendo-dropdownlist
+            [data]="httpMethods"
+            #httpMethod
+            required
+            formControlName="httpMethod"
+          ></kendo-dropdownlist>
+          <kendo-formerror>Error: httpMethod is required</kendo-formerror>
+        </kendo-formfield>
+        <kendo-formfield [class.col-md-6]="active">
+          <kendo-label [for]="state" text="State">
+            <span style="color: red">*</span>
+          </kendo-label>
+          <kendo-dropdownlist
+            [data]="states"
+            #state
+            required
+            formControlName="state"
+          ></kendo-dropdownlist>
+          <kendo-formerror>Error: state is required</kendo-formerror>
+        </kendo-formfield>
+
+      </div>
+
+      <div class="row">
+        <kendo-formfield class="col-md-6">
+          <kendo-label [for]="uniqueIdentifier" text="Unique identifier">
+          </kendo-label>
+          <input formControlName="uniqueIdentifier" kendoTextBox #uniqueIdentifier/>
+        </kendo-formfield>
+
+        <kendo-formfield class="col-md-6">
+          <kendo-label [for]="template" text="Template">
+            <span style="color: red">*</span>
+          </kendo-label>
+          <kendo-dropdownlist
+            [data]="templates"
+            #template
+            required
+            [itemDisabled]="itemDisabled"
+            [defaultItem]="defaultItem"
+            formControlName="template"
+            textField="text"
+            valueField="value"
+          ></kendo-dropdownlist>
+          <kendo-formerror>Error: template is required</kendo-formerror>
+        </kendo-formfield>
+      </div>
+      <div class="row">
+        <div class="col-md-6 use-encryption-div">
+          <div>
+            <input
+              (change)="useEncryptionChecked()"
+              type="checkbox" [checked]="isChecked"
+              #useEncryption
+              kendoCheckBox/>
+            <kendo-label
+              class="k-checkbox-label"
+              [for]="useEncryption"
+              text="Use encryption"
+            >
+            </kendo-label>
+          </div>
+        </div>
+      </div>
+      <fieldset class="k-form-fieldset" *ngIf="checkedEncryption">
+        <legend class="k-form-legend"><h6>ENCRYPTION</h6></legend>
+      </fieldset>
+      <div *ngIf="checkedEncryption">
+        <div class="row">
+          <kendo-formfield class="col-md-12">
+            <kendo-label [for]="generalKey" text="General Key">
+            </kendo-label>
+            <kendo-textarea formControlName="generalKey" #generalKey></kendo-textarea>
+          </kendo-formfield>
+        </div>
+        <div class="row">
+          <kendo-formfield class="col-md-12">
+            <kendo-label [for]="privateKey" text="Private Key">
+            </kendo-label>
+            <kendo-textarea formControlName="privateKey" #privateKey></kendo-textarea>
+          </kendo-formfield>
+        </div>
+        <div class="row">
+          <kendo-formfield class="col-md-12">
+            <kendo-label [for]="privateKeyPem" text="Private Key Pem">
+            </kendo-label>
+            <kendo-textarea formControlName="privateKeyPem" #privateKeyPem></kendo-textarea>
+          </kendo-formfield>
+        </div>
+        <div class="row">
+          <kendo-formfield class="col-md-12">
+            <kendo-label [for]="publicKey" text="Public Key">
+            </kendo-label>
+            <kendo-textarea formControlName="publicKey" #publicKey></kendo-textarea>
+          </kendo-formfield>
+        </div>
+        <div class="row">
+          <kendo-formfield class="col-md-12">
+            <kendo-label [for]="publicKeyPem" text="Public Key Pem">
+            </kendo-label>
+            <kendo-textarea formControlName="publicKeyPem" #publicKeyPem></kendo-textarea>
+          </kendo-formfield>
+        </div>
+      </div>
+      <hr class="enc-hr" *ngIf="checkedEncryption">
+      <div class="row">
+
+        <kendo-formfield class="col-md-12">
+          <kendo-label [for]="successHeaders" text="Success headers">
+            <span kendoButton icon="information" title="{{responseHeaderTitle}}" class="information-span"></span>
+          </kendo-label>
+          <kendo-textarea formControlName="successHeaders" #successHeaders></kendo-textarea>
+        </kendo-formfield>
+      </div>
+
+      <div [class.row]="active">
+        <kendo-formfield class="col-md-12">
+          <kendo-label [for]="successBody" text="Success body">
+            <span kendoButton icon="information" title="{{responseBodyTitle}}" class="information-span"></span>
+          </kendo-label>
+          <kendo-textarea formControlName="successBody" #successBody [rows]="6"></kendo-textarea>
+        </kendo-formfield>
+      </div>
+
+      <div class="row">
+        <kendo-formfield class="col-md-12">
+          <kendo-label [for]="failedHeaders" text="Failed headers">
+            <span kendoButton icon="information" title="{{responseHeaderTitle}}" class="information-span"></span>
+          </kendo-label>
+          <kendo-textarea formControlName="failedHeaders" #failedHeaders></kendo-textarea>
+        </kendo-formfield>
+      </div>
+      <div class="row">
+        <kendo-formfield class="col-md-12">
+          <kendo-label [for]="failedBody" text="Failed body">
+            <span kendoButton icon="information" title="{{responseBodyTitle}}" class="information-span"></span>
+          </kendo-label>
+          <kendo-textarea formControlName="failedBody" #failedBody [rows]="6"></kendo-textarea>
+        </kendo-formfield>
+      </div>
+      <div class="row">
+        <kendo-formfield class="col-md-12">
+          <kendo-label [for]="description" text="Description"></kendo-label>
+          <kendo-textarea formControlName="description" #description [rows]="4"></kendo-textarea>
+        </kendo-formfield>
+      </div>
+
+    </form>
+
+    <kendo-dialog-actions>
+      <button class="k-button" (click)="activeModal.dismiss('Cross click')" *ngIf="showItem">Cancel</button>
+      <button class="k-button k-primary" [disabled]="!editForm.valid" (click)="onSave($event)"
+              *ngIf="showItem">Save
+      </button>
+    </kendo-dialog-actions>
+  </kendo-dialog>
+</div>

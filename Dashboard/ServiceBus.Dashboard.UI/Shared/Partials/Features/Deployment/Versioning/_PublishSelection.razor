@@ -1,0 +1,348 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Models
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment.NCU.AppCmdModels
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment.NCU.Version
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Alert @ref="questionAlert"
+        AlertType="AlertType.Question"
+        ButtonConfirmText="تایید"
+        ButtonCancelText="لغو" />
+
+<div id="versioning_box">
+    @if (!string.IsNullOrWhiteSpace(SettingFilePath))
+    {
+        <_Card AV_Policy="@(Permission.Deployment_VersionManagement.GetAccessKey(AccessMode.View))">
+            <_CardHeader Title="کانفیگ های اضافه شده" />
+            <_CardBody>
+                <TelerikGrid Resizable="true" Data="addedList"
+                             Sortable="true"
+                             OnStateChanged="(GridStateEventArgs<KeyValueItem> args) =>OnKendoChangeState(args)"
+                             FilterMode="@GridFilterMode.FilterRow"
+                             OnUpdate="@UpdateHandler"
+                             OnCancel="@CancelHandler"
+                             EditMode="@GridEditMode.Inline">
+                    <GridColumns>
+                        <GridColumn Field="Key" Title="مسیر" TextAlign="ColumnTextAlign.Left">
+                            <Template>
+                                @{
+                                    var item = context as KeyValueItem;
+                                    <div style="direction:ltr">@item.Key</div>
+                                }
+                            </Template>
+                        </GridColumn>
+                        <GridColumn Field="Value" Title="مقدار" EditorType="@GridEditorType.TextBox" TextAlign="ColumnTextAlign.Left">
+                            <Template>
+                                @{
+                                    var item = context as KeyValueItem;
+                                    <div style="direction:ltr">@item.Value</div>
+                                }
+                            </Template>
+                        </GridColumn>
+                        <GridCommandColumn>
+                            <GridCommandButton Command="Save" Icon="@SvgIcon.Save" ShowInEdit="true">ثبت</GridCommandButton>
+                            <GridCommandButton Command="Edit" Icon="@SvgIcon.Pencil">ویرایش</GridCommandButton>
+                            <GridCommandButton Command="Cancel" Icon="@SvgIcon.Cancel" ShowInEdit="true">لغو</GridCommandButton>
+                        </GridCommandColumn>
+                    </GridColumns>
+                </TelerikGrid>
+            </_CardBody>
+        </_Card>
+        <br />
+
+        <br />
+        <_Card AV_Policy="@(Permission.Deployment_VersionManagement.GetAccessKey(AccessMode.View))">
+            <_CardHeader Title="کانفیگ های موجود قبل" />
+            <_CardBody>
+                <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="existList"
+                             Pageable="true"
+                             Sortable="true"
+                             OnStateChanged="(GridStateEventArgs<KeyValueItem> args) =>OnKendoChangeState(args)"
+                             FilterMode="@GridFilterMode.FilterRow"
+                             EditMode="@GridEditMode.Inline">
+                    <GridColumns>
+                        <GridColumn Field="Key" Title="مسیر" TextAlign="ColumnTextAlign.Left">
+                            <Template>
+                                @{
+                                    var item = context as KeyValueItem;
+                                    <div style="direction:ltr">@item.Key</div>
+                                }
+                            </Template>
+                        </GridColumn>
+                        <GridColumn Field="Value" Title="مقدار فعلی" EditorType="@GridEditorType.TextBox" TextAlign="ColumnTextAlign.Left">
+                            <Template>
+                                @{
+                                    var item = context as KeyValueItem;
+                                    <div style="direction:ltr">@item.Value</div>
+                                }
+                            </Template>
+                        </GridColumn>
+                    </GridColumns>
+                </TelerikGrid>
+            </_CardBody>
+        </_Card>
+        <br />
+
+        <br />
+        <_Card AV_Policy="@(Permission.Deployment_VersionManagement.GetAccessKey(AccessMode.View))">
+            <_CardHeader Title="کانفیگ های حذف شده در فایل ارسالی" />
+            <_CardBody>
+                <TelerikGrid Resizable="true" Data="deletedList"
+                             Sortable="true"
+                             OnStateChanged="(GridStateEventArgs<KeyValueItem> args) =>OnKendoChangeState(args)"
+                             FilterMode="@GridFilterMode.FilterRow">
+                    <GridColumns>
+                        <GridColumn Field="Key" Title="مسیر" TextAlign="ColumnTextAlign.Left">
+                            <Template>
+                                @{
+                                    var item = context as KeyValueItem;
+                                    <div style="direction:ltr">@item.Key</div>
+                                }
+                            </Template>
+                        </GridColumn>
+                        <GridColumn Field="Value" Title="مقدار فعلی" EditorType="@GridEditorType.TextBox" TextAlign="ColumnTextAlign.Left">
+                            <Template>
+                                @{
+                                    var item = context as KeyValueItem;
+                                    <div style="direction:ltr">@item.Value</div>
+                                }
+                            </Template>
+                        </GridColumn>
+                    </GridColumns>
+                </TelerikGrid>
+            </_CardBody>
+        </_Card>
+        <br />
+
+        <br />
+    }
+
+    <_Card>
+        <_CardHeader Title="عملیات نسخه گذاری" />
+        <_CardBody>
+            <div>نام نود: @NodeKey</div>
+            @if (!string.IsNullOrWhiteSpace(SettingFilePath))
+            {
+                <div>نام فایل تنظیمات: @SettingFilePath</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(AppFilePath))
+            {
+                <div>نام فایل اپلیکیشن: @AppFilePath</div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(SettingFilePath))
+            {
+                @* <button class="btn btn-light-success font-weight-bold mt-4" @onclick="OnBackupAppsettingClicked">بکاپ تنظیمات</button> *@
+                <button class="btn btn-light-primary font-weight-bold mt-4" @onclick="OnInstallAppsettingClicked">نصب تنظیمات</button>
+                @* <button class="btn btn-light-warning font-weight-bold mt-4" @onclick="OnRollbackAppsettingClicked">بازگردانی تنظیمات</button> *@
+                <br />
+            }
+
+            @if (!string.IsNullOrWhiteSpace(AppFilePath))
+            {
+                <button class="btn btn-light-success font-weight-bold mt-4" @onclick="OnBackupApplicationClicked">بکاپ برنامه</button>
+                <button class="btn btn-light-primary font-weight-bold mt-4" @onclick="OnInstallApplicationClicked">نصب برنامه</button>
+                <button class="btn btn-light-warning font-weight-bold mt-4" @onclick="OnRollbackApplicationClicked">بازگردانی برنامه</button>
+            }
+
+            <ServiceBus.Dashboard.UI.Shared.Components.Interactive.OutputConsole ConsolKey="VersioningLog" />
+        </_CardBody>
+    </_Card>
+</div>
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+
+    [Parameter] public string NodeKey { get; set; }
+    string AppFilePath { get; set; }
+    string SettingFilePath { get; set; }
+
+    int? AppFileId { get; set; }
+    int? SettingFileId { get; set; }
+
+    _Alert questionAlert;
+
+    List<KeyValueItem> addedList = new();
+    List<KeyValueItem> existList = new();
+    List<KeyValueItem> deletedList = new();
+
+    // protected override async void OnAfterRender(bool firstRender)
+    // {
+    //     if (firstRender)
+    //         await LoadAppSetting();
+    // }
+
+    public async void LoadComponentData(string nodeKey, string appFilePath, string settingFilePath, int? appFileId, int? settingFileId)
+    {
+        NodeKey = nodeKey;
+        AppFilePath = appFilePath;
+        SettingFilePath = settingFilePath;
+        AppFileId = appFileId;
+        SettingFileId = settingFileId;
+        @if (!string.IsNullOrWhiteSpace(SettingFilePath))
+        {
+            await LoadAppSetting();
+        }
+        StateHasChanged();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<KeyValueItem> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    async Task UpdateHandler(GridCommandEventArgs args)
+    {
+        var item = (KeyValueItem)args.Item;
+
+        addedList.FirstOrDefault(m => m.Key == item.Key).Value = item.Value;
+    }
+
+    async Task CancelHandler(GridCommandEventArgs args)
+    {
+        await Task.Delay(50);
+    }
+
+    public async Task LoadAppSetting()
+    {
+        if (NodeKey is not null && SettingFileId.HasValue)
+        {
+            var result = await apiInvoker.ExecuteAsync<CompareFileAndCurrent.Result>(
+                RestMethod.POST,
+                "/api/Deployment/compare-file-vs-current",
+                new CompareFileAndCurrent.Request
+                    {
+                        AppName = NodeKey.Split(':')[0],
+                        NodeKey = NodeKey,
+                        AppSettingFileId = SettingFileId.Value
+                    },
+                "#versioning_box");
+            if (result.IsSuccess)
+            {
+                addedList = new();
+                existList = new();
+                deletedList = new();
+
+                addedList = result.Data.Addeds.ToKeyValueItems();
+                existList = result.Data.Exists.ToKeyValueItems();
+                deletedList = result.Data.Deleteds.ToKeyValueItems();
+
+                StateHasChanged();
+            }
+        }
+    }
+
+
+
+    private void OnBackupAppsettingClicked()
+    {
+        questionAlert.Title = "بکاپ گیری از تنظیمات";
+        questionAlert.ShowAlert(description: $"آیا از بکاپ گیری از تنظیمات فعلی اطمینان دارید؟");
+        questionAlert.OnConfirm = () =>
+        {
+            string aa = "sa";
+
+        };
+    }
+
+    private void OnInstallAppsettingClicked()
+    {
+        questionAlert.Title = "نصب تنظیمات";
+        questionAlert.ShowAlert(description: $"آیا از نصب تنظیمات {SettingFilePath} روی نود {NodeKey} اطمینان دارید؟");
+        questionAlert.OnConfirm = async () =>
+        {
+            var result = await apiInvoker.ExecuteAsync<SiteAndPoolDto>(
+            RestMethod.PUT,
+            $"api/InfraAppSettings/Update-AppSetting",
+            body: new UpdateInfraAppSetting
+                {
+                    App_Name = NodeKey.Split(':')[0],
+                    Node_Key = NodeKey,
+                    KeyValues = addedList.ToDictionary()
+                },
+            htmlElement: $"#versioning_box");
+            if (result.IsSuccess)
+            {
+                uiTools.Notification(UITools.MessageType.Info, $"نصب تنظیمات با موفقیت انجام شد");
+            }
+        };
+    }
+
+    private void OnRollbackAppsettingClicked()
+    {
+        questionAlert.Title = "بازگردانی تنظیمات";
+        questionAlert.ShowAlert(description: $"آیا از بازگردانی تنظیمات اطمینان دارید؟");
+        questionAlert.OnConfirm = () =>
+        {
+            string aa = "sa";
+
+        };
+    }
+
+
+
+    private void OnBackupApplicationClicked()
+    {
+        questionAlert.Title = "بکاپ گیری اپلیکیشن";
+        questionAlert.ShowAlert(description: $"آیا از بکاپ گیری اپلیکیشن فعلی روی نود {NodeKey} اطمینان دارید؟");
+        questionAlert.OnConfirm = async () =>
+        {
+            var result = await apiInvoker.ExecuteAsync<SiteAndPoolDto>(
+            RestMethod.POST,
+            $"api/NodeControlManager/backup-current-version/{NodeKey}",
+            htmlElement: $"#versioning_box");
+            if (result.IsSuccess)
+            {
+                uiTools.Notification(UITools.MessageType.Info, $"تهیه نسخه پشتیبان از {NodeKey} با موفقیت انجام شد");
+            }
+        };
+    }
+
+    private void OnInstallApplicationClicked()
+    {
+        questionAlert.Title = "نصب اپلیکیشن";
+        questionAlert.ShowAlert(description: $"آیا از نصب اپلیکیشن {AppFilePath} روی نود {NodeKey} اطمینان دارید؟");
+        questionAlert.OnConfirm = async () =>
+        {
+            if (!AppFileId.HasValue)
+            {
+                uiTools.Notification(UITools.MessageType.Error, "آیدی فایل نسخه یافت نشد");
+                return;
+            }
+
+            var result = await apiInvoker.ExecuteAsync(
+                RestMethod.POST,
+                $"/api/NodeControlManager/publish-by-selected-version/{NodeKey}/{AppFileId.Value}",
+                htmlElement: "#versioning_box");
+            if (result)
+            {
+                uiTools.Notification(UITools.MessageType.Success, "نسخه گذاری با موفقیت انجام شد");
+                StateHasChanged();
+            }
+        };
+    }
+
+    private void OnRollbackApplicationClicked()
+    {
+        questionAlert.Title = "بازگردانی اپلیکیشن";
+        questionAlert.ShowAlert(description: $"آیا از بازگردانی اپلیکیشن روی نود {NodeKey} اطمینان دارید؟");
+        questionAlert.OnConfirm = async () =>
+        {
+            var result = await apiInvoker.ExecuteAsync<SiteAndPoolDto>(
+            RestMethod.POST,
+            $"api/NodeControlManager/restore-from-backup/{NodeKey}",
+            htmlElement: $"#versioning_box");
+            if (result.IsSuccess)
+            {
+                uiTools.Notification(UITools.MessageType.Info, $"بازگردانی نسخه پشتیبان روی {NodeKey} با موفقیت انجام شد ");
+            }
+        };
+    }
+}

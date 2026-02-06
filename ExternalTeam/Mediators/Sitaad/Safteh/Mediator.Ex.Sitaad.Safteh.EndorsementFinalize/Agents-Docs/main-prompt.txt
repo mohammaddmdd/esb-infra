@@ -1,0 +1,161 @@
+JobId: 2 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Develop a mediator service for the "Promissory Endorsement Finalize API" defined by the provided OpenAPI 3.0.3 specification. This service should handle request transformation, interaction with the external API, and response processing, adhering to the existing project structure and workflow.
+
+**Technical Requirements:**
+- Use the provided OpenAPI specification to define the API contract, including request and response structures.
+- Implement the core orchestration logic within a `Mediator.cs` component, adhering to the `IMediator` interface.
+- Utilize `HeadersHelper.cs` for managing HTTP headers.
+- Use `CommonHelper.cs` for shared logic like configuration parsing and value extraction.
+- The `OutputRequest` must be created from `InputRequest`.
+- The `Response` must contain `ResponseResult` and `Status`.
+- The `ResponseResult` must contain `Data` (which has `Info`) and `Status`.
+- The `Result` must contain `ResultData` (equivalent to `Info`) and `ErrorList`.
+- Implement the workflow, including checking the status, validating status codes, evaluating response data, handling success and error scenarios, and finalizing the result.
+- The `ResultData` class must have a Create method.
+- Use the existing `Result`, `Response`, `ResponseResult`, `Data`, `Info`, `Status`, `MediatorConst`, and `RsCodeType` classes.
+- The external API interaction and response handling must strictly follow the specified workflow summary.
+- Search for code base to learn about the code structure
+
+**Technical Document:**
+- Implement a mediator service for the "Promissory Endorsement Finalize API" based on the provided OpenAPI specification.
+- The service should be responsible for handling the request, interacting with the external API, and processing the response.
+- The project structure includes: `HeadersHelper.cs`, `CommonHelper.cs`, `MediatorConst`, `RsCodeType`, `Mediator.cs`, `ResultData.cs`, `Status`, `InputRequest`, `OutputRequest`, `Response`, `Result`, `ResponseResult`, `Data`, and `Info`.
+- The `Mediator.cs` component will coordinate request transformation and response handling, implementing the core orchestration logic via the `IMediator` interface.
+- The `ResultData` class is instantiated via the Create method after receiving an API response of type Info.
+- The workflow involves the following steps:
+  1.  Check if the status exists. If missing, return a generic error.
+  2.  Validate the status code against configured success codes.
+  3.  Evaluate the response data. If missing or invalid, return an error.
+  4.  Handle success (ResponseCode == "1") and return the success result with the message and data.
+  5.  Handle known error codes and map the response code to a predefined error message.
+  6.  Fallback to a custom message if no predefined one is found.
+  7.  Handle non-success status codes and map the status code to an error message.
+  8.  Finalize the result by serializing and storing it for the client response.
+- The `OutputRequest` is created from the `InputRequest`.
+- The `Response` contains the `ResponseResult` and `Status`.
+- The `ResponseResult` contains `Data` (which has `Info`) and `Status`.
+- The `Result` contains `ResultData` (equivalent to `Info`) and `ErrorList`.
+- Use code search to explore implementation details as needed.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Endorsement Finalize API
+  description: Finalizes the endorsement process of a promissory note after a prior endorsement request.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissoryEndorsementFinalize:
+    post:
+      summary: Finalize Promissory Endorsement
+      operationId: finalizePromissoryEndorsement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - requestId
+                - signedPdf
+              properties:
+                requestId:
+                  type: number
+                  description: Identifier of the endorsement request
+                signedPdf:
+                  type: string
+                  format: byte
+                  description: Base64-encoded signed PDF by stakeholders and broker
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Status code of the response
+                          resMessage:
+                            type: string
+                            description: Status message of the response
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        example: 200
+                      message:
+                        type: string
+                        example: OK
+                  info:
+                    type: object
+                    description: Additional response info
+                    properties:
+                      multiSignedPdf:
+                        type: string
+                        format: byte
+                        description: Base64-encoded PDF signed by Ministry and stakeholders

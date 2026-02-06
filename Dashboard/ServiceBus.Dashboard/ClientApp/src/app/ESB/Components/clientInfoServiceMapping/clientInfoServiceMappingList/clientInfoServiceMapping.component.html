@@ -1,0 +1,150 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<h4 class="title-page">نگاشت دسترسی کلاینت اینفو<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="filter-table clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onClientInfoServiceMappingSubmit(form)" *ngIf="HasCreateAccess">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">شماره سرویس<span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [(ngModel)]="addclientInfoServiceMappingModel.clientInfoServiceId" #clientInfoServiceId="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !clientInfoServiceId.valid && clientInfoServiceId.touched)}"
+                 id="clientInfoServiceId" name="clientInfoServiceId" placeholder="1011234" required type="text" class="form-control" />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group col-md-12 clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  [data]="resultModuleApiData"
+                  [selectable]="selectableSettings"
+                  kendoGridSelectBy="id"
+                  [selectedKeys]="selectedModuleApi"
+                  (selectedKeysChange)="onSelectedKeysChange($event)"
+                  [pageSize]="resultModuleApiState.take"
+                  [skip]="resultModuleApiState.skip"
+                  [sort]="resultModuleApiState.sort"
+                  [filter]="resultModuleApiState.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="resultModuleApiStateChange($event)"
+                  [pageable]="{
+                        buttonCount: resultModuleApikendoConsts.buttonCount,
+                        info: resultModuleApikendoConsts.info,
+                        type: resultModuleApikendoConsts.type,
+                        pageSizes: resultModuleApikendoConsts.pageSizes,
+                        previousNext: resultModuleApikendoConsts.previousNext
+                }"
+                  (pageChange)="resultModuleApipageChange($event)">
+
+        <kendo-grid-checkbox-column width="30">
+          <ng-template let-dataItem>
+            <input id="dataItem.id">
+            <label class="k-checkbox-label" for="dataItem.id"></label>
+          </ng-template>
+        </kendo-grid-checkbox-column>
+        <kendo-grid-column title="ردیف" width="20">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="id" title=" Id" width="30">
+        </kendo-grid-column>
+        <kendo-grid-column field="moduleName" title="نام ماژول" width="100">
+        </kendo-grid-column>
+        <kendo-grid-column field="operationId" title="شناسه سرویس" width="100">
+        </kendo-grid-column>
+        <kendo-grid-column field="name" title="نام سرویس" width="100">
+        </kendo-grid-column>
+      </kendo-grid>
+    </div>
+
+  </form>
+</div>
+
+<div class="col-md-12">
+  <div class="table-section clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="clientInfoServiceMapping.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="esbApiId" title="EsbApiId" [editable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          {{dataItem.esbApiId}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="moduleName" title="نام ماژول" [editable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          {{dataItem.moduleName}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="apiName" title="نام سرویس" [editable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          {{dataItem.apiName}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="operationId" title="شناسه سرویس" [editable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          {{dataItem.operationId}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="clientInfoServiceId" title="ClientInfoServiceId">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input class="input-size x-large-input" name="clientInfoServiceId"
+                 id="clientInfoServiceId" required [ngClass]="{'mandatory-input-style':(!clientInfoServiceId.valid && clientInfoServiceId.touched)}"
+                 #clientInfoServiceId="ngModel" [(ngModel)]="dataItem.clientInfoServiceId" type="text" placeholder="clientInfoServiceId" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditClientInfoServiceMapping" [errorProperty]="'clientInfoServiceId'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </div>
+</div>
+
+
+
+

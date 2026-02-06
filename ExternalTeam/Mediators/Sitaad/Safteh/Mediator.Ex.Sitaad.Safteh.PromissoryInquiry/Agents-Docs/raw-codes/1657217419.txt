@@ -1,0 +1,25 @@
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.PromissoryInquiry.Models.SubModels
+{
+    // This is equivalent to Info
+    public class ResultData
+    {
+        [JsonProperty("resCode")]
+        public string ResCode { get; set; }
+
+        [JsonProperty("resMessage")]
+        public string ResMessage { get; set; }
+
+        public static ResultData Create(Data data)
+        {
+            if (data == null)
+                return null;
+            return new ResultData
+            {
+                ResCode = data.ResCode,
+                ResMessage = data.ResMessage
+            };
+        }
+    }
+}

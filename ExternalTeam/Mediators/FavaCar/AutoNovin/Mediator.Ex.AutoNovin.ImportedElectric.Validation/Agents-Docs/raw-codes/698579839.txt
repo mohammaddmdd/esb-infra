@@ -1,0 +1,30 @@
+using System.Collections.Generic;
+using Newtonsoft.Json;
+
+namespace Mediators.Fava.Save.Models
+{
+    /// <summary>
+    /// The final result returned to the client
+    /// </summary>
+    public class Result
+    {
+        public int RsCode { get; set; }
+        public bool IsSuccess { get; set; }
+        public string Message { get; set; }
+        public ResultData ResultData { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public List<string> ErrorList { get; set; }
+
+        public static Result Create(int rsCode, bool isSuccess, string message, ResultData resultData, List<string> errorList = null)
+        {
+            return new Result
+            {
+                RsCode = rsCode,
+                IsSuccess = isSuccess,
+                Message = message,
+                ResultData = resultData,
+                ErrorList = errorList
+            };
+        }
+    }
+}

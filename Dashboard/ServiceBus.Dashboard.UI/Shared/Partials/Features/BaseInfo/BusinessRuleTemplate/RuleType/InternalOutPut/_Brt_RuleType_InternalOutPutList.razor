@@ -1,0 +1,150 @@
+﻿@using ServiceBus.Dashboard.Feature.BusinessRule.BusinessRuleTemplates.Models;
+@using Telerik.Blazor.Components
+@using Telerik.Blazor;
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+@attribute [Authorize]
+
+<_Modal Id="modal_create_buisiness_rule_template_InternalOutPut" Title="@modalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates_RuleType.GetAccessKey(AccessMode.Create))">
+	<_Brt_RuleType_InternalOutPutForm OnSuccess="OnCreated" BusinessRuleTemplateId="BusinessRuleTemplateId"></_Brt_RuleType_InternalOutPutForm>
+</_Modal>
+
+<_Modal Id="modal_edit_buisiness_rule_template_InternalOutPut" Title="@modalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates_RuleType.GetAccessKey(AccessMode.Edit))">
+	<_Brt_RuleType_InternalOutPutForm OnSuccess="OnEdited" Data="data" BusinessRuleTemplateId="BusinessRuleTemplateId"></_Brt_RuleType_InternalOutPutForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف"
+        OnConfirm="ConfirmRemove" />
+
+<EditForm EditContext="editContext">
+	<DataAnnotationsValidator />
+	<_Card Id="buisiness_rule_template_InternalOutPut" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates_RuleType.GetAccessKey(AccessMode.View))">
+		<_CardHeader Title="نوع داده">
+			<div class="card-toolbar">
+				<_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_buisiness_rule_template_InternalOutPut" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates_RuleType.GetAccessKey(AccessMode.Create))">ثبت</_ModalButton>
+			</div>
+		</_CardHeader>
+		<_CardBody Id="business-rule-template-internal-output" >
+			<TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="gridData"
+						 Pageable="true"
+						 Sortable="true"
+						 FilterMode="@GridFilterMode.FilterRow">
+				<GridSettings>
+					<GridPagerSettings InputType="PagerInputType.Buttons"
+									   PageSizes="@PageSizes"
+									   ButtonCount="5"
+									   Adaptive="true"
+									   Position="PagerPosition.Bottom">
+					</GridPagerSettings>
+				</GridSettings>
+				<GridToolBarTemplate>
+					<GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+				</GridToolBarTemplate>
+				<GridExport>
+					<GridExcelExport FileName="export" AllPages="true" />
+				</GridExport>
+				<GridColumns>
+					<GridColumn Field="PropType.Title" Title="نام" />
+					<GridColumn Field="PropType.Name" Title="نام نوع" />
+					<GridColumn Width="200px" Context="context1">
+						<Template>
+							@{
+								BrtPropTypeMapDTO currItem = context1 as BrtPropTypeMapDTO;
+
+								<AV Policy="@(Permission.BaseInfo_BusinessRuleTemplates_RuleType.GetAccessKey(AccessMode.Edit))">
+									<button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+								</AV>
+								<AV Policy="@(Permission.BaseInfo_BusinessRuleTemplates_RuleType.GetAccessKey(AccessMode.Delete))">
+									<button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+								</AV>
+							}
+						</Template>
+					</GridColumn>
+				</GridColumns>
+			</TelerikGrid>
+		</_CardBody>
+	</_Card>
+</EditForm>
+
+
+@code {
+	int PageSize { get; set; } = 10;
+	int CurrentPage { get; set; } = 1;
+	protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+	[Parameter] public Action OnSuccess { get; set; }
+	[Parameter] public Guid? BusinessRuleTemplateId { get; set; }
+
+	EditContext editContext;
+	private List<BrtPropTypeMapDTO> gridData { get; set; } = new();
+	private BrtPropTypeMapDTO? data { get; set; } = new ();
+	private Guid deleteId { get; set; } = Guid.Empty;
+
+	private string modalText => data.Id != Guid.Empty ? "ویرایش" : "ثبت";
+	private _Alert? deleteAlert;
+
+	protected override async Task OnInitializedAsync()
+	{
+		editContext = new EditContext(data);
+		editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+	}
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_BusinessRuleTemplates_RuleType.GetAccessKey(AccessMode.View))))
+		{
+			await LoadData();
+		}
+	}
+
+	private async Task LoadData()
+	{
+		var fetchedData = await apiInvoker.ExecuteAsync<List<BrtPropTypeMapDTO>>(RestMethod.GET, $"/api/BusinessRules/PropTypeMaps/{BusinessRuleTemplateId}", htmlElement: "#buisiness_rule_template_InternalOutPut");
+		if (fetchedData.IsSuccess)
+		{
+			gridData = new();
+			gridData = fetchedData.Data;
+			StateHasChanged();
+		}
+	}
+
+	public async void OnCreated()
+	{
+		uiTools.ModalHandler("#modal_create_buisiness_rule_template_InternalOutPut", UITools.ModalState.Hide);
+		await LoadData();
+	}
+
+	public async void OnEdited()
+	{
+		uiTools.ModalHandler("#modal_edit_buisiness_rule_template_InternalOutPut", UITools.ModalState.Hide);
+		await LoadData();
+	}
+
+	private void OnEdit(BrtPropTypeMapDTO dto)
+	{
+		data = dto;
+		uiTools.ModalHandler("#modal_edit_buisiness_rule_template_InternalOutPut", UITools.ModalState.Show);
+	}
+
+	private void OnDelete(BrtPropTypeMapDTO dto)
+	{
+		deleteId = dto.Id;
+		deleteAlert.ShowAlert(description: $"آیا از حذف {dto.PropType.Name} اطمینان دارید؟");
+	}
+
+	private async void ConfirmRemove()
+	{
+		var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BusinessRules/PropTypeMaps/{deleteId}", htmlElement: "#business-rule-template-internal-output");
+		if (isOk)
+		{
+			uiTools.Notification(UITools.MessageType.Success, $" حذف با موفقیت انجام شد");
+			await LoadData();
+		}
+		deleteId = Guid.Empty;
+	}
+}

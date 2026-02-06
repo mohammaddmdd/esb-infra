@@ -1,0 +1,31 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Mediator.Ex.Sitaad.Safteh.PromissoryCancel.Helpers
+{
+    // This helper manages HTTP headers for DispatcherMessage objects
+    public static class HeadersHelper
+    {
+        // Adds or updates multiple headers in the DispatcherMessage.RequestHeaders
+        public static void AddHeaders(DispatcherMessage dispatcherMessage, Dictionary<string, string> keyValues)
+        {
+            if (dispatcherMessage == null || keyValues == null) return;
+            foreach (var kvp in keyValues)
+            {
+                AddHeader(dispatcherMessage, kvp.Key, kvp.Value);
+            }
+        }
+
+        // Adds or updates a single header in the DispatcherMessage.RequestHeaders
+        private static void AddHeader(DispatcherMessage dispatcherMessage, string headerKey, string headerValue)
+        {
+            if (string.IsNullOrWhiteSpace(headerKey)) return;
+            var header = dispatcherMessage.RequestHeaders.Keys.FirstOrDefault(x => x.Equals(headerKey, StringComparison.OrdinalIgnoreCase));
+            if (string.IsNullOrWhiteSpace(header))
+                dispatcherMessage.RequestHeaders.Add(headerKey, new string[] { headerValue });
+            else
+                dispatcherMessage.RequestHeaders[header] = new string[] { headerValue };
+        }
+    }
+}

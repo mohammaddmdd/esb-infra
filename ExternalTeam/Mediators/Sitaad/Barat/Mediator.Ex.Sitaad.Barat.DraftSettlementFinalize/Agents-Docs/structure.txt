@@ -1,0 +1,129 @@
+## 📦 Project Structure
+Use a code search tool to explore implementation details as needed.
+
+### 🛠️ Helpers
+
+Reusable utility classes for common operations.
+
+| File              | Purpose                                                  |
+|-------------------|-----------------------------------------------------------|
+| `HeadersHelper.cs` | Manages HTTP header operations.                          |
+| `CommonHelper.cs`  | Handles shared logic like configuration parsing and value extraction. |
+
+---
+
+### 📐 Models
+
+Defines the structure of data used in requests, responses, and internal components.
+
+| File                  | Description                                      |
+|------------------------|--------------------------------------------------|
+| `ResponseResult`     | Base structure for API responses.               |
+| `Data`         | Core fields returned from the external service. |
+| `Info` | Base structure for API responses. this will be used in create method of ResultData     |
+
+Here's a simple diagram showing the relationships between the classes:
+InputRequest
+    │
+    ▼
+OutputRequest (created from InputRequest)
+    │
+    ▼
+Response
+├── ResponseResult
+│   ├── Data
+│   │   └── Info (same as ResultData)
+│   └── Status
+└── Status
+
+Result
+├── ResultData (same as Info)
+└── ErrorList
+
+Key relationships:
+
+OutputRequest is created from InputRequest
+
+Response contains ResponseResult and Status
+
+ResponseResult contains Data (which has Info) and Status
+
+Result contains ResultData (equivalent to Info)
+---
+
+### 🔁 Shared
+
+Centralized definitions for constants, enums, and reusable classes.
+
+| File               | Description                                      |
+|--------------------|--------------------------------------------------|
+| `MediatorConst` | Keys and constants used throughout the workflow. |
+| `RsCodeType`    | Enum definitions for result and error codes.     |
+
+---
+
+### 🧩 Mediator
+
+Implements the core orchestration logic via the `IMediator` interface.
+
+| Component         | Role                                               |
+|-------------------|----------------------------------------------------|
+| `Mediator.cs`     | Coordinates request transformation and response handling. |
+| `ResultData.cs`   | Represents the expected structured response from the external API. |
+| `Status`          | Contains metadata like success/error codes and messages. |
+
+---
+
+## 🔄 Mediator Workflow Summary
+
+✅ InFlow Summary
+
+InputRequest:
+This is the initial request object received from the client or frontend system.
+
+ OutputRequest
+This is a converted version of the input, tailored for communication with an external API or service.
+
+1.Check if status exists If missing, return a generic error.
+2.Validate status code Compare against configured success codes (e.g., "200", "201").
+3.Evaluate response data If data or response code is missing, return an error.
+4.Handle success (ResponseCode == "1") Return a success result with message and data.
+5.Handle known error codes Map response code to a predefined error message.
+6.Fallback to custom message Use external message if no predefined one is found.
+7.Handle non-success status codes Map status code to error message and return result.
+8.Finalize result Serialize and store the result for client response.
+
+
+✅ OutFlow Summary
+Response: The reply from the external service, containing status and data.
+Result: The final structured response returned to the client.
+Important Note: If the response contains multiple nested status objects, always evaluate the most inner status to determine the actual outcome of the request.
+Important Note: Result and ResultData class  must have a create method 
+Steps:
+1.Check if status exists — if missing, return a generic error.
+2.Validate status code — compare against configured success codes.
+3.Evaluate response data — if missing or invalid, return an error.
+4.Handle success (ResponseCode == "1") — return success result with message and data.
+5.Handle known error codes — map response code to predefined error message.
+6.Fallback to custom message — use external message if no predefined one is found.
+7.Handle non-success status codes — map status code to error message.
+8.Finalize result — serialize and store the result for client response.
+sructured output returned to the client.
+
+
+---
+
+## 🧱 Fixed Structures
+
+These classes are guaranteed to be present and populated in the workflow.
+
+### ✅ `Result` (System Output)
+- `RsCode`: Numeric result code.
+- `IsSuccess`: Indicates success or failure.
+- `Message`: Human-readable message.
+- `ResultData`: This class is typically instantiated via the Create method after receiving an API response of type Info.
+- `ErrorList`: Optional list of errors.
+
+### ✅ `Response` (From External Service)
+- `Result`: Always present; includes `Status` and `Data` and Create method.
+- `Status`: Contains `StatusCode` and `Message`.

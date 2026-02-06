@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Mediator.Ex.Sitaad.Safteh.SettlementFinalize.Helpers;
+using Mediator.Ex.Sitaad.Safteh.SettlementFinalize.Models;
+using Mediator.Ex.Sitaad.Safteh.SettlementFinalize.Models.SubModels;
+using Mediator.Ex.Sitaad.Safteh.SettlementFinalize.Shared;
+using ServiceBus.ApiGateway.Core.Business.MessageQueue;
+
+namespace Mediator.Ex.Sitaad.Safteh.SettlementFinalize.Mediator
+{
+    public interface IMediator
+    {
+        Result MediateInFlow(InputRequest input, DispatcherMessage dispatcherMessage);
+        Result MediateOutFlow(Response response, DispatcherMessage dispatcherMessage);
+    }
+
+    public class Mediator : IMediator
+    {
+        // Handles the inflow: validates input, transforms to OutputRequest, and prepares for external API call
+        public Result MediateInFlow(InputRequest input, DispatcherMessage dispatcherMessage)
+        {
+            // 1. Validate input
+            if (input == null || string.IsNullOrWhiteSpace(input.OwnerNN) || string.IsNullOrWhiteSpace(input.PromissoryId) || input.SettlementAmount < 0)
+            {
+                return Result.Create((int)RsCodeType.WrongInputParameters, "Invalid input parameters.");
+            }
+
+            // 2. Prepare OutputRequest
+            var outputRequest = OutputRequest.Create(input);
+            if (outputRequest == null)
+            {
+                return Result.Create((int)RsCodeType.InvalidServerResponse, "Failed to create output request.");
+            }
+
+            // 3. Add required headers
+            var headers = new Dictionary<string, string>
+            {
+                { MediatorConst.ContentType, MediatorConst.JsonContentType },
+                { MediatorConst.ApiKey, CommonHelper.GetConfig(dispatcherMessage, MediatorConst.ApiKey) },
+                { MediatorConst.PackageId, CommonHelper.GetConfig(dispatcherMessage, MediatorConst.PackageId) },
+                { MediatorConst.TerminalId, CommonHelper.GetConfig(dispatcherMessage, MediatorConst.TerminalId) },
+                { MediatorConst.Token, CommonHelper.GetConfig(dispatcherMessage, MediatorConst.Token) },
+                { MediatorConst.ClientInfo, CommonHelper.GetConfig(dispatcherMessage, MediatorConst.ClientInfo) }
+            };
+            HeadersHelper.AddHeaders(dispatcherMessage, headers);
+
+            // 4. Store the output request in the dispatcher message for downstream use
+            dispatcherMessage.Body = outputRequest;
+
+            // 5. Return a success result (no data yet, just validation and transformation)
+            return Result.Create((int)RsCodeType.SuccessResult, "Input validated and transformed.");
+        }
+
+        // Handles the outflow: processes the external API response and produces the final Result
+        public Result MediateOutFlow(Response response, DispatcherMessage dispatcherMessage)
+        {
+            // 1. Check if status exists
+            if (response == null || response.Result == null || response.Result.Status == null)
+            {
+                return Result.Create((int)RsCodeType.InvalidServerResponse, "Missing status in response.");
+            }
+
+            var status = response.Result.Status;
+            var data = response.Result.Data;
+            var info = response.Info;
+
+            // 2. Validate status code
+            var successCodes = CommonHelper.GetConfig(dispatcherMessage, MediatorConst.SuccessCodes)?.Split(',') ?? new string[] { "200", "201" };
+            bool isStatusSuccess = successCodes.Contains(status.StatusCode.ToString());
+
+            // 3. Evaluate response data
+            if (data == null || string.IsNullOrWhiteSpace(data.ResCode))
+            {
+                return Result.Create((int)RsCodeType.InvalidServerResponse, "Missing or invalid response data.");
+            }
+
+            // 4. Handle success (ResponseCode == "1")
+            if (data.ResCode == "1" && isStatusSuccess)
+            {
+                var resultData = ResultData.Create(info);
+                return Result.Create((int)RsCodeType.SuccessResult, data.ResMessage, resultData);
+            }
+
+            // 5. Handle known error codes (map to predefined error messages)
+            var knownErrorMessages = new Dictionary<string, string>
+            {
+                { "1001", "Promissory note not found." },
+                { "1002", "Settlement amount invalid." },
+                // Add more mappings as needed
+            };
+            if (knownErrorMessages.TryGetValue(data.ResCode, out var knownErrorMsg))
+            {
+                return Result.Create((int)RsCodeType.UnknownError, knownErrorMsg);
+            }
+
+            // 6. Fallback to custom message from external service
+            if (!string.IsNullOrWhiteSpace(data.ResMessage))
+            {
+                return Result.Create((int)RsCodeType.UnknownError, data.ResMessage);
+            }
+
+            // 7. Handle non-success status codes
+            if (!isStatusSuccess)
+            {
+                return Result.Create((int)RsCodeType.UnknownError, status.Message);
+            }
+
+            // 8. Finalize result (generic error)
+            return Result.Create((int)RsCodeType.UnknownError, "Unknown error occurred.");
+        }
+    }
+}

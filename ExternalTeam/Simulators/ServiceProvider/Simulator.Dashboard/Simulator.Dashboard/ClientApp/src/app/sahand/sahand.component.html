@@ -1,0 +1,256 @@
+<form novalidate class="k-form" [formGroup]="requestSahandForm" style="width:100%">
+  <div class="row">
+    <kendo-formfield class="col-md-4">
+      <kendo-label [for]="sharedSecret" text="Shared Secret">
+        <span style="color: red">*</span>
+      </kendo-label>
+
+      <input formControlName="sharedSecret"
+             kendoTextBox #sharedSecret
+             [(ngModel)]=sahandSharedSecretPlaceHolder
+      />
+
+      <kendo-formerror>Error: shared secret is required</kendo-formerror>
+    </kendo-formfield>
+
+    <kendo-formfield class="col-md-4">
+      <kendo-label [for]="sahandUsername" text="Sahand Username">
+        <span style="color: red">*</span>
+      </kendo-label>
+
+      <input formControlName="sahandUsername" kendoTextBox #sahandUsername
+             [(ngModel)]=sahandUsernamePlaceHolder/>
+
+      <kendo-formerror>Error: Sahand username is required</kendo-formerror>
+    </kendo-formfield>
+    <kendo-formfield class="col-md-4">
+      <kendo-label [for]="hostName" text="Host Name">
+        <span style="color: red">*</span>
+      </kendo-label>
+
+      <input formControlName="hostName" kendoTextBox #hostName
+             [(ngModel)]=sahandHostNamePlaceHolder
+      />
+
+      <kendo-formerror>Error: hostName is required</kendo-formerror>
+    </kendo-formfield>
+  </div>
+  <div class="row">
+    <kendo-formfield class="col-md-4">
+      <kendo-label [for]="sahandUrl" text="sahand Url">
+        <span style="color: red">*</span>
+      </kendo-label>
+
+      <input formControlName="sahandUrl" kendoTextBox #sahandUrl [(ngModel)]=sahandURLValue/>
+
+      <kendo-formerror>Error: sahand url is required</kendo-formerror>
+    </kendo-formfield>
+  </div>
+  <div class="row">
+
+    <kendo-formfield class="col-md-12">
+      <kendo-label [for]="sahandPublicPem" text="Sahand public pem">
+        <span style="color: red">*</span>
+      </kendo-label>
+
+      <kendo-textarea formControlName="sahandPublicPem" #sahandPublicPem [rows]="4"
+                      [(ngModel)]="sahandPublicPemValue"></kendo-textarea>
+      <kendo-formerror>Error: sahandPublicPem is required</kendo-formerror>
+    </kendo-formfield>
+
+    <kendo-formfield class="col-md-12">
+      <kendo-label [for]="privateKeyXml" text="Private key xml">
+        <span style="color: red">*</span>
+      </kendo-label>
+
+      <kendo-textarea formControlName="privateKeyXml" #privateKeyXml [rows]="10"
+                      [(ngModel)]="sahandPrivateKeyXmlValue"></kendo-textarea>
+
+      <kendo-formerror>Error: Private key is required</kendo-formerror>
+    </kendo-formfield>
+
+  </div>
+
+  <fieldset class="k-form-fieldset">
+    <legend class="k-form-legend"><h6>Request data</h6></legend>
+  </fieldset>
+  <div class="row">
+    <div class="col-md-4">
+      <div class="row">
+        <div class="col-md-1">
+          <input type="radio" size="small" #plainText kendoRadioButton
+                 checked="checked"
+                 name="checkAutoSimulates"
+                 (change)="changeRadioBtn(true)"/>
+        </div>
+        <div class="col-md-5">
+          <h6>
+            <kendo-label [for]="plainText" text="Plain Text">
+              <span kendoButton icon="information" title="{{sahandTxtPlaceHolder}}" class="information-span"></span>
+            </kendo-label>
+          </h6>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="row">
+        <div class="col-md-1">
+          <input type="radio" size="small" #modelProperties kendoRadioButton
+                 name="checkAutoSimulates"
+                 (change)="changeRadioBtn(false)"/>
+        </div>
+        <div class="col-md-5">
+          <h6>
+            <kendo-label [for]="modelProperties" text="Model Properties"></kendo-label>
+          </h6>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="isPlainText">
+    <div class="row">
+      <div class="col-md-12">
+        <kendo-textarea formControlName="inputData" #inputData [rows]="15" class="txt-input col-md-12" [(ngModel)]=sahandTxtPlaceHolder ></kendo-textarea>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="!isPlainText">
+    <div class="row">
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="cardNumber" text="Card Number">
+        </kendo-label>
+
+        <input formControlName="cardNumber" kendoTextBox #cardNumber/>
+
+      </kendo-formfield>
+
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="amount " text="Amount ">
+        </kendo-label>
+
+        <input formControlName="amount" kendoTextBox #amount/>
+      </kendo-formfield>
+
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="terminalTypeCode " text="Terminal Type Code">
+        </kendo-label>
+
+        <input formControlName="terminalTypeCode" kendoTextBox #terminalTypeCode/>
+
+      </kendo-formfield>
+    </div>
+    <div class="row">
+
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="cardAcceptorId" text="Card acceptor id">
+        </kendo-label>
+
+        <input formControlName="cardAcceptorId" kendoTextBox #cardAcceptorId/>
+
+      </kendo-formfield>
+
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="cardAcceptorName" text="Card Acceptor Name">
+        </kendo-label>
+
+        <input formControlName="cardAcceptorName" kendoTextBox #cardAcceptorName/>
+
+      </kendo-formfield>
+
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="cardAcceptorEmail" text="Card Acceptor Email">
+        </kendo-label>
+
+        <input formControlName="cardAcceptorEmail" kendoTextBox #cardAcceptorEmail/>
+      </kendo-formfield>
+    </div>
+    <div class="row">
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="cardAcceptorTel " text="Card Acceptor Tel ">
+        </kendo-label>
+
+        <input formControlName="cardAcceptorTel" kendoTextBox #cardAcceptorTel/>
+
+      </kendo-formfield>
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="cardAcceptorUrl" text="CardAcceptorUrl">
+        </kendo-label>
+
+        <input formControlName="cardAcceptorUrl" kendoTextBox #cardAcceptorUrl/>
+
+      </kendo-formfield>
+
+
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="action" text="Action">
+        </kendo-label>
+
+        <input formControlName="action" kendoTextBox #action/>
+
+      </kendo-formfield>
+
+    </div>
+    <div class="row">
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="otpRequesterId" text="Otp requester id">
+        </kendo-label>
+
+        <input formControlName="otpRequesterId" kendoTextBox #otpRequesterId/>
+
+      </kendo-formfield>
+
+
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="trace " text="Trace">
+        </kendo-label>
+
+        <input formControlName="trace" kendoTextBox #trace/>
+      </kendo-formfield>
+
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="payeeCard " text="Payee card">
+        </kendo-label>
+
+        <input formControlName="payeeCard" kendoTextBox #payeeCard/>
+      </kendo-formfield>
+    </div>
+    <div class="row">
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="acceptorTerminalId" text="Acceptor terminal id">
+        </kendo-label>
+
+        <input formControlName="acceptorTerminalId" kendoTextBox #acceptorTerminalId/>
+
+      </kendo-formfield>
+
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="acquire" text="Acquire">
+        </kendo-label>
+
+        <input formControlName="acquire" kendoTextBox #acquire/>
+
+      </kendo-formfield>
+      <kendo-formfield class="col-md-4">
+        <kendo-label [for]="mcc" text="Mcc">
+        </kendo-label>
+
+        <input formControlName="mcc" kendoTextBox #mcc/>
+
+      </kendo-formfield>
+
+
+    </div>
+  </div>
+
+
+  <kendo-dialog-actions class="sahand-btn">
+    <button kendoButton (click)="clearForm()">Clear</button>
+    <!--    <button class="k-button k-primary" (click)="createRq()" [disabled]="requestSahandForm.status=='INVALID'">Create-->
+    <!--      Request-->
+    <!--    </button>-->
+
+    <button class="k-button k-primary" (click)="createRq()">Create
+      Request
+    </button>
+  </kendo-dialog-actions>
+</form>

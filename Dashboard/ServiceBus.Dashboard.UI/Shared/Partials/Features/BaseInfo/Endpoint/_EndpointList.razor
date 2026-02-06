@@ -1,0 +1,262 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.EndPoints.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.EndPoints.Command;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_create_endpoint" Title="@endpointModalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_Endpoint.GetAccessKey(AccessMode.Create))">
+    <_EndpointForm OnSuccess="OnCreated"></_EndpointForm>
+</_Modal>
+
+<_Modal Id="modal_edit_endpoint" Title="@endpointModalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_Endpoint.GetAccessKey(AccessMode.Edit))">
+    <_EndpointForm @ref="endpointForm" OnSuccess="OnEdited" EndpointGuid="EndpointGuid"></_EndpointForm>
+</_Modal>
+
+<_Modal Id="modal_upload_module_endpoint" Title="آپلود ssl" AV_Policy="@(Permission.ModuleEndPoint.GetAccessKey(AccessMode.Edit))">
+    <_Upload @ref="uploadComponent"
+             ResultType="object"
+             RestMethod="RestMethod.PUT"
+             AcceptableExtentions=".pfx"
+             FieldName="certificate"
+             OnUploadedVoid="OnUploaded" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف سرویس دهنده"
+        OnConfirm="ConfirmRemoveEndpoint" />
+
+<_Alert @ref="deleteCertificateAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف Certificate"
+        OnConfirm="ConfirmRemoveCertificate" />
+
+<_Card Id="base_info_endpoint_list" AV_Policy="@(Permission.BaseInfo_Endpoint.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست سرویس دهندگان">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_endpoint" AV_Policy="@(Permission.BaseInfo_Endpoint.GetAccessKey(AccessMode.Create))">ثبت سرویس دهنده</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="endpointList"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<EndpointDTO> args) => OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="Name" Title="نام" />
+                <GridColumn Field="Address" Title="آدرس" Width="500px" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="ThumbPrint" Title="فینگرپرینت" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="IncludeCertificate" Title="وضعیت گواهینامه">
+                    <Template>
+                        @{
+                            EndpointDTO item = context as EndpointDTO;
+
+                            if (item.IncludeCertificate)
+                            {
+                                <div class="badge badge-light-success">فعال</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">غیر فعال</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="CertificatePassword" Title="وضعیت  پسورد گواهینامه">
+                    <Template>
+                        @{
+                            EndpointDTO endpointDto = context as EndpointDTO;
+
+                            if (!string.IsNullOrWhiteSpace(endpointDto.CertificatePassword))
+                            {
+                                <div class="badge badge-light-success">دارد</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">ندارد</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            EndpointDTO currItem = context as EndpointDTO;
+
+                            <_SelectButton Title="عملیات" TItem="EndpointDTO">
+                                <_SelectButtonItem TItem="EndpointDTO" Title="دانلود ssl" Data="currItem" OnClick="OnDownloadFileEndpoint" AV_Policy="@(Permission.BaseInfo_Endpoint.GetAccessKey(AccessMode.View))" />
+                                <_SelectButtonItem TItem="EndpointDTO" Title="آپلود ssl" Data="currItem" OnClick="OnUploadFileEndpoint" AV_Policy="@(Permission.BaseInfo_Endpoint.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="EndpointDTO" Title="حذف ssl" Data="currItem" OnClick="OnDeleteCertificate" AV_Policy="@(Permission.BaseInfo_Endpoint.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="EndpointDTO" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.BaseInfo_Endpoint.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="EndpointDTO" Title="حذف" Data="currItem" OnClick="OnDelete" AV_Policy="@(Permission.BaseInfo_Endpoint.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<EndpointDTO> endpointList = new();
+
+    private UpdateEndpointCommand? EndpointData { get; set; }
+    private Guid? EndpointGuid { get; set; }
+    private string endpointModalText => EndpointGuid.HasValue ? "ویرایش سرویس دهنده" : "ثبت سرویس دهنده";
+    private _Alert? deleteAlert;
+    private _Alert? deleteCertificateAlert;
+    private ServiceBus.Dashboard.UI.Shared.Components.Upload._Upload<object>? uploadComponent;
+    private _EndpointForm? endpointForm;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_Endpoint.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+
+    private void OnKendoChangeState(GridStateEventArgs<EndpointDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+
+    private async Task LoadData()
+    {
+        EndpointData = null;
+        EndpointGuid = null;
+
+        var _endpointList = await apiInvoker.ExecuteAsync<List<EndpointDTO>>(RestMethod.GET, "/api/Endpoints", htmlElement: "#base_info_endpoint_list");
+        if (_endpointList.IsSuccess)
+        {
+            endpointList = _endpointList.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_endpoint", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_endpoint", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(EndpointDTO endpointDto)
+    {
+        // EndpointData = new UpdateEndpointCommand() { Guid = endpointDto.Guid, Name = endpointDto.Name, Address = endpointDto.Address, ThumbPrint = endpointDto.ThumbPrint, IncludeCertificate = endpointDto.IncludeCertificate };
+        EndpointGuid = endpointDto.Guid;
+        endpointForm.SetModel(endpointDto);
+        uiTools.ModalHandler("#modal_edit_endpoint", UITools.ModalState.Show);
+        StateHasChanged();
+    }
+
+    private void OnDelete(EndpointDTO endpointDto)
+    {
+        EndpointData = new UpdateEndpointCommand() { Name = endpointDto.Name };
+        EndpointGuid = endpointDto.Guid;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف سرویس دهنده {EndpointData.Name} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveEndpoint()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/Endpoints/{EndpointGuid}", htmlElement: "#base_info_endpoint_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"سرویس دهنده {EndpointData.Name} با موفقیت حذف شد");
+            await LoadData();
+        }
+
+        EndpointData = null;
+        EndpointGuid = null;
+    }
+
+    private void OnUploadFileEndpoint(EndpointDTO endpoint)
+    {
+        var url = $"/api/Endpoints/{endpoint.Guid}/uploadCertificate";
+        if (uploadComponent is not null)
+        {
+            uiTools.ModalHandler("#modal_upload_module_endpoint", UITools.ModalState.Show);
+            uploadComponent.FileServiceUrl = url;
+        }
+    }
+
+    private async void OnUploaded()
+    {
+        uiTools.ModalHandler("#modal_upload_module_endpoint", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private async void OnDownloadFileEndpoint(EndpointDTO endpoint)
+    {
+        var url = $"/api/Endpoints/{endpoint.Guid}/DownloadCertificate";
+        var data = await apiInvoker.DownloadBytesAsync(RestMethod.GET, url);
+        if (data.IsSuccess)
+        {
+            if (data.Data != null)
+            {
+                Stream stream = new MemoryStream(data.Data);
+                uiTools.DownloadFile("certificate.cer", stream);
+            }
+            else
+                uiTools.Alert(UITools.MessageType.Warning, "فایلی وجود ندارد", "هشدار");
+        }
+    }
+
+    private void OnDeleteCertificate(EndpointDTO endpointDto)
+    {
+        EndpointGuid = endpointDto.Guid;
+
+        deleteCertificateAlert.ShowAlert(description: $"آیا از حذف Certificate اطمینان دارید ؟ ");
+    }
+
+    private async void ConfirmRemoveCertificate()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/Endpoints/{EndpointGuid}/DeleteCertificate");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"سرویس دهنده Certificate با موفقیت حذف شد");
+            await LoadData();
+        }
+        else
+        {
+            EndpointData = null;
+            EndpointGuid = null;
+        }
+    }
+}

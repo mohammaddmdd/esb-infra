@@ -1,0 +1,95 @@
+﻿@using ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.VersionManagement.Models
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Customers.Commands
+@using Microsoft.AspNetCore.Mvc
+@using System.Net;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+
+            <div class="col-lg-12" style="direction: ltr">
+                <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="SelectedListData.DeploymentList"
+                             SelectionMode="@GridSelectionMode.Multiple"
+                             SelectedItemsChanged="@((IEnumerable<TextCommand> items)=>OnSelectedRow(items))"
+                             SelectedItems="@SelectedListData.SelectedMediators"
+                             Pageable="true"
+                             Sortable="true"
+                             FilterMode="@GridFilterMode.FilterRow">
+                    <GridSettings>
+                        <GridPagerSettings InputType="PagerInputType.Buttons"
+                                           PageSizes="@PageSizes"
+                                           ButtonCount="5"
+                                           Adaptive="true"
+                                           Position="PagerPosition.Bottom">
+                        </GridPagerSettings>
+                    </GridSettings>
+                    <GridColumns>
+                        <GridCheckboxColumn />
+                        <GridColumn Field="Text" Title="Mediator Name" TextAlign=ColumnTextAlign.Left />
+                    </GridColumns>
+                </TelerikGrid>
+            </div>
+
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">تایید</button>
+    </div>
+</EditForm>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public SelectedList? SelectedListData { get; set; }
+    [Parameter] public bool? IsExcluded { get; set; }
+
+    private EditContext editContext;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(SelectedListData);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        return base.OnParametersSetAsync();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (SelectedListData != null && IsExcluded.HasValue && !IsExcluded.Value && SelectedListData.SelectedMediators.Count() == 0)
+            {
+                uiTools.Notification(UITools.MessageType.Error, "هیچ مدیاتوری انتخاب نشده است.");
+                return;
+            }
+
+            if (OnSuccess is not null)
+                OnSuccess();
+        }
+
+
+    }
+    private void OnSelectedRow(IEnumerable<TextCommand> items)
+    {
+        SelectedListData.SelectedMediators = items;
+    }
+
+
+}

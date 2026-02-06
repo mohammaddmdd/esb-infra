@@ -1,0 +1,244 @@
+﻿﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ObjectStorage.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Alert @ref="deleteAlertFile"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف فایل"
+        OnConfirm="ConfirmDeleteSelectedFile" />
+
+<_Alert @ref="deleteAlertGrid"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف فایل"
+        OnConfirm="ConfirmOnDeleteGrid" />
+
+<_Card Id="object_storage_list">
+    <_CardHeader Title="مدیریت ذخیره ساز فایل">
+    </_CardHeader>
+
+    <_CardBody>
+        <div class="form-group row mb-4">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label class="form-control-label">
+                        مسیر
+                    </label>
+                    <select class="form-select" @bind="@InputPath">
+                        <option value="-1">لطفا یک آیتم انتخاب نمایید</option>
+                        @foreach (var item in @FilePath)
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label class="form-control-label">
+                        ورژن
+                    </label>
+                    <select class="form-select" @bind="@InputVersion">
+                        <option value="-1">لطفا یک آیتم انتخاب نمایید</option>
+                        @foreach (var item in @FileVersion)
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-4 mb-8">
+            <button type="submit" class="btn btn-success" @onclick="OnFetchData"> نمایش </button>
+        </div>
+
+
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="objectStorage"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow"
+                     SelectedItems="@selectedItems"
+                     SelectedItemsChanged="@((IEnumerable<ObjectStorageModel> items)=>OnSelectedRow(items))"
+                     SelectionMode="@GridSelectionMode.Multiple">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <button type="button" class="btn btn-sm btn-warning mx-1" @onclick="OnDeleteSelectedFile">حذف انتخاب شده ها</button>
+                <button type="button" class="btn btn-sm btn-danger mx-1" @onclick="OnDeleteGrid">حذف تمام گرید</button>
+                <button type="button" class="btn btn-sm btn-info mx-1" @onclick="OnDownloadSelectedFile">دانلود فایل(های) انتخاب شده</button>
+                <button type="button" class="btn btn-sm btn-primary mx-1" @onclick="OnDownloadFileFromList">دانلود فایل از لیست گرید</button>
+                <button type="button" class="btn btn-sm btn-info mx-1" @onclick="OnDownloadSelectedQuery">دانلود کوئری از انتخاب شده ها</button>
+                <button type="button" class="btn btn-sm btn-primary mx-1" @onclick="OnDownloadQueryFromGrid">دانلود کوئری از لیست گرید</button>
+            </GridToolBarTemplate>
+            <GridColumns>
+                <GridCheckboxColumn />
+                <GridColumn Field="Filename" Title="نام فایل" />
+                <GridColumn Field="Path" Title="مسیر" />
+                <GridColumn Field="VersionFile" Title="ورژن" />
+                <GridColumn Field="VersionIndex" Title="تعداد بروز رسانی" />
+                <GridColumn Field="UpdateAt" Title="ایجاد شده" />
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    public string InputVersion { get; set; }
+    public string InputPath { get; set; }
+    public List<string> FileVersion = new();
+    public List<string> FilePath = new();
+    private List<ObjectStorageModel> objectStorage = new List<ObjectStorageModel>();
+    private IEnumerable<ObjectStorageModel> selectedItems = Enumerable.Empty<ObjectStorageModel>();
+    private _Alert? deleteAlertFile;
+    private _Alert? deleteAlertGrid;
+    private List<int> Ids
+    {
+        get
+        {
+            return objectStorage.Select(x => x.Id).ToList();
+        }
+    }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var fileVersion = await apiInvoker.ExecuteAsync<List<string>>(RestMethod.GET, $"/api/ObjectStorage/version");
+        var filePath = await apiInvoker.ExecuteAsync<List<string>>(RestMethod.GET, $"/api/ObjectStorage/path");
+        if (fileVersion.IsSuccess)
+            FileVersion = fileVersion.Data.OrderBy(m => m).ToList();
+
+        if (filePath.IsSuccess)
+            FilePath = filePath.Data.OrderBy(m => m).ToList();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Deployment_ObjectStorageList.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        StateHasChanged();
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ObjectStorageModel> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnSelectedRow(IEnumerable<ObjectStorageModel> newSelected)
+    {
+        selectedItems = newSelected;
+    }
+
+    private async void OnFetchData()
+    {
+        var _objectStorageList = await apiInvoker.ExecuteAsync<List<ObjectStorageModel>>(RestMethod.GET, $"api/ObjectStorage?path={InputPath}&version={InputVersion}", htmlElement: "#object_storage_list");
+        if (_objectStorageList.IsSuccess)
+        {
+            objectStorage = _objectStorageList.Data;
+            StateHasChanged();
+        }
+    }
+
+    private async void OnDeleteSelectedFile()
+    {
+        deleteAlertFile.ShowAlert(description: $"آیا از حذف آیتم(های) انتخابی اطمینان دارید؟");
+    }
+
+    private async void ConfirmDeleteSelectedFile()
+    {
+        var _objectStorageList = await apiInvoker.ExecuteAsync<List<ObjectStorageModel>>(RestMethod.POST, $"api/ObjectStorage/remove", selectedItems.Select(x => x.Id).ToList(), htmlElement: "#object_storage_list");
+        if (_objectStorageList.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"آیتم(ها) حذف شد");
+            StateHasChanged();
+            OnFetchData();
+        }
+    }
+
+    private async void OnDeleteGrid()
+    {
+        deleteAlertGrid.ShowAlert(description: $"آیا از حذف تمام آیتم های گرید اطمینان دارید؟");
+    }
+
+    private async void ConfirmOnDeleteGrid()
+    {
+        var _objectStorageList = await apiInvoker.ExecuteAsync<List<ObjectStorageModel>>(RestMethod.POST, $"api/ObjectStorage/remove", Ids, htmlElement: "#object_storage_list");
+        if (_objectStorageList.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"آیتم(ها) حذف شد");
+            StateHasChanged();
+            OnFetchData();
+        }
+    }
+
+    private async void OnDownloadSelectedFile()
+    {
+        var data = await apiInvoker.DownloadStreamAsync(RestMethod.POST, $"api/ObjectStorage/download", selectedItems.Select(x => x.Id).ToList(), htmlElement: "#object_storage_list");
+        if (data.IsSuccess && data.Data != null)
+        {
+            uiTools.DownloadFile("Mediators.zip", data.Data);
+            uiTools.Notification(UITools.MessageType.Success, $"فایل جهت ایمپورت دانلود شد");
+            StateHasChanged();
+        }
+    }
+
+    private async void OnDownloadFileFromList()
+    {
+        var data = await apiInvoker.DownloadStreamAsync(RestMethod.POST, $"api/ObjectStorage/download", Ids, htmlElement: "#object_storage_list");
+        if (data.IsSuccess && data.Data != null)
+        {
+            uiTools.DownloadFile("Mediators.zip", data.Data);
+            uiTools.Notification(UITools.MessageType.Success, $"فایل جهت ایمپورت دانلود شد");
+            StateHasChanged();
+        }
+    }
+
+    private async void OnDownloadSelectedQuery()
+    {
+        var data = await apiInvoker.DownloadStreamAsync(RestMethod.POST, $"api/ObjectStorage/downloadquery", selectedItems.Select(x => x.Id).ToList(), htmlElement: "#object_storage_list");
+        if (data.IsSuccess && data.Data != null)
+        {
+            uiTools.DownloadFile("Mediators.sql", data.Data);
+            uiTools.Notification(UITools.MessageType.Success, $"فایل کوئری دانلود شد");
+            StateHasChanged();
+        }
+    }
+
+    private async void OnDownloadQueryFromGrid()
+    {
+        var data = await apiInvoker.DownloadStreamAsync(RestMethod.POST, $"api/ObjectStorage/download", Ids, htmlElement: "#object_storage_list");
+        if (data.IsSuccess && data.Data != null)
+        {
+            uiTools.DownloadFile("Mediators.sql", data.Data);
+            uiTools.Notification(UITools.MessageType.Success, $"فایل کوئری دانلود شد");
+            StateHasChanged();
+        }
+    }
+}

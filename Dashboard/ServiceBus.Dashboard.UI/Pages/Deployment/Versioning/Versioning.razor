@@ -1,0 +1,43 @@
+﻿@using Microsoft.AspNetCore.WebUtilities
+@using System.Net
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.Versioning
+@attribute [Route(PageUrl.Deployment_Versioning)]
+@attribute [Authorize]
+
+<PageTitle>نسخه گذاری</PageTitle>
+@inject NavigationManager NavManager
+
+<_PublishSelection @ref="@publishSelectionComponent" />
+
+@code {
+    string nodeKey;
+    string appFilePath;
+    int? appFileId;
+    string settingPath;
+    int? settingFileId;
+
+    _PublishSelection publishSelectionComponent;
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var uri = NavManager.ToAbsoluteUri(NavManager.Uri);
+            if (QueryHelpers.ParseQuery(uri.Query).TryGetValue("nodeKey", out var _nodeKey))
+                nodeKey = WebUtility.UrlDecode(_nodeKey);
+            if (QueryHelpers.ParseQuery(uri.Query).TryGetValue("appPath", out var _appFilePath))
+                appFilePath = WebUtility.UrlDecode(_appFilePath);
+            if (QueryHelpers.ParseQuery(uri.Query).TryGetValue("settingPath", out var _settingPath))
+                settingPath = WebUtility.UrlDecode(_settingPath);
+
+            if (QueryHelpers.ParseQuery(uri.Query).TryGetValue("appFileId", out var _appFileId) && int.TryParse(_appFileId, out int appId) && appId > 0)
+                appFileId = appId;
+            if (QueryHelpers.ParseQuery(uri.Query).TryGetValue("settingFileId", out var _settingFileId) && int.TryParse(_settingFileId, out int settingId) && settingId > 0)
+                settingFileId = settingId;
+
+
+            publishSelectionComponent?.LoadComponentData(nodeKey, appFilePath, settingPath, appFileId, settingFileId);
+        }
+        return base.OnAfterRenderAsync(firstRender);
+    }
+}

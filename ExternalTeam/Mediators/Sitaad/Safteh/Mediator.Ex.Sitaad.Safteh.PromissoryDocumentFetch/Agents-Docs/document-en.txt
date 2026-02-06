@@ -1,0 +1,81 @@
+## Promissory Document Fetch Mediator Component - Code Review
+
+This document provides a comprehensive review of the C# code developed for the Promissory Document Fetch Mediator component. The code adheres to the project structure and workflow outlined in the provided specifications.
+
+### 1. Project Structure Adherence
+
+The code is well-structured and follows the project's prescribed organization:
+
+-   **Helpers:**
+    -   `HeadersHelper.cs`: Implements header management, specifically adding headers to the `DispatcherMessage`.
+    -   `CommonHelper.cs`: Provides utility methods for configuration retrieval from `DispatcherMessage` and safe value extraction from dictionaries.
+-   **Models:**
+    -   `InputRequest.cs`: Defines the structure for the input request, mirroring the request body specified in the OpenAPI definition.
+    -   `OutputRequest.cs`:  A transformed version of the input request, used for sending the request to the external API. It includes a `Create` method to map from `InputRequest`.
+    -   `Result.cs`:  Represents the final structured response returned to the client.  It includes  `RsCode`, `IsSuccess`, `Message`, `ResultData`, and `ErrorList` properties, along with a static `Create` method for instantiation.
+    -   `ResultData.cs`: Represents the data part of the success response.  It includes `MultiSignedPdf` and `Count` properties, with a static `Create` method that takes an `Info` object.
+    -   `Info.cs`:  Contains the `MultiSignedPdf` and `Count` properties, representing the detailed information within the response's `data.info` object.
+    -   `ResponseResult.cs`:  Represents the result part of the external API response, with `Data` and `Status` properties.
+    -   `Data.cs`: Represents the `data` part of the response, containing `ResCode`, `ResMessage`, and `Info`.
+    -   `Status.cs`: Represents the `status` part of the response, containing `StatusCode` and `Message`.
+    -   `Response.cs`: Represents the entire response from the external service, containing `Result` and `Status`.
+-   **Shared:**
+    -   `MediatorConst.cs`: Contains constants for headers, content types, and configuration keys.
+    -   `RsCodeType.cs`: Defines an enum for result codes, enabling the use of strongly-typed values for different error scenarios.
+-   **Mediator:**
+    -   `Mediator.cs`: Implements the `IMediator` interface, orchestrating the request transformation, API call, and response handling. It contains `MediateInFlow` and `MediateOutFlow` methods.
+
+### 2. Workflow Implementation
+
+The core logic is implemented in the `Mediator.cs` file, specifically within the `MediateInFlow` and `MediateOutFlow` methods. The code correctly addresses the workflow summary requirements.
+
+**2.1. `MediateInFlow` (Request Transformation)**
+
+1.  **Input Handling:**
+    -   Retrieves the token from `dispatcherMessage.ExtraValues`.
+    -   Deserializes the input request from `dispatcherMessage.BodyBytes` to the `InputRequest` model.
+    -   Retrieves configuration values like `terminalId`, `apiKey`, `pid`, and `clientInfo` using `CommonHelper.GetConfig`.
+2.  **Request Transformation:**
+    -   Transforms the `InputRequest` into an `OutputRequest` using the `OutputRequest.Create` method.
+3.  **Header Preparation:**
+    -   Constructs a dictionary of headers using values extracted in the previous steps.
+    -   Calls `HeadersHelper.AddHeaders` to add the headers to the `dispatcherMessage`.
+4.  **Request Preparation:**
+    -   Serializes the transformed request (`outputRequest`) into JSON and sets it as `dispatcherMessage.SecondaryBodyBytes`.
+    -   Sets the `dispatcherMessage.ContentType` to `application/json` and `dispatcherMessage.HttpMethod` to `Post`.
+5.  **Error Handling:**
+    -   Includes `try-catch` blocks to handle potential `MediatorException` and other exceptions. Logs errors using the provided `ILogger`.
+
+**2.2. `MediateOutFlow` (Response Handling)**
+
+1.  **Response Validation:**
+    -   Checks if `dispatcherMessage.EndPointResponse` is empty.
+    -   Deserializes the response from `dispatcherMessage.EndPointResponse` to the `Response` model.
+2.  **Status and Data Evaluation:**
+    -   Retrieves the `Status` from the `Response.Result`.
+    -   Retrieves the configured success codes.
+    -   Validates the `StatusCode` against the success codes.
+3.  **Success Handling:**
+    -   If the status code is successful and `ResCode` is "1", it creates a successful `Result` object using `Result.Create` and passes the `Info`.
+4.  **Error Handling:**
+    -   If the status code is not successful or `ResCode` is not "1", it calls `requestManager.GetThirdPartyResultMessagesOrSelectRsCode` to map the `ResCode` or `StatusCode` to a predefined error message.
+    -   Creates a `Result` object with the appropriate error code, message, and potentially data.
+    -   If a predefined message is not found, it uses the `ResMessage` or `innerStatus.Message`
+5.  **Final Result:**
+    -   Serializes the final `Result` into JSON and sets it as `dispatcherMessage.EndPointResponse`.
+    -   Sets the `dispatcherMessage.ContentType` to `application/json`.
+6.  **Error Handling:**
+    -   Includes `try-catch` blocks to handle potential `MediatorException` and other exceptions. Logs errors using the provided `ILogger`.
+
+### 3. Key Observations and Improvements
+
+-   **Code Clarity and Readability:** The code is well-formatted and easy to understand, with clear naming conventions and comments.
+-   **Adherence to Specifications:** The code accurately implements the logic defined in the prompt and uses the provided models and helpers.
+-   **Error Handling:**  The `try-catch` blocks and the use of `MediatorException` provide robust error handling. The code handles different error scenarios and maps them to appropriate result codes.
+-   **Extensibility:** The use of helper classes and the clear separation of concerns make the code relatively easy to maintain and extend.
+-   **Data Mapping:** The use of `Create` methods in `OutputRequest`, `Result`, and `ResultData` simplifies data mapping and instantiation.
+-   **Configuration:** The code correctly retrieves configuration values from the `DispatcherMessage` using `CommonHelper.GetConfig`.
+
+### 4. Conclusion
+
+The code successfully implements the Promissory Document Fetch Mediator component, adhering to the provided specifications and project structure. It correctly handles request transformation, response validation, and error mapping. The code is well-structured, readable, and maintainable, making it a solid foundation for the mediator's functionality.

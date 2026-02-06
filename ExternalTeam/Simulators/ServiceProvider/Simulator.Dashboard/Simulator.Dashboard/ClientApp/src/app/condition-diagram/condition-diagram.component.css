@@ -1,0 +1,100 @@
+.k-breadcrumb {
+  border-color: rgb(254 243 213);
+}
+
+#myDiagramDiv {
+  background-color: #c5e0c8a6;
+  height: 470px;
+  position: relative;
+  -webkit-tap-highlight-color: rgba(255, 255, 255, 0);
+  cursor: auto;
+}
+
+kendo-breadcrumb {
+  background-color: #fff9e7;
+}
+
+.save-btn {
+  border-color: #8FA992;
+  background-color: #405743;
+  color: white;
+  background-image: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.04));
+  margin-right: 15px;
+}
+.remove-condition-btn {
+  border-color: #c1aa3a;
+  background-color: #E1C340;
+  color: white;
+  background-image: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.04));
+  margin-right: 15px;
+}
+
+#success {
+  background: #03a679;
+  color: #f0f0f0;
+}
+
+#failure {
+  background: #ff3939;
+  color: #f0f0f0;
+}
+
+.notify {
+  position: absolute;
+  top: 0;
+  width: 93%;
+  height: 0;
+  color: white;
+  text-align: center;
+  background: rgba(0, 0, 0, .6);
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: height .7s;
+}
+
+#notifyType:before {
+  display: block;
+  margin-top: 15px;
+
+}
+
+.active {
+  height: 50px;
+}
+
+.success:before {
+  Content: "Success! your request processed successfully.";
+}
+
+.failure:before {
+  Content: "Error! Something didn't go as planned.";
+}
+
+#center-root {
+  float: right
+}
+
+@media only screen and (min-width: 900px) {
+  #condition-footer {
+    display: none;
+  }
+}
+
+module-name {
+  color: darkgray;
+  font-size: 13px;
+  padding-left: 30px;
+}
+.header-position {
+  position: relative;
+  z-index: 1;
+}
+
+.condition-title {
+  text-align: right;
+  padding-right: 2%;
+  font-family: arvo;
+}
+.condition-grid{
+  position: relative;font-family: arvo;
+}

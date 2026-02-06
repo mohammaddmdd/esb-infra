@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	  <UserSecretsId>1a0d0ef4-6c9c-4ec1-9025-4a7094d4112e</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="jose-jwt" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform" />
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" />
+	<PackageReference Include="NSwag.AspNetCore" />
+	<PackageReference Include="Quartz" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+    <PackageReference Include="System.CodeDom" />
+    <PackageReference Include="System.Runtime.Loader" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Dashboard\ServiceBus.Dashboard.Core.Business\ServiceBus.Dashboard.Core.Business.csproj" />
+    <ProjectReference Include="..\..\Shared\ServiceBus.Exceptions\ServiceBus.Exceptions.csproj" />
+    <ProjectReference Include="..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+    <ProjectReference Include="..\BTMLogics\Infrastructure\ServiceBus.ApiGateway.BTM.Persistense\ServiceBus.ApiGateway.BTM.Persistense.EF.csproj" />
+    <ProjectReference Include="..\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+    <ProjectReference Include="..\Core\ServiceBus.ApiGateway.Core.Infra\ServiceBus.ApiGateway.Core.Infra.csproj" />
+    <ProjectReference Include="..\Infra\ServiceBus.ApiGateway.Infra.DataContext.EF\ServiceBus.ApiGateway.Infra.DataContext.EF.csproj" />
+  </ItemGroup>
+
+	<ItemGroup>
+    <EmbeddedResource Update="Resources\ServicesResource.fa-IR.resx">
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

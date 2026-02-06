@@ -1,0 +1,141 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Commands;
+@using ServiceBus.Dashboard.Feature.BusinessRule.BusinessRuleTemplates.Models;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body p-9">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="عنوان",
+                                    Description="یک عنوان برای عملگر نوع داده وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="عنوان",
+                                    IsLTR=false})"
+                @bind-Value="createPropertyOperator.Title"
+                             ValidationFor="@(()=>createPropertyOperator.Title)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام لاتین",
+                                    Description="یک نام برای عملگر نوع داده وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام لاتین",
+                                    IsLTR=true})"
+                @bind-Value="@createPropertyOperator.Name"
+                             ValidationFor="@(()=>createPropertyOperator.Name)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                            Disabled=false,
+                            IsRequired=true,
+                            Title="نوع داده"})"
+                          Items="@propertyTypeList"
+                          TValue="Guid?"
+                @bind-Value="@propTypeId"
+                          ValidationFor="@(()=>propTypeId)" />
+            </div>
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نوع ورودی"
+                                })"
+                          Items="@inputTypes"
+                          TValue="ServiceBus.ApiGateway.Core.Business.Enums.BusinessRuleTemplateInputType"
+                @bind-Value="@createPropertyOperator.InputType"
+                          ValidationFor="@(()=>createPropertyOperator.InputType)" />
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end py-6 px-9">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public BrtPropOperatorCommand? PropertyOperatorData { get; set; }
+    [Parameter] public Guid? PropertyOperatorId { get; set; }
+
+    private BrtPropOperatorCommand createPropertyOperator = new();
+    private EditContext editContext;
+
+    private List<KeyValuePair<Guid?, string>> propertyTypeList { get; set; } = new();
+    public Guid? propTypeId = null;
+    private List<KeyValuePair<ApiGateway.Core.Business.Enums.BusinessRuleTemplateInputType, string>> inputTypes { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createPropertyOperator);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        await LoadData();
+        inputTypes.AddRange(CommonTools.GetEnumLists<ApiGateway.Core.Business.Enums.BusinessRuleTemplateInputType>().Select(m => new KeyValuePair<ApiGateway.Core.Business.Enums.BusinessRuleTemplateInputType, string>(m.Key, m.Value)).ToList());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (PropertyOperatorData != null && PropertyOperatorId.HasValue)
+        {
+            createPropertyOperator.Id = PropertyOperatorData.Id;
+            createPropertyOperator.Name = PropertyOperatorData.Name;
+            createPropertyOperator.Title = PropertyOperatorData.Title;
+            createPropertyOperator.InputType = PropertyOperatorData.InputType;
+            propTypeId = PropertyOperatorData.PropTypeId;
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+    private async void OnSave()
+    {
+        createPropertyOperator.PropTypeId = propTypeId.GetValueOrDefault();
+
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (PropertyOperatorData != null && PropertyOperatorId.HasValue)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/BusinessRules/PropOperators", createPropertyOperator);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "عملگر نوع داده با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/BusinessRules/PropOperators", createPropertyOperator);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "عملگر نوع داده با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+
+            createPropertyOperator = new();
+            PropertyOperatorData = null;
+            PropertyOperatorId = null;
+        }
+    }
+
+    private async Task LoadData()
+    {
+        var _propertyTypeList = await apiInvoker.ExecuteAsync<List<BrtPropTypeDTO>>(RestMethod.GET, "/api/BusinessRules/PropTypes");
+        if (_propertyTypeList.IsSuccess)
+        {
+            propertyTypeList = _propertyTypeList.Data.Select(s => new KeyValuePair<Guid?, string>(s.Id, s.Name)).ToList();
+
+            StateHasChanged();
+        }
+    }
+}

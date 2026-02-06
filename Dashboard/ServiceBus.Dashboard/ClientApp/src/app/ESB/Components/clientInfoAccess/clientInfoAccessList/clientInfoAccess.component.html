@@ -1,0 +1,147 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<h4 class="title-page">دسترسیهای کلاینت اینفو<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="filter-table clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onClientInfoAccessSubmit(form)" *ngIf="HasCreateAccess">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">نوع درگاه <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input tabindex="2" [(ngModel)]="addclientInfoAccessModel.gateType" #gateType="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !gateType.valid && gateType.touched)}"
+                 id="gateType" name="gateType" required type="text" class="form-control" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailClientInfoAccess" [errorProperty]="'gateType'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">نام کاربر <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input tabindex="1" [(ngModel)]="addclientInfoAccessModel.userName" #userName="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !userName.valid && userName.touched)}"
+                 id="userName" name="userName" required type="text" class="form-control" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailClientInfoAccess" [errorProperty]="'userName'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">Ip تا<span class="star-mandatory-field"></span></label>
+        <div class="col-md-9 col-md-pull-3" style="text-align: right;">
+          <input tabindex="5" type="button" class="btn-info" style="padding: 5px;" value=" + " (click)="onValidIpAdd(ip.value,ipTill.value)" >
+          <input tabindex="4" [(ngModel)]="addclientInfoAccessModel.ipTill" #ipTill="ngModel"
+                 id="ipTill" name="ipTill" type="text" class="form-control" />
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">Ip از<span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3" style="text-align: right;">
+          <input tabindex="3" [(ngModel)]="addclientInfoAccessModel.ip" #ip="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !ip.valid && ip.touched)}"
+                 id="ip" name="ip" type="text" class="form-control" />
+        </div>
+      </div>
+
+      
+      <div class="form-group col-md-12">
+        <div class="col-md-12" style="text-align: right;">
+          <div class="col-md-2" *ngFor="let ip of ipValidList;"><span>{{ip}}</span>&nbsp;&nbsp;<span><input type="button" class="btn-danger" value="x" (click)="onValidIpDelete(ip)"></span></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="col-md-12">
+  <div class="table-section clearfix">
+    <kendo-grid #grid class="k-rtl"
+                [selectable]="selectableSettings"
+                kendoGridSelectBy="id"
+                [selectedKeys]="clientInfoAccessIdForDelete"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        <button type="button" (click)="onDeleteGridIps()" class="btn btn-danger">حذف آیپی های انتخابی</button>
+      </ng-template>
+      <kendo-grid-excel fileName="clientInfoAccess.xlsx"></kendo-grid-excel>
+      <kendo-grid-checkbox-column width="40">
+        <ng-template let-dataItem>
+          <input id="dataItem.id">
+          <label class="k-checkbox-label" for="dataItem.id"></label>
+        </ng-template>
+      </kendo-grid-checkbox-column>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="userName" title="نام کاربر">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input class="input-size x-large-input" name="userName"
+                 id="userName" required [ngClass]="{'mandatory-input-style':(!userName.valid && userName.touched)}"
+                 #userName="ngModel" [(ngModel)]="dataItem.userName" type="text" placeholder="userName" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditClientInfoAccess" [errorProperty]="'userName'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="gateType" title="نوع درکاه">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input class="input-size x-large-input" name="gateType"
+                 id="gateType" required [ngClass]="{'mandatory-input-style':(!gateType.valid && gateType.touched)}"
+                 #gateType="ngModel" [(ngModel)]="dataItem.gateType" type="text" placeholder="gateType" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditClientInfoAccess" [errorProperty]="'gateType'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="ip" title="IP">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input class="input-size x-large-input" name="clientInfoServiceId"
+                 id="ip" required [ngClass]="{'mandatory-input-style':(!ip.valid && ip.touched)}"
+                 #ip="ngModel" [(ngModel)]="dataItem.ip" type="text" placeholder="ip" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditClientInfoAccess" [errorProperty]="'ip'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <!--<kendo-grid-column field="operationId" title="دسترسی">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          {{dataItem.access}}
+        </ng-template>
+      </kendo-grid-column>-->
+      <kendo-grid-command-column width="150">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          <button kendoButton [icon]="'hyperlink-open-sm'" style="color: #3a6380;border: none;background: transparent;" title="دسترس کلاینت اینفو" (click)="redirectToClientInfoAccessDetail(dataItem)" *ngIf="HasClienInfoDetailAccess && !grid.isEditing()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </div>
+</div>
+
+
+
+

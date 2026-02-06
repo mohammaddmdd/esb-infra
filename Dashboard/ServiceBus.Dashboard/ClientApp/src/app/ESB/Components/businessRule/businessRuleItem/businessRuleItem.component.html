@@ -1,0 +1,1223 @@
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="col-md-12 clearfix">
+  <div class="info-container">
+    <h5 class="title-info">
+      اطلاعات قانون
+      <span class="glyphicon glyphicon-info-sign"></span>
+    </h5>
+    <div class="form-horizontal read-only-style">
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">نام قانون</label>
+        <div *ngIf="loadData | async" class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{businessRule.title}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">نام قالب</label>
+        <div *ngIf="loadData | async" class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{businessRule.templateTitle}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">نوع قانون</label>
+        <div *ngIf="loadData | async" class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{getBusinessRuleTypeNameByEnum(businessRule.ruleType)}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">وضعیت</label>
+        <div *ngIf="loadData | async" class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{businessRule.isActive?'فعال':'غیر فعال'}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClickedDeleteService()" (onModalYesConfirmClicked)="onYesConfirmClickedDeleteService()"
+           *ngIf="displayDeleteConfirmationBoxService">
+</esb-modal>
+<div *ngIf="showEditDialogService" style="width:100%; height:100%;z-index:1050; top:0px; left:0; position:absolute; background-color: rgba(113,113,113,0.7);">
+  <div class="modal" role="dialog" style="opacity:1;z-index:1040;">
+    <div class="modal-dialog">
+      <div class="modal-content" style="background-color:#fff;">
+        <div class="modal-header">
+          <button type="button" (click)="onNoConfirmClickedService()" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+          <h4 class="modal-title" style="text-align:center;color:#9c9c9c;" id="myModalLabel">ویرایش</h4>
+        </div>
+        <div class="modal-body" style="direction:rtl;">
+          <form #form="ngForm" data-toggle="validator" *ngIf="HasCreateAccess">
+            <label class="control-label col-md-6">نام متغیر : {{editDataItemPropService.name}}</label>
+            <label class="control-label col-md-6">نام ورودی : {{editDataItemPropService.title}}</label>
+            <hr class="modal-hr" />
+            <label class="control-label col-md-6">جنس ورودی : {{editDataItemPropService.typeName}}</label>
+            <label class="control-label col-md-6">نوع ورودی : {{editDataItemPropService.typeTitle}}</label>
+            <hr class="modal-hr" />
+
+            <label class="control-label col-md-12">لیست ورودی:</label>
+            <kendo-combobox style="width:100%" [data]="itemInputList" [(ngModel)]="itemInputSelectValue" [textField]="'name'" [valueField]="'id'"
+                            [suggest]="true" [placeholder]="'انتخاب'" (valueChange)="onItemInputValueChange($event)" name="itemInputList"></kendo-combobox>
+
+            <div *ngIf="itemInputSwitch!=undifiend" [ngSwitch]="itemInputSwitch">
+              <br />
+              <div *ngSwitchCase="'Body'">
+                <label class="control-label col-md-12">بدنه درخواست:</label>
+                <kendo-combobox *ngIf="loadData | async" style="width:100%" [data]="inputsData" [(ngModel)]="inputDataSelectValue" [textField]="'fullName'"
+                                [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyInput($event)"
+                                name="inputsData"></kendo-combobox>
+              </div>
+
+              <div *ngSwitchCase="'ClientEntity'">
+                <label class="control-label col-md-12">جدول کلاینت:</label>
+                <kendo-combobox *ngIf="loadData | async" style="width:100%" [data]="clientEntityData" [(ngModel)]="clientEntitySelectValue"
+                                [textField]="'fullName'" [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true"
+                                (filterChange)="handleFilterClientEntity($event)" name="clientEntityData"></kendo-combobox>
+              </div>
+
+              <div class="form-group col-md-12" *ngSwitchDefault>
+                <div class="col-md-9">
+                  <input [(ngModel)]="editDataItemPropService.item.inputSelectorString" class="form-control" type="text" name="selectorString"
+                         #selectorString="ngModel" />
+                  <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailBusinessRuleItemService" [errorProperty]="'selectorString'"></esb-serverMessageViewer>
+                </div>
+                <label class="control-label col-md-3">
+                  نام متغیر ورودی
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+            </div>
+            <hr class="modal-hr" />
+
+            <div class="form-group col-md-12">
+              <div class="col-md-9">
+                <input [(ngModel)]="editDataItemPropService.item.errorStatusCode" class="form-control" type="number" name="errorStatusCode"
+                       #errorStatusCode="ngModel" />
+              </div>
+              <label class="control-label col-md-3" style="direction: rtl">کد وضعیت Http:</label>
+            </div>
+            <div class="form-group col-md-12">
+              <div class="form-group col-md-6">
+                <div class="col-md-3">
+                  <label class="switch">
+                    <input [(ngModel)]="editDataItemPropService.item.isActive" class="table-input" type="checkbox" name="isActive"
+                           #isActive="ngModel" />
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+                <label class="control-label col-md-3" style="direction: rtl">
+                  فعال
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+              <div class="form-group col-md-6">
+                <div class="col-md-3">
+                  <label class="switch">
+                    <input [(ngModel)]="editDataItemPropService.item.isMandetory" class="table-input" type="checkbox" name="isMandetory"
+                           #isMandetory="ngModel" />
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+                <label class="control-label col-md-3" style="direction: rtl">
+                  اجباری؟
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+            </div>
+
+            <hr class="modal-hr" />
+
+            <label class="control-label col-md-12">متن خطای اختصاصی</label>
+            <div class="col-md-12">
+              <textarea [(ngModel)]="editDataItemPropService.item.specificError" class="form-control" type="text" name="specificError"
+                        #specificError="ngModel" style="width:100%;max-width: 100%;text-align: left;direction: ltr" rows="5"></textarea>
+              <br />
+            </div>
+
+          </form>
+          <br />
+        </div>
+        <div class="modal-footer">
+          <button type="button" (click)="onYesConfirmClickedService()" data-dismiss="modal" class="btn btn-default btn-danger" value="تایید"
+                  style="width:50%; float:right;border-radius: 0 !important;padding: 10px;">
+            تایید
+          </button>
+          <button type="button" (click)="onNoConfirmClickedService()" class="ladda-button btn" data-dismiss="modal" style="width:50%;float:left;border-radius:0 !important;padding: 10px; background-color:#fafafa; border: 1px solid #eee; color:#6f6f6f;">لغو</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="isVisiblePanelService" class="panel panel-default">
+  <div class="panel-body">
+    <div class="col-md-12" style="float: right; direction: rtl;">
+      لیست ورودی مدیاتور های قوانین سرویس محور :
+      <hr />
+    </div>
+
+    <div class="col-md-12">
+      <div class="table-section col-md-12 clearfix">
+        <kendo-grid #grid class="k-rtl" [data]="gridDataService" [pageSize]="stateService.take" [skip]="stateService.skip" [sort]="stateService.sort"
+                    [filter]="stateService.filter" [resizable]="true" [sortable]="true" [filterable]="true" (dataStateChange)="dataStateChangeService($event)"
+                    [rowClass]="rowCallBackSetStyle" (edit)="editHandlerService($event)" (remove)="removeHandlerService($event)" [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                    }" (pageChange)="pageChangeService($event)">
+          <ng-template kendoGridToolbarTemplate>
+            <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+          </ng-template>
+          <kendo-grid-excel fileName="businessRuleItemService.xlsx"></kendo-grid-excel>
+          <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+            <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+              {{rowIndex + 1}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="title" title="نام ورودی" width="100">
+          </kendo-grid-column>
+          <kendo-grid-column field="name" title="نام متغیر" width="100">
+          </kendo-grid-column>
+          <kendo-grid-column field="typeTitle" title="نوع ورودی" width="100">
+          </kendo-grid-column>
+          <kendo-grid-column field="typeName" title="جنس ورودی" width="100">
+          </kendo-grid-column>
+          <kendo-grid-column field="item.inputPlace" title="محل ورودی" width="100">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{dataItem.item!=null?getInputPlaceNameById(dataItem.item.inputPlace):"تعیین نشده"}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="item.inputSelectorString" title="ورودی" width="150">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{
+dataItem.item!=null && dataItem.item.inputSelectorString!=null ?getInputSelectorByPath(dataItem.item.inputPlace,dataItem.item.inputSelectorString,dataItem.item.inputSelectorString):"تعیین
+              نشده"
+              }}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="item.isActive" title="فعال" width="100" filter="boolean">
+            <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+              <label class="switch">
+                <input [(ngModel)]="dataItem.item!=null ? dataItem.item.isActive:dataItem.isActive" name="isMandetory" type="checkbox" [disabled]="true" />
+                <span class="slider round"></span>
+              </label>
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="isMandetory" title="اجباری؟" width="100" filter="boolean">
+            <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+              <label class="switch">
+                <input [(ngModel)]="dataItem.item!=null ? dataItem.item.isMandetory : dataItem.isMandetory" name="isMandetory" type="checkbox" [disabled]="true" />
+                <span class="slider round"></span>
+              </label>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-command-column width="100">
+            <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+              <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;"
+                      [title]="getLanguageManager().getDeleteText()"></button>
+              <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;"
+                      [title]="getLanguageManager().getEdit()"></button>
+            </ng-template>
+          </kendo-grid-command-column>
+        </kendo-grid>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showEditDialogInternalTemplate" style="width:100%; height:100%;z-index:1050; top:0px; left:0; position:absolute; background-color: rgba(113,113,113,0.7);">
+  <div class="modal" role="dialog" style="opacity:1;z-index:1040;">
+    <div class="modal-dialog">
+      <div class="modal-content" style="background-color:#fff;">
+        <div class="modal-header">
+          <button type="button" (click)="onNoConfirmClickedInternalTemplate()" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+          <h4 class="modal-title" style="text-align:center;color:#9c9c9c;" id="myModalLabel">ویرایش</h4>
+        </div>
+        <div class="modal-body" style="direction:rtl;">
+          <form #form="ngForm" data-toggle="validator" *ngIf="HasCreateAccess">
+            <label class="control-label col-md-12">لیست ورودی:</label>
+            <kendo-combobox style="width:100%" [data]="itemInputList" [(ngModel)]="itemInputSelectValueEdit" [textField]="'name'" [valueField]="'id'"
+                            disabled="'true'" class="disabled" [suggest]="true" [placeholder]="'انتخاب'" (valueChange)="onItemInputEditValueChange($event)"
+                            name="itemInputList"></kendo-combobox>
+
+            <div *ngIf="itemInputSwitchEdit!=undifiend" [ngSwitch]="itemInputSwitchEdit">
+              <br />
+              <div *ngSwitchCase="'Body'">
+                <label class="control-label col-md-12">بدنه درخواست:</label>
+                <kendo-combobox *ngIf="loadData | async" style="width:100%" [data]="inputsData" [(ngModel)]="inputDataSelectValueEdit" [textField]="'fullName'"
+                                [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyInput($event)"
+                                name="inputsData"></kendo-combobox>
+              </div>
+
+              <div *ngSwitchCase="'ClientEntity'">
+                <label class="control-label col-md-12">جدول کلاینت:</label>
+                <kendo-combobox *ngIf="loadData | async" style="width:100%" [data]="clientEntityData" [(ngModel)]="clientEntitySelectValueEdit"
+                                [textField]="'fullName'" [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true"
+                                (filterChange)="handleFilterClientEntity($event)" name="clientEntityData"></kendo-combobox>
+              </div>
+
+              <div class="form-group col-md-12" *ngSwitchDefault>
+                <div class="col-md-9">
+                  <input [(ngModel)]="editDataItemInternal.inputSelectorString" class="form-control" type="text" name="selectorString" #selectorString="ngModel" />
+                </div>
+                <label class="control-label col-md-3">
+                  کلید متناظر
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+            </div>
+
+            <hr class="modal-hr" />
+            <label class="control-label col-md-12">تایپ شرط:</label>
+            <kendo-combobox style="width:100%" [data]="propTypes" [(ngModel)]="propTypeSelectValueEdit" [textField]="'typeTitle'" disabled="'true'"
+                            class="disabled" [valueField]="'typeName'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyInput($event)"
+                            name="inputsData"></kendo-combobox>
+
+            <hr class="modal-hr" />
+            <label class="control-label col-md-12">انتخاب شرط:</label>
+            <kendo-combobox style="width:100%" [data]="operators" [(ngModel)]="operatorSelectValueEdit" [textField]="'title'" [valueField]="'guid'"
+                            [suggest]="true" [placeholder]="'انتخاب'" (valueChange)="onOperatorEditValueChange($event)" name="operators"></kendo-combobox>
+            <br />
+            <div class="col-md-12" [ngSwitch]="operatorSwitchEdit">
+              <br />
+              <div class="form-group col-md-12" *ngSwitchCase="'Single'">
+                <div class="col-md-9">
+                  <input [(ngModel)]="editDataItemInternal.expectedValue" class="form-control" type="text" name="expectedValueTemplate" #expectedValueTemplate="ngModel" />
+                </div>
+                <label class="control-label col-md-3">
+                  {{operatorSelectValueEdit.title}}
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+              <div class="col-md-12" *ngSwitchCase="'Double'">
+                <br />
+                <div class="form-group col-md-12">
+
+                  <div class="col-md-9">
+                    <input [(ngModel)]="editDataItemInternal.expectedValueDoubleFirst" class="form-control" type="text" name="expectedValueDoubleFirstTemplate"
+                           #expectedValueIntervalFirstTemplate="ngModel" />
+                  </div>
+                  <label class="control-label col-md-3">
+                    شروع
+                    <span class="star-mandatory-field">*</span>
+                  </label>
+
+                </div>
+                <div class="form-group col-md-12">
+                  <div class="col-md-9">
+                    <input [(ngModel)]="editDataItemInternal.expectedValueDoubleSecond" class="form-control" type="text" name="expectedValueDoubleSecondTemplate"
+                           #expectedValueIntervalSecondTemplate="ngModel" />
+                  </div>
+                  <label class="control-label col-md-3">
+                    پایان
+                    <span class="star-mandatory-field">*</span>
+                  </label>
+
+                </div>
+                <br />
+              </div>
+              <div *ngSwitchCase="'List'">
+                <br />
+                <label class="control-label col-md-12">لیست مقادیر (جداسازی با کاما)</label>
+                <div class="col-md-12">
+                  <textarea [(ngModel)]="editDataItemInternal.expectedValueList" class="form-control" type="text" name="expectedValueListTemplate"
+                            #expectedValueListTemplate="ngModel" style="width:100%;max-width: 100%;text-align: left;direction: ltr"
+                            rows="5"></textarea>
+                </div>
+                <br />
+              </div>
+            </div>
+
+            <hr class="modal-hr" />
+            <div class="form-group col-md-12">
+              <div class="col-md-9">
+                <input [(ngModel)]="editDataItemInternal.errorStatusCode" class="form-control" type="number" name="errorStatusCode" #errorStatusCode="ngModel" />
+              </div>
+              <label class="control-label col-md-3" style="direction: rtl">
+                کد وضعیت Http:
+              </label>
+            </div>
+            <div class="form-group col-md-12">
+              <div class="form-group col-md-6">
+                <div class="col-md-3">
+                  <label class="switch">
+                    <input [(ngModel)]="editDataItemInternal.isActive" class="table-input" type="checkbox" name="isActive"
+                           #isActive="ngModel" />
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+                <label class="control-label col-md-3" style="direction: rtl">
+                  فعال
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+              <div class="form-group col-md-6">
+                <div class="col-md-3">
+                  <label class="switch">
+                    <input [(ngModel)]="editDataItemInternal.isMandetory" class="table-input" type="checkbox" name="isMandetory"
+                           #isMandetory="ngModel" />
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+                <label class="control-label col-md-3" style="direction: rtl">
+                  اجباری؟
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+            </div>
+
+            <hr class="modal-hr" />
+
+            <label class="control-label col-md-12">متن خطای اختصاصی</label>
+            <div class="col-md-12">
+              <textarea [(ngModel)]="editDataItemInternal.specificError" class="form-control" type="text" name="specificError" #specificError="ngModel"
+                        style="width:100%;max-width: 100%;text-align: left;direction: ltr" rows="5"></textarea>
+            </div>
+          </form>
+          <br />
+        </div>
+        <div class="modal-footer">
+          <button type="button" (click)="onYesConfirmClickedInternalTemplate()" data-dismiss="modal" class="btn btn-default btn-danger"
+                  value="تایید" style="width:50%; float:right;border-radius: 0 !important;padding: 10px;">
+            تایید
+          </button>
+          <button type="button" (click)="onNoConfirmClickedInternalTemplate()" class="ladda-button btn" data-dismiss="modal" style="width:50%;float:left;border-radius:0 !important;padding: 10px; background-color:#fafafa; border: 1px solid #eee; color:#6f6f6f;">لغو</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="isVisiblePanelInternal">
+  <div class="panel panel-default">
+    <div class="panel-body">
+      <div class="col-md-12" style="float: right; direction: rtl;">
+        افزودن قوانین :
+        <hr />
+      </div>
+      <div class="col-md-12">
+        <form #form="ngForm" data-toggle="validator" *ngIf="HasCreateAccess" (ngSubmit)="onBusinessRuleItemSubmit(form)">
+          <div class="col-md-6 form-group">
+            <div *ngIf="itemInputSwitch!=undifiend" [ngSwitch]="itemInputSwitch">
+              <div *ngSwitchCase="'Body'">
+                <div class="col-md-9">
+                  <kendo-combobox style="width:100%;height:32px" [data]="inputsData" [(ngModel)]="inputDataSelectValue" [textField]="'fullName'"
+                                  [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyInput($event)"
+                                  name="inputsDataInternalInsert" (valueChange)="onBodyInputValueChange($event)"></kendo-combobox>
+                  <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemInternal" [errorProperty]="'inputsDataInternalInsert'"></esb-serverMessageViewer>
+                </div>
+                <label class="control-label col-md-3">
+                  بدنه درخواست
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+
+              <div *ngSwitchCase="'ClientEntity'">
+                <div class="col-md-9">
+                  <kendo-combobox style="width:100%;height:32px" [data]="clientEntityData" [(ngModel)]="clientEntitySelectValue" [textField]="'fullName'"
+                                  [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterClientEntity($event)"
+                                  name="clientEntityDataInternalInsert" (valueChange)="onClientValueChange($event)"></kendo-combobox>
+                  <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemInternal" [errorProperty]="'clientEntityDataInternalInsert'"></esb-serverMessageViewer>
+                </div>
+                <label class="control-label col-md-3">
+                  جدول کلاینت
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+
+              <div *ngSwitchDefault>
+                <div class="col-md-9">
+                  <input [(ngModel)]="businessRuleItemInsertModel.inputSelectorString" class="form-control" type="text" name="selectorStringInternalInsert"
+                         #selectorString="ngModel" style="max-width: 100%;" (ngModelChange)="onChangeInputSelectorString($event)" />
+                  <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemInternal" [errorProperty]="'selectorStringInternalInsert'"></esb-serverMessageViewer>
+                </div>
+                <label class="control-label col-md-3 ">
+                  نام کلید
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="col-md-9">
+              <kendo-combobox style="width:100%;height:32px" [data]="itemInputList" [(ngModel)]="itemInputSelectValue" [textField]="'name'"
+                              [valueField]="'id'" [suggest]="true" [placeholder]="'انتخاب'" (valueChange)="onItemInputValueChange($event)"
+                              name="itemInputListInternalInsert"></kendo-combobox>
+              <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemInternal" [errorProperty]="'itemInputListInternalInsert'"></esb-serverMessageViewer>
+            </div>
+            <label class="control-label col-md-3">
+              محل ورودی
+              <span class="star-mandatory-field">*</span>
+            </label>
+          </div>
+
+          <div class="form-group col-md-6">
+            <div *ngIf="propTypeSelectValue!=undifiend">
+              <div class="col-md-9">
+                <kendo-combobox *ngIf="propTypeSelectValue!=undifiend" style="width:100%;height:32px" [data]="operators" [(ngModel)]="operatorSelectValue"
+                                [textField]="'title'" [valueField]="'guid'" [suggest]="true" [placeholder]="'انتخاب'" (valueChange)="onOperatorValueChange($event)"
+                                name="itemOperatorListInternalInsert"></kendo-combobox>
+                <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemInternal" [errorProperty]="'itemOperatorListInternalInsert'"></esb-serverMessageViewer>
+              </div>
+              <label class="control-label col-md-3">
+                عملگر شرط
+                <span class="star-mandatory-field">*</span>
+              </label>
+            </div>
+          </div>
+
+          <div *ngIf="clientEntitySelectValue!=undifiend || inputDataSelectValue!=undifiend ||  (businessRuleItemInsertModel!=undifiend && businessRuleItemInsertModel.inputSelectorString!=null && businessRuleItemInsertModel.inputSelectorString!='')"
+               class="form-group col-md-6">
+            <div class="col-md-9">
+              <kendo-combobox style="width:100%;height:32px" [data]="propTypes" [(ngModel)]="propTypeSelectValue" [textField]="'typeTitle'"
+                              [valueField]="'typeName'" [suggest]="true" [placeholder]="'انتخاب'" (filterChange)="handleFilterPropTypes($event)"
+                              (valueChange)="onItemPropTypeValueChange($event)" name="itemPropTypesInternalInsert"></kendo-combobox>
+              <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemInternal" [errorProperty]="'itemPropTypesInternalInsert'"></esb-serverMessageViewer>
+            </div>
+            <label class="control-label col-md-3">
+              تایپ شرط
+              <span class="star-mandatory-field">*</span>
+            </label>
+          </div>
+
+          <div *ngIf="operatorSwitch!=undifiend" class="form-group">
+            <div [ngSwitch]="operatorSwitch">
+              <div *ngSwitchCase="'Single'">
+                <div class="form-group col-md-6"></div>
+                <div class="form-group col-md-6">
+                  <div class="col-md-9">
+                    <input [(ngModel)]="businessRuleItemInsertModel.expectedValue" class="form-control" type="text" name="expectedValueTemplate"
+                           #expectedValueTemplate="ngModel" style="max-width: 100%;" />
+                  </div>
+                  <label class="control-label col-md-3">
+                    {{operatorSelectValue.title}}
+                    <span class="star-mandatory-field">*</span>
+                  </label>
+                </div>
+
+              </div>
+              <div *ngSwitchCase="'Double'">
+                <div class="form-group col-md-6">
+                  <div class="col-md-9">
+                    <input [(ngModel)]="businessRuleItemInsertModel.expectedValueDoubleSecond" class="form-control" type="text" name="expectedValueDoubleSecondTemplate"
+                           #expectedValueDoubleSecondTemplate="ngModel" style="max-width: 100%;" />
+                  </div>
+                  <label class="control-label col-md-3">
+                    پایان
+                    <span class="star-mandatory-field">*</span>
+                  </label>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <div class="col-md-9">
+                    <input [(ngModel)]="businessRuleItemInsertModel.expectedValueDoubleFirst" class="form-control" type="text" name="expectedValueDoubleFirstTemplate"
+                           #expectedValueDoubleFirstTemplate="ngModel" style="max-width: 100%;" />
+                  </div>
+                  <label class="control-label col-md-3">
+                    شروع
+                    <span class="star-mandatory-field">*</span>
+                  </label>
+                </div>
+              </div>
+              <div *ngSwitchCase="'List'">
+                <div class="col-md-12 form-group" style="float: right; direction: rtl;">
+                  لیست مقادیر (جداسازی با کاما) :
+                </div>
+                <div class="col-md-12 form-group">
+                  <textarea [(ngModel)]="businessRuleItemInsertModel.expectedValueList" class="form-control" type="text" name="expectedValueListTemplate"
+                            #expectedValueListTemplate="ngModel" style="width:100%;max-width: 100%;text-align: left;direction: ltr"
+                            rows="5"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="operatorSwitch!=undifiend">
+            <div class="col-md-6"></div>
+            <div class="form-group col-md-6">
+              <div class="col-md-9">
+                <input [(ngModel)]="businessRuleItemInsertModel.errorStatusCode" class="form-control" type="number" name="errorStatusCodeInsert"
+                       #errorStatusCodeInsert="ngModel" style="max-width: 100%;;height:32px" />
+                <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemInternal" [errorProperty]="'errorStatusCodeInsert'"></esb-serverMessageViewer>
+              </div>
+              <label class="control-label col-md-3" style="direction: rtl">
+                کد وضعیت Http :
+              </label>
+            </div>
+            <div class="col-md-12 form-group">
+              <div class="col-md-6">
+                <div class="col-md-9 form-direction-elm">
+                  <label class="switch">
+                    <input [(ngModel)]="businessRuleItemInsertModel.isActive" class="table-input" type="checkbox" name="isActive"
+                           #isMandetory="ngModel" />
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+                <label class="control-label col-md-3">
+                  فعال
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+
+              <div class="col-md-6">
+                <div class="col-md-9 form-direction-elm">
+                  <label class="switch">
+                    <input [(ngModel)]="businessRuleItemInsertModel.isMandetory" class="table-input" type="checkbox" name="isMandetory"
+                           #isMandetory="ngModel" />
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+                <label class="control-label col-md-3">
+                  اجباری ؟
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="col-md-12 form-group" style="float: right; direction: rtl;">
+              <label class="control-label">
+                متن خطای اختصاصی
+              </label>
+            </div>
+            <div class="col-md-12 form-group">
+              <textarea [(ngModel)]="businessRuleItemInsertModel.specificError" class="form-control" type="text" name="specificErrorInsert"
+                        #specificErrorInsert="ngModel" style="width:100%;max-width: 100%;text-align: left;direction: ltr" rows="5"></textarea>
+            </div>
+            <div class="col-md-12 form-group">
+              <div class="form-direction-elm" style="text-align: center">
+                <button class="btn btn-success" type="submit">
+                  <span class="glyphicon glyphicon-floppy-disk"></span>افزودن
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel panel-default">
+    <div class="panel-body">
+      <div class="col-md-12" style="float: right; direction: rtl;">
+        لیست قوانین داخلی ثبت شده :
+        <hr />
+      </div>
+      <div class="col-md-12">
+        <div class="table-section col-md-12 clearfix">
+          <kendo-grid #grid class="k-rtl" [data]="gridInternalTemplate" [pageSize]="stateInternalTemplate.take" [skip]="stateInternalTemplate.skip"
+                      [sort]="stateInternalTemplate.sort" [filter]="stateInternalTemplate.filter" [resizable]="true" [sortable]="true"
+                      [filterable]="true" (dataStateChange)="dataStateInternalTemplate($event)" (edit)="editHandlerInternalTemplate($event)"
+                      [pageable]="{
+                          buttonCount: kendoConsts.buttonCount,
+                          info: kendoConsts.info,
+                          type: kendoConsts.type,
+                          pageSizes: kendoConsts.pageSizes,
+                          previousNext: kendoConsts.previousNext
+                      }" (pageChange)="pageChangeInternalTemplate($event)" (remove)="removeHandlerInternal($event)">
+            <ng-template kendoGridToolbarTemplate>
+              <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+            </ng-template>
+            <kendo-grid-excel fileName="businessRuleItemInternalItems.xlsx"></kendo-grid-excel>
+            <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+              <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                {{rowIndex + 1}}
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="inputPlace" title="مکان ورودی" width="100">
+              <ng-template kendoGridCellTemplate let-dataItem>
+                {{getInputPlaceNameById(dataItem.inputPlace)}}
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="inputSelectorString" title="نام ورودی" width="150">
+              <ng-template kendoGridCellTemplate let-dataItem>
+                {{getInputSelectorByPath(dataItem.inputPlace,dataItem.inputSelectorString,dataItem.inputSelectorString)}}
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="operator.typeTitle" title="نوع ورودی" width="100">
+            </kendo-grid-column>
+            <kendo-grid-column field="operator.typeName" title="جنس ورودی" width="100">
+            </kendo-grid-column>
+            <kendo-grid-column field="operator.title" title="عملگر" width="100">
+            </kendo-grid-column>
+            <kendo-grid-column field="isActive" title="فعال" width="100" filter="boolean">
+              <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                <label class="switch">
+                  <input [(ngModel)]="dataItem.isActive" name="isActive" type="checkbox" [disabled]="true" />
+                  <span class="slider round"></span>
+                </label>
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="isMandetory" title="اجباری؟" width="100" filter="boolean">
+              <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                <label class="switch">
+                  <input [(ngModel)]="dataItem.isMandetory" name="isMandetory" type="checkbox" [disabled]="true" />
+                  <span class="slider round"></span>
+                </label>
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-command-column width="150">
+              <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+                <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;"
+                        [title]="getLanguageManager().getDeleteText()"></button>
+                <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;"
+                        title="ویرایش"></button>
+              </ng-template>
+            </kendo-grid-command-column>
+          </kendo-grid>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showEditDialogOutPutFilterTemplate" style="width:100%; height:100%;z-index:1050; top:0px; left:0; position:absolute; background-color: rgba(113,113,113,0.7);">
+  <div class="modal" role="dialog" style="opacity:1;z-index:1040;">
+    <div class="modal-dialog">
+      <div class="modal-content" style="background-color:#fff;">
+        <div class="modal-header">
+          <button type="button" (click)="onNoConfirmClickedOutPutFilterTemplate()" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+          <h4 class="modal-title" style="text-align:center;color:#9c9c9c;" id="myModalLabel">ویرایش</h4>
+        </div>
+        <div class="modal-body" style="direction:rtl;">
+          <form #form="ngForm" data-toggle="validator" *ngIf="HasCreateAccess">
+
+            <label class="control-label col-md-12">نام خروجی:</label>
+            <kendo-combobox style="width:100%" [data]="outPutFiltersData" [(ngModel)]="outPutFilterDataSelectValueEdit" [textField]="'fullName'" disabled="'true'"
+                            [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyOutPutFilter($event)"
+                            name="outPutFilterDataSelectValueEdit"></kendo-combobox>
+
+            <hr class="modal-hr" />
+            <label class="control-label col-md-12">لیست ورودی:</label>
+            <kendo-combobox style="width:100%" [data]="itemInputList" [(ngModel)]="itemInputSelectValueEdit" [textField]="'name'" [valueField]="'id'"
+                            disabled="'true'" class="disabled" [suggest]="true" [placeholder]="'انتخاب'" (valueChange)="onItemInputFilterValueChange($event)"
+                            name="itemInputSelectValueEdit"></kendo-combobox>
+
+            <hr class="modal-hr" />
+            <label class="control-label col-md-12">تایپ شرط:</label>
+            <kendo-combobox style="width:100%" [data]="propTypes" [(ngModel)]="propTypeSelectValueEdit" [textField]="'typeTitle'" disabled="'true'"
+                            class="disabled" [valueField]="'typeName'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyInput($event)"
+                            name="propTypeSelectValueEdit"></kendo-combobox>
+
+            <hr class="modal-hr" />
+            <label class="control-label col-md-12">انتخاب شرط:</label>
+            <kendo-combobox style="width:100%" [data]="operators" [(ngModel)]="operatorSelectValueEdit" [textField]="'title'" [valueField]="'guid'"
+                            [suggest]="true" [placeholder]="'انتخاب'" (valueChange)="onOperatorEditValueChange($event)" name="operatorSelectValueEdit"></kendo-combobox>
+            <br />
+            <div class="col-md-12" [ngSwitch]="operatorSwitchEdit">
+              <br />
+              <div class="form-group col-md-12" *ngSwitchCase="'Single'">
+                <div class="col-md-9">
+                  <div *ngIf="itemInputSwitchEdit!=undifiend" [ngSwitch]="itemInputSwitchEdit">
+                    <br />
+                    <div *ngSwitchCase="'Body'">
+                      <kendo-combobox *ngIf="loadData | async" style="width:100%" [data]="inputsData" [(ngModel)]="inputDataSelectValueEdit" [textField]="'fullName'"
+                                      [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyInput($event)"
+                                      name="single_body_inputDataSelectValueEdit"></kendo-combobox>
+                    </div>
+
+                    <div *ngSwitchCase="'ClientEntity'">
+                      <kendo-combobox *ngIf="loadData | async" style="width:100%" [data]="clientEntityData" [(ngModel)]="clientEntitySelectValueEdit"
+                                      [textField]="'fullName'" [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true"
+                                      (filterChange)="handleFilterClientEntity($event)" name="single_body_clientEntitySelectValueEdit"></kendo-combobox>
+                    </div>
+
+                    <div *ngSwitchDefault>
+                      <input [(ngModel)]="outPutFilterValue1" class="form-control" type="text" name="single_body_outPutFilterValue1" #single_body_outPutFilterValue1="ngModel" />
+                    </div>
+                  </div>
+
+                </div>
+                <label class="control-label col-md-3">
+                  {{operatorSelectValueEdit.title}}
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+
+              <div class="col-md-12" *ngSwitchCase="'Double'">
+                <br />
+                <div class="form-group col-md-12">
+                  <div class="col-md-9">
+                    <div *ngIf="itemInputSwitchEdit!=undifiend" [ngSwitch]="itemInputSwitchEdit">
+                      <div *ngSwitchCase="'Body'">
+                        <kendo-combobox *ngIf="loadData | async" style="width:100%" [data]="inputsData" [(ngModel)]="inputDataSelectValueEdit" [textField]="'fullName'"
+                                        [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyInput($event)"
+                                        name="double_body_inputDataSelectValueEdit"></kendo-combobox>
+                      </div>
+
+                      <div *ngSwitchCase="'ClientEntity'">
+                        <kendo-combobox *ngIf="loadData | async" style="width:100%" [data]="clientEntityData" [(ngModel)]="clientEntitySelectValueEdit"
+                                        [textField]="'fullName'" [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true"
+                                        (filterChange)="handleFilterClientEntity($event)" name="double_body_clientEntitySelectValueEdit"></kendo-combobox>
+                      </div>
+
+                      <div *ngSwitchDefault>
+                        <input [(ngModel)]="outPutFilterValue1" class="form-control" type="text" name="double_body_outPutFilterValue1" #double_body_outPutFilterValue1="ngModel" />
+                      </div>
+                    </div>
+                  </div>
+                  <label class="control-label col-md-3">
+                    شروع
+                    <span class="star-mandatory-field">*</span>
+                  </label>
+                </div>
+                <div class="form-group col-md-12">
+                  <div class="col-md-9">
+                    <div *ngIf="itemInputSwitchEdit!=undifiend" [ngSwitch]="itemInputSwitchEdit">
+                      <div *ngSwitchCase="'Body'">
+                        <kendo-combobox *ngIf="loadData | async" style="width:100%" [data]="inputsData" [(ngModel)]="inputDataSelectValueEdit2" [textField]="'fullName'"
+                                        [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyInput($event)"
+                                        name="double_body_inputDataSelectValueEdit2"></kendo-combobox>
+                      </div>
+
+                      <div *ngSwitchCase="'ClientEntity'">
+                        <kendo-combobox *ngIf="loadData | async" style="width:100%" [data]="clientEntityData2" [(ngModel)]="clientEntitySelectValueEdit2"
+                                        [textField]="'fullName'" [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true"
+                                        (filterChange)="handleFilterClientEntity($event)" name="double_body_clientEntitySelectValueEdit2"></kendo-combobox>
+                      </div>
+
+                      <div *ngSwitchDefault>
+                        <input [(ngModel)]="outPutFilterValue2" class="form-control" type="text" name="double_body_outPutFilterValue2" #outPutFilterValueName2="ngModel" />
+                      </div>
+                    </div>
+                  </div>
+                  <label class="control-label col-md-3">
+                    پایان
+                    <span class="star-mandatory-field">*</span>
+                  </label>
+                </div>
+                <br />
+              </div>
+              <div *ngSwitchCase="'List'">
+                <br />
+                <label class="control-label col-md-12">لیست مقادیر (جداسازی با کاما)</label>
+                <div class="col-md-12">
+                  <textarea [(ngModel)]="editDataItemOutPutFilter.expectedValueList" class="form-control" type="text" name="expectedValueListTemplate"
+                            #expectedValueListTemplate="ngModel" style="width:100%;max-width: 100%;text-align: left;direction: ltr"
+                            rows="5"></textarea>
+                </div>
+                <br />
+              </div>
+            </div>
+
+            <hr class="modal-hr" />
+            <div class="form-group col-md-12">
+              <div class="col-md-9">
+                <kendo-combobox style="width:100%;height:32px" [data]="deletePathList" [(ngModel)]="editDataItemOutPutFilter.deletePath"
+                                [suggest]="true" [placeholder]="'انتخاب'"
+                                name="deletePath"></kendo-combobox>
+
+              </div>
+              <label class="control-label col-md-3" style="direction: rtl">
+                مسیر حذف
+                <span class="star-mandatory-field">*</span>
+              </label>
+            </div>
+            <div class="form-group col-md-12">
+              <div class="form-group col-md-6">
+                <div class="col-md-3">
+                  <label class="switch">
+                    <input [(ngModel)]="editDataItemOutPutFilter.isActive" class="table-input" type="checkbox" name="isActive"
+                           #isActive="ngModel" />
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+                <label class="control-label col-md-3" style="direction: rtl">
+                  فعال
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+              <div class="form-group col-md-6">
+                <div class="col-md-3">
+                  <label class="switch">
+                    <input [(ngModel)]="editDataItemOutPutFilter.isMandetory" class="table-input" type="checkbox" name="isMandetory"
+                           #isMandetory="ngModel" />
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+                <label class="control-label col-md-3" style="direction: rtl">
+                  اجباری؟
+                  <span class="star-mandatory-field">*</span>
+                </label>
+              </div>
+            </div>
+            <hr class="modal-hr" />
+            <div class="col-md-12 form-group" style="float: right; direction: rtl;">
+              <label class="control-label">
+                متن خطای اختصاصی
+              </label>
+            </div>
+            <div class="col-md-12 form-group">
+              <textarea [(ngModel)]="editDataItemOutPutFilter.specificError" class="form-control" type="text" name="specificErrorInsert"
+                        #specificErrorInsert="ngModel" style="width:100%;max-width: 100%;text-align: left;direction: ltr" rows="5"></textarea>
+            </div>
+            <br />
+            <br />
+            <br />
+
+          </form>
+          <br />
+        </div>
+        <div class="modal-footer">
+          <button type="button" (click)="onYesConfirmClickedOutPutFilterTemplate()" data-dismiss="modal" class="btn btn-default btn-danger"
+                  value="تایید" style="width:50%; float:right;border-radius: 0 !important;padding: 10px;">
+            تایید
+          </button>
+          <button type="button" (click)="onNoConfirmClickedOutPutFilterTemplate()" class="ladda-button btn" data-dismiss="modal" style="width:50%;float:left;border-radius:0 !important;padding: 10px; background-color:#fafafa; border: 1px solid #eee; color:#6f6f6f;">لغو</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="isVisiblePanelOutPutFilter">
+  <div class="panel panel-default">
+    <div class="panel-body">
+      <div class="col-md-12" style="float: right; direction: rtl;">
+        افزودن قوانین :
+        <hr />
+      </div>
+      <div class="col-md-12">
+        <form #form="ngForm" data-toggle="validator" *ngIf="HasCreateAccess" (ngSubmit)="onBusinessRuleItemSubmitOutPutFilter(form)">
+          <div class="col-md-6 form-group">
+            <div class="col-md-9">
+              <kendo-combobox style="width:100%;height:32px" [data]="itemInputList" [(ngModel)]="itemInputSelectValue" [textField]="'name'"
+                              [valueField]="'id'" [suggest]="true" [placeholder]="'انتخاب'" (valueChange)="onItemInputFilterValueChange($event)"
+                              name="itemInputSelectValue"></kendo-combobox>
+              <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'itemInputSelectValue'"></esb-serverMessageViewer>
+            </div>
+            <label class="control-label col-md-3">
+              محل ورودی
+              <span class="star-mandatory-field">*</span>
+            </label>
+          </div>
+          <div class="col-md-6 form-group">
+            <div class="col-md-9">
+              <kendo-combobox style="width:100%;height:32px" [data]="outPutFiltersData" [(ngModel)]="outPutFilterDataSelectValue" [textField]="'fullName'"
+                              [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyOutPutFilter($event)"
+                              name="outPutFilterDataSelectValue" (valueChange)="onOutPutFilterDataSelectValueChange($event)"></kendo-combobox>
+              <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'outPutFilterDataSelectValue'"></esb-serverMessageViewer>
+            </div>
+            <label class="control-label col-md-3">
+              نام خروجی
+              <span class="star-mandatory-field">*</span>
+            </label>
+          </div>
+
+          <div class="form-group col-md-6">
+            <div *ngIf="propTypeSelectValue!=undifiend">
+              <div class="col-md-9">
+                <kendo-combobox *ngIf="propTypeSelectValue!=undifiend" style="width:100%;height:32px" [data]="operators" [(ngModel)]="operatorSelectValue"
+                                [textField]="'title'" [valueField]="'guid'" [suggest]="true" [placeholder]="'انتخاب'" (valueChange)="onOperatorValueChange($event)"
+                                name="operatorSelectValue"></kendo-combobox>
+                <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemInternal" [errorProperty]="'operatorSelectValue'"></esb-serverMessageViewer>
+              </div>
+              <label class="control-label col-md-3">
+                عملگر شرط
+                <span class="star-mandatory-field">*</span>
+              </label>
+            </div>
+          </div>
+
+          <div *ngIf="itemInputSelectValue!=undifiend"
+               class="form-group col-md-6">
+            <div class="col-md-9">
+              <kendo-combobox style="width:100%;height:32px" [data]="propTypes" [(ngModel)]="propTypeSelectValue" [textField]="'typeTitle'"
+                              [valueField]="'typeName'" [suggest]="true" [placeholder]="'انتخاب'" (filterChange)="handleFilterPropTypes($event)"
+                              (valueChange)="onItemPropTypeValueChange($event)" name="propTypeSelectValue"></kendo-combobox>
+              <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemInternal" [errorProperty]="'propTypeSelectValue'"></esb-serverMessageViewer>
+            </div>
+            <label class="control-label col-md-3">
+              تایپ شرط
+              <span class="star-mandatory-field">*</span>
+            </label>
+          </div>
+
+
+          <div *ngIf="operatorSwitch!=undifiend" class="form-group">
+            <div [ngSwitch]="operatorSwitch">
+              <div *ngSwitchCase="'Single'">
+                <div class="form-group col-md-6"></div>
+                <div class="form-group col-md-6">
+                  <div *ngIf="itemInputSwitch!=undifiend" [ngSwitch]="itemInputSwitch">
+                    <div *ngSwitchCase="'Body'">
+                      <div class="col-md-9">
+                        <kendo-combobox style="width:100%;height:32px" [data]="inputsData" [(ngModel)]="inputDataSelectValue" [textField]="'fullName'"
+                                        [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyInput($event)"
+                                        name="singel_body_inputDataSelectValue"></kendo-combobox>
+                        <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'Singel_Body_inputDataSelectValue'"></esb-serverMessageViewer>
+                      </div>
+                      <label class="control-label col-md-3">
+                        {{operatorSelectValue.title}}
+                        <span class="star-mandatory-field">*</span>
+                      </label>
+                    </div>
+
+                    <div *ngSwitchCase="'ClientEntity'">
+                      <div class="col-md-9">
+                        <kendo-combobox style="width:100%;height:32px" [data]="clientEntityData" [(ngModel)]="clientEntitySelectValue" [textField]="'fullName'"
+                                        [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterClientEntity($event)"
+                                        name="singel_body_clientEntitySelectValue"></kendo-combobox>
+                        <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'singel_body_clientEntitySelectValue'"></esb-serverMessageViewer>
+                      </div>
+                      <label class="control-label col-md-3">
+                        {{operatorSelectValue.title}}
+                        <span class="star-mandatory-field">*</span>
+                      </label>
+                    </div>
+
+                    <div *ngSwitchDefault>
+                      <div class="col-md-9">
+                        <input [(ngModel)]="outPutFilterValue1" class="form-control" type="text" name="single_body_outPutFilterValue1"
+                               #single_body_outPutFilterValue1="ngModel" style="max-width: 100%;" />
+                        <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'single_body_outPutFilterValue1'"></esb-serverMessageViewer>
+                      </div>
+                      <label class="control-label col-md-3 ">
+                        {{operatorSelectValue.title}}
+                        <span class="star-mandatory-field">*</span>
+                      </label>
+                    </div>
+                  </div>
+
+                </div>
+
+
+
+              </div>
+              <div *ngSwitchCase="'Double'">
+                <div class="form-group col-md-6">
+
+                  <div *ngIf="itemInputSwitch!=undifiend" [ngSwitch]="itemInputSwitch">
+                    <div *ngSwitchCase="'Body'">
+                      <div class="col-md-9">
+                        <kendo-combobox style="width:100%;height:32px" [data]="inputsData" [(ngModel)]="inputDataSelectValue2" [textField]="'fullName'"
+                                        [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyInput($event)"
+                                        name="double_body_inputDataSelectValue2"></kendo-combobox>
+                        <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'double_body_inputDataSelectValue2'"></esb-serverMessageViewer>
+                      </div>
+                      <label class="control-label col-md-3">
+                        پایان
+                        <span class="star-mandatory-field">*</span>
+                      </label>
+                    </div>
+
+                    <div *ngSwitchCase="'ClientEntity'">
+                      <div class="col-md-9">
+                        <kendo-combobox style="width:100%;height:32px" [data]="clientEntityData" [(ngModel)]="clientEntitySelectValue2" [textField]="'fullName'"
+                                        [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterClientEntity($event)"
+                                        name="double_body_clientEntitySelectValue2"></kendo-combobox>
+                        <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'double_body_clientEntitySelectValue2'"></esb-serverMessageViewer>
+                      </div>
+                      <label class="control-label col-md-3">
+                        پایان
+                        <span class="star-mandatory-field">*</span>
+                      </label>
+                    </div>
+
+                    <div *ngSwitchDefault>
+                      <div class="col-md-9">
+                        <input [(ngModel)]="outPutFilterValue2" class="form-control" type="text" name="double_body_outPutFilterValue2"
+                               #double_body_outPutFilterValue2="ngModel" style="max-width: 100%;" />
+                        <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'double_body_outPutFilterValue2'"></esb-serverMessageViewer>
+                      </div>
+                      <label class="control-label col-md-3 ">
+                        پایان
+                        <span class="star-mandatory-field">*</span>
+                      </label>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div class="form-group col-md-6">
+                  <div *ngIf="itemInputSwitch!=undifiend" [ngSwitch]="itemInputSwitch">
+                    <div *ngSwitchCase="'Body'">
+                      <div class="col-md-9">
+                        <kendo-combobox style="width:100%;height:32px" [data]="inputsData" [(ngModel)]="inputDataSelectValue" [textField]="'fullName'"
+                                        [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterBodyInput($event)"
+                                        name="double_body_inputDataSelectValue"></kendo-combobox>
+                        <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'double_body_inputDataSelectValue'"></esb-serverMessageViewer>
+                      </div>
+                      <label class="control-label col-md-3">
+                        شروع
+                        <span class="star-mandatory-field">*</span>
+                      </label>
+                    </div>
+
+                    <div *ngSwitchCase="'ClientEntity'">
+                      <div class="col-md-9">
+                        <kendo-combobox style="width:100%;height:32px" [data]="clientEntityData" [(ngModel)]="clientEntitySelectValue" [textField]="'fullName'"
+                                        [valueField]="'path'" [suggest]="true" [placeholder]="'انتخاب'" [filterable]="true" (filterChange)="handleFilterClientEntity($event)"
+                                        name="double_body_clientEntitySelectValue"></kendo-combobox>
+                        <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'double_body_clientEntitySelectValue'"></esb-serverMessageViewer>
+                      </div>
+                      <label class="control-label col-md-3">
+                        شروع
+                        <span class="star-mandatory-field">*</span>
+                      </label>
+                    </div>
+
+                    <div *ngSwitchDefault>
+                      <div class="col-md-9">
+                        <input [(ngModel)]="outPutFilterValue1" class="form-control" type="text" name="double_body_outPutFilterValue1"
+                               #double_body_outPutFilterValue1="ngModel" style="max-width: 100%;" />
+                        <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'double_body_outPutFilterValue1'"></esb-serverMessageViewer>
+                      </div>
+                      <label class="control-label col-md-3 ">
+                        شروع
+                        <span class="star-mandatory-field">*</span>
+                      </label>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+              <div *ngSwitchCase="'List'">
+                <div class="col-md-12 form-group" style="float: right; direction: rtl;">
+                  لیست مقادیر (جداسازی با کاما) :
+                </div>
+                <div class="col-md-12 form-group">
+                  <textarea [(ngModel)]="businessRuleItemOutPutFilterInsertModel.expectedValueList" class="form-control" type="text" name="expectedValueListTemplate"
+                            #expectedValueListTemplate="ngModel" style="width:100%;max-width: 100%;text-align: left;direction: ltr"
+                            rows="5"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="operatorSwitch!=undifiend">
+            <div class="col-md-6">
+            </div>
+            <div class="form-group col-md-6">
+              <div class="col-md-9">
+
+                <kendo-combobox style="width:100%;height:32px" [data]="deletePathList" [(ngModel)]="businessRuleItemOutPutFilterInsertModel.deletePath"
+                                [suggest]="true" [placeholder]="'انتخاب'"
+                                name="deletePath"></kendo-combobox>
+                <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemInsertBusinessRuleItemOutPutFilter" [errorProperty]="'deletePath'"></esb-serverMessageViewer>
+
+              </div>
+              <label class="control-label col-md-3" style="direction: rtl">
+                مسیر حذف
+                <span class="star-mandatory-field">*</span>
+              </label>
+            </div>
+            <div class="col-md-6">
+              <div class="col-md-9 form-direction-elm">
+                <label class="switch">
+                  <input [(ngModel)]="businessRuleItemOutPutFilterInsertModel.isMandetory" class="table-input" type="checkbox" name="isMandetory"
+                         #isMandetory="ngModel" />
+                  <span class="slider round"></span>
+                </label>
+              </div>
+              <label class="control-label col-md-3">
+                اجباری ؟
+                <span class="star-mandatory-field">*</span>
+              </label>
+            </div>
+            <div class="col-md-6">
+              <div class="col-md-9 form-direction-elm">
+                <label class="switch">
+                  <input [(ngModel)]="businessRuleItemOutPutFilterInsertModel.isActive" class="table-input" type="checkbox" name="isActive"
+                         #isActive="ngModel" />
+                  <span class="slider round"></span>
+                </label>
+              </div>
+              <label class="control-label col-md-3">
+                فعال
+                <span class="star-mandatory-field">*</span>
+              </label>
+            </div>
+
+            <div class="col-md-12 form-group" style="float: right; direction: rtl;">
+              <label class="control-label">
+                متن خطای اختصاصی
+              </label>
+            </div>
+            <div class="col-md-12 form-group">
+              <textarea [(ngModel)]="businessRuleItemOutPutFilterInsertModel.specificError" class="form-control" type="text" name="specificErrorInsert"
+                        #specificErrorInsert="ngModel" style="width:100%;max-width: 100%;text-align: left;direction: ltr" rows="5"></textarea>
+            </div>
+
+            <div class="col-md-12 form-group">
+              <div class="form-direction-elm" style="text-align: center">
+                <button class="btn btn-success" type="submit">
+                  <span class="glyphicon glyphicon-floppy-disk"></span>افزودن
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel panel-default">
+    <div class="panel-body">
+      <div class="col-md-12" style="float: right; direction: rtl;">
+        لیست قوانین فیلتر خروجی ثبت شده :
+        <hr />
+      </div>
+      <div class="col-md-12">
+        <div class="table-section col-md-12 clearfix">
+          <kendo-grid #grid class="k-rtl" [data]="gridOutPutFilterTemplate" [pageSize]="stateOutPutFilterTemplate.take" [skip]="stateOutPutFilterTemplate.skip"
+                      [sort]="stateOutPutFilterTemplate.sort" [filter]="stateOutPutFilterTemplate.filter" [resizable]="true" [sortable]="true"
+                      [filterable]="true" (dataStateChange)="dataStateOutPutFilterTemplate($event)" (edit)="editHandlerOutPutFilterTemplate($event)"
+                      [pageable]="{
+                          buttonCount: kendoConsts.buttonCount,
+                          info: kendoConsts.info,
+                          type: kendoConsts.type,
+                          pageSizes: kendoConsts.pageSizes,
+                          previousNext: kendoConsts.previousNext
+                      }" (pageChange)="pageChangeOutPutFilterTemplate($event)" (remove)="removeHandlerOutPutFilter($event)">
+            <ng-template kendoGridToolbarTemplate>
+              <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+            </ng-template>
+            <kendo-grid-excel fileName="businessRuleItemOutPutFilterItems.xlsx"></kendo-grid-excel>
+            <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+              <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                {{rowIndex + 1}}
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="inputPlace" title="محل ورودی" width="100">
+              <ng-template kendoGridCellTemplate let-dataItem>
+                {{getInputPlaceNameById(dataItem.inputPlace, true)}}
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="inputSelectorString" title="نام خروجی" width="150">
+              <ng-template kendoGridCellTemplate let-dataItem>
+                {{getOutPutFilterSelectorByPath(dataItem.inputSelectorString)}}
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="operator.typeTitle" title="نوع خروجی" width="100">
+            </kendo-grid-column>
+            <kendo-grid-column field="operator.typeName" title="جنس خروجی" width="100">
+            </kendo-grid-column>
+            <kendo-grid-column field="operator.title" title="عملگر" width="100">
+            </kendo-grid-column>
+            <kendo-grid-column field="isActive" title="فعال" width="100" filter="boolean">
+              <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                <label class="switch">
+                  <input [(ngModel)]="dataItem.isActive" name="isActive" type="checkbox" [disabled]="true" />
+                  <span class="slider round"></span>
+                </label>
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="isMandetory" title="اجباری؟" width="100" filter="boolean">
+              <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                <label class="switch">
+                  <input [(ngModel)]="dataItem.isMandetory" name="isMandetory" type="checkbox" [disabled]="true" />
+                  <span class="slider round"></span>
+                </label>
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-command-column width="150">
+              <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+                <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;"
+                        [title]="getLanguageManager().getDeleteText()"></button>
+                <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;"
+                        title="ویرایش"></button>
+              </ng-template>
+            </kendo-grid-command-column>
+          </kendo-grid>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,177 @@
+﻿@using Newtonsoft.Json.Linq;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Postman.Models;
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.Module.Api.InputOutput;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_ModalPostmanForm Id="modal_create_postman_form" AV_Policy="@(Permission.ModuleApiPostman.GetAccessKey(AccessMode.Create))">
+    <_PostmanForm ModuleApiId="ModuleApiId" OnSuccess="OnSuccess" />
+</_ModalPostmanForm>
+
+<_ModalPostmanForm Id="modal_edit_postman_form" AV_Policy="@(Permission.ModuleApiPostman.GetAccessKey(AccessMode.Edit))">
+    <_PostmanForm @ref="postmanFormComponent" ModuleApiId="ModuleApiId" OnSuccess="OnSuccess" />
+</_ModalPostmanForm>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف Postman"
+        OnConfirm="ConfirmRemoveApiPostmanItem" />
+
+<_Card AV_Policy="@(Permission.ModuleApiPostman.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست Postman ها">
+        <div class="card-toolbar">
+            <_ModalButton Id="modal_create_postman_form" Class="btn btn-sm btn-primary" AV_Policy="@(Permission.ModuleApiPostman.GetAccessKey(AccessMode.Create))">ثبت postman جدید</_ModalButton>
+            <AV Policy="@(Permission.ModuleApiPostmanDownload.GetAccessKey(AccessMode.View))">
+                <button type="button" class="btn btn-info btn-sm mx-1" @onclick="OnDownload">دانلود Postman سرویس</button>
+            </AV>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="api_postman_list_card">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="postmanItems"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<ModuleApiPostmanItemDTO> args) =>OnKendoChangeState(args)"
+                     
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <DetailTemplate>
+                @{
+                    var currItem = context as ModuleApiPostmanItemDTO;
+                    <pre class="ltr">@currItem.ItemBody</pre>
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridColumn Field="Title" Title="عنوان" />
+                <GridColumn Field="Description" Title="توضیحات" />
+                <GridColumn Field="AcceptVersion" Title="AcceptVersion" />
+                <GridColumn Width="170px" Title="تاریخ بروزرسانی" TextAlign="ColumnTextAlign.Center">
+                    <Template>
+                        @{
+                            ModuleApiPostmanItemDTO item = context as ModuleApiPostmanItemDTO;
+                            <div>@item.UpdatedAt.ToShamsiDateTime()</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn TextAlign="ColumnTextAlign.Center" Width="9rem">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiPostmanItemDTO;
+                            <_SelectButton Title="عملیات" TItem="ModuleApiPostmanItemDTO">
+                                <_SelectButtonItem TItem="ModuleApiPostmanItemDTO" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.ModuleApiPostman.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="ModuleApiPostmanItemDTO" Title="حذف" Data="currItem" OnClick="OnDelete" AV_Policy="@(Permission.ModuleApiPostman.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleApiId { get; set; }
+    [Parameter] public string ModuleApiName { get; set; }
+
+    private List<ModuleApiPostmanItemDTO> postmanItems = new();
+    private ModuleApiPostmanItemDTO? postmanItem;
+    private _PostmanForm? postmanFormComponent;
+    private _Alert deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ModuleApiPostmanItemDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var result = await apiInvoker.ExecuteAsync<List<ModuleApiPostmanItemDTO>>(
+            RestMethod.GET,
+            $"/api/moduleApiPostman/{ModuleApiId}/item",
+            htmlElement: "#api_postman_list_card");
+        if (result.IsSuccess)
+        {
+            postmanItems = result.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    public async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_postman_form", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#modal_edit_postman_form", UITools.ModalState.Hide);
+
+        postmanItem = null;
+        await LoadData();
+    }
+
+    private void OnEdit(ModuleApiPostmanItemDTO postmanItemDto)
+    {
+        if (postmanFormComponent is not null)
+        {
+            postmanItem = postmanItemDto;
+            postmanFormComponent.isEditMode = true;
+            postmanFormComponent.PassData(postmanItemDto);
+            uiTools.ModalHandler("#modal_edit_postman_form", UITools.ModalState.Show);
+        }
+    }
+
+    private void OnDelete(ModuleApiPostmanItemDTO postmanItemDto)
+    {
+        postmanItem = postmanItemDto;
+        deleteAlert.ShowAlert(description: $"آبا از حذف postman با عنوان {postmanItemDto.Title} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveApiPostmanItem()
+    {
+        var data = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"api/moduleApiPostman/item/{postmanItem.Id}", htmlElement: "#api_postman_list_card");
+        if (data)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"با موفقیت حذف شد");
+            postmanItem = null;
+            await LoadData();
+        }
+    }
+
+    private async void OnDownload()
+    {
+        var postmanFile = await apiInvoker.ExecuteAsync<DownloadPostmanDTO>(
+            RestMethod.GET,
+            $"/api/moduleApiPostman/{ModuleApiId}/downloadModuleApiPostman",
+        htmlElement: "#api_postman_list_card");
+
+        if (postmanFile.IsSuccess && postmanFile.Data?.Data != null)
+        {
+            Stream stream = new MemoryStream(postmanFile.Data.Data);
+            uiTools.DownloadFile($"{ModuleApiName}.postman_collection.json", stream);
+            uiTools.Notification(UITools.MessageType.Success, "عملیات با موفقیت انجام شد");
+        }
+    }
+}

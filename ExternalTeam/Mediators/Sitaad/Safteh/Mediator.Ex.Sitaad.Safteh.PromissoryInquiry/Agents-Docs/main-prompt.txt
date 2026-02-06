@@ -1,0 +1,133 @@
+JobId: 2 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Create a mediator for the provided Promissory Inquiry API, which retrieves information about a promissory note based on the given OpenAPI specification and integrates it into the existing project structure, ensuring proper request/response handling and error management, while adhering to the defined workflow and data models.
+
+**Technical Requirements:**
+- Use the provided OpenAPI specification to define the API interaction.
+- Implement a mediator that orchestrates request transformation, communication with the external API, and response handling.
+- Implement the workflow to ensure the API request and response is handled properly.
+- Implement the data models such as InputRequest, OutputRequest, Response, Result, Status and ResultData.
+- Use Flask for backend
+- Fetch codes via function call to explore implementation details as needed.
+
+**Technical Document:**
+- Implement a mediator for the provided Promissory Inquiry API based on the given OpenAPI specification.
+- The mediator should handle the request, transform it as needed, and interact with the external API.
+- The mediator should process the API's response and map it to a standardized result format.
+- The implementation should integrate with existing project structures (Helpers, Models, Shared, Mediator).
+- The implementation should use the following data models: `InputRequest`, `OutputRequest`, `Response`, `Result`, `Status`, and `ResultData`.
+- The workflow should include steps for checking status, validating status codes, evaluating response data, handling success and error codes, and finalizing the result.
+```
+**Documents:**
+```yaml
+openapi: 3.0.0
+info:
+  title: Promissory Inquiry API
+  version: "1.0"
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX/PromissoryInquiry
+paths:
+  /PromissoryInquiry:
+    post:
+      summary: Promissory Inquiry
+      description: Retrieves information about a promissory note.
+      operationId: promissoryInquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                issuerNN:
+                  type: string
+                  description: Issuer National ID/Number.
+                promissoryId:
+                  type: string
+                  description: Unique promissory note identifier.
+              required:
+                - issuerNN
+                - promissoryId
+      security:
+        - API_Key: []
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code.
+                          resMessage:
+                            type: string
+                            description: Response status message.
+                        required:
+                          - resCode
+                          - resMessage
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            description: Status code.
+                          message:
+                            type: string
+                            description: Status message.
+                        required:
+                          - statusCode
+                          - message
+                    required:
+                      - data
+                      - status
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        description: Status code.
+                      message:
+                        type: string
+                        description: Status message.
+                    required:
+                      - statusCode
+                      - message
+                required:
+                  - result
+                  - status
+        '400':
+          description: Bad Request
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal Server Error
+      x-rate-limit:
+        limit: 100
+        period: 60
+components:
+  securitySchemes:
+    API_Key:
+      type: apiKey
+      in: header
+      name: API_KEY
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+```

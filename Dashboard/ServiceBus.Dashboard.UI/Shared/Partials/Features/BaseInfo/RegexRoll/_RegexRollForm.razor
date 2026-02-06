@@ -1,0 +1,109 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.RegexRolls.Command;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body p-9">
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام",
+                                    Description="یک نام یکتا برای عبارت وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام",
+                                    IsLTR=true})"
+                @bind-Value="@createRegexRoll.Name"
+                             ValidationFor="@(()=>createRegexRoll.Name)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="pattern",
+                                    Description="یک الگو برای عبارت وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="الگو",
+                                    IsLTR=true})"
+                @bind-Value="@createRegexRoll.Pattern"
+                             ValidationFor="@(()=>createRegexRoll.Pattern)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="توضحیات",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="توضحیات"})"
+                @bind-Value="@createRegexRoll.Description"
+                             ValidationFor="@(()=>createRegexRoll.Description)" />
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end py-6 px-9">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public UpdateRegexRollCommand? RegexRollData { get; set; }
+    [Parameter] public Guid? RegexRollGuid { get; set; }
+
+    private UpdateRegexRollCommand createRegexRoll = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createRegexRoll);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (RegexRollData != null && RegexRollGuid.HasValue)
+        {
+            createRegexRoll.Guid = RegexRollData.Guid;
+            createRegexRoll.Name = RegexRollData.Name;
+            createRegexRoll.Pattern = RegexRollData.Pattern;
+            createRegexRoll.Description = RegexRollData.Description;
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (RegexRollData != null && RegexRollGuid.HasValue)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/RegexRolls", createRegexRoll);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "عبارت با قاعده با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/RegexRolls", createRegexRoll);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "عبارت با قاعده با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+
+            createRegexRoll = new();
+            RegexRollData = null;
+            RegexRollGuid = null;
+        }
+    }
+}

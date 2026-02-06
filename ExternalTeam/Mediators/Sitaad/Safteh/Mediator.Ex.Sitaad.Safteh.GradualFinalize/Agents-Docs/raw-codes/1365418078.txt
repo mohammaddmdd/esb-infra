@@ -1,0 +1,24 @@
+using ServiceBus.ApiGateway.Core.Business.MessageQueue;
+using System;
+
+namespace Mediator.Ex.Sitaad.Safteh.GradualFinalize.Helpers
+{
+    public static class CommonHelper
+    {
+        /// <summary>
+        /// Retrieves configuration values from DispatcherMessage, prioritizing StaticValues, then ApiOptions.
+        /// </summary>
+        public static string GetConfig(DispatcherMessage dispatcherMessage, string configName)
+        {
+            if (dispatcherMessage == null || string.IsNullOrWhiteSpace(configName))
+                return null;
+
+            if (dispatcherMessage.StaticValues.TryGetValue(configName, out var configValue) && !string.IsNullOrWhiteSpace(configValue))
+                return configValue;
+            else if (dispatcherMessage.ApiOptions != null && dispatcherMessage.ApiOptions.TryGetValue(configName, out var apiOptionValue))
+                return apiOptionValue;
+            else
+                return null;
+        }
+    }
+}

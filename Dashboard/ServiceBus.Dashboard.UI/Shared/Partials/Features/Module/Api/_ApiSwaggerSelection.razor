@@ -1,0 +1,116 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<div id="form_swagger_import_select">
+    <div class="form-group row mb-4">
+        <div class="col-lg-12">
+            <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="swaggerApis"
+                         Pageable="true"
+                         Sortable="true"
+                         SelectionMode="@GridSelectionMode.Multiple"
+                         SelectedItemsChanged="@((IEnumerable<ModuleApiCompareDTO> items)=>OnSelectedRow(items))"
+                         SelectedItems="@selectedItems"
+                         FilterMode="@GridFilterMode.FilterRow">
+                <GridSettings>
+                    <GridPagerSettings InputType="PagerInputType.Buttons"
+                                       PageSizes="@PageSizes"
+                                       ButtonCount="5"
+                                       Adaptive="true"
+                                       Position="PagerPosition.Bottom">
+                    </GridPagerSettings>
+                </GridSettings>
+                <GridColumns>
+                    <GridCheckboxColumn />
+                    <GridColumn Field="OperationId" Title="شناسه سرویس" TextAlign="ColumnTextAlign.Left" />
+                    <GridColumn Title="سرویس قدیم" TextAlign="ColumnTextAlign.Left">
+                        <Template>
+                            @{
+                                var currItem = context as ModuleApiCompareDTO;
+                                <span>@currItem.OldApi?.Name</span>
+                            }
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Title="سرویس جدید" TextAlign="ColumnTextAlign.Left">
+                        <Template>
+                            @{
+                                var currItem = context as ModuleApiCompareDTO;
+                                <span>@currItem.NewApi?.Name @currItem.NewApi?.Path</span>
+                            }
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field="State" Title="وضعیت">
+                        <Template>
+                            @{
+                                var currItem = context as ModuleApiCompareDTO;
+                                <span>@currItem.State.ToDescriptionString()</span>
+                            }
+                        </Template>
+                    </GridColumn>
+                </GridColumns>
+            </TelerikGrid>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="button" class="btn btn-success fw-semibold" @onclick="OnSave">ثبت</button>
+    </div>
+</div>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleId { get; set; }
+    [Parameter] public Action OnSuccess { get; set; }
+
+    private List<ModuleApiCompareDTO> swaggerApis { get; set; }
+    private IEnumerable<ModuleApiCompareDTO> selectedItems = Enumerable.Empty<ModuleApiCompareDTO>();
+
+    private void OnSelectedRow(IEnumerable<ModuleApiCompareDTO> selecteds)
+    {
+        selectedItems = selecteds;
+    }
+
+    public void SetData(List<ModuleApiCompareDTO> items)
+    {
+        swaggerApis = items;
+        StateHasChanged();
+    }
+
+    private async void OnSave()
+    {
+        if (selectedItems.Count() > 0)
+        {
+            var command = new List<ConfirmActionCompareCommand>();
+            command.AddRange(selectedItems.Select(m => new ConfirmActionCompareCommand
+                {
+                    ModuleApiId = m.ModuleApiId,
+                    OperationId = m.OperationId,
+                    SoapItemsChanged = m.SoapItemsChanged,
+                    SoapTargetNamespace = m.SoapTargetNamespace,
+                    State = m.State,
+                    NewApi = m.NewApi
+                }));
+            var data = await apiInvoker.ExecuteAsync(
+                RestMethod.PUT,
+                $"/api/Modules/{ModuleId}/confirmActionCompare",
+                command,
+                htmlElement: "#form_swagger_import_select");
+            if (data)
+            {
+                selectedItems = Enumerable.Empty<ModuleApiCompareDTO>();
+                await uiTools.Notification(UITools.MessageType.Success, "سرویس ها با موفقیت ثبت شد");
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+        }
+        else
+            await uiTools.Notification(UITools.MessageType.Error, "آیتمی انتخاب نشده است");
+    }
+}

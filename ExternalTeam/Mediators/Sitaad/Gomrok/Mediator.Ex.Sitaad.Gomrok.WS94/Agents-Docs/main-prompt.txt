@@ -1,0 +1,241 @@
+JobId: 2 
+ --------
+ SearchTag: Mediators.New.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Implement a mediator for the provided OpenAPI specification, ensuring the correct handling of requests, responses, and error conditions, while adhering to the specified project structure and workflow. This includes creating all necessary models, helpers, and the mediator logic itself, incorporating both inflow and outflow processes as outlined in the provided documentation.
+
+**Technical Requirements:**
+- Implement all models within the `models`, `submodels`, and `shared` folders, ensuring they accurately represent the data structures defined in the OpenAPI specification.
+- Implement `HeadersHelper` and `CommonHelper` classes to handle HTTP header operations and shared logic, respectively.
+- Implement the `Mediator` with both inflow and outflow processes, mirroring the structure and flow described in the provided Mediator Workflow Summary.
+- Utilize the code search tool to explore existing implementations and best practices for similar code structures.
+- Ensure the Mediator handles success and error scenarios, including validation of status codes, evaluation of response data, and mapping of error codes to predefined messages.
+- The `Result` and `ResultData` classes must include a `Create` method as described in the documentation.
+- The Mediator should orchestrate request transformation and response handling based on the provided OpenAPI specification.
+- Integrate the provided OpenAPI specification for the Bank Guarantee Issuance Message.
+
+**Technical Document:**
+
+1.  **Model Implementation:**
+    *   Create the necessary classes and data structures to reflect the data models in the OpenAPI specification, including request and response objects.
+    *   The `Result` and `ResultData` classes must be implemented with a `Create` method.
+    *   Organize models in `models`, `submodels` and `shared` folders
+
+2.  **Helper Implementation:**
+    *   Implement `HeadersHelper.cs` to manage HTTP header operations.
+    *   Implement `CommonHelper.cs` to handle configuration parsing and value extraction.
+
+3.  **Mediator Implementation:**
+    *   Implement the `Mediator.cs` class with both InFlow and OutFlow processes.
+    *   Follow the exact Mediator Workflow Summary as in the project structure.
+    *   Implement the logic to orchestrate request transformation and response handling.
+    *   Handle success and error scenarios, including status code validation and data evaluation.
+
+```
+**Documents:**
+```yaml
+openapi: 3.0.0
+info:
+  title: Bank Guarantee Issuance Message
+  version: 1.0.0
+servers:
+  - url: 'https://op1.pgsb.ir/b2b/client/apim/v1/mimtgovir/gwGomrokCustomerPortalV3NIX'
+paths:
+  /c-ws94:
+    post:
+      summary: Send bank guarantee issuance message.
+      description: Sends a bank guarantee issuance message.
+      parameters:
+        - in: header
+          name: pid
+          schema:
+            type: string
+          required: true
+          description: Package identifier.
+        - in: header
+          name: X_Authorization
+          schema:
+            type: string
+          required: true
+          description: Basic authorization.
+        - in: header
+          name: API_KEY
+          schema:
+            type: string
+          required: true
+          description: API Key for system security.
+        - in: header
+          name: Content-Type
+          schema:
+            type: string
+            default: application/json
+          required: true
+          description: Content type.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bankGuaranteeNo:
+                  type: string
+                  description: Bank guarantee number.
+                  example: '123455'
+                expirationDate:
+                  type: string
+                  format: date-time
+                  description: Expiration date.
+                  example: '2024-12-09T08:29:07.263Z'
+                payeeAccountNumber:
+                  type: string
+                  description: Payee account number.
+                  example: '123'
+                guarantorNationalNo:
+                  type: string
+                  description: Guarantor national code.
+                  example: '123456789'
+                guaranteeAmount:
+                  type: number
+                  format: double
+                  description: Guarantee amount.
+                  example: 30000
+                uniqueSEPAMNumber:
+                  type: string
+                  description: Unique SEPAM number.
+                  example: '****'
+                issuingBankGuaranteeSerialNumber:
+                  type: string
+                  description: Issuing bank guarantee serial number.
+                  example: '****'
+              required:
+                - bankGuaranteeNo
+                - expirationDate
+                - payeeAccountNumber
+                - guarantorNationalNo
+                - guaranteeAmount
+                - uniqueSEPAMNumber
+                - issuingBankGuaranteeSerialNumber
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          errorCode:
+                            type: integer
+                            description: Error code.
+                            example: 20084
+                          errorMessage:
+                            type: string
+                            description: Error message.
+                            example: 'ندارد وجود سیستم در نامه ضمانت شماره گرامی کاربر!'
+                          data:
+                            type: object
+                            properties:
+                              result:
+                                type: boolean
+                                description: Result of the inquiry.
+                              description:
+                                type: string
+                                description: Description.
+                              financialCode:
+                                type: string
+                                description: Payment identifier.
+                                example: '123456789123456'
+                              payeeAccountNumber:
+                                type: string
+                                description: Payee account number.
+                                example: '123'
+                        required:
+                          - errorCode
+                          - errorMessage
+                          - data
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            description: Status code.
+                            example: 200
+                        required:
+                          - statusCode
+                    required:
+                      - data
+                      - status
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        description: Status code.
+                        example: 200
+                      message:
+                        type: string
+                        description: Message.
+                        example: OK
+                    required:
+                      - statusCode
+                      - message
+                required:
+                  - result
+                  - status
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            description: Status code.
+                            example: 400
+                          message:
+                            type: string
+                            description: Message.
+                            example: Field bankGuaranteeNo is required
+                        required:
+                          - statusCode
+                          - message
+                    required:
+                      - status
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        description: Status code.
+                        example: 200
+                      message:
+                        type: string
+                        description: Message.
+                        example: OK
+                    required:
+                      - statusCode
+                      - message
+                required:
+                  - result
+                  - status
+        '500':
+          description: Internal Server Error
+```

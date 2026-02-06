@@ -1,0 +1,26 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.CircuitBreaker.Models;
+
+
+<div class="d-flex flex-wrap py-5">
+    <div class="flex-equal me-5">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">شناسه نود</td>
+                    <td class="text-gray-800">@stateDto.CircuitId</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">آدرس نود</td>
+                    <td class="text-gray-800">@stateDto.ReporterNodeId</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">متن خطا</td>
+                    <td class="text-gray-800">@stateDto.FailureContent</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+@code {
+    [Parameter] public CurrentCircuitBreakerStateDto stateDto { get; set; }
+}

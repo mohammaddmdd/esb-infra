@@ -1,0 +1,23 @@
+using ServiceBus.ApiGateway.Core.Business.MessageQueue;
+
+namespace Mediator.Ex.Sitaad.Safteh.GuaranteeFinalize.Helpers
+{
+    public static class CommonHelper
+    {
+        /// <summary>
+        /// Retrieves a configuration value from DispatcherMessage.StaticValues or ApiOptions.
+        /// </summary>
+        /// <param name="dispatcherMessage">The dispatcher message containing configuration collections.</param>
+        /// <param name="configName">The configuration key to retrieve.</param>
+        /// <returns>The configuration value if found; otherwise, null.</returns>
+        public static string GetConfig(DispatcherMessage dispatcherMessage, string configName)
+        {
+            if (dispatcherMessage.StaticValues != null && dispatcherMessage.StaticValues.TryGetValue(configName, out var configValue) && !string.IsNullOrWhiteSpace(configValue))
+                return configValue;
+            else if (dispatcherMessage.ApiOptions != null && dispatcherMessage.ApiOptions.TryGetValue(configName, out var apiValue))
+                return apiValue;
+            else
+                return null;
+        }
+    }
+}

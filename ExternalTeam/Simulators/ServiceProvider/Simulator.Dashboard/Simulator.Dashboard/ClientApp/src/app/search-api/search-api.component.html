@@ -1,0 +1,17 @@
+<kendo-autocomplete
+  [suggest]="true"
+  [data]="moduleApiItems"
+  [kendoDropDownFilter]="filterSettings"
+  [virtual]="virtual"
+  (valueChange)="valueChange($event)"
+  valueField="fullName"
+  placeholder="search in module apis ...">
+  <ng-template kendoAutoCompleteFooterTemplate>
+  </ng-template>
+</kendo-autocomplete>
+<kendo-dialog *ngIf="openDialog" (close)="closeDialog()">
+  <kendo-dialog-titlebar>
+  </kendo-dialog-titlebar>
+
+  <p style="margin: 30px; text-align: center;">Not found any api</p>
+</kendo-dialog>

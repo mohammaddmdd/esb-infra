@@ -1,0 +1,119 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="modal_form_api_regex">
+    <DataAnnotationsValidator />
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="ورودی لاگ"
+                                })"
+                      Items="@moduleApiLogPorts"
+                      TValue="ModuleApiLogPort"
+                      @bind-Value="@apiRegex.ModuleApiLogPort"
+                      ValidationFor="@(()=>apiRegex.ModuleApiLogPort)" />
+        </div>
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="الگو عبارت با قاعده",
+                                    Disabled=(apiRegex.Guid != null && apiRegex.Guid != Guid.Empty)
+                                })"
+                      Items="@regexes"
+                      TValue="Guid"
+                      @bind-Value="@apiRegex.RegexRollId"
+                      ValidationFor="@(()=>apiRegex.RegexRollId)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="پارامتر حساس",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@apiRegex.RegexInput"
+                         ValidationFor="@(()=>apiRegex.RegexInput)" />
+        </div>
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="پارامتر جایگزین",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@apiRegex.ReplacePattern"
+                         ValidationFor="@(()=>apiRegex.ReplacePattern)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SwitchKt Title="فعال" @bind-Value="@apiRegex.IsActive"></SwitchKt>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public int ModuleApiId { get; set; }
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    private List<KeyValuePair<ModuleApiLogPort, string>> moduleApiLogPorts { get; set; } = new();
+    private List<KeyValuePair<Guid, string>> regexes { get; set; } = new();
+    private UpdateApiRegexCommand apiRegex = new() { ModuleApiLogPort = ModuleApiLogPort.IncomingHttpRequestBody };
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(apiRegex);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        moduleApiLogPorts.AddRange(CommonTools.GetEnumLists<ModuleApiLogPort>().Select(m => new KeyValuePair<ModuleApiLogPort, string>(m.Key, m.Value)).ToList());
+
+        var regexData = await apiInvoker.ExecuteAsync<List<RegexRollDTO>>(RestMethod.GET, "/api/regexRolls");
+        if (regexData.IsSuccess)
+            regexes.AddRange(regexData.Data.Select(m => new KeyValuePair<Guid, string>(m.Guid, $"{m.Name} -> {m.Description}")));
+    }
+
+    public void PassData(ApiRegexDTO apiRegexDTO)
+    {
+        apiRegex.ApiId = ModuleApiId;
+        apiRegex.IsActive = apiRegexDTO.IsActive;
+        apiRegex.ModuleApiLogPort = apiRegexDTO.ModuleApiLogPort;
+        apiRegex.RegexInput = apiRegexDTO.RegexInput;
+        apiRegex.RegexRollId = apiRegexDTO.RegexRollId;
+        apiRegex.ReplacePattern = apiRegexDTO.ReplacePattern;
+        apiRegex.Guid = apiRegexDTO.Guid;
+
+        StateHasChanged();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        apiRegex.ApiId = ModuleApiId;
+
+        if (editContext.Validate())
+        {
+            bool isEditMode = apiRegex.Guid != null && apiRegex.Guid != Guid.Empty;
+
+            var data = await apiInvoker.ExecuteAsync(isEditMode ? RestMethod.PUT : RestMethod.POST, $"api/moduleApis/{ModuleApiId}/apiRegexes", apiRegex, htmlElement: "#modal_form_api_regex");
+            if (data)
+            {
+                if (isEditMode)
+                    await uiTools.Notification(UITools.MessageType.Success, "عبارت با قاعده با موفقیت ویرایش شد");
+                else
+                    await uiTools.Notification(UITools.MessageType.Success, "عبارت با قاعده جدید با موفقیت ثبت شد");
+
+                if (OnSuccess is not null)
+                    OnSuccess();
+
+                apiRegex = new() { ModuleApiLogPort = ModuleApiLogPort.IncomingHttpRequestBody };
+            }
+        }
+    }
+
+}

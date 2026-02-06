@@ -1,0 +1,135 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">تعریف آدرس Endpoint<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="filter-table clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onEndpointSubmit(form)">
+    <div class="form-horizontal">
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">آدرس  <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !endpointAddress.valid && endpointAddress.touched)}" [(ngModel)]="addEndpointModel.address"
+                   class="form-control" type="text" required name="endpointAddress" #endpointAddress="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailEndpoint" [errorProperty]="'address'"></esb-serverMessageViewer>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">نام   <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !endpointName.valid && endpointName.touched)}" [(ngModel)]="addEndpointModel.name"
+                   class="form-control" type="text" required name="endpointName" #endpointName="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailEndpoint" [errorProperty]="'name'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">وضعیت گواهینامه</label>
+          <div class="col-md-9 col-md-pull-3 form-direction-elm">
+            <label class="switch">
+              <input [(ngModel)]="addEndpointModel.includeCertificate" class="table-input" type="checkbox" name="endpointIncludeCertificate" #endpointIncludeCertificate="ngModel" />
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">فینگرپرینت </label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !endpointThumbPrint.valid && endpointThumbPrint.touched)}" [(ngModel)]="addEndpointModel.thumbPrint"
+                   class="form-control" type="text" name="endpointThumbPrint" #endpointThumbPrint="ngModel" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="row">
+
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="endpoint.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="name" title="نام" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.name" class="input-size" type="text" name="name"
+                 required #name="ngModel" [ngClass]="{'mandatory-input-style':(!name.valid && name.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditEndpoint" [errorProperty]="'name'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="address" title="آدرس " width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.address" class="input-size" type="text" name="address"
+                 required #address="ngModel" [ngClass]="{'mandatory-input-style':(!address.valid && address.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditEndpoint" [errorProperty]="'address'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="thumbPrint" title="فینگرپرینت" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.thumbPrint" class="input-size" type="text" name="thumbPrint"
+                 #thumbPrint="ngModel" [ngClass]="{'mandatory-input-style':(!thumbPrint.valid && thumbPrint.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="includeCertificate" title="وضعیت گواهینامه" width="120" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.includeCertificate" name="includeCertificate" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.includeCertificate" kendoGridFocusable name="includeCertificate" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+    <grid-context-menu [for]="grid"></grid-context-menu>
+  </div>
+</div>

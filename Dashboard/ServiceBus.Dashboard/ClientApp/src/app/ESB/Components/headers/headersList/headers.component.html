@@ -1,0 +1,357 @@
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<h4 class="title-page">{{moduleTitle}}<span class="glyphicon glyphicon-stop"></span></h4>
+
+<!--<esb-moduleViewer [notifier]="moduleNotifier" [moduleId]="moduleId"></esb-moduleViewer>-->
+<esb-moduleViewer *ngIf="tableNameFromUrl=='module'" [notifier]="moduleNotifier" [moduleId]="idFromUrl"></esb-moduleViewer>
+<esb-apiViewer *ngIf="tableNameFromUrl=='moduleApi'" [notifier]="apiNotifier" [apiId]="idFromUrl"></esb-apiViewer>
+<esb-stepViewer *ngIf="tableNameFromUrl=='apiStep'" [notifier]="stepNotifier" [apiStepId]="idFromUrl"></esb-stepViewer>
+
+<div class="col-md-12 clearfix">
+  <div class="tab-style">
+    <span *ngIf="headerIOType == 1" (click)="changeHeaderType(headerTypeInstance.staticHeader)" [ngClass]="{'selected-tab': headerType == headerTypeInstance.staticHeader}">هدر ثابت</span>
+    <span (click)="changeHeaderType(headerTypeInstance.transformHeader)" [ngClass]="{'selected-tab': headerType == headerTypeInstance.transformHeader}">هدر تبدیل</span>
+    <span *ngIf="headerIOType == 1" (click)="changeHeaderType(headerTypeInstance.systemHeader)" [ngClass]="{'selected-tab': headerType == headerTypeInstance.systemHeader}">هدر سیستم</span>
+  </div>
+</div>
+<!--------------------------------static headers---------------------------------------->
+<div class="form-horizontal col-md-12 tab-page"
+     *ngIf="headerType == headerTypeInstance.staticHeader || headerType == headerTypeInstance.transformHeader || headerType == headerTypeInstance.systemHeader">
+  <div id="staticHeaderContainer" *ngIf="headerType == headerTypeInstance.staticHeader">
+    <div id="addStaticHeaderContainer">
+      <div class="col-md-12 clearfix">
+        <form #addStaticHeaderForm="ngForm" data-toggle="validator" (ngSubmit)="onStaticHeaderSubmit(addStaticHeaderForm)" *ngIf="HasAccess">
+          <div class="form-horizontal">
+
+            <div class="form-group col-md-6">
+              <label class="control-label col-md-3 col-md-push-9">مقدار <span class="star-mandatory-field">*</span></label>
+              <div class="col-md-9 col-md-pull-3">
+                <input [(ngModel)]="staticHeaderAddModel.value" #valueAddStatic="ngModel" type="text" class="form-control"
+                       id="valueAddStatic" name="valueAddStatic" required [ngClass]="{'mandatory-input-style':(addStaticHeaderForm.submitted && !addStaticHeaderForm.valid && addStaticHeaderForm.touched)}" />
+              </div>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="control-label col-md-3 col-md-push-9">نام خروجی <span class="star-mandatory-field">*</span></label>
+              <div class="col-md-9 col-md-pull-3">
+                <input [(ngModel)]="staticHeaderAddModel.outgoingName" #outgoingNameAddStatic="ngModel" type="text" class="form-control"
+                       id="outgoingNameAddStatic" name="outgoingNameAddStatic" required [ngClass]="{'mandatory-input-style':(addStaticHeaderForm.submitted && !outgoingNameAddStatic.valid && outgoingNameAddStatic.touched)}" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="col-md-10 form-direction-elm">
+                <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-plus"></span>افزودن</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="form-group clearfix col-md-12">
+      <kendo-grid #grid class="k-rtl"
+                  (edit)="staticEditHandler($event)"
+                  (cancel)="staticCancelHandler($event)"
+                  (save)="staticSaveHandler($event)"
+                  (remove)="staticRemoveHandler($event)"
+                  [data]="staticGridData"
+                  [pageSize]="staticState.take"
+                  [skip]="staticState.skip"
+                  [sort]="staticState.sort"
+                  [filter]="staticState.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="staticDataStateChange($event)"
+                  [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                  (pageChange)="pageChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="staticModuleHeader.xlsx"></kendo-grid-excel>
+        <kendo-grid-column title="ردیف" width="100">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="outgoingName" title="نام خروجی">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            <span [title]="dataItem.outgoingName">{{dataItem.outgoingName | textDiplay: '25'}}</span>
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEdit" [listName]="'static'" rowIndex={{rowIndex}} [errorProperty]="'outgoingName'"></esb-serverMessageViewer>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.outgoingName" class="input-size x-large-input" type="text" name="outgoingName" required #outgoingName="ngModel" placeholder="نام خروجی"
+                   [ngClass]="{'mandatory-input-style':(!outgoingName.valid && outgoingName.touched)}" />
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="value" title="مقدار">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            <span [title]="dataItem.value">{{dataItem.value | textDiplay: '25'}}</span>
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEdit" [listName]="'static'" rowIndex={{rowIndex}} [errorProperty]="'value'"></esb-serverMessageViewer>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.value" class="input-size x-large-input" type="text" name="value" required #value="ngModel" placeholder="مقدار"
+                   [ngClass]="{'mandatory-input-style':(!value.valid && value.touched)}" />
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="isActive" title="فعال" width="100" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isActive" name="isActive" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isActive" kendoGridFocusable name="isActive" class="table-input" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+
+
+        <kendo-grid-command-column width="250">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <button *ngIf="HasAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+            <button *ngIf="HasAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+            <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+            <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+    </div>
+  </div>
+
+  <!--------------------------------transform headers---------------------------------------->
+  <div id="transformHeaderContainer" *ngIf="headerType == headerTypeInstance.transformHeader">
+    <div id="addTransformHeaderContainer">
+      <div class="col-md-12 clearfix">
+        <form #addTransformHeaderForm="ngForm" data-toggle="validator" (ngSubmit)="onTransformHeaderSubmit(addTransformHeaderForm)" *ngIf="HasAccess">
+          <div class="form-horizontal">
+
+            <div class="form-group col-md-6">
+              <label class="control-label col-md-3 col-md-push-9">نام خروجی </label>
+              <div class="col-md-9 col-md-pull-3">
+                <input [(ngModel)]="transformHeaderAddModel.outgoingName" #outgoingNameAddTranform="ngModel"
+                       id="outgoingNameAddTranform" name="outgoingNameAddTranform" [ngClass]="{'mandatory-input-style':(addTransformHeaderForm.submitted && !outgoingNameAddTranform.valid && outgoingNameAddTranform.touched)}"
+                       type="text" class="form-control" />
+              </div>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="control-label col-md-3 col-md-push-9">نام ورودی <span class="star-mandatory-field">*</span></label>
+              <div class="col-md-9 col-md-pull-3">
+                <input [(ngModel)]="transformHeaderAddModel.incomingName" #IncommingAddTransform="ngModel" [ngClass]="{'mandatory-input-style':(addTransformHeaderForm.submitted && !IncommingAddTransform.valid && IncommingAddTransform.touched)}"
+                       id="valueAddTransform" name="valueAddTransform" required
+                       type="text" class="form-control" />
+              </div>
+            </div>
+
+            <div class="form-group col-md-4">
+            </div>
+            <div class="form-group col-md-8">
+              <label class="control-label">.در صورت خالی بودن نام خروجی، مطابق الگوی نام ورودی اعمال میشود</label>
+            </div>
+            <div class="form-group">
+              <div class="col-md-10 form-direction-elm">
+                <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-plus"></span>افزودن</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="form-group clearfix col-md-12">
+      <kendo-grid #grid class="k-rtl"
+                  (edit)="transformEditHandler($event)"
+                  (cancel)="transformCancelHandler($event)"
+                  (save)="transformSaveHandler($event)"
+                  (remove)="transformRemoveHandler($event)"
+                  [data]="transformGridData"
+                  [pageSize]="transformState.take"
+                  [skip]="transformState.skip"
+                  [sort]="transformState.sort"
+                  [filter]="transformState.filter"
+                  [sortable]="true"
+                  [pageable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="transformDataStateChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="transformModuleHeader.xlsx"></kendo-grid-excel>
+
+        <kendo-grid-column title="ردیف" width="100">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="incomingName" title="نام ورودی">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            <span [title]="dataItem.incomingName">{{dataItem.incomingName | textDiplay: '25'}}</span>
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEdit" [listName]="'transform'" rowIndex={{rowIndex}} [errorProperty]="'incomingName'"></esb-serverMessageViewer>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.incomingName" class="input-size x-large-input" type="text" name="incomingName" required #incomingName="ngModel" placeholder="نام ورودی"
+                   [ngClass]="{'mandatory-input-style':(!incomingName.valid && incomingName.touched)}" />
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="outgoingName" title="نام خروجی">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            <span [title]="dataItem.outgoingName">{{dataItem.outgoingName | textDiplay: '25'}}</span>
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEdit" [listName]="'transform'" rowIndex={{rowIndex}} [errorProperty]="'outgoingName'"></esb-serverMessageViewer>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.outgoingName" class="input-size x-large-input" type="text" name="outgoingName" required #outgoingName="ngModel" placeholder="نام خروجی"
+                   [ngClass]="{'mandatory-input-style':(!outgoingName.valid && outgoingName.touched)}" />
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="isActive" title="فعال" width="100" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isActive" name="isActive" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isActive" kendoGridFocusable name="isActive" class="table-input" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-command-column width="250">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <button *ngIf="HasAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+            <button *ngIf="HasAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+            <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+            <button kendoGridSaveCommand [disabled]="formGroup?.invalid" [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+    </div>
+  </div>
+
+  <!--------------------------------system headers---------------------------------------->
+  <div id="systemHeaderContainer" *ngIf="headerType == headerTypeInstance.systemHeader">
+    <div id="addSystemHeaderContainer">
+      <div class="col-md-12 clearfix">
+        <form #addSystemHeaderForm="ngForm" data-toggle="validator" (ngSubmit)="onSystemHeaderSubmit(addSystemHeaderForm)" *ngIf="HasAccess">
+          <div class="form-horizontal">
+            <div class="form-group col-md-6">
+              <label class="control-label col-md-3 col-md-push-9">نام خروجی <span class="star-mandatory-field">*</span></label>
+              <div class="col-md-9 col-md-pull-3">
+                <input [(ngModel)]="systemHeaderAddModel.outgoingName" #outgoingNameAddSystem="ngModel"
+                       id="outgoingNameAddSystem" name="outgoingNameAddSystem" required [ngClass]="{'mandatory-input-style':(addSystemHeaderForm.submitted && !outgoingNameAddSystem.valid && outgoingNameAddSystem.touched)}"
+                       type="text" class="form-control" />
+              </div>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="control-label col-md-3 col-md-push-9">نوع هدر سیستم <span class="star-mandatory-field">*</span></label>
+              <div class="col-md-9 col-md-pull-3">
+                <select class="form-control" name="systemHeaders" required #systemHeaders="ngModel" [(ngModel)]="systemHeaderAddModel.systemHeaderType"
+                        [ngClass]="{'mandatory-input-style':(addSystemHeaderForm.submitted && !systemHeaders.valid && systemHeaders.touched)}">
+
+                  <option *ngFor="let constHeader of systemHeadersList; let i = index" [value]="constHeader.id">{{constHeader.name}}</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <div class="col-md-10 form-direction-elm">
+                <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-plus"></span>افزودن</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="form-group clearfix col-md-12">
+      <kendo-grid #grid class="k-rtl"
+                  (edit)="systemEditHandler($event)"
+                  (cancel)="systemCancelHandler($event)"
+                  (save)="systemSaveHandler($event)"
+                  (remove)="systemRemoveHandler($event)"
+                  [data]="systemGridData"
+                  [pageSize]="systemState.take"
+                  [skip]="systemState.skip"
+                  [sort]="systemState.sort"
+                  [filter]="systemState.filter"
+                  [sortable]="true"
+                  [pageable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="systemDataStateChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="systemModuleHeader.xlsx"></kendo-grid-excel>
+
+        <kendo-grid-column title="ردیف" width="100">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="نوع هدر سیستم" field="systemHeaderTypeText" [filterable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            {{getSystemHeaderName(dataItem.systemHeaderType)}}
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <select [(ngModel)]="dataItem.systemHeaderType" class="input-size large-input">
+              <option *ngFor="let header of systemHeadersList" [value]="header.id">{{header.name}}</option>
+            </select>
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="outgoingName" title="نام خروجی">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            <span [title]="dataItem.outgoingName">{{dataItem.outgoingName | textDiplay: '25'}}</span>
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEdit" [listName]="'system'" rowIndex={{rowIndex}} [errorProperty]="'outgoingName'"></esb-serverMessageViewer>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.outgoingName" class="input-size x-large-input" type="text" name="outgoingName" required #outgoingName="ngModel" placeholder="نام خروجی"
+                   [ngClass]="{'mandatory-input-style':(!outgoingName.valid && outgoingName.touched)}" />
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="isActive" title="فعال" width="100" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isActive" name="isActive" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isActive" kendoGridFocusable name="isActive" class="table-input" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-command-column width="250">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <button *ngIf="HasAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+            <button *ngIf="HasAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+            <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+            <button kendoGridSaveCommand [disabled]="formGroup?.invalid" [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+    </div>
+
+  </div>
+
+  <div class="form-group" *ngIf="headerType > 0">
+    <div class="col-md-10 form-direction-elm">
+      <button *ngIf="HasAccess" value="ثبت" (click)="submitAll()" class="btn btn-success"><span class="glyphicon glyphicon-floppy-disk"></span>ثبت</button>
+    </div>
+  </div>
+</div>

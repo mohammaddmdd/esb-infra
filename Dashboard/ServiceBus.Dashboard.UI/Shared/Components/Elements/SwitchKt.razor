@@ -1,0 +1,54 @@
+﻿
+<div class="form-group">
+    <label class="form-control-label">
+        @SharedFiled.Title
+        @if (SharedFiled.IsRequired)
+        {
+            <span class="text-danger">*</span>
+        }
+    </label>
+
+    <div class="form-check form-switch form-check-custom form-check-solid">
+        <input class="form-check-input" type="checkbox" @bind="@Value" id="@id" disabled="@SharedFiled.Disabled"/>
+        <label class="form-check-label" for="@id">
+            @Title
+        </label>
+    </div>
+
+    @if (SharedFiled.Description.Length > 0)
+    {
+        <span class="form-text text-muted">@SharedFiled.Description</span>
+    }
+</div>
+
+
+@code {
+    [Parameter] public ElementSharedFiled SharedFiled { get; set; } = new();
+    [Parameter] public string Title { get; set; } = "";
+
+    //[Parameter]
+    //public bool Checked { get; set; } = false;
+
+    private string id;
+
+    protected override void OnInitialized()
+    {
+        id = Guid.NewGuid().ToString();
+    }
+
+    private bool _value;
+    [Parameter]
+    public bool Value//{ get; set; }
+    {
+        get => _value;
+        set
+        {
+            if (value == _value) return;
+            _value = value;
+            ValueChanged.InvokeAsync(value);
+        }
+    }
+
+    [Parameter]
+    public EventCallback<bool> ValueChanged { get; set; }
+}

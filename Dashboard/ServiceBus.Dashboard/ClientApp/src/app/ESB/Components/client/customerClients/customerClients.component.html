@@ -1,0 +1,420 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()" (onModalYesConfirmClicked)="onYesConfirmClicked()" *ngIf="displayConfirmationBox">
+</esb-modal>
+<esb-modal (onModalNoConfirmClicked)="onNoDeleteConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesDeleteConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">کلاینت ها<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="col-md-12 clearfix">
+  <div class="info-container">
+    <h5 class="title-info">اطلاعات مشتری<span class="glyphicon glyphicon-info-sign"></span></h5>
+    <div class="form-horizontal read-only-style">
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:نام </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{customerModel.name}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:تاریخ ثبت </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          <span id="registerDateLabel">{{customerModel.registerDate | jalali:'تاریخ YYYY/MM/DD  ، ساعت  HH:mm'}}</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:فعال </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm">
+          <label class="switch">
+            <input disabled type="checkbox" class="check-box" [checked]="customerModel.isEnabled" name="isActive" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-horizontal">
+    <form #form="ngForm" data-toggle="validator" (ngSubmit)="onAddClient(form)" *ngIf="HasCreateAccess">
+      <div class="form-horizontal">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">شناسه <span class="star-mandatory-field">*</span> </label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="2" [(ngModel)]="addClintModel.apiKey"
+                   class="form-control" type="text" name="apiKey" [ngClass]="{'mandatory-input-style':(form.submitted && !addClintApiKey.valid && addClintApiKey.touched)}"
+                   required #addClintApiKey="ngModel" />
+            <span class="refresh-button glyphicon glyphicon-refresh" (click)="onGenerateGuid(addClintModel)" title="API تولید"></span>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">نام <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="1" [(ngModel)]="addClintModel.name" required class="form-control"
+                   #addClientName="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !addClientName.valid && addClientName.touched)}"
+                   name="addClientName" type="text" />
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">کلید عمومی امضای دیجیتال </label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="5" [(ngModel)]="addClintModel.publicKey" class="form-control" [ngClass]="{'mandatory-input-style':(form.submitted && !addClintPublicKey.valid && addClintPublicKey.touched)}"
+                   type="text" name="clientPublicKey" #addClintPublicKey="ngModel" />
+            <div class="fileUpload glyphicon glyphicon-open-file" title="بارگذاری کلید عمومی">
+              <input tabindex="6" type="file" class="upload"
+                     name="publicKeyNew" ngFileSelect
+                     typeOutput="Txt,Xml" (outPutFile)=outPutFile(addClintModel,$event) />
+            </div>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">کلید عمومی رمزگذاری </label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="3" [(ngModel)]="addClintModel.cryptographyResponsePublicKey" class="form-control"
+                   type="text" name="cryptographyResponsePublicKey" #cryptographyResponsePublicKey="ngModel" />
+            <div class="fileUpload glyphicon glyphicon-open-file" title="بارگذاری کلید عمومی رمزگذاری">
+              <input tabindex="4" type="file" class="upload"
+                     name="cryptographyResponsePublicKeyNew" ngFileSelect
+                     typeOutput="Txt,Xml" (outPutFile)=outPutcryptographyResponsePublicKey(addClintModel,$event) />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">CIF رمز لاگین</label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="8" [(ngModel)]="addClintModel.password" class="form-control" #password="ngModel" name="password" type="text" />
+            <span class="refresh-button glyphicon glyphicon-lock" (click)="onSHA1(addClintModel,1)" title="SHA1 تولید"></span>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">شماره مشتری بانکداری متمرکز</label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="7" [(ngModel)]="addClintModel.nickname" class="form-control" #nickname="ngModel" name="nickname" type="text" />
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">حساب های مجاز</label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="10" [(ngModel)]="addClintModel.validAccounts" class="form-control"
+                   #nickname="ngModel"
+                   name="validAccounts" type="text" />
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">کد سازمان (جداسازی با کاما)</label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="9" [(ngModel)]="addClintModel.organizationCode" class="form-control"
+                   #nickname="ngModel"
+                   name="organizationCode" type="text" />
+          </div>
+        </div>
+
+
+        <div class="form-group col-md-6" *ngIf="isSepah">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">CIF رمز استاتیک</label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="12" [(ngModel)]="addClintModel.cifStaticPassword" class="form-control" #cifStaticPassword="ngModel" name="cifStaticPassword" type="text" />
+            <span class="refresh-button glyphicon glyphicon-lock" (click)="onSHA1(addClintModel,2)" title="SHA1 تولید"></span>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">شماره موبایل</label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="11" [(ngModel)]="addClintModel.mobileNumber" class="form-control"
+                   #mobileNumber="ngModel"
+                   name="mobileNumber" type="text" />
+          </div>
+        </div>
+
+        <div class="form-group col-md-6" *ngIf="isSepah">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">CInfo رمز عبور</label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="13" [(ngModel)]="addClintModel.basicAuthPassword" class="form-control"
+                   #basicAuthPassword="ngModel"
+                   name="basicAuthPassword" type="text" />
+            <span class="refresh-button glyphicon glyphicon-lock" (click)="onSHA1(addClintModel,3)" title="SHA1 تولید"></span>
+          </div>
+        </div>
+        <div class="form-group col-md-6" *ngIf="isSepah">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">CInfo نام کاربری</label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="12" [(ngModel)]="addClintModel.basicAuthUsername" class="form-control"
+                   #basicAuthUsername="ngModel"
+                   name="basicAuthUsername" type="text" />
+          </div>
+        </div>
+
+        <div class="form-group col-md-6" *ngIf="isSepah">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">نوع درگاه</label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="14" [(ngModel)]="addClintModel.basicAuthGateType" class="form-control"
+                   #basicAuthGateType="ngModel"
+                   name="basicAuthGateType" type="text" />
+          </div>
+        </div>
+        <div class="form-group col-md-6" *ngIf="isSepah">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">شاخص درگاه</label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="13" [(ngModel)]="addClintModel.basicAuthGateIndex" class="form-control"
+                   #basicAuthGateIndex="ngModel"
+                   name="basicAuthGateIndex" type="text" />
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">فعال </label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <label class="switch">
+              <input tabindex="15" [(ngModel)]="addClintModel.isEnabled"
+                     name="addClientEnabled" class="form-control"
+                     type="checkbox" #addClintEnabled="ngModel" />
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+
+
+
+
+
+
+        <div class="form-group">
+          <div class="col-md-10 form-direction-elm">
+            <button tabindex="12" type="submit" class="btn btn-success"><span class="glyphicon glyphicon-plus"></span>افزودن</button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="col-md-12">
+      <div class="form-group clearfix">
+        <kendo-grid #grid class="k-rtl"
+                    (edit)="editHandler($event)"
+                    (cancel)="cancelHandler($event)"
+                    (save)="saveHandler($event)"
+                    (remove)="removeHandler($event)"
+                    [data]="gridData"
+                    [pageSize]="state.take"
+                    [skip]="state.skip"
+                    [sort]="state.sort"
+                    [filter]="state.filter"
+                    [sortable]="true"
+                    [filterable]="true"
+                    [resizable]="true"
+                    (dataStateChange)="dataStateChange($event)"
+                    (filterChange)="filterChange($event)"
+                    (sortChange)="sortChange($event)"
+                    [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                    }"
+                    (pageChange)="pageChange($event)">
+          <ng-template kendoGridToolbarTemplate>
+            <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+          </ng-template>
+          <kendo-grid-excel fileName="customerClients.xlsx"></kendo-grid-excel>
+          <kendo-grid-column title="ردیف" width="50">
+            <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+              {{rowIndex + 1}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="name" title="نام" width="100">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.name" class="k-textbox" type="text" name="clientName-{{dataItem.name}}"
+                     required #name="ngModel" [ngClass]="{'mandatory-input-style':(!name.valid && name.touched)}" />
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailClients" [rowIndex]="rowIndex" [errorProperty]="'Name'"></esb-serverMessageViewer>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column field="apiKey" title="شناسه" width="100">
+            <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+              <span [title]="dataItem.apiKey">{{dataItem.apiKey | textDiplay: '15'}}</span>
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailClients" rowIndex={{rowIndex}} [errorProperty]="'apiKey'"></esb-serverMessageViewer>
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.apiKey" class="k-textbox" type="text" name="apiKey" required #apiKey="ngModel" placeholder="شناسه"
+                     [ngClass]="{'mandatory-input-style':(!apiKey.valid && apiKey.touched)}" />
+              <span class="refresh-button glyphicon glyphicon-refresh" title="API تولید" (click)="onGenerateGuid(dataItem)"></span>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column field="cryptographyResponsePublicKey" title="کلیدعمومی رمزگذاری" [filterable]="false" width="100">
+            <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+              <span class="glyphicon glyphicon-duplicate" title="بارگذاری کلید عمومی رمزگذاری" (click)="copy(dataItem.cryptographyResponsePublicKey)"></span>
+              <span [title]="dataItem.cryptographyResponsePublicKey">{{dataItem.cryptographyResponsePublicKey | textDiplay: '15'}}</span>
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailClients" rowIndex={{rowIndex}} [errorProperty]="'cryptographyResponsePublicKey'"></esb-serverMessageViewer>
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.cryptographyResponsePublicKey" class="k-textbox" type="text" name="editcryptographyResponsePublicKey"
+                     required #editCryptographyResponsePublicKey="ngModel" placeholder="بارگذاری کلید عمومی رمزگذاری"
+                     [ngClass]="{'mandatory-input-style':(!editCryptographyResponsePublicKey.valid && editCryptographyResponsePublicKey.touched)}" />
+              <div class="fileUpload glyphicon glyphicon-open-file" title="بارگذاری کلید عمومی رمزگذاری">
+                <input type="file" class="upload" name="editCryptographyResponsePublicKey" ngFileSelect typeOutput="Txt, Xml" (outPutFile)=outUpdatePutFilecryptographyResponsePublicKey(dataItem,$event) />
+              </div>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column field="publicKey" width="80" title="کلید عمومی امضای دیجیتال" [filterable]="false">
+            <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+              <span class="glyphicon glyphicon-duplicate" title="بارگذاری کلید عمومی" (click)="copy(dataItem.publicKey)"></span>
+              <span [title]="dataItem.publicKey">{{dataItem.publicKey | textDiplay: '15'}}</span>
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailClients" rowIndex={{rowIndex}} [errorProperty]="'publicKey'"></esb-serverMessageViewer>
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.publicKey" class="k-textbox" type="text" name="publicKey"
+                     #publicKey="ngModel" placeholder="کلید عمومی امضای دیجیتال" [ngClass]="{'mandatory-input-style':(!publicKey.valid && publicKey.touched)}" />
+              <div class="fileUpload glyphicon glyphicon-open-file" title="بارگذاری کلید عمومی">
+                <input type="file" class="upload" name="publicKey" ngFileSelect typeOutput="Txt" (outPutFile)=outPutFile(dataItem,$event) />
+              </div>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column title="شماره مشتری" field="nickname" width="100">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{dataItem.nickname | textDiplay: '25'}}
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.nickname" kendoGridFocusable name="nickname" class="k-textbox" required #nickname="ngModel" [ngClass]="{'mandatory-input-style':(!nickname.valid && nickname.touched)}" />
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'nickname'"></esb-serverMessageViewer>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column title="رمز لاگین CIF" field="password" width="100">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{dataItem.password}}
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.password" type="text"
+                     name="password" class="k-textbox" required #password="ngModel" [ngClass]="{'mandatory-input-style':(!password.valid && password.touched)}" />
+              <span class="refresh-button glyphicon glyphicon-lock" (click)="onSHA1(dataItem,1)" title="SHA1 تولید"></span>
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'password'"></esb-serverMessageViewer>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column *ngIf="isSepah" title="رمز استاتیک CIF" field="cifStaticPassword" width="100">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{dataItem.cifStaticPassword}}
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.cifStaticPassword" type="text"
+                     name="cifStaticPassword" class="k-textbox" required #cifStaticPassword="ngModel" [ngClass]="{'mandatory-input-style':(!cifStaticPassword.valid && cifStaticPassword.touched)}" />
+              <span class="refresh-button glyphicon glyphicon-lock" (click)="onSHA1(dataItem,2)" title="SHA1 تولید"></span>
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'cifStaticPassword'"></esb-serverMessageViewer>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column field="mobileNumber" title="شماره موبایل" width="100">
+            <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+              {{dataItem.mobileNumber}}
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailClients" rowIndex={{rowIndex}} [errorProperty]="'mobileNumber'"></esb-serverMessageViewer>
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-rowIndex="rowIndex">
+              <input [(ngModel)]="dataItem.mobileNumber" class="k-textbox" type="text" name="mobileNumber" #mobileNumber="ngModel" />
+            </ng-template>
+          </kendo-grid-column>
+
+          <!--<kendo-grid-column field="registerDate" title="تاریخ ثبت" [editable]="false" width="180" [filterable]="false">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{dataItem.registerDate | jalali:'تاریخ YYYY/MM/DD ، ساعت HH:mm'}}
+            </ng-template>
+          </kendo-grid-column>-->
+
+          <kendo-grid-column field="validAccounts" title="حساب های مجاز" width="100">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.validAccounts" class="k-textbox" type="text" name="validAccounts" #validAccounts="ngModel" />
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column field="organizationCode" title="کد سازمان" width="100">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.organizationCode" class="k-textbox" type="text" name="organizationCode" #validAccounts="ngModel" />
+            </ng-template>
+          </kendo-grid-column>
+
+
+          <kendo-grid-column *ngIf="isSepah" title="نام کاربری CInfo" field="basicAuthUsername" width="100">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.basicAuthUsername" type="text"
+                     name="basicAuthUsername" class="k-textbox" required #basicAuthUsername="ngModel" [ngClass]="{'mandatory-input-style':(!basicAuthUsername.valid && basicAuthUsername.touched)}" />
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'basicAuthUsername'"></esb-serverMessageViewer>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column *ngIf="isSepah" title="رمز عبور CInfo" field="basicAuthPassword" width="100">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{dataItem.basicAuthPassword}}
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.basicAuthPassword" type="text"
+                     name="basicAuthPassword" class="k-textbox" required #basicAuthPassword="ngModel" [ngClass]="{'mandatory-input-style':(!basicAuthPassword.valid && basicAuthPassword.touched)}" />
+              <span class="refresh-button glyphicon glyphicon-lock" (click)="onSHA1(dataItem,3)" title="SHA1 تولید"></span>
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'basicAuthPassword'"></esb-serverMessageViewer>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column *ngIf="isSepah" title="شاخص درگاه" field="basicAuthGateIndex" width="100">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.basicAuthGateIndex" type="text"
+                     name="basicAuthGateIndex" class="k-textbox" required #basicAuthGateIndex="ngModel" [ngClass]="{'mandatory-input-style':(!basicAuthGateIndex.valid && basicAuthGateIndex.touched)}" />
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'basicAuthGateIndex'"></esb-serverMessageViewer>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column *ngIf="isSepah" title="نوع درگاه" field="basicAuthGateType" width="100">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.basicAuthGateType" type="text"
+                     name="basicAuthGateType" class="k-textbox" required #basicAuthGateType="ngModel" [ngClass]="{'mandatory-input-style':(!basicAuthGateType.valid && basicAuthGateType.touched)}" />
+              <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'basicAuthGateType'"></esb-serverMessageViewer>
+            </ng-template>
+          </kendo-grid-column>
+
+
+          <kendo-grid-column field="isEnabled" title="فعال" width="70" filter="boolean">
+            <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+              <label class="switch">
+                <input [(ngModel)]="dataItem.isEnabled" name="isEnabled" class="table-input" type="checkbox" [disabled]="true" />
+                <span class="slider round"></span>
+              </label>
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+              <label class="switch">
+                <input [(ngModel)]="dataItem.isEnabled" kendoGridFocusable name="isEnabled" type="checkbox" />
+                <span class="slider round"></span>
+              </label>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-command-column width="120">
+            <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+              <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+              <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+              <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+              <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+              <button kendoButton [icon]="'hyperlink-open'" style="color: #3a6380;border: none;background: transparent;" title="کلاینتهای تابعه" (click)="redirectToClientBusinessRuleAccess(dataItem)" *ngIf="HasClientBusinessRuleAccess && !grid.isEditing()"></button>
+            </ng-template>
+          </kendo-grid-command-column>
+        </kendo-grid>
+        <grid-context-menu [for]="grid" [menuItems]="menuItems" (select)="onSelect($event)"></grid-context-menu>
+      </div>
+    </div>
+    <!--<div class="form-group">
+      <div class="col-md-10 form-direction-elm" *ngIf="HasCreateAccess || HasUpdateAccess || HasDeleteAccess">
+        <button (click)="saveAll()" class="btn btn-success"><span class="glyphicon glyphicon-floppy-disk"></span>ثبت</button>
+      </div>
+    </div>-->
+  </div>
+</div>

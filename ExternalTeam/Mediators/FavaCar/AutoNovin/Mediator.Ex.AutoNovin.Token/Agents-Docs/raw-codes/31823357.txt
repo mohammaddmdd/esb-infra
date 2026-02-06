@@ -1,0 +1,32 @@
+// ResultData.cs
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.FavaCar.Token.Models
+{
+    public class ResultData
+    {
+        [JsonProperty("accessToken")]
+        public string AccessToken { get; set; }
+
+        [JsonProperty("encryptedAccessToken")]
+        public string EncryptedAccessToken { get; set; }
+
+        [JsonProperty("expireInSeconds")]
+        public int? ExpireInSeconds { get; set; }
+
+        [JsonProperty("userId")]
+        public int? UserId { get; set; }
+
+        public static ResultData Create(ResponseResult result)
+        {
+            if (result == null) return null;
+            return new ResultData
+            {
+                AccessToken = result.AccessToken,
+                EncryptedAccessToken = result.EncryptedAccessToken,
+                ExpireInSeconds = result.ExpireInSeconds,
+                UserId = result.UserId
+            };
+        }
+    }
+}

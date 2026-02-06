@@ -1,0 +1,13 @@
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.GuaranteeFinalize.Models
+{
+    public class InputRequest
+    {
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+
+        [JsonProperty("signedPdf")]
+        public string SignedPdf { get; set; }
+    }
+}

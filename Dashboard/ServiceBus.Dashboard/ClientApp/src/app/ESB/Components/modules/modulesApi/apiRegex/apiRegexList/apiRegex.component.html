@@ -1,0 +1,213 @@
+<h4 class="title-page">انتخاب عبارات با قاعده برای مدیاتور<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<esb-apiViewer [notifier]="apiNotifier" [apiId]="apiIdFromUrl"></esb-apiViewer>
+<div class="col-md-12">
+  <div class="row form-horizontal">
+    <form #form="ngForm" data-toggle="validator" (ngSubmit)="onApiRegexSubmit(form)" *ngIf="HasCreateAccess">
+      <div class="clearfix">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">ورودی لاگ <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <select name="logPorts" [(ngModel)]="addApiRegexModel.moduleApiLogPort" class="form-control" #logPorts="ngModel" required
+                    [ngClass]="{'mandatory-input-style':(form.submitted && !logPorts.valid && logPorts.touched)}">
+              <option *ngFor="let logPortEnum of moduleApiLogPortTypeList; let i = index" [value]="logPortEnum.id">{{logPortEnum.name}}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">پارامتر حساس</label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [(ngModel)]="addApiRegexModel.regexInput" class="form-control"
+                   #addRegexInput="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !addRegexInput.valid && addRegexInput.touched)}"
+                   name="addRegexInput" type="text" />
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">پارامتر جایگزین</label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [(ngModel)]="addApiRegexModel.replacePattern" [ngClass]="{'mandatory-input-style':(form.submitted && !addReplacePattern.valid && addReplacePattern.touched)}"
+                   #addReplacePattern="ngModel" name="addReplacePattern" type="text" class="form-control" />
+          </div>
+        </div>
+        <div class="col-md-12">
+          <div class="form-group clearfix">
+            <kendo-grid #grid class="k-rtl"
+                        [data]="RegexRollsData"
+                        [selectable]="selectableSettings"
+                        kendoGridSelectBy="guid"
+                        [selectedKeys]="selectedRoll"
+                        (selectedKeysChange)="onSelectedKeysChange($event)"
+                        [pageSize]="regexRollState.take"
+                        [skip]="regexRollState.skip"
+                        [sort]="regexRollState.sort"
+                        [filter]="regexRollState.filter"
+                        [sortable]="true"
+                        [filterable]="true"
+                        (dataStateChange)="regexRollDataStateChange($event)"
+                        [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: regexRollKendoConsts.info,
+                        type: regexRollKendoConsts.type,
+                        pageSizes: regexRollKendoConsts.pageSizes,
+                        previousNext: regexRollKendoConsts.previousNext
+                }"
+                        (pageChange)="regexRollPageChange($event)">
+              <kendo-grid-column title="ردیف" width="50">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  {{rowIndex + 1}}
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-checkbox-column>
+                <ng-template let-dataItem>
+                  <input id="dataItem.guid">
+                  <label class="k-checkbox-label" for="dataItem.guid"></label>
+                </ng-template>
+              </kendo-grid-checkbox-column>
+              <kendo-grid-column field="name" title="نام">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  <span [title]="dataItem.name">{{dataItem.name | textDiplay: '25'}}</span>
+                  <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiRegexList" rowIndex={{rowIndex}} [errorProperty]="'name'"></esb-serverMessageViewer>
+                </ng-template>
+              </kendo-grid-column>
+
+              <kendo-grid-column field="pattern" title="الگو">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  <span [title]="dataItem.pattern">{{dataItem.pattern | textDiplay: '25'}}</span>
+                  <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiRegexList" rowIndex={{rowIndex}} [errorProperty]="'pattern'"></esb-serverMessageViewer>
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column field="description" title="توضیحات">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  <span [title]="dataItem.description">{{dataItem.description | textDiplay: '25'}}</span>
+                  <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiRegexList" rowIndex={{rowIndex}} [errorProperty]="'description'"></esb-serverMessageViewer>
+                </ng-template>
+              </kendo-grid-column>
+            </kendo-grid>
+          </div>
+        </div>
+
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="col-md-12">
+  <div class="form-group clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="ApiRegexs.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="ردیف" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+
+
+      <kendo-grid-column field="regexRollName" title="نام">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          <span [title]="dataItem.regexRollName">{{dataItem.regexRollName | textDiplay: '25'}}</span>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiRegexList" rowIndex={{rowIndex}} [errorProperty]="'regexRollName'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="regexRollPattern" title="الگو">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          <span [title]="dataItem.regexRollPattern">{{dataItem.regexRollPattern | textDiplay: '25'}}</span>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiRegexList" rowIndex={{rowIndex}} [errorProperty]="'regexRollPattern'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="moduleApiLogPortTypeText" title="ورودی لاگ " width="200" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getModuleApiLogPortName(dataItem.moduleApiLogPort)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.moduleApiLogPort" class="input-size"
+                  name="moduleApiLogPortType_{{dataItem.id}}" #moduleApiLogPort="ngModel">
+            <option *ngFor="let enumItem of moduleApiLogPortTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="regexInput" title="پارامتر حساس">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          <span [title]="dataItem.regexInput">{{dataItem.regexInput | textDiplay: '25'}}</span>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiRegexList" rowIndex={{rowIndex}} [errorProperty]="'regexInput'"></esb-serverMessageViewer>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.regexInput" class="input-size small-input" type="text" name="regexInput" #regexInput="ngModel" placeholder="پارامتر حساس"
+                 [ngClass]="{'mandatory-input-style':(!regexInput.valid && regexInput.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="replacePattern" title="پارامتر جایگزین">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          <span [title]="dataItem.replacePattern">{{dataItem.replacePattern | textDiplay: '25'}}</span>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiRegexList" rowIndex={{rowIndex}} [errorProperty]="'replacePattern'"></esb-serverMessageViewer>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.replacePattern" class="input-size small-input" type="text" name="replacePattern" #replacePattern="ngModel" placeholder="پارامتر جایگزین"
+                 [ngClass]="{'mandatory-input-style':(!replacePattern.valid && replacePattern.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="isActive" title="فعال" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isActive" name="isActive" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isActive" kendoGridFocusable name="isActive" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </div>
+</div>
+<div class="row" style="display:none">
+</div>

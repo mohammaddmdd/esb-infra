@@ -1,0 +1,140 @@
+JobId: 4 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:  
+
+**Objective:**  
+Create a mediator service for the Promissory Cancel API, as defined by the provided OpenAPI 3.0.3 specification, which handles request transformation, response handling, and error mapping, ensuring the final structured response adheres to the defined `Result` and `Response` structures.
+
+**Technical Requirements:**  
+- Implement request/response handling for the `/PromissoryCancel` POST endpoint, including header validation (API_KEY, pid, terminalId, token, clientInfo, Content-Type).
+- Use the provided `HeadersHelper.cs`, `CommonHelper.cs`, `MediatorConst`, and `RsCodeType` for header management, shared logic, constants, and error codes, respectively.
+- The `Result` and `ResultData` class must have a Create method.
+- Implement the workflow to check the status of the response from the external service, including status code validation and data evaluation.
+- Handle success (ResponseCode == "1") and error scenarios, mapping response codes to predefined error messages or using custom messages when necessary.
+- Integrate the provided models (`ResponseResult`, `Data`, `Info`, `Status`) into the data flow, ensuring proper data mapping and handling.
+- Ensure the output is a structured Result object that contains `RsCode`, `IsSuccess`, `Message`, `ResultData`, and optionally, `ErrorList`.
+- Use code search tool to explore implementation details as needed.
+
+**Technical Document:**
+- any document of what user is asking to do and how to do that
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Cancel API
+  description: Cancels a previously submitted promissory note issuance request that has not yet been finalized. Only temporary requests can be canceled.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissoryCancel:
+    post:
+      summary: Cancel Promissory Issuance Request
+      operationId: cancelPromissoryRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - requestId
+              properties:
+                requestId:
+                  type: string
+                  description: Unique identifier of the promissory issuance request to be canceled
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful cancellation response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code
+                          resMessage:
+                            type: string
+                            description: Response status message
+                          info:
+                            type: object
+                            description: Final response info
+                            properties:
+                              requestId:
+                                type: string
+                                description: 30-digit unique payment identifier
+                              unSignedPdf:
+                                type: string
+                                format: byte
+                                description: Base64-encoded unsigned PDF of the initial request
+                              message:
+                                type: string
+                                description: Message indicating why draft issuance was not generated
+                              requestDTO:
+                                type: object
+                                description: Detailed promissory request data returned in the response
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                      message:
+                        type: string

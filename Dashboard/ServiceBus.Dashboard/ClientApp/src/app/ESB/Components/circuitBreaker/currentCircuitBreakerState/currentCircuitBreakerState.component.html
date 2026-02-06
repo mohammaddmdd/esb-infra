@@ -1,0 +1,106 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<esb-modal (onModalNoConfirmClicked)="onNoReloadConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesReloadConfirmClicked()"
+           *ngIf="displayReloadConfirmationBox">
+</esb-modal>
+<h4 class="title-page">CircuitBreaker وضعیت جاری<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="row">
+
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="currentCircuitBreakerState.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="brokenMediator" title="مدیاتور باعث خطا" width="120">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.brokenMediator">{{dataItem.brokenMediator}}</span>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="circuitId" title="آدرس سرویس" width="150">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.circuitId">{{dataItem.circuitId}}</span>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="reporterNodeId" title="شناسه نود" width="150">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.reporterNodeId">{{dataItem.reporterNodeId}}</span>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="failureCode" title="کد خطا" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.failureCode">{{dataItem.failureCode}}</span>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="failureContent" title="متن خطا" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.failureContent">{{dataItem.failureContent}}</span>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="circuitBreakerStateChangerText" title="تغییر وضعیت" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getCircuitBreakerStateChangerName(dataItem.circuitBreakerStateChanger)}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="circuitState" title="وضعیت" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.circuitState}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="persianCreationDateTime" title="تاریخ ایجاد" [editable]="false" width="200" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.creationDateTime | jalali:'تاریخ YYYY/MM/DD ، ساعت HH:mm'}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="persianLastUpdateDateTime" title="تاریخ آخرین تغییر وضیعت" [editable]="false" width="300" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.lastUpdateDateTime | jalali:'تاریخ YYYY/MM/DD ، ساعت HH:mm'}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <!--<button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>-->
+          <button kendoButton [icon]="'reload'" style="color: #3a6380;border: none;background: transparent;" title="تغییر وضعیت به صورت دستی" (click)="redirectToCloseCircuitManually(dataItem)"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+    <grid-context-menu [for]="grid"></grid-context-menu>
+  </div>
+</div>

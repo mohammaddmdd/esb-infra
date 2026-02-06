@@ -1,0 +1,145 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Command
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Card AV_Policy="@(Permission.ModuleApiAppSetting.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="مسیرهای جایگزین">
+        <div class="card-toolbar">
+            <_ModalButton Id="modal_add_api_appsetting" Class="btn btn-sm btn-primary">ثبت تنظیمات جدید</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="api_soap_replace_list_card">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="data"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<UpdateSoapModuleApiReplaceItemCommand> args) =>OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow"
+                     OnUpdate="@UpdateHandler"
+                     OnDelete="@DeleteHandler"
+                     OnCreate="@CreateHandler"
+                     OnCancel="@CancelHandler"
+                     EditMode="@GridEditMode.Inline">
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                <GridCommandButton Command="Add" Icon="@SvgIcon.Plus">افزودن</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="ItemRoute" Title="پارامتر مسیر" EditorType="@GridEditorType.TextBox" />
+                <GridColumn Field="ReplaceName" Title="جایگزین نام" EditorType="@GridEditorType.TextBox" />
+                <GridCommandColumn>
+                    <GridCommandButton Command="Save" Icon="@SvgIcon.Save" ShowInEdit="true">ثبت</GridCommandButton>
+                    <GridCommandButton Command="Edit" Icon="@SvgIcon.Pencil">ویرایش</GridCommandButton>
+                    <GridCommandButton Command="Delete" Icon="@SvgIcon.Trash">حذف</GridCommandButton>
+                    <GridCommandButton Command="Cancel" Icon="@SvgIcon.Cancel" ShowInEdit="true">لغو</GridCommandButton>
+                </GridCommandColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+
+    [Parameter] public int ModuleApiId { get; set; }
+
+    private List<UpdateSoapModuleApiReplaceItemCommand> data = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<UpdateSoapModuleApiReplaceItemCommand> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var apis = await apiInvoker.ExecuteAsync<List<SoapModuleApiReplaceItemDTO>>(
+            RestMethod.GET,
+            $"/api/ModuleApis/{ModuleApiId}/soapModuleApiReplaceItems",
+            htmlElement: "#api_soap_replace_list_card");
+        if (apis.IsSuccess)
+        {
+            data = apis.Data.Select(m => new UpdateSoapModuleApiReplaceItemCommand { Id = m.Id, ItemRoute = m.ItemRoute, ReplaceName = m.ReplaceName, EntityStatus = ApiGateway.Core.Business.DashboardModels.EntityStatus.Unchanged }).ToList();
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async Task UpdateData()
+    {
+        var apis = await apiInvoker.ExecuteAsync(
+           RestMethod.PUT,
+           $"/api/ModuleApis/{ModuleApiId}/soapModuleApiReplaceItems",
+           body: data,
+           htmlElement: "#api_soap_replace_list_card");
+        if (apis)
+        {
+            //data = apis.Data;
+            await uiTools.Notification(UITools.MessageType.Success, "تغییرات با موفقیت انجام شد");
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+
+    async Task UpdateHandler(GridCommandEventArgs args)
+    {
+        UpdateSoapModuleApiReplaceItemCommand item = (UpdateSoapModuleApiReplaceItemCommand)args.Item;
+
+        var old = data.FirstOrDefault(m => m.Id == item.Id);
+        data.RemoveAll(m => m.Id == item.Id);
+        data.Add(new UpdateSoapModuleApiReplaceItemCommand { Id = item.Id, ItemRoute = item.ItemRoute, ReplaceName = item.ReplaceName, EntityStatus = ApiGateway.Core.Business.DashboardModels.EntityStatus.Modified });
+
+        await UpdateData();
+        await LoadData();
+    }
+
+    async Task DeleteHandler(GridCommandEventArgs args)
+    {
+        UpdateSoapModuleApiReplaceItemCommand item = (UpdateSoapModuleApiReplaceItemCommand)args.Item;
+
+        var old = data.FirstOrDefault(m => m.Id == item.Id);
+        data.RemoveAll(m => m.Id == item.Id);
+        data.Add(new UpdateSoapModuleApiReplaceItemCommand { Id = item.Id, ItemRoute = item.ItemRoute, ReplaceName = item.ReplaceName, EntityStatus = ApiGateway.Core.Business.DashboardModels.EntityStatus.Deleted });
+
+        await UpdateData();
+        await LoadData();
+    }
+
+    async Task CreateHandler(GridCommandEventArgs args)
+    {
+        UpdateSoapModuleApiReplaceItemCommand item = (UpdateSoapModuleApiReplaceItemCommand)args.Item;
+
+        data.Add(new UpdateSoapModuleApiReplaceItemCommand { ItemRoute = item.ItemRoute, ReplaceName = item.ReplaceName, EntityStatus = ApiGateway.Core.Business.DashboardModels.EntityStatus.Added });
+
+        await UpdateData();
+        await LoadData();
+    }
+
+    async Task CancelHandler(GridCommandEventArgs args)
+    {
+        UpdateSoapModuleApiReplaceItemCommand item = (UpdateSoapModuleApiReplaceItemCommand)args.Item;
+
+        await Task.Delay(1000); //simulate actual long running async operation
+    }
+}

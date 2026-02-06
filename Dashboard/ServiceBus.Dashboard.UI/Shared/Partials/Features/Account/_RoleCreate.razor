@@ -1,0 +1,59 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Roles.Command;
+@inject ApiInvoker apiInvoker;
+
+<EditForm EditContext="@editContext" OnSubmit="HandleSubmit" class="form">
+    <DataAnnotationsValidator />
+
+    <div class="card-body p-9">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نقش",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نقش",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@roleCommand.Name"
+                             ValidationFor="@(()=>roleCommand.Name)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="توضیحات",
+                                    Disabled=false,
+                                    Title="توضیحات"
+                                })"
+                             @bind-Value="@roleCommand.Description"
+                             ValidationFor="@(()=>roleCommand.Description)" />
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end py-6 px-9">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSave { get; set; }
+
+    private EditContext editContext;
+    private CreateRoleCommand roleCommand = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(roleCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    private async void HandleSubmit()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/Roles", roleCommand);
+            roleCommand = new();
+            if (isOk && OnSave is not null)
+                OnSave();
+        }
+    }
+}

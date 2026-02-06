@@ -1,0 +1,26 @@
+
+/*.bg {*/
+/*  !* The image used *!*/
+/*  background-image: url('src\assets\images\404-notFound.jpg');*/
+/* background-color: white;*/
+/*  height: 100%;*/
+/*width:100%;*/
+/*  !* Center and scale the image nicely *!*/
+/*  background-position: center;*/
+/*  background-repeat: no-repeat;*/
+/*  background-size: cover;*/
+/*}*/
+.bg {
+  object-fit: contain;
+  background-image: url('src\assets\images\404-notFound.png');
+  background-color: white;
+  height: 100%;
+  /*width:100%;*/
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.header-position {
+  position: relative;
+  z-index: 1;
+}

@@ -1,0 +1,5 @@
+{
+  "applicationServiceUrl": "http://10.100.8.22:12002",
+  "applicationBankName": "sepah",
+  "oAuthRedirectUrl": "http://10.100.8.47:3001/clients/delegate-registration/"
+}

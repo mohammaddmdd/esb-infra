@@ -1,0 +1,257 @@
+﻿@*@inherits InputBase<TValue>*@
+
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+
+@typeparam TValue
+
+<div class="form-group">
+    <label class="form-control-label">
+        @SharedFiled.Title
+        @if (SharedFiled.IsRequired)
+        {
+            <span class="text-danger">*</span>
+        }
+    </label>
+
+
+    @if (Searchable)
+    {
+        <TelerikComboBox Data="@Items"
+                         ValueField="Key"
+                         TextField="Value"
+                         Class=@(SharedFiled.IsLTR ? "ltr" : "")
+                         @bind-Value="@Value"
+                         OnChange="OnInputValueChange2"
+                         Placeholder="@SharedFiled.Placeholder"
+                         ClearButton="true"
+                         Filterable="true"
+                         FilterOperator="@FilterOperator">
+        </TelerikComboBox>
+
+        @* <_Modal Id="@modalId" Title="انتخاب آیتم">
+    <TelerikGrid Resizable="true" Data="@GridItems"
+    SelectionMode="@(GridSelectionMode.Single)"
+    SelectedItemsChanged="@((IEnumerable<SelectItem<TValue>> items)=>OnSelectedRow(items))"
+    SelectedItems="@selectedItems"
+    Pageable="true"
+    Sortable="true"
+    OnStateChanged="(GridStateEventArgs<SelectItem<TValue>> args)=>OnKendoChangeState(args)"
+
+    FilterMode="@GridFilterMode.FilterRow">
+    <GridColumns>
+    <GridCheckboxColumn />
+    <GridColumn Title="عنوان">
+    <Template>
+    @{
+    var currItem = context as SelectItem<TValue>;
+    <span>@currItem.Key</span>
+    }
+    </Template>
+    </GridColumn>
+
+    </GridColumns>
+    </TelerikGrid>
+    </_Modal>
+    <_ModalButton Class="form-control" Id="@modalId">s</_ModalButton>*@
+    }
+    else
+    {
+        @*<select class="form-select form-control-solid" data-control="select2" @onchange="onChange" placeholder="@Placeholder" disabled="@Disabled" @bind=Value>*@
+        <InputSelect class='@($"form-select form-control {(SharedFiled.IsLTR ? "ltr" : "")}")'
+                     disabled="@SharedFiled.Disabled"
+                     TValue="TValue"
+                     Value="@Value"
+                     ValueChanged="OnInputValueChange"
+                     ValueExpression="ValidationFor">
+            @if (SharedFiled.HasEmptyItem)
+            {
+                <option value="@EmptyValue?.ToString()">@SharedFiled.Placeholder</option>
+            }
+            @foreach (var item in Items)
+            {
+                if (typeof(TValue) == typeof(bool))
+                {
+                    <option value="@item.Key.ToString().ToLower()">@item.Value</option>
+                }
+                else
+                {
+                    <option value="@item.Key">@item.Value</option>
+                }
+            }
+
+        </InputSelect>
+    }
+
+    <ValidationMessage For="@ValidationFor" class="invalid-feedback"></ValidationMessage>
+    @if (SharedFiled.Description.Length > 0)
+    {
+        <span class="form-text text-muted">@SharedFiled.Description</span>
+    }
+</div>
+
+
+@code {
+    [Parameter] public ElementSharedFiled SharedFiled { get; set; } = new();
+    [Parameter] public List<KeyValuePair<TValue, string>> Items { get; set; } = new List<KeyValuePair<TValue, string>>();
+    [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
+    [Parameter] public Action<TValue?>? OnChange { get; set; }
+    [Parameter, EditorRequired] public Expression<Func<TValue>> ValidationFor { get; set; } = default!;
+    [CascadingParameter] private EditContext EditContext { get; set; }
+    [Parameter] public TValue EmptyValue { get; set; }
+    [Parameter] public bool Searchable { get; set; } = false;
+
+    public string modalId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private StringFilterOperator FilterOperator { get; set; } = StringFilterOperator.Contains;
+    private bool isFirstAssign = false;
+    //[Parameter(CaptureUnmatchedValues = false)]
+    //public Dictionary<string, object> InputAttributes = new(){
+    //            { "class", $"form-select form-control {(ElementSharedFiled.IsLTR ? "ltr" : "")}" },
+    //            { "disabled", SharedFiled.Disabled },
+    //            { "data-control", "select2" },
+    //        };
+
+    private TValue _value;
+    [Parameter]
+    public TValue Value { get; set; }
+    //{
+    //    get => _value;
+    //    set
+    //    {
+    //        if (value is null || value.Equals(_value)) return;
+    //        _value = value;
+    //        ValueChanged.InvokeAsync(value);
+    //    }
+    //}
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            isFirstAssign = false;
+
+        if (Items.Count > 0 && !isFirstAssign)
+        {
+            if (Value == null)
+            {
+                isFirstAssign = true;
+                if (EmptyValue == null)
+                    OnInputValueChange(Items.FirstOrDefault().Key);
+                else
+                    OnInputValueChange(EmptyValue);
+            }
+            else
+            {
+                if (typeof(TValue) == typeof(string) && Value.ToString() == "")
+                {
+                    isFirstAssign = true;
+                    if (EmptyValue == null)
+                        OnInputValueChange(Items.FirstOrDefault().Key);
+                    else
+                        OnInputValueChange(EmptyValue);
+                }
+                else if (typeof(TValue) == typeof(int) && Convert.ToInt32(Value) == 0)
+                {
+                    isFirstAssign = true;
+                    if (EmptyValue == null)
+                        OnInputValueChange(Items.FirstOrDefault().Key);
+                    else
+                        OnInputValueChange(Value);
+                }
+                else if (typeof(TValue) == typeof(long) && Convert.ToInt32(Value) == 0)
+                {
+                    isFirstAssign = true;
+                    if (EmptyValue == null)
+                        OnInputValueChange(Items.FirstOrDefault().Key);
+                    else
+                        OnInputValueChange(Value);
+                }
+                else if (typeof(TValue) == typeof(bool))
+                {
+                    isFirstAssign = true;
+                    if (EmptyValue == null)
+                        OnInputValueChange(Items.FirstOrDefault().Key);
+                    else
+                        OnInputValueChange(EmptyValue);
+                }
+                else if (typeof(TValue) == typeof(Guid) && Guid.Parse(Value.ToString()) == Guid.Empty)
+                {
+                    isFirstAssign = true;
+                    if (EmptyValue == null)
+                        OnInputValueChange(Items.FirstOrDefault().Key);
+                    else
+                        OnInputValueChange(EmptyValue);
+                }
+                else
+                {
+                    isFirstAssign = true;
+                }
+            }
+
+
+            // if (Value == null || Value?.ToString() == default(TValue)?.ToString())
+            //     if (EmptyValue == null)
+            //         OnInputValueChange(Value);
+            //     else
+            //         OnInputValueChange(EmptyValue);
+            // else
+            //     OnInputValueChange(Items.FirstOrDefault().Key);
+        }
+    }
+
+    private void OnInputChangeValue(TValue value)
+    {
+        //if (value.ToString() == "-999999")
+        //    value = EmptyValue;
+
+        Value = value;
+        ValueChanged.InvokeAsync(value);
+    }
+
+    private void OnInputValueChange(TValue value)
+    {
+        OnInputChangeValue(value);
+        EditContext.NotifyValidationStateChanged();
+        EditContext.Validate();
+        if (OnChange is not null)
+            OnChange(value);
+    }
+
+    private void OnInputValueChange2(object value)
+    {
+        OnInputChangeValue((TValue)value);
+        EditContext.NotifyValidationStateChanged();
+        EditContext.Validate();
+        if (OnChange is not null)
+            OnChange((TValue)value);
+    }
+
+
+    private void onclicked(EventArgs e)
+    {
+        OnInputValueChange(EmptyValue);
+        //Value = (TValue)e.Value;
+    }
+
+    //private void onChange(ChangeEventArgs e)
+    //{
+    //    Value = (TValue)e.Value;
+    //}
+
+    //private void OnKendoChangeState(GridStateEventArgs<SelectItem<TValue>> args)
+    //{
+    //    //uiTools.RefreshKT();
+    //}
+
+    //private void OnKendoChangeRow()
+    //{
+    //    //uiTools.RefreshKT();
+    //}
+
+    //private void OnSelectedRow(IEnumerable<SelectItem<TValue>> selecteds)
+    //{
+    //    selectedItems = selecteds;
+    //    //OnInputValueChange(selecteds.FirstOrDefault().Key);
+    //}
+}

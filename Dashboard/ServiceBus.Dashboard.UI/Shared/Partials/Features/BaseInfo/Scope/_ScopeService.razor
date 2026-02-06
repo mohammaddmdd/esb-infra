@@ -1,0 +1,137 @@
+﻿﻿@using ServiceBus.ApiGateway.Core.Business.Entities;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Scopes.Commands;
+@using ServiceBus.Dashboard.Feature.Scopes.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager
+@inject IJSRuntime jsRuntime;
+
+
+<_Modal Id="module_api_list" ModalSize="ModalSize.xl" Title="سرویس های ماژول" AV_Policy="@(Permission.BaseInfo_ScopeService .GetAccessKey(AccessMode.Create))">
+    <_ModuleApiListSelect OnScopeModuleApiAdded="OnModuleApiAdded" ScopeModuleApiList="ScopeModuleApiList" ScopeId="ScopeId"></_ModuleApiListSelect>
+</_Modal>
+
+<_Card Id="scope_module_api_list">
+
+    <_CardHeader Title="سرویس های اسکوپ">
+        <div class="card-toolbar">
+            <button class="btn btn-sm btn-primary" @onclick="OnAddModuleApi">افزودن</button>
+        </div>
+    </_CardHeader>
+
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="ScopeModuleApiList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridColumns>
+                <GridColumn Field="ApiName" Title="نام ماژول" />
+                <GridColumn Field="OperationId" Title="شناسه سرویس" />
+                <GridColumn Field="ApiName" Title="نام سرویس" />
+                <GridColumn>
+                    <Template>
+
+                        @{
+
+                            ScopeModuleApiDTO currItem = context as ScopeModuleApiDTO;
+
+                            <AV Policy="@(Permission.BaseInfo_ScopeService .GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+
+        </TelerikGrid>
+    </_CardBody>
+
+</_Card>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int? ScopeId { get; set; }
+    private List<ScopeModuleApiDTO> ScopeModuleApiList = new();
+    private ScopeModuleApiDTO? scopeModuleApi = new();
+    private static Func<Task> OnConfirmRemoveScopeServiceNameAsync;
+    private List<ModuleApiDTO>? ModuleApiList = new();
+    private IEnumerable<ModuleApiDTO> selectedModuleApis = Enumerable.Empty<ModuleApiDTO>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        OnConfirmRemoveScopeServiceNameAsync = ConfirmRemoveServiceScopeNameAsync;
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (ScopeId.HasValue)
+            LoadScopeModuleApi();
+
+        return base.OnParametersSetAsync();
+    }
+
+    private async Task LoadScopeModuleApi()
+    {
+        if (!ScopeId.HasValue)
+            return;
+
+        var _scopeModuleApiList = await apiInvoker.ExecuteAsync<List<ScopeModuleApiDTO>>(RestMethod.GET, $"/api/Scopes/ScopeModuleApi/{ScopeId}/Scope");//, htmlElement: "#scope_module_api_list");
+        if (_scopeModuleApiList.IsSuccess)
+        {
+            ScopeModuleApiList = _scopeModuleApiList.Data;
+            StateHasChanged();
+        }
+    }
+
+    private void OnDelete(ScopeModuleApiDTO scopeModuleApiDTO)
+    {
+        scopeModuleApi = new ScopeModuleApiDTO() { Id = scopeModuleApiDTO.Id, ApiName = scopeModuleApiDTO.ApiName };
+        uiTools.Question(UITools.MessageType.Error, $"آیا از حذف سرویس {scopeModuleApi.ApiName} اطمینان دارید؟", "حذف سرویس", confirmMethodName: $"{nameof(ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.Scope._ScopeService)}.OkRemove");
+    }
+
+    [JSInvokable($"{nameof(ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.Scope._ScopeService)}.OkRemove")]
+    public static async Task OnConfirmQuestion()
+    {
+        await OnConfirmRemoveScopeServiceNameAsync?.Invoke();
+    }
+
+    private async Task ConfirmRemoveServiceScopeNameAsync()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/Scopes/ScopeModuleApi/{scopeModuleApi.Id}", htmlElement: "#scope_module_api_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"سرویس {scopeModuleApi.ApiName} با موفقیت حذف شد");
+            await LoadScopeModuleApi();
+        }
+        scopeModuleApi = null;
+    }
+
+    public async void OnModuleApiAdded()
+    {
+        uiTools.ModalHandler("#module_api_list", UITools.ModalState.Hide);
+        await LoadScopeModuleApi();
+    }
+
+    private void OnAddModuleApi()
+    {
+        uiTools.ModalHandler("#module_api_list", UITools.ModalState.Show);
+    }
+
+}

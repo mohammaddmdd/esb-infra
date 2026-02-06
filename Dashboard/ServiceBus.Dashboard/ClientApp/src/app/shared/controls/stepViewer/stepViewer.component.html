@@ -1,0 +1,19 @@
+<div class="col-md-12 clearfix">
+  <div class="info-container">
+    <h5 class="title-info">اطلاعات مدیاتور<span class="glyphicon glyphicon-info-sign"></span></h5>
+    <div class="form-horizontal read-only-style">
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:نام مدیاتور</label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{apiStepModel.stepName}}
+        </div>
+      </div>
+      <div *ngIf="apiStepModel.stepNameSpace" class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:فضای نام مدیاتور</label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{apiStepModel.stepNameSpace}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

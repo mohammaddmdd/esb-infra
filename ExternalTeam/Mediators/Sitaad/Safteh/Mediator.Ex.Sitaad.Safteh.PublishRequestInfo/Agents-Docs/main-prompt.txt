@@ -1,0 +1,155 @@
+JobId: 1 
+ --------
+ SearchTag: Mediator.Ex.Sitaad.Safteh.PublishRequestInfo 
+ --------
+  
+ ```text
+Build a project with these exact specifications:  
+
+**Objective:**  
+Develop a mediator component for the "Publish Request Info API" described in the provided OpenAPI 3.0.3 specification. This mediator should handle requests, interact with an external service, and return a structured response.
+
+**Technical Requirements:**  
+- Use the provided OpenAPI specification to define the structure of requests and responses.
+- Implement the `IMediator` interface to orchestrate the request transformation and response handling logic.
+- Handle HTTP headers, including `Content-Type`, `API_KEY`, `pid`, `terminalId`, `token`, and `clientInfo`.
+- Validate the status code of the external service response against configured success codes.
+- Implement error handling, including mapping response codes to predefined error messages and handling non-success status codes.
+- Create `Result` and `Response` objects, including `ResultData` using the Create method.
+- Use the `HeadersHelper.cs` and `CommonHelper.cs` files.
+- Use `MediatorConst`.
+- Use `RsCodeType` enum.
+- Follow the workflow summary provided.
+- Never search for: User-requested features.
+
+**Technical Document:**
+- The project will implement a mediator component for the "Publish Request Info API".
+- The mediator will receive a request based on the provided OpenAPI specification.
+- The mediator will use the `HeadersHelper.cs` to manage HTTP header operations and `CommonHelper.cs` to handle shared logic.
+- The mediator will transform the incoming request into a format suitable for the external service.
+- The mediator will send the transformed request to the external service.
+- The mediator will receive a response from the external service.
+- The mediator will validate the response status code.
+- The mediator will evaluate the response data.
+- The mediator will handle success and error scenarios based on the response.
+- The mediator will create a `Result` object containing the final structured response.
+- The mediator will use `MediatorConst` for constants and `RsCodeType` enum for result and error codes.
+- The `ResultData` class must be instantiated using the Create method after receiving an API response of type Info.
+- The mediator will return the `Result` object to the client.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Publish Request Info API
+  description: Retrieves temporary promissory issuance request details based on the issuer's national number.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PublishRequestInfo:
+    post:
+      summary: Get Promissory Issuance Request Info
+      operationId: getPublishRequestInfo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nationalNumber
+              properties:
+                nationalNumber:
+                  type: string
+                  description: National ID of the promissory note issuer
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code
+                          resMessage:
+                            type: string
+                            description: Response status message
+                          info:
+                            type: object
+                            description: Final response info
+                            properties:
+                              requestId:
+                                type: string
+                                description: 30-digit unique payment identifier
+                              unSignedPdf:
+                                type: string
+                                format: byte
+                                description: Base64-encoded unsigned PDF of the initial request
+                              message:
+                                type: string
+                                description: Message indicating why draft issuance was not generated
+                              requestDTO:
+                                type: object
+                                description: Detailed promissory request data returned in the response
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                      message:
+                        type: string

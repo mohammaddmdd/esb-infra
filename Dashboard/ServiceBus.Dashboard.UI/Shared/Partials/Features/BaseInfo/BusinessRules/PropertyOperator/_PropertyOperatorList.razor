@@ -1,0 +1,150 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_create_propertyOperator" Title="@propertyOperatorModalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_BusinessRulesPropertyOperator.GetAccessKey(AccessMode.Create))">
+    <_PropertyOperatorForm OnSuccess="OnCreated"></_PropertyOperatorForm>
+</_Modal>
+
+<_Modal Id="modal_edit_propertyOperator" Title="@propertyOperatorModalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_BusinessRulesPropertyOperator.GetAccessKey(AccessMode.Edit))">
+    <_PropertyOperatorForm OnSuccess="OnEdited" PropertyOperatorData="PropertyOperatorData" PropertyOperatorId="PropertyOperatorId"></_PropertyOperatorForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف عملگر نوع داده"
+        OnConfirm="ConfirmRemovePropertyOperator" />
+
+<_Card Id="base_info_businessRules_propertyOperator_list" AV_Policy="@(Permission.BaseInfo_BusinessRulesPropertyOperator.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست عملگرهای نوع داده">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_propertyOperator" AV_Policy="@(Permission.BaseInfo_BusinessRulesPropertyOperator.GetAccessKey(AccessMode.Create))">ثبت عملگر نوع داده</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="propertyOperatorList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="PropTypeName" Title="نام نوع" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="Title" Title="عنوان" TextAlign="ColumnTextAlign.Right" />
+                <GridColumn Field="Name" Title="ورودی مدیاتور" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="InputType" Title="نوع ورودی" FieldType="typeof(byte)" TextAlign="ColumnTextAlign.Left">
+                    <Template>
+                        @{
+                            BrtPropOperatorDTO currItem = context as BrtPropOperatorDTO;
+                            <span>@currItem.InputType.ToDescriptionString()</span>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            BrtPropOperatorDTO currItem = context as BrtPropOperatorDTO;
+                            <AV Policy="@(Permission.BaseInfo_BusinessRulesPropertyOperator.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.BaseInfo_BusinessRulesPropertyOperator.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<BrtPropOperatorDTO> propertyOperatorList = new();
+
+    private BrtPropOperatorCommand? PropertyOperatorData { get; set; }
+    private Guid? PropertyOperatorId { get; set; }
+    private string propertyOperatorModalText => PropertyOperatorId.HasValue ? "ویرایش عملگر نوع داده" : "ثبت عملگر نوع داده";
+    private _Alert? deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_BusinessRulesPropertyOperator.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        PropertyOperatorData = null;
+        PropertyOperatorId = null;
+
+        var _propertyOperatorList = await apiInvoker.ExecuteAsync<List<BrtPropOperatorDTO>>(RestMethod.GET, "/api/BusinessRules/PropOperators", htmlElement: "#base_info_businessRules_propertyOperator_list");
+        if (_propertyOperatorList.IsSuccess)
+        {
+            propertyOperatorList = _propertyOperatorList.Data;
+            StateHasChanged();
+        }
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_propertyOperator", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_propertyOperator", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(BrtPropOperatorDTO propertyOperatorDto)
+    {
+        PropertyOperatorData = new BrtPropOperatorCommand()
+            { Id = propertyOperatorDto.Id, Name = propertyOperatorDto.Name, Title = propertyOperatorDto.Title, PropTypeId = propertyOperatorDto.PropTypeId, InputType = propertyOperatorDto.InputType };
+        PropertyOperatorId = propertyOperatorDto.Id;
+        uiTools.ModalHandler("#modal_edit_propertyOperator", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(BrtPropOperatorDTO propertyOperatorDto)
+    {
+        PropertyOperatorData = new BrtPropOperatorCommand() { Name = propertyOperatorDto.Name };
+        PropertyOperatorId = propertyOperatorDto.Id;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف عملگر نوع داده {PropertyOperatorData.Name} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemovePropertyOperator()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BusinessRules/PropOperators/{PropertyOperatorId}", htmlElement: "#base_info_businessRules_propertyOperator_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"عملگر نوع داده {PropertyOperatorData.Name} با موفقیت حذف شد");
+            await LoadData();
+        }
+
+        PropertyOperatorData = null;
+        PropertyOperatorId = null;
+    }
+}

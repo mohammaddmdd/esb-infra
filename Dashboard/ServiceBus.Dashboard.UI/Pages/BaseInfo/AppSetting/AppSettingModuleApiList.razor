@@ -1,0 +1,92 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Models;
+@using ServiceBus.ApiGateway.Dashboard.Feature.Deployment;
+@using ServiceBus.ApiGateway.Core.Business.DashboardModels;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Card Id="appSetting_moduleApi_list" AV_Policy="@(Permission.BaseInfo_AppSettingModuleApi.GetAccessKey(AccessMode.View))">
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="moduleApiList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                    <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="ModuleName" Title="نام ماژول">
+                    <Template>
+                        @{
+                            ModuleApiDTO currItem = context as ModuleApiDTO;
+                            <a href="@PageUrl.Module_ModuleOverviewUrl(currItem.ModuleId)">@currItem.ModuleName</a>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="Name" Title="نام سرویس">
+                    <Template>
+                        @{
+                            ModuleApiDTO currItem = context as ModuleApiDTO;
+                            <a href="@PageUrl.Module_ModuleApiOverviewUrl(currItem.ModuleId, currItem.Id)">@currItem.Name</a>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="OperationId" Title="شناسه سرویس" />
+                <GridColumn Field="Path" Title="آدرس سرویس" />
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+@code {
+    [Parameter] public Guid? AppSettingId { get; set; }
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<ModuleApiDTO> moduleApiList = new();
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_AppSetting.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        moduleApiList = new();
+
+
+        var _moduleApiList = await apiInvoker.ExecuteAsync<List<ModuleApiDTO>>(RestMethod.GET, $"/api/AppSettings/ModuleApis/{AppSettingId}", htmlElement: "#appSetting_moduleApi_list");
+        if (_moduleApiList.IsSuccess)
+        {
+            moduleApiList = _moduleApiList.Data;
+            StateHasChanged();
+        }
+
+
+    }
+
+
+
+
+}

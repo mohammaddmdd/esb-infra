@@ -1,0 +1,63 @@
+﻿using System.Collections.Generic;
+using Test.Unit.Infrastructure;
+using Test.Unit.Mediators.Cbi.Samat.SendTashilatGroup.Models;
+using Test.Unit.Shared.Helpers;
+using Test.Unit.Shared.Models;
+using Test.Unit.Shared.Resources;
+using Xunit;
+
+namespace Test.Unit.Mediators.Cbi.Samat.SendTashilatGroup.Builders.RequestModelBulder.Properties
+{
+    public class BankCodeInputModels : RequestModelBuilder
+    {
+        public static TheoryData<InputTest> InFlowInvalidData
+        {
+            get
+            {
+                var theoryData = new TheoryData<InputTest>()
+                {
+                    new InputTest()
+                    {
+                        RsCode = new[] { RsCodeResource.WrongInputParameters.ToSafeInt() },
+                        RequestBody = DestructionHelper.DestructObject(ValidModel, new List<DestructionSetting>
+                            {
+                                new DestructionSetting()
+                                {
+                                    PropertyName = nameof(InputRequestTest.BankCode),
+                                }
+                            }),
+                        ExtraData=new[] { nameof(InputRequestTest.BankCode) }
+                    },
+                     new InputTest()
+                    {
+                        RsCode = new[] { RsCodeResource.RequiredParameterIsNotEntered.ToSafeInt() },
+                        RequestBody = DestructionHelper.DestructObject(ValidModel, new List<DestructionSetting>
+                            {
+                                new DestructionSetting()
+                                {
+                                    PropertyName = nameof(InputRequestTest.BankCode),
+                                    Destruction=d=>string.Empty
+                                }
+                            }),
+                         ExtraData=new[] { nameof(InputRequestTest.BankCode) }
+                    },
+                     new InputTest()
+                    {
+                        RsCode = new[] { RsCodeResource.WrongInputParameters.ToSafeInt() },
+                        RequestBody = DestructionHelper.DestructObject(ValidModel, new List<DestructionSetting>
+                            {
+                                new DestructionSetting()
+                                {
+                                    PropertyName = nameof(InputRequestTest.BankCode),
+                                    Destruction=d=>null
+                                }
+                            }),
+                         ExtraData=new[] { nameof(InputRequestTest.BankCode) }
+                    }
+                };
+
+                return theoryData;
+            }
+        }
+    }
+}

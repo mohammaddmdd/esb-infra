@@ -1,0 +1,155 @@
+﻿@using ServiceBus.Dashboard.Feature.ClientInfoServiceMappings.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ClientInfoServiceMappings.Commands
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@using ServiceBus.Dashboard.UI.Infra;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+@attribute [Authorize]
+
+
+<_Modal Id="modal_create_client_info_service_mapping" Title="ثبت نگاشت سرویسهای کلاینت اینفو" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_ClientInfoServiceMapping.GetAccessKey(AccessMode.Create))">
+    <_ClientInfoServiceMappingForm OnSuccess="OnSuccess"></_ClientInfoServiceMappingForm>
+</_Modal>
+
+<_Modal Id="modal_edit_client_info_service_mapping" Title="ویرایش نگاشت سرویسهای کلاینت اینفو" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_ClientInfoServiceMapping.GetAccessKey(AccessMode.Edit))">
+    <_ClientInfoServiceMappingForm @ref="clientInfoServiceMappingForm" OnSuccess="OnSuccess" IsEdit="true" ClientInfoServiceMappingId="selectedClientInfoServiceMappingId"></_ClientInfoServiceMappingForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف نگاشت"
+        OnConfirm="ConfirmRemoveClientInfoServiceMapping" />
+
+<_Card Id="base_info_client_info_service_mapping_list" AV_Policy="@(Permission.BaseInfo_ClientInfoServiceMapping.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="نگاشت سرویس‌های کلاینت اینفو">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_client_info_service_mapping" AV_Policy="@(Permission.BaseInfo_ClientInfoServiceMapping.GetAccessKey(AccessMode.Create))"> ثبت نگاشت</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="clientInfoServiceMappingList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="ModuleName" Title="نام ماژول" />
+                <GridColumn Field="ApiName" Title="نام سرویس" />
+                <GridColumn Field="OperationId" Title="شناسه سرویس" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="ClientInfoServiceId" Title="شناسه سرویس کلاینت اینفو" TextAlign="ColumnTextAlign.Left" />
+
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            ClientInfoServiceMappingDTO currItem = context as ClientInfoServiceMappingDTO;
+
+                            <AV Policy="@(Permission.BaseInfo_ClientInfoServiceMapping.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.BaseInfo_ClientInfoServiceMapping.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<ClientInfoServiceMappingDTO> clientInfoServiceMappingList = new();
+
+    private UpdateClientInfoServiceMappingCommand? selectedClientInfoServiceMappingData { get; set; }
+    private int? selectedClientInfoServiceMappingId { get; set; }
+    private _ClientInfoServiceMappingForm? clientInfoServiceMappingForm;
+    private _Alert? deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_ClientInfoServiceMapping.GetAccessKey(AccessMode.View))))
+        {
+            await LoadData();
+        }
+    }
+
+    private async Task LoadData()
+    {
+        selectedClientInfoServiceMappingData = new();
+        selectedClientInfoServiceMappingId = null;
+
+        var _clientInfoServiceMappingList = await apiInvoker.ExecuteAsync<List<ClientInfoServiceMappingDTO>>(RestMethod.GET, "/api/ClientInfoServiceMappings", htmlElement: "#base_info_client_info_service_mapping_list");
+        if (_clientInfoServiceMappingList.IsSuccess)
+        {
+            clientInfoServiceMappingList = _clientInfoServiceMappingList.Data;
+            StateHasChanged();
+        }
+    }
+
+
+    public async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_client_info_service_mapping", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#modal_edit_client_info_service_mapping", UITools.ModalState.Hide);
+        selectedClientInfoServiceMappingData = new();
+        selectedClientInfoServiceMappingId = null;
+        await LoadData();
+    }
+
+
+    private void OnEdit(ClientInfoServiceMappingDTO clientInfoServiceMappingDTO)
+    {
+        selectedClientInfoServiceMappingId = clientInfoServiceMappingDTO.Id;
+        clientInfoServiceMappingForm.SetModel(clientInfoServiceMappingDTO);
+
+        uiTools.ModalHandler("#modal_edit_client_info_service_mapping", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(ClientInfoServiceMappingDTO clientInfoServiceMappingDTO)
+    {
+        selectedClientInfoServiceMappingData = new UpdateClientInfoServiceMappingCommand()
+            {
+                EsbApiId = clientInfoServiceMappingDTO.EsbApiId,
+                ClientInfoServiceId = clientInfoServiceMappingDTO.ClientInfoServiceId,
+            };
+        selectedClientInfoServiceMappingId = clientInfoServiceMappingDTO.Id;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف نگاشت سرویسهای کلاینت اینفو  {clientInfoServiceMappingDTO.ClientInfoServiceId} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveClientInfoServiceMapping()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/ClientInfoServiceMappings/{selectedClientInfoServiceMappingId}", htmlElement: "#base_info_client_info_service_mapping_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"نگاشت سرویسهای کلاینت اینفو {selectedClientInfoServiceMappingData.ClientInfoServiceId} با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedClientInfoServiceMappingData = new();
+        selectedClientInfoServiceMappingId = null;
+    }
+
+
+}

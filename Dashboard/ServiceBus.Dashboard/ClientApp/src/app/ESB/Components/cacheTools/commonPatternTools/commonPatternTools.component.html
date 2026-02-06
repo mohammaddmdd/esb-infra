@@ -1,0 +1,149 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()" (onModalYesConfirmClicked)="onYesConfirmClicked()"
+    *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<div *ngIf="showDataDialog" id="showDataDialog1" style="width:100%; height:100%;z-index:1050; top:0px; left:0; position:absolute; background-color: rgba(113,113,113,0.7);">
+    <div class="modal" role="dialog" style="opacity:1;z-index:1040;">
+      <div class="modal-dialog">
+        <div class="modal-content" style="background-color:#fff;">
+          <div class="modal-header">
+            <button type="button" (click)="onCloseDataViewModalClicked()" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h4 class="modal-title" style="text-align:center;color:#9c9c9c;">جزییات</h4>
+          </div>
+          <div class="modal-body">
+            <label class="control-label col-md-12" style="direction:rtl;">اطلاعات:</label>
+            <div style="direction:ltr;">
+              <pre style="max-height: 70vh;overflow: scroll;">{{cacheValueJson}}</pre>
+            </div>
+            <br />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<h4 class="title-page">مدیریت کلید های کش بر اساس الگو<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="clearfix">
+    <form #form="ngForm" data-toggle="validator" (ngSubmit)="OnGetKeysByPatternList(form)">
+      <div class="form-horizontal">
+
+        <div class="form-group col-md-6">
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">
+            سرور ردیس
+          </label>
+          <div class="col-md-9 col-md-pull-3" style="text-align: right;">
+            <select [ngClass]="{'mandatory-input-style':(form.submitted && !redisType.valid && redisType.touched)}"
+                    [(ngModel)]="cacheToolPatternModel.redisType" class="form-control" name="redisType" #redisType="ngModel">
+              <option *ngFor="let enumItem of redisTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+            </select>
+            <esb-serverMessageViewer class="server-mandatory-input-style"></esb-serverMessageViewer>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9" for="isFetchData">به همراه دیتا لود شود؟</label>
+          <div class="col-md-9 col-md-pull-1">
+            <input [(ngModel)]="cacheToolPatternModel.isFetchData" dir="ltr" style="text-align: left;" class="form-control" tabindex="2"
+                   type="checkbox" required name="isFetchData" #isFetchData="ngModel" />
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">
+            الگو<span class="star-mandatory-field">*</span>
+          </label>
+          <div class="col-md-9 col-md-pull-3" style="text-align: right;">
+            <input [(ngModel)]="cacheToolPatternModel.pattern" dir="ltr" style="text-align: left;" class="form-control" tabindex="1"
+                   type="text" required name="pattern" #pattern="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style"></esb-serverMessageViewer>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="col-md-10 form-direction-elm">
+            <button type="button" (click)="delExpireRequestCaches()" [disabled]="cacheToolPatternModel.redisType != 1" style="width: auto;" class="btn btn-danger ">
+              حذف کلیدهای منقضی شده
+            </button>
+            <button class="btn btn-success" type="submit">
+              <span class="glyphicon glyphicon-floppy-disk"></span>نمایش
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </form>
+</div>
+
+
+<div class="row">
+    <div class="table-section col-md-12 clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  [selectable]="selectableSettings"
+                  kendoGridSelectBy="key"
+                  [data]="gridData"
+                  [selectedKeys]="selectedKeys"
+                  (selectedKeysChange)="onSelectedKeysChange($event)"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="dataStateChange($event)"
+                  [pageable]="{
+                          buttonCount: kendoConsts.buttonCount,
+                          info: kendoConsts.info,
+                          type: kendoConsts.type,
+                          pageSizes: kendoConsts.pageSizes,
+                          previousNext: kendoConsts.previousNext
+                  }"
+                  (pageChange)="pageChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+          <button type="button" (click)="removeHandler(false)" class="btn btn-warning">حذف انتخاب شده ها از ردیس(و دیتابیس)</button>
+          <button type="button" (click)="removeHandler(true)" class="btn btn-danger">حذف همه از ردیس</button>
+        </ng-template>
+        <kendo-grid-excel fileName="CacheKeys.xlsx"></kendo-grid-excel>
+        <kendo-grid-checkbox-column width="10%">
+          <ng-template let-dataItem>
+            <input id="dataItem.key">
+            <label class="k-checkbox-label" for="dataItem.key"></label>
+          </ng-template>
+        </kendo-grid-checkbox-column>
+        <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="10%">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="key" title="کلید" width="50%">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            {{dataItem.key}}
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="insertDate" title="زمان ایجاد" width="20%">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            {{dataItem.insertDate }}
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="providerType" title="پروایدر" width="20%">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            {{dataItem.providerType }}
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-command-column title="دیتا" width="10%">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <button kendoButton [icon]="'hyperlink-open-sm'" style="color: #3a6380;border: none;background: transparent;"
+                    title="جزئیات" (click)="openDataViewModal(dataItem)"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+    </div>
+  </div>

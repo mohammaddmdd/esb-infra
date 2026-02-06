@@ -1,0 +1,26 @@
+// ResultData.cs
+namespace Mediator.Ex.Sitaad.Gomrok.WS95.Models
+{
+    public class ResultData
+    {
+        public bool? InquiryResult { get; set; }
+        public string Description { get; set; }
+
+        public static ResultData Create(BankGuaranteeInfo info)
+        {
+            if (info == null)
+                return null;
+            return new ResultData
+            {
+                InquiryResult = info.Result,
+                Description = info.Description
+            };
+        }
+    }
+
+    public class BankGuaranteeInfo
+    {
+        public bool? Result { get; set; }
+        public string Description { get; set; }
+    }
+}

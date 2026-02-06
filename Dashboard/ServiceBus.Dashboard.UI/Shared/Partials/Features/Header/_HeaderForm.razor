@@ -1,0 +1,175 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm Model="headerUICommand" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <input type="hidden" @bind-value="@headerUICommand.Id" />
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="نوع هدر",
+                                    Disabled=headerUICommand.Id.HasValue
+                                })"
+                      Items="@headerTypes"
+                      TValue="HeaderUIType"
+                      OnChange="OnSelectHeaderTypeChange"
+                      @bind-Value="@headerUICommand.HeaderUIType"
+                      ValidationFor="@(()=>headerUICommand.HeaderUIType)" />
+        </div>
+        <div class="col-lg-6">
+            <SwitchKt Title="فعال" @bind-Value="@headerUICommand.IsActive"></SwitchKt>
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            @if ((headerUICommand.HeaderUIType == HeaderUIType.System))
+            {
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="هدر سیستم",
+                                    IsRequired=true,
+                                })"
+                      Items="@systemHeaderTypes"
+                      TValue="string"
+                      @bind-Value="@headerUICommand.HeaderName"
+                      ValidationFor="@(()=>headerUICommand.HeaderName)" />
+            }
+            else
+            {
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="نام هدر",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@headerUICommand.HeaderName"
+                         ValidationFor="@(()=>headerUICommand.HeaderName)" />
+            }
+
+        </div>
+        <div class="col-lg-6">
+            @if (headerUICommand.HeaderUIType == HeaderUIType.Incoming || headerUICommand.HeaderUIType == HeaderUIType.Outgoing)
+            {
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="نام جدید",
+                                    Description="نام هدر که به آن تبدیل میشود.",
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@headerUICommand.HeaderNewName"
+                         ValidationFor="@(()=>headerUICommand.HeaderNewName)" />
+            }
+            else if ((headerUICommand.HeaderUIType == HeaderUIType.Static))
+            {
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="مقدار هدر",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@headerUICommand.Value"
+                         ValidationFor="@(()=>headerUICommand.Value)" />
+            }
+            else if ((headerUICommand.HeaderUIType == HeaderUIType.System))
+            {
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="نام جدید",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@headerUICommand.HeaderNewName"
+                         ValidationFor="@(()=>headerUICommand.HeaderNewName)" />
+            }
+
+        </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public List<HeaderUIDto> ModuleHeaders { get; set; } = new();
+    [Parameter] public int? HeaderComponentModuleId { get; set; }
+    [Parameter] public int? HeaderComponentModuleApiId { get; set; }
+    [Parameter] public Guid? HeaderComponentModuleApiStepId { get; set; }
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    private HeaderUIDto headerUICommand = new();
+    private EditContext editContext;
+    private List<KeyValuePair<HeaderUIType, string>> headerTypes { get; set; } = new();
+    private List<KeyValuePair<string, string>> systemHeaderTypes { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(headerUICommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        headerTypes.AddRange(CommonTools.GetEnumLists<HeaderUIType>().Select(m => new KeyValuePair<HeaderUIType, string>(m.Key, m.Value)).ToList());
+        systemHeaderTypes.AddRange(CommonTools.GetEnumLists<SystemHeaderType>().Select(m => new KeyValuePair<string, string>(m.Key.ToString(), m.Value)).ToList());
+    }
+
+    public void PassData(HeaderUIDto HeaderData)
+    {
+        if (HeaderData is not null)
+        {
+            headerUICommand.EntityStatus = HeaderData.EntityStatus;
+            headerUICommand.HeaderName = HeaderData.HeaderName;
+            headerUICommand.HeaderNewName = HeaderData.HeaderNewName;
+            headerUICommand.HeaderUIType = HeaderData.HeaderUIType;
+            headerUICommand.Id = HeaderData.Id;
+            headerUICommand.IsActive = HeaderData.IsActive;
+            headerUICommand.ModuleApiId = HeaderData.ModuleApiId;
+            headerUICommand.ModuleApiStepId = HeaderData.ModuleApiStepId;
+            headerUICommand.ModuleId = HeaderData.ModuleId;
+            headerUICommand.Value = HeaderData.Value;
+            StateHasChanged();
+        }
+    }
+
+    private void OnSelectHeaderTypeChange(HeaderUIType val)
+    {
+        headerUICommand.HeaderName = null;
+        headerUICommand.HeaderNewName = null;
+        headerUICommand.Value = null;
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (headerUICommand.HeaderUIType == HeaderUIType.Incoming || headerUICommand.HeaderUIType == HeaderUIType.Outgoing)
+            {
+                if (string.IsNullOrWhiteSpace(headerUICommand.HeaderName) || string.IsNullOrWhiteSpace(headerUICommand.HeaderNewName))
+                {
+                    await uiTools.Notification(UITools.MessageType.Error, $"مقادیر وارد نشده است");
+                    return;
+                }
+            }
+
+            UpdateModuleHeadersCommand command = new();
+            command = HeaderUIDtoTools.Convert(HeaderComponentModuleId, HeaderComponentModuleApiId, HeaderComponentModuleApiStepId, ModuleHeaders);
+
+            if (headerUICommand.Id.HasValue)
+                HeaderUIDtoTools.EditItem(command, headerUICommand);
+            else
+                HeaderUIDtoTools.AddItem(command, headerUICommand);
+
+            var data = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/modules/headers", command);
+            if (data)
+            {
+                await uiTools.Notification(UITools.MessageType.Success, $"هدر {headerUICommand.HeaderName} با موفقیت ثبت شد");
+                headerUICommand = new();
+                command = new();
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+        }
+
+    }
+
+
+
+
+}

@@ -1,0 +1,236 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Model;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ClientBusinessRuleAccesses.Commands;
+@using ServiceBus.Dashboard.Feature.ClientBusinessRuleAccesses.Models;
+@using ServiceBus.Dashboard.Feature.Clients.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@using Telerik.Blazor.Extensions
+@using Telerik.DataSource
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+@attribute [Authorize]
+
+
+
+<EditForm Id="client_business_rule_access_form" EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                @if (ClientBusinessRuleAccessId.HasValue)
+                {
+                    <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                            Disabled= true,
+                            IsRequired=false,
+                            Title="کلاینت",
+                            IsLTR=true
+                            })"
+                             @bind-Value="@selectedClientName"
+                             ValidationFor="@(()=>selectedClientName)" />
+
+                }
+                else
+                {
+@*
+                    <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="فیلتر کلاینت",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="فیلتر کلاینت",
+                                    IsLTR=true,
+                                    ActionOnClick=(()=>{ChangeFilter();}),
+                                    ActionIcon="bi bi-arrow-repeat fs-2x"
+                                })"
+                             @bind-Value="@filterClient"
+                             ValidationFor="@(()=>filterClient)" 
+                             />
+
+
+
+                    <SelectKt SharedFiled="@(new ElementSharedFiled{
+                            Disabled= false,
+                            IsRequired=true,
+                            Title="کلاینت",
+                            IsLTR=true
+                            })"
+                          Items="@clientFilteredList"
+                          TValue="int"
+                          @bind-Value="@clientBusinessRuleAccessCommand.ChildId"
+                          ValidationFor="@(()=>clientBusinessRuleAccessCommand.ChildId)" />
+
+*@                    <label class="form-control-label">
+                        کلاینت
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <TelerikComboBox Data="@clientFilteredList" TextField="Value" ValueField="Key" 
+                                 @bind-Value="@clientBusinessRuleAccessCommand.ChildId"
+                                 OnRead="@ReadItems"
+                                 ClearButton="true" Filterable="true"
+                                 Placeholder="لطفا یک آیتم انتخاب نمایید"
+                                 DebounceDelay="@DebounceDelay"
+                                 TValue="int"
+                                 TItem="KeyValuePair<int, string>"
+                                 >
+                    </TelerikComboBox>
+
+
+                }
+            </div>
+
+            <div class="col-lg-2">
+                <SwitchKt Title="ایجاد؟" @bind-Value="@clientBusinessRuleAccessCommand.CanCreate"></SwitchKt>
+            </div>
+            <div class="col-lg-2">
+            <SwitchKt Title="خواندن؟" @bind-Value="@clientBusinessRuleAccessCommand.CanRead"></SwitchKt>
+            </div>
+            <div class="col-lg-2">
+            <SwitchKt Title="اصلاح؟" @bind-Value="@clientBusinessRuleAccessCommand.CanUpdate"></SwitchKt>
+            </div>
+            <div class="col-lg-2">
+                    <SwitchKt Title="اصلاح متا دیتا؟" @bind-Value="@clientBusinessRuleAccessCommand.CanUpdateMetaData"></SwitchKt>
+            </div>
+            <div class="col-lg-2">
+                    <SwitchKt Title="حذف؟" @bind-Value="@clientBusinessRuleAccessCommand.CanDelete"></SwitchKt>
+            </div>
+
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public Guid? ClientBusinessRuleAccessId { get; set; }
+    [Parameter] public int ClientId { get; set; }
+
+    private List<KeyValuePair<int, string>> clientFilteredList = new();
+    private UpdateClientBusinessRuleAccessCommand clientBusinessRuleAccessCommand = new();
+    private EditContext editContext;
+
+    private string selectedClientName = "";
+    private string filterClient = "";
+
+    private int DebounceDelay { get; set; } = 150;
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !ClientBusinessRuleAccessId.HasValue)
+            GetPagedClientList("");
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(clientBusinessRuleAccessCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            clientBusinessRuleAccessCommand.ParentId = ClientId; 
+            if (ClientBusinessRuleAccessId.HasValue)
+            {
+                clientBusinessRuleAccessCommand.Id = ClientBusinessRuleAccessId.Value;
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"​/api/ClientBusinessRuleAccesses", clientBusinessRuleAccessCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "کلاینت تابعه با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/ClientBusinessRuleAccesses", clientBusinessRuleAccessCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "کلاینت تابعه با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            clientBusinessRuleAccessCommand = new();
+            ClientBusinessRuleAccessId = null;
+        }
+    }
+
+
+
+
+    public async Task  GetPagedClientList(string value)
+    {
+        var queryString = "?top=10&$orderby=name";
+        if (!string.IsNullOrEmpty(value))
+            queryString += "&$filter=(contains(name,%27" + value + "%27))";
+        var _clientList = await apiInvoker.ExecuteAsync<MyPageResult>(RestMethod.GET, "/api/Clients/GetClients" + queryString);//, htmlElement: "#client_business_rule_access_form");
+
+        if (_clientList.IsSuccess)
+        {
+            if (_clientList.Data?.Items != null)
+            {
+                clientFilteredList = new();
+                clientFilteredList.Add(new KeyValuePair<int, string>(-1, "لطفا یک آیتم انتخاب نمایید"));
+                clientFilteredList.AddRange(_clientList.Data?.Items.Select(m => new KeyValuePair<int, string>(m.Id, m.Name)));
+            }
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+
+    }
+
+    public void SetClient(ClientBusinessRuleAccessDTO clientBusinessRuleAccessDTO)
+    {
+        selectedClientName = clientBusinessRuleAccessDTO.Child.Name;
+        clientBusinessRuleAccessCommand.ParentId = clientBusinessRuleAccessDTO.ParentId;
+        clientBusinessRuleAccessCommand.ChildId = clientBusinessRuleAccessDTO.ChildId;
+        clientBusinessRuleAccessCommand.CanCreate = clientBusinessRuleAccessDTO.CanCreate;
+        clientBusinessRuleAccessCommand.CanRead = clientBusinessRuleAccessDTO.CanRead;
+        clientBusinessRuleAccessCommand.CanUpdate = clientBusinessRuleAccessDTO.CanUpdate;
+        clientBusinessRuleAccessCommand.CanUpdateMetaData = clientBusinessRuleAccessDTO.CanUpdateMetaData;
+        clientBusinessRuleAccessCommand.CanDelete = clientBusinessRuleAccessDTO.CanDelete;
+    }
+
+
+    private void ChangeFilter()
+    {
+        GetPagedClientList(filterClient);
+    }
+
+    protected async Task ReadItems(ComboBoxReadEventArgs args)
+    {
+        if (!ClientBusinessRuleAccessId.HasValue)
+        {
+            if (args.Request.Filters.Count > 0)
+            {
+                var filter = args.Request.Filters[0] as Telerik.DataSource.FilterDescriptor;
+                string userinput = filter.Value.ToString();
+                await GetPagedClientList(userinput);
+            }
+            else
+            {
+                if (clientFilteredList.Count == 0)
+                   await GetPagedClientList("");
+            }
+
+            //IEnumerable<KeyValuePair<int, string>> allGridData = (){ get; set; }
+            //List<ClientDTO> a = new List<ClientDTO>();
+            //DataSourceResult result0 = a.ToDataSourceResult(args.Request);
+            //DataSourceResult result = clientFilteredList.AsEnumerable().ToDataSourceResult(args.Request);
+            //args.Data = result.Data;
+
+            args.Data = clientFilteredList;
+        }
+    }
+
+}

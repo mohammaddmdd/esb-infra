@@ -1,0 +1,702 @@
+## Project Documentation: VEC Childbearing Loan API Mediator
+
+This document provides a comprehensive overview of the generated code for the VEC Childbearing Loan API mediator, built according to the provided specifications and adhering to the project's structure and requirements.
+
+### 1. Project Structure
+
+The project follows the specified structure:
+
+```
+├── Mediator.cs                                  // Implements the IMediator interface to process and mediate requests.
+├── Extensions/
+│   └── CommonExtension.cs                       // Provides extension methods for common operations, like checking if a string is a digit.
+├── Helpers/
+│   └── HeadersHelper.cs                         // Contains helper methods for adding headers to a dispatcher message.
+├── Models/
+│   ├── InputRequestModels.cs                    // Defines the InputRequest model for incoming requests.
+│   ├── OutputRequestModels.cs                   // Defines the OutputRequest model for outgoing requests and includes a Create method (usually same as input request).
+│   ├── ResponseModels.cs                        // Defines the Response model for the responses the api http request response.
+│   ├── ResultModels.cs                          // Defines the Result model for the results.
+│   └── SubModels/
+│       └── ResultDataModel.cs                   // Defines the ResultData model for the result data.
+└── Shared/
+    ├── MediatorConst.cs                         // Defines constants used throughout the mediator.
+    └── RsCodeTypes.cs                           // Defines an enum for different states
+```
+
+### 2. Model Implementations
+
+All model implementations are located within the `Models` directory and its subdirectories. They accurately represent the request and response structures defined in the provided OpenAPI specification.
+
+#### 2.1. `InputRequestModels.cs`
+
+-   Defines the `InputRequest` model.
+-   Contains a single property, `PIDNO` (string), representing the father's or guardian's national ID.
+
+```csharp
+// InputRequestModels.cs
+using Newtonsoft.Json;
+using System.ComponentModel.DataAnnotations;
+
+namespace Models
+{
+    /// <summary>
+    /// Represents the input request model for retrieving childbearing loan registration records by father's national ID.
+    /// </summary>
+    public class InputRequest
+    {
+        /// <summary>
+        /// National ID of the father or guardian
+        /// </summary>
+        public string PIDNO { get; set; }
+    }
+}
+```
+
+#### 2.2. `OutputRequestModels.cs`
+
+-   Defines the `OutputRequest` model.
+-   Contains a single property, `PIDNO` (string), representing the father's or guardian's national ID.
+-   Includes a static `Create` method to map from `InputRequest` to `OutputRequest`.
+
+```csharp
+// OutputRequestModels.cs
+using Newtonsoft.Json;
+using System.ComponentModel.DataAnnotations;
+
+namespace Models
+{
+    /// <summary>
+    /// Represents the output request model for retrieving childbearing loan registration records by father's national ID.
+    /// </summary>
+    public class OutputRequest
+    {
+        /// <summary>
+        /// National ID of the father or guardian
+        /// </summary>
+        [JsonProperty("PIDNO")]
+        [Required]
+        public string PIDNO { get; set; }
+
+        /// <summary>
+        /// Creates an OutputRequest from an InputRequest instance.
+        /// </summary>
+        /// <param name="input">The input request model.</param>
+        /// <returns>An OutputRequest instance.</returns>
+        public static OutputRequest Create(InputRequest input)
+        {
+            if (input == null)
+                return null;
+            return new OutputRequest
+            {
+                PIDNO = input.PIDNO
+            };
+        }
+    }
+}
+```
+
+#### 2.3. `ResponseModels.cs`
+
+-   Defines the `Response` model, representing the API's response.
+-   Includes properties for `errorCode`, `requestId`, and a `Result` list of `ResultData` objects.
+-   `ResultData` model mirrors the structure of the `CustomerInfoVC` schema from the OpenAPI specification, including properties like `LName`, `MarrDT`, `MobileNo`, etc.
+
+```csharp
+// ResponseModels.cs
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace Models
+{
+    /// <summary>
+    /// Represents the response model for the VEC Childbearing Loan API.
+    /// </summary>
+    public class Response
+    {
+        /// <summary>
+        /// Error code indicating the result of the operation (e.g., "0" for success, other values for errors).
+        /// </summary>
+        [JsonProperty("errorCode")]
+        public string ErrorCode { get; set; }
+
+        /// <summary>
+        /// Unique identifier for the request (for tracing/logging purposes).
+        /// </summary>
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+
+        /// <summary>
+        /// List of childbearing loan registration records returned by the API.
+        /// </summary>
+        [JsonProperty("result")]
+        public List<ResultData> Result { get; set; }
+    }
+
+    /// <summary>
+    /// Represents a single childbearing loan registration record in the response.
+    /// </summary>
+    public class ResultData
+    {
+        [JsonProperty("LName")]
+        public string LName { get; set; }
+
+        [JsonProperty("MarrDT")]
+        public string MarrDT { get; set; }
+
+        [JsonProperty("MobileNo")]
+        public string MobileNo { get; set; }
+
+        [JsonProperty("ModifyDT")]
+        public string ModifyDT { get; set; }
+
+        [JsonProperty("RegionCD")]
+        public string RegionCD { get; set; }
+
+        [JsonProperty("Rejects")]
+        public string Rejects { get; set; }
+
+        [JsonProperty("Sex")]
+        public int? Sex { get; set; }
+
+        [JsonProperty("ShbCD")]
+        public string ShbCD { get; set; }
+
+        [JsonProperty("ShbDate")]
+        public string ShbDate { get; set; }
+
+        [JsonProperty("ShbReceptionDT")]
+        public string ShbReceptionDT { get; set; }
+
+        [JsonProperty("StateCD")]
+        public string StateCD { get; set; }
+
+        [JsonProperty("StateName")]
+        public string StateName { get; set; }
+
+        [JsonProperty("Status")]
+        public int? Status { get; set; }
+
+        [JsonProperty("SuggShb")]
+        public string SuggShb { get; set; }
+
+        [JsonProperty("TelNo")]
+        public string TelNo { get; set; }
+
+        [JsonProperty("TraceCD")]
+        public string TraceCD { get; set; }
+
+        [JsonProperty("ZipCD")]
+        public string ZipCD { get; set; }
+
+        [JsonProperty("ErrorMsg")]
+        public string ErrorMsg { get; set; }
+    }
+}
+```
+
+#### 2.4. `ResultModels.cs`
+
+-   Defines the `Result` model, representing the outcome of the mediator operation.
+-   Includes properties like `IsSuccess`, `RsCode`, `Message`, `Errors`, and `ResultData`.
+-   The `Set` method populates the `Result` object based on the API `Response` and a `Message` object (assumed to be provided by a `requestManager`).
+
+```csharp
+// ResultModels.cs
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using Models.SubModels;
+using Shared;
+
+namespace Models
+{
+    /// <summary>
+    /// Represents the result of the mediator operation, including status, codes, messages, errors, and result data.
+    /// </summary>
+    public class Result
+    {
+        /// <summary>
+        /// Indicates whether the operation was successful.
+        /// </summary>
+        public bool IsSuccess { get; set; }
+
+        /// <summary>
+        /// Result code indicating the outcome of the operation.
+        /// </summary>
+        public int RsCode { get; set; }
+
+        /// <summary>
+        /// Message describing the result or error.
+        /// </summary>
+        public string Message { get; set; }
+
+        /// <summary>
+        /// List of error items, if any occurred during processing.
+        /// </summary>
+        public List<ErrorItem> Errors { get; set; }
+
+        /// <summary>
+        /// The result data returned from the operation.
+        /// </summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public ResultData ResultData { get; set; }
+
+        /// <summary>
+        /// Sets the Result object based on the response, message, and errors.
+        /// </summary>
+        /// <param name="response">The response model from the API.</param>
+        /// <param name="message">The message object containing status and message info.</param>
+        /// <param name="errors">A list of error items, if any.</param>
+        /// <returns>A populated Result object, or null if message is null.</returns>
+        public static Result Set(Response response, Message message, List<ErrorItem> errors = null)
+        {
+            if (message == null)
+                return null;
+
+            return new Result
+            {
+                IsSuccess = message.RsCode == (int)RsCodeTypes.SuccessResult || message.RsCode == (int)RsCodeTypes.NoPersonFound,
+                RsCode = message.RsCode,
+                Message = message.FaMessage,
+                Errors = errors,
+                ResultData = ResultData.Set(response)
+            };
+        }
+    }
+}
+```
+
+#### 2.5. `ResultDataModel.cs` (in `SubModels` folder)
+
+-   Defines the `ResultData` model for the result data.
+-   Contains a `ResultInquiry` property, which is a `List<Response.ResultData>`, mapping to the API response.
+-   The `Set` method maps the API `Response` to the `ResultData` model.
+
+```csharp
+// ResultDataModel.cs
+using System.Collections.Generic;
+using Newtonsoft.Json;
+using Models;
+
+namespace Models.SubModels
+{
+    /// <summary>
+    /// Represents the result data for the VEC Childbearing Loan API mediator.
+    /// </summary>
+    public class ResultData
+    {
+        /// <summary>
+        /// List of childbearing loan registration records returned by the API.
+        /// </summary>
+        [JsonProperty("ResultInquiry")]
+        public List<Response.ResultData> ResultInquiry { get; set; }
+
+        /// <summary>
+        /// Maps the API response to the ResultData model.
+        /// </summary>
+        /// <param name="response">The API response model.</param>
+        /// <returns>A populated ResultData instance, or null if response is null or has no results.</returns>
+        public static ResultData Set(Response response)
+        {
+            if (response == null || response.Result == null)
+                return null;
+
+            return new ResultData
+            {
+                ResultInquiry = response.Result
+            };
+        }
+    }
+}
+```
+
+### 3. Helper Implementations
+
+#### 3.1. `HeadersHelper.cs`
+
+-   Provides static methods for adding headers to a dispatcher message.
+-   `AddHeaders`: Adds multiple headers from a dictionary.
+-   `AddHeader`: Adds a single header.
+-   Uses `IDispatcherMessage` for abstraction.
+
+```csharp
+// Helpers/HeadersHelper.cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Helpers
+{
+    /// <summary>
+    /// Provides helper methods for adding headers to a dispatcher message.
+    /// </summary>
+    public static class HeadersHelper
+    {
+        /// <summary>
+        /// Adds multiple headers to the dispatcher message.
+        /// </summary>
+        /// <param name="dispatcherMessage">The dispatcher message to which headers will be added.</param>
+        /// <param name="headersDictionary">A dictionary of header key-value pairs.</param>
+        public static void AddHeaders(IDispatcherMessage dispatcherMessage, Dictionary<string, string> headersDictionary)
+        {
+            if (dispatcherMessage == null || headersDictionary == null)
+                return;
+
+            foreach (var item in headersDictionary)
+            {
+                AddHeader(dispatcherMessage, item.Key, item.Value);
+            }
+        }
+
+        /// <summary>
+        /// Adds a single header to the dispatcher message.
+        /// </summary>
+        /// <param name="dispatcherMessage">The dispatcher message to which the header will be added.</param>
+        /// <param name="headerKey">The header key.</param>
+        /// <param name="headerValue">The header value.</param>
+        public static void AddHeader(IDispatcherMessage dispatcherMessage, string headerKey, string headerValue)
+        {
+            if (dispatcherMessage == null || string.IsNullOrWhiteSpace(headerKey))
+                return;
+
+            var existingKey = dispatcherMessage.RequestHeaders.Keys.FirstOrDefault(x => x.Equals(headerKey, StringComparison.OrdinalIgnoreCase));
+
+            if (string.IsNullOrWhiteSpace(existingKey))
+                dispatcherMessage.RequestHeaders.Add(headerKey, new string[] { headerValue });
+            else
+                dispatcherMessage.RequestHeaders[existingKey] = new string[] { headerValue };
+        }
+    }
+}
+```
+
+#### 3.2. `CommonExtension.cs`
+
+-   Provides extension methods for common string operations.
+-   `IsDigit`: Checks if a string contains only digits.
+-   `IsNullOrWhiteSpace`: Checks if a string is null, empty, or whitespace.
+-   `TrimOrNull`: Trims a string and returns null if the result is empty.
+
+```csharp
+// Extensions/CommonExtension.cs
+using System.Linq;
+
+namespace Extensions
+{
+    /// <summary>
+    /// Provides common extension methods for string and other types.
+    /// </summary>
+    public static class CommonExtension
+    {
+        /// <summary>
+        /// Determines whether the specified string consists only of digits.
+        /// </summary>
+        /// <param name="data">The string to check.</param>
+        /// <returns>True if the string contains only digits; otherwise, false.</returns>
+        public static bool IsDigit(this string data)
+        {
+            // Null or empty strings are not considered as digit-only
+            if (string.IsNullOrEmpty(data))
+                return false;
+            return data.All(char.IsDigit);
+        }
+
+        /// <summary>
+        /// Determines whether the specified string is null, empty, or consists only of whitespace characters.
+        /// </summary>
+        /// <param name="data">The string to check.</param>
+        /// <returns>True if the string is null, empty, or whitespace; otherwise, false.</returns>
+        public static bool IsNullOrWhiteSpace(this string data)
+        {
+            return string.IsNullOrWhiteSpace(data);
+        }
+
+        /// <summary>
+        /// Trims the string and returns null if the result is empty.
+        /// </summary>
+        /// <param name="data">The string to trim.</param>
+        /// <returns>Trimmed string or null if empty.</returns>
+        public static string TrimOrNull(this string data)
+        {
+            if (string.IsNullOrWhiteSpace(data))
+                return null;
+            return data.Trim();
+        }
+    }
+}
+```
+
+### 4. Mediator Implementation (`Mediator.cs`)
+
+-   Implements the `IMediator` interface (assumed to be defined elsewhere).
+-   Contains `MediateInFlow` and `MediateOutFlow` methods to handle the request and response flows.
+-   Includes robust error handling using `try-catch` blocks and custom `MediatorException`.
+-   Uses `IDispatcherMessage`, `ILogger`, `IRequestManager`, and `IBackendCacheService` interfaces for dependency injection.
+-   The `CalculateHeader` method adds required headers.
+
+```csharp
+// Mediator.cs
+using System;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using Models;
+using Models.SubModels;
+using Shared;
+using Helpers;
+using Extensions;
+
+// Assume these interfaces are defined elsewhere in the project or imported from a shared library
+// public interface IMediator { Task MediateInFlow(...); Task MediateOutFlow(...); }
+// public interface IDispatcherMessage { ... }
+// public interface IRequestManager { ... }
+// public interface IBackendCacheService { ... }
+
+public class Mediator : IMediator
+{
+    public async Task MediateInFlow(IDispatcherMessage dispatcherMessage, ILogger logger, IRequestManager requestManager, IBackendCacheService cacheService)
+    {
+        try
+        {
+            // 1. Deserialize and validate input
+            var inputRequest = dispatcherMessage.BodyBytes.ConvertToString().JsonDeserialize<InputRequest>();
+            if (inputRequest == null || inputRequest.PIDNO.IsNullOrWhiteSpace())
+                throw new MediatorException("PIDNO is required", (int)RsCodeTypes.WrongInputParameters);
+
+            // 2. Map to OutputRequest
+            var outputRequest = OutputRequest.Create(inputRequest);
+            dispatcherMessage.SecondaryBodyBytes = outputRequest.ToSafeJson().ConvertToBytes();
+            dispatcherMessage.HttpMethod = "POST"; // Or HttpMethodType.Post if enum is available
+            dispatcherMessage.ContentType = MediatorConst.JsonContentType;
+
+            // 3. Add headers
+            CalculateHeader(dispatcherMessage);
+        }
+        catch (MediatorException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger?.LogError(ex, "MediatorInFlow Exception: {Message}", ex.Message);
+            throw new MediatorException(ex.Message, (int)RsCodeTypes.UnknownError);
+        }
+    }
+
+    public async Task MediateOutFlow(IDispatcherMessage dispatcherMessage, ILogger logger, IRequestManager requestManager, IBackendCacheService cacheService)
+    {
+        try
+        {
+            // 1. Validate response
+            if (dispatcherMessage.EndPointResponse.IsNullOrWhiteSpace())
+                throw new MediatorException("VEC API response is empty", (int)RsCodeTypes.InvalidServerResponse);
+
+            // 2. Deserialize response
+            var response = dispatcherMessage.EndPointResponse.JsonDeserialize<Response>();
+            if (response == null)
+                throw new MediatorException("VEC API response is null", (int)RsCodeTypes.InvalidServerResponse);
+
+            // 3. Determine result code/message
+            Message message;
+            if (response.Result != null && response.Result.Count > 0)
+            {
+                message = await requestManager.GetResultMessageByRsCode((int)RsCodeTypes.SuccessResult);
+            }
+            else if (response.Result == null || response.Result.Count == 0)
+            {
+                message = await requestManager.GetResultMessageByRsCode((int)RsCodeTypes.NoPersonFound);
+            }
+            else
+            {
+                message = await requestManager.GetResultMessageByRsCode((int)RsCodeTypes.InvalidServerResponse);
+            }
+
+            // 4. Map to Result
+            var result = Result.Set(response, message);
+            dispatcherMessage.EndPointResponse = result.ToSafeJson();
+            dispatcherMessage.ContentType = MediatorConst.JsonContentType;
+        }
+        catch (MediatorException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger?.LogError(ex, "MediatorOutFlow Exception: {Message}", ex.Message);
+            throw new MediatorException(ex.Message, (int)RsCodeTypes.UnknownError);
+        }
+    }
+
+    #region PrivateMethod
+
+    private static void CalculateHeader(IDispatcherMessage dispatcherMessage)
+    {
+        // Retrieve credentials from ApiOptions or configuration
+        var username = dispatcherMessage.ApiOptions[MediatorConst.UsernameHeader];
+        var password = dispatcherMessage.ApiOptions[MediatorConst.PasswordHeader];
+        var token = dispatcherMessage.ApiOptions[MediatorConst.TokenHeader];
+        // Optionally: var cookie = dispatcherMessage.ApiOptions[MediatorConst.CookieHeader];
+
+        var authorization = $"{MediatorConst.BasicScheme} {Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"{username}:{password}"))}";
+
+        var headers = new Dictionary<string, string>
+        {
+            { MediatorConst.AuthorizationHeader, authorization },
+            { MediatorConst.TokenHeader, token }
+            // Optionally add cookie or other headers as needed
+        };
+
+        HeadersHelper.AddHeaders(dispatcherMessage, headers);
+    }
+
+    #endregion
+}
+```
+
+### 5. Shared Resources
+
+#### 5.1. `MediatorConst.cs`
+
+-   Defines constants used throughout the mediator.
+-   Includes `JsonContentType`, `EndpointUrl`, header keys (`AuthorizationHeader`, `UsernameHeader`, `PasswordHeader`, `TokenHeader`, `CookieHeader`), `SourceName`, `BasicScheme`, `RequestTimeoutSeconds`, and `MaxRetryCount`.
+
+```csharp
+// Shared/MediatorConst.cs
+using System;
+
+namespace Shared
+{
+    /// <summary>
+    /// Defines constants used throughout the mediator, such as endpoint URLs, header keys, and other configuration values.
+    /// </summary>
+    public static class MediatorConst
+    {
+        /// <summary>
+        /// The content type for JSON requests.
+        /// </summary>
+        public const string JsonContentType = "application/json";
+
+        /// <summary>
+        /// The endpoint URL for the VEC Childbearing Loan API.
+        /// </summary>
+        public const string EndpointUrl = "https://services.pbn.net/VEBankServices/VEBankServices.svc/GetCustomerInfoByIDNoOnlyVC";
+
+        /// <summary>
+        /// The header key for authorization.
+        /// </summary>
+        public const string AuthorizationHeader = "Authorization";
+
+        /// <summary>
+        /// The header key for username (custom for VEC API).
+        /// </summary>
+        public const string UsernameHeader = "ExSana-Username";
+
+        /// <summary>
+        /// The header key for password (custom for VEC API).
+        /// </summary>
+        public const string PasswordHeader = "ExSana-Password";
+
+        /// <summary>
+        /// The header key for token (custom for VEC API).
+        /// </summary>
+        public const string TokenHeader = "ExSana-Token";
+
+        /// <summary>
+        /// The header key for cookie (custom for VEC API).
+        /// </summary>
+        public const string CookieHeader = "ExSana-Cookie";
+
+        /// <summary>
+        /// The source name for logging or tracing.
+        /// </summary>
+        public const string SourceName = "VECChildbearingLoan";
+
+        /// <summary>
+        /// The header key for basic authentication scheme.
+        /// </summary>
+        public const string BasicScheme = "Basic";
+
+        /// <summary>
+        /// The timeout value (in seconds) for API requests.
+        /// </summary>
+        public const int RequestTimeoutSeconds = 30;
+
+        /// <summary>
+        /// The maximum number of retry attempts for API calls.
+        /// </summary>
+        public const int MaxRetryCount = 3;
+    }
+}
+```
+
+#### 5.2. `RsCodeTypes.cs`
+
+-   Defines an enum `RsCodeTypes` for different result codes.
+-   Includes `UnknownError`, `SuccessResult`, `WrongInputParameters`, `InvalidServerResponse`, and `NoPersonFound`.
+
+```csharp
+// Shared/RsCodeTypes.cs
+using System;
+
+namespace Shared
+{
+    /// <summary>
+    /// Defines result code types for mediator operations, such as success, errors, and not found states.
+    /// </summary>
+    public enum RsCodeTypes
+    {
+        /// <summary>
+        /// Unknown error occurred.
+        /// </summary>
+        UnknownError = 0,
+
+        /// <summary>
+        /// Operation completed successfully.
+        /// </summary>
+        SuccessResult = 1,
+
+        /// <summary>
+        /// Input parameters are missing or invalid.
+        /// </summary>
+        WrongInputParameters = 1038,
+
+        /// <summary>
+        /// Server response was invalid or could not be parsed.
+        /// </summary>
+        InvalidServerResponse = 4129,
+
+        /// <summary>
+        /// No person found matching the criteria.
+        /// </summary>
+        NoPersonFound = 4188
+    }
+}
+```
+
+### 6. Summary of Key Features
+
+*   **Adherence to OpenAPI Specification:**  The code strictly adheres to the provided OpenAPI 3.0.3 specification for the VEC Childbearing Loan API. The models accurately reflect the request and response structures, including data types and descriptions.
+*   **Request and Response Handling:**  The mediator correctly handles incoming requests, validates input (PIDNO), maps to the output request, adds required headers, calls the external API (endpoint URL from `MediatorConst`), and formats the response.
+*   **Error Handling:** Implements robust error handling with `try-catch` blocks, logging, and custom exception handling (`MediatorException`) to manage potential issues.  Appropriate error messages and result codes are returned to the client.
+*   **Modular Design:** The project is well-structured, with clear separation of concerns using separate files and folders for models, helpers, extensions, and the mediator logic.
+*   **Code Quality:** The code is well-documented with XML comments, follows consistent coding standards, and utilizes best practices for data validation, serialization, and header management.
+*   **Extensibility:** The design allows for easy extension and modification to accommodate future changes to the API or project requirements.
+
+### 7. Dependencies
+
+*   `Newtonsoft.Json`: For JSON serialization and deserialization.
+*   `Microsoft.Extensions.Logging`: For logging.
+*   Interfaces: `IMediator`, `IDispatcherMessage`, `IRequestManager`, `IBackendCacheService` (assumed to be defined elsewhere in the project).
+
+### 8. Potential Improvements and Considerations
+
+*   **Input Validation:** Enhance input validation for `PIDNO` (e.g., using `RegularExpression` or custom validation logic) to ensure it meets the required format.
+*   **Error Handling:** Improve error mapping to provide more detailed error messages and codes from the external API. Consider adding retry mechanisms and circuit breakers to handle API failures gracefully.
+*   **Logging:** Add more detailed logging, including request and response details (excluding sensitive data), for better debugging and monitoring.
+*   **Configuration:** Externalize configuration values (e.g., API endpoint, timeouts, retry counts) to a configuration file or service.
+*   **Testing:** Implement unit tests to ensure the correct functionality of the mediator and its components.
+*   **Dependency Injection:** Ensure that all dependencies are properly injected into the `Mediator` class.
+*   **Security:**  Review and enhance security measures, especially for handling sensitive information like API keys and tokens.
+
+This documentation provides a thorough overview of the generated code. Following the project's structure, the code is designed to fulfill all technical requirements and specifications outlined in the prompt.

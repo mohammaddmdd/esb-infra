@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using ServiceBus.ApiGateway.Core.Business.MessageQueue;
+using ServiceBus.ApiGateway.Core.Business.RequestHandler;
+using ServiceBus.ApiGateway.Core.Business.Cache;
+using ServiceBus.ApiGateway.Core.Business.Exceptions;
+using Mediator.Ex.Sitaad.Safteh.GuaranteeRequest.Models;
+using Mediator.Ex.Sitaad.Safteh.GuaranteeRequest.Models.SubModels;
+using Mediator.Ex.Sitaad.Safteh.GuaranteeRequest.Shared;
+using Mediator.Ex.Sitaad.Safteh.GuaranteeRequest.Helpers;
+
+namespace Mediator.Ex.Sitaad.Safteh.GuaranteeRequest
+{
+    public class Mediator : IMediator
+    {
+        public async Task MediateInFlow(DispatcherMessage dispatcherMessage, ILogger logger, IRequestManager requestManager, IBackendCacheService cacheService)
+        {
+            try
+            {
+                // Retrieve required token
+                var token = dispatcherMessage.GetExtraValue<string>(MediatorConst.Token);
+                if (string.IsNullOrWhiteSpace(token))
+                    throw new MediatorException("PromissoryGuaranteeTokenIsEmpty", (int)RsCodeType.UnknownError);
+
+                // Deserialize input request
+                var inputRequest = dispatcherMessage.BodyBytes.ConvertToString().JsonDeserialize<InputRequest>();
+                if (inputRequest == null)
+                    throw new MediatorException("InputRequestIsNull", (int)RsCodeType.WrongInputParameters);
+
+                // Retrieve configuration values
+                var terminalId = CommonHelper.GetConfig(dispatcherMessage, MediatorConst.TerminalId);
+                var apiKey = CommonHelper.GetConfig(dispatcherMessage, MediatorConst.ApiKey);
+                var pid = CommonHelper.GetConfig(dispatcherMessage, MediatorConst.PackageId);
+                var clientInfo = CommonHelper.GetConfig(dispatcherMessage, MediatorConst.ClientInfo);
+
+                // Transform input to output request
+                var outputRequest = OutputRequest.Create(inputRequest);
+                if (outputRequest == null)
+                    throw new MediatorException("OutputRequestIsNull", (int)RsCodeType.WrongInputParameters);
+
+                // Set headers using project convention
+                CalculateHeader(dispatcherMessage, pid, apiKey, token, terminalId, clientInfo);
+
+                // Set request body and metadata
+                dispatcherMessage.SecondaryBodyBytes = outputRequest.ToSafeJson().ConvertToBytes();
+                dispatcherMessage.ContentType = MediatorConst.JsonContentType;
+                dispatcherMessage.HttpMethod = HttpMethodType.Post;
+            }
+            catch (Exception ex)
+            {
+                logger.MediatorInFlowCatch(ex, dispatcherMessage);
+                throw;
+            }
+        }
+
+        public async Task MediateOutFlow(DispatcherMessage dispatcherMessage, ILogger logger, IRequestManager requestManager, IBackendCacheService cacheService)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(dispatcherMessage.EndPointResponse))
+                    throw new MediatorException("EndPointResponseIsEmpty", (int)RsCodeType.InvalidServerResponse);
+
+                var response = dispatcherMessage.EndPointResponse.JsonDeserialize<Response>();
+                if (response == null)
+                    throw new MediatorException("ResponseIsNull", (int)RsCodeType.InvalidServerResponse);
+
+                // Always evaluate the most inner status
+                var innerStatus = response.Result?.Status ?? response.Status;
+                var configSuccessCodes = CommonHelper.GetConfig(dispatcherMessage, MediatorConst.SuccessCodes);
+                var successCodes = !string.IsNullOrWhiteSpace(configSuccessCodes)
+                    ? configSuccessCodes.Split(',').Select(x => x.Trim()).ToArray()
+                    : new[] { "200", "201" };
+
+                Result result = null;
+                Message message = null;
+                var data = response.Result?.Data;
+                var info = response.Info;
+
+                if (innerStatus == null)
+                {
+                    message = await requestManager.GetResultMessageByRsCode((int)RsCodeType.InvalidServerResponse, "Missing status in response");
+                    result = Result.Create(message, null);
+                }
+                else
+                {
+                    var statusCodeStr = innerStatus.StatusCode.ToString();
+                    if (successCodes.Contains(statusCodeStr))
+                    {
+                        if (data == null || string.IsNullOrWhiteSpace(data.ResCode))
+                        {
+                            message = await requestManager.GetResultMessageByRsCode((int)RsCodeType.InvalidServerResponse, "Invalid response data");
+                            result = Result.Create(message, null);
+                        }
+                        else if (data.ResCode == "1")
+                        {
+                            // Success
+                            message = await requestManager.GetResultMessageByRsCode((int)RsCodeType.SuccessResult, data.ResMessage);
+                            result = Result.Create(message, info);
+                        }
+                        else
+                        {
+                            // Known error code or fallback
+                            message = await requestManager.GetThirdPartyResultMessagesOrSelectRsCode(data.ResCode, data.ResMessage);
+                            result = Result.Create(message, null);
+                        }
+                    }
+                    else
+                    {
+                        // Non-success status code
+                        message = await requestManager.GetResultMessageByRsCode((int)RsCodeType.InvalidServerResponse, innerStatus.Message);
+                        result = Result.Create(message, null);
+                    }
+                }
+
+                dispatcherMessage.EndPointResponse = result.ToSafeJson();
+                dispatcherMessage.ContentType = MediatorConst.JsonContentType;
+            }
+            catch (Exception ex)
+            {
+                logger.MediatorOutFlowCatch(ex, dispatcherMessage);
+                throw;
+            }
+        }
+
+        private static void CalculateHeader(DispatcherMessage dispatcherMessage, string pid, string apiKey, string token, string terminalId, string clientInfo)
+        {
+            var headerKeyValue = new Dictionary<string, string>
+            {
+                { MediatorConst.Token, token },
+                { MediatorConst.PackageId, pid },
+                { MediatorConst.ApiKey, apiKey },
+                { MediatorConst.TerminalId, terminalId },
+                { MediatorConst.ClientInfo, clientInfo },
+                { MediatorConst.ContentType, MediatorConst.JsonContentType },
+            };
+            HeadersHelper.AddHeaders(dispatcherMessage, headerKeyValue);
+        }
+    }
+}

@@ -1,0 +1,205 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_create_module_endpoint" Title="ثبت آدرس" AV_Policy="@(Permission.ModuleEndPoint.GetAccessKey(AccessMode.Create))">
+    <_ModuleEndpointForm ModuleId="@ModuleId" OnSuccess="OnAddressFormChanged"></_ModuleEndpointForm>
+</_Modal>
+
+<_Modal Id="modal_edit_module_endpoint" Title="ویرایش آدرس" AV_Policy="@(Permission.ModuleEndPoint.GetAccessKey(AccessMode.Edit))">
+    <_ModuleEndpointForm @ref="moduleEndpointFormComponent" ModuleId="@ModuleId" OnSuccess="OnAddressFormChanged"></_ModuleEndpointForm>
+</_Modal>
+
+<_Modal Id="modal_upload_module_endpoint" Title="آپلود ssl" AV_Policy="@(Permission.ModuleEndPoint.GetAccessKey(AccessMode.Edit))">
+    <_Upload @ref="uploadComponent"
+             ResultType="object"
+             RestMethod="RestMethod.PUT"
+             AcceptableExtentions=".cer,.cert,.crt"
+             FieldName="certificate"
+             OnUploadedVoid="OnUploaded" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف آدرس"
+        OnConfirm="ConfirmRemoveEndpoint" />
+
+<_Card AV_Policy="@(Permission.ModuleEndPoint.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست آدرس‌های ماژول">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_module_endpoint" AV_Policy="@(Permission.ModuleEndPoint.GetAccessKey(AccessMode.Create))">ثبت آدرس</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="card_module_endpoint_list">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="endpointDTOs"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<ModuleEndpointDTO> args) =>OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="Url" Title="آدرس" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="SSLPolicy" Title="سیاست ssl" FieldType="typeof(int)">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleEndpointDTO;
+                            <span>@currItem.SSLPolicy.ToDescriptionString()</span>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="HasCertificate" Title="گواهی دیجیتال">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleEndpointDTO;
+                            if (currItem.HasCertificate)
+                            {
+                                <div class="badge badge-light-success">دارد</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">ندارد</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleEndpointDTO;
+
+                            <_SelectButton Title="عملیات" TItem="ModuleEndpointDTO">
+                                <_SelectButtonItem TItem="ModuleEndpointDTO" Title="دانلود ssl" Data="currItem" OnClick="OnDownloadFileEndpoint" AV_Policy="@(Permission.ModuleEndPoint.GetAccessKey(AccessMode.View))" />
+                                <_SelectButtonItem TItem="ModuleEndpointDTO" Title="آپلود ssl" Data="currItem" OnClick="OnUploadFileEndpoint" AV_Policy="@(Permission.ModuleEndPoint.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="ModuleEndpointDTO" Title="ویرایش" Data="currItem" OnClick="OnEditEndpoint" AV_Policy="@(Permission.ModuleEndPoint.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="ModuleEndpointDTO" Title="حذف" Data="currItem" OnClick="OnDeleteEndpoint" AV_Policy="@(Permission.ModuleEndPoint.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleId { get; set; }
+
+    private List<ModuleEndpointDTO> endpointDTOs = new();
+    private _ModuleEndpointForm? moduleEndpointFormComponent;
+    private ModuleEndpointDTO selectedEndpoint;
+    private _Alert? deleteAlert;
+    private ServiceBus.Dashboard.UI.Shared.Components.Upload._Upload<object>? uploadComponent;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.ModuleEndPoint.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ModuleEndpointDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<List<ModuleEndpointDTO>>(RestMethod.GET, $"api/modules/{ModuleId}/endpoints", htmlElement: "#card_module_endpoint_list");
+        if (data.IsSuccess)
+        {
+            endpointDTOs = new();
+            endpointDTOs = data.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async void OnAddressFormChanged()
+    {
+        uiTools.ModalHandler("#modal_create_module_endpoint", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#modal_edit_module_endpoint", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEditEndpoint(ModuleEndpointDTO endpoint)
+    {
+        if (moduleEndpointFormComponent is not null)
+        {
+            selectedEndpoint = endpoint;
+            moduleEndpointFormComponent.PassData(endpoint);
+            uiTools.ModalHandler("#modal_edit_module_endpoint", UITools.ModalState.Show);
+        }
+    }
+
+    private void OnDeleteEndpoint(ModuleEndpointDTO endpoint)
+    {
+        selectedEndpoint = endpoint;
+        deleteAlert.ShowAlert(description: $"آیا از حذف آدرس {endpoint.Url} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveEndpoint()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/ModuleEndpoints/{selectedEndpoint.Id}", htmlElement: "#card_module_endpoint_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"آدرس {selectedEndpoint.Url} با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedEndpoint = null;
+    }
+
+    private void OnUploadFileEndpoint(ModuleEndpointDTO endpoint)
+    {
+        var url = $"/api/ModuleEndpoints/{endpoint.Id}/uploadCertificate";
+        if (uploadComponent is not null)
+        {
+            uiTools.ModalHandler("#modal_upload_module_endpoint", UITools.ModalState.Show);
+            uploadComponent.FileServiceUrl = url;
+        }
+    }
+
+    private async void OnUploaded()
+    {
+        uiTools.ModalHandler("#modal_upload_module_endpoint", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private async void OnDownloadFileEndpoint(ModuleEndpointDTO endpoint)
+    {
+        var url = $"/api/ModuleEndpoints/{endpoint.Id}/DownloadCertificate";
+        var data = await apiInvoker.DownloadBytesAsync(RestMethod.GET, url);
+        if (data.IsSuccess)
+        {
+            Stream stream = new MemoryStream(data.Data);
+            uiTools.DownloadFile("certificate.cer", stream);
+        }
+
+    }
+}

@@ -1,0 +1,47 @@
+// HeadersHelper.cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Helpers
+{
+    /// <summary>
+    /// Manages HTTP header operations for requests to external APIs.
+    /// </summary>
+    public static class HeadersHelper
+    {
+        /// <summary>
+        /// Adds the required headers to the provided headers dictionary.
+        /// </summary>
+        /// <param name="headers">The dictionary representing request headers.</param>
+        /// <param name="keyValues">Key-value pairs to add as headers.</param>
+        public static void AddHeaders(IDictionary<string, string[]> headers, IDictionary<string, string> keyValues)
+        {
+            if (headers == null || keyValues == null) return;
+            foreach (var kvp in keyValues)
+            {
+                AddHeader(headers, kvp.Key, kvp.Value);
+            }
+        }
+
+        /// <summary>
+        /// Adds or updates a single header in the headers dictionary.
+        /// </summary>
+        /// <param name="headers">The dictionary representing request headers.</param>
+        /// <param name="headerKey">Header key.</param>
+        /// <param name="headerValue">Header value.</param>
+        public static void AddHeader(IDictionary<string, string[]> headers, string headerKey, string headerValue)
+        {
+            if (string.IsNullOrWhiteSpace(headerKey) || headers == null) return;
+            // If header already exists, update it; otherwise, add new
+            if (headers.ContainsKey(headerKey))
+            {
+                headers[headerKey] = new[] { headerValue };
+            }
+            else
+            {
+                headers.Add(headerKey, new[] { headerValue });
+            }
+        }
+    }
+}

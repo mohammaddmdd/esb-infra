@@ -1,0 +1,182 @@
+JobId: 2 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:  
+
+**Objective:**  
+Develop a mediator to handle requests and responses for the provided MyPromissoryInquiry API, ensuring proper data transformation, error handling, and structured output, according to the provided OpenAPI specification and project structure.
+
+**Technical Requirements:**  
+- Use the existing project structure and provided classes (`Result`, `Response`, `Status`, `Data`, `Info`, etc.) to implement the mediator.
+- Implement the core orchestration logic, request transformation, and response handling as per the workflow summary.
+- Ensure all required headers and parameters are correctly handled based on the OpenAPI specification.
+- Implement error handling for different scenarios (missing status, invalid status code, missing data, known error codes, non-success status codes).
+- Implement the creation of `ResultData` via the Create method after receiving an API response of type Info.
+- Utilize code search tool to explore existing implementations and best practices within the codebase.
+- Implement the workflow summary:
+  1.  Check if status exists. If missing, return a generic error.
+  2.  Validate status code. Compare against configured success codes (e.g., "200", "201").
+  3.  Evaluate response data. If data or response code is missing, return an error.
+  4.  Handle success (ResponseCode == "1"). Return a success result with message and data.
+  5.  Handle known error codes. Map response code to a predefined error message.
+  6.  Fallback to custom message. Use external message if no predefined one is found.
+  7.  Handle non-success status codes. Map status code to error message and return result.
+  8.  Finalize result. Serialize and store the result for client response.
+
+**Technical Document:**
+- Implement the Mediator class which implements the IMediator interface.
+- Implement the ResultData.Create method.
+- The Mediator class will be responsible for orchestrating the request and response flow.
+- The Mediator class should use the `HeadersHelper.cs` and `CommonHelper.cs` to help manage and implement the workflow.
+- The mediator should handle the request, transform it for the external service, process the response, and return a structured response.
+- The mediator should handle all of the headers and parameters specified in the openAPI spec.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: MyPromissoryInquiry API
+  version: 2.0
+  description: |
+    This API allows querying electronic promissory notes based on user roles and identifiers.
+
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+
+paths:
+  /MyPromissoryInquiry:
+    post:
+      summary: Retrieve promissory note information
+      operationId: MyPromissoryInquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nationalNumber
+                - page
+                - size
+              properties:
+                nationalNumber:
+                  type: string
+                  description: National ID of the individual
+                role:
+                  type: string
+                  description: Role of the individual (e.g., issuer)
+                terminalId:
+                  type: string
+                  description: Terminal identifier
+                page:
+                  type: integer
+                  minimum: 1
+                  description: Page number
+                size:
+                  type: integer
+                  minimum: 1
+                  description: Page size
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code
+                          resMessage:
+                            type: string
+                            description: Response message
+                          info:
+                            type: object
+                            properties:
+                              list:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    role: { type: string }
+                                    promissoryId: { type: string }
+                                    issuerType: { type: string }
+                                    issuerNN: { type: string }
+                                    issuerCellphone: { type: string }
+                                    issuerFullName: { type: string }
+                                    issuerAccountNumber: { type: string }
+                                    issuerAddress: { type: string }
+                                    recipientType: { type: string }
+                                    recipientNN: { type: string }
+                                    recipientCellphone: { type: string }
+                                    recipientFullName: { type: string }
+                                    paymentPlace: { type: string }
+                                    amount: { type: number }
+                                    remainingAmount: { type: number }
+                                    dueDate: { type: string, format: date }
+                                    description: { type: string }
+                                    paymentId: { type: number }
+                                    creationDate: { type: string, format: date }
+                                    creationTime: { type: string }
+                                    state: { type: string }
+                                    transferable: { type: boolean }
+                                    agentName: { type: string }
+                                    enAgentName: { type: string }
+                                    isEndorsed: { type: boolean }
+                                    isGuaranteed: { type: boolean }
+                              count:
+                                type: integer
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                          message:
+                            type: string
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                      message:
+                        type: string

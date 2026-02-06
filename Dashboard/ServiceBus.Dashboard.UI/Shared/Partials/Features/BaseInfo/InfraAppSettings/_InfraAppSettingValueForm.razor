@@ -1,0 +1,166 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment.NCU.Analytics;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.InfraAppSettings.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Nodes.Models;
+@using ServiceBus.Dashboard.Feature.Banks.Models;
+@inject ApiInvoker apiInvoker
+@inject AccessManager accessManager
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <select class="form-select" @bind="@infraAppSettingValueDto.Bank_Name" required>
+                    @foreach (var item in @banks)
+                    {
+                        <option value="@item.Key">@item.Value</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                           IsLTR=true,
+                           HasEmptyItem=true,
+                           Placeholder="لطفا نود را انتخاب نمایید"
+                            })"
+                          Searchable=true
+                          Items="nodes"
+                          EmptyValue="string.Empty"
+                          TValue="string"
+                @bind-Value="@infraAppSettingValueDto.Node_Key"
+                          ValidationFor="@(()=>infraAppSettingValueDto.Node_Key)" />
+
+                @* <select class="form-control ng-pristine ng-valid ng-touched" @bind="@infraAppSettingValueDto.Node_Key">
+                @foreach (var item in @nodes)
+                {
+                <option value="@item.Key">@item.Value</option>
+                }
+                </select> *@
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SwitchKt Title="بدون مقدار" @bind-Value="@infraAppSettingValueDto.EnableValue"></SwitchKt>
+            </div>
+            <div class="col-lg-6">
+                <SwitchKt Title="فعال" @bind-Value="@infraAppSettingValueDto.IsEnabled"></SwitchKt>
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="مقدار",
+                                    Disabled=infraAppSettingValueDto.EnableValue,
+                                    Title="مقدار",
+                                    IsLTR=true
+                                })"
+                @bind-Value="@infraAppSettingValueDto.Value"
+                                 ValidationFor="@(()=>infraAppSettingValueDto.Value)" />
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-end">
+            <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public Guid? InfraAppSettingValueId { get; set; }
+    [Parameter] public Guid? InfraAppSettingId { get; set; }
+
+    private InfraAppSettingValueDto infraAppSettingValueDto = new();
+    private EditContext editContext;
+    private string valuebeforeEncrypte;
+
+    private List<KeyValuePair<string, string>> banks { get; set; } = new();
+    private List<KeyValuePair<string, string>> nodes { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        infraAppSettingValueDto = new InfraAppSettingValueDto();
+        ResetForm();
+
+        banks.Add(new KeyValuePair<string, string>(string.Empty, "لطفا نام بانک را انتخاب نمایید"));
+        var bankData = await apiInvoker.ExecuteAsync<List<BankDTO>>(RestMethod.GET, "/api/banks");
+        if (bankData.IsSuccess)
+            banks.AddRange(bankData.Data.Select(m => new KeyValuePair<string, string>($"{m.Name}", $"{m.Name}")));
+
+        // nodes.Add(new KeyValuePair<string, string>(string.Empty, "لطفا نود را انتخاب نمایید"));
+        // var nodeResult = await apiInvoker.ExecuteAsync<List<NodeDetailDto>>(RestMethod.GET, $"api/NodeControlManager/get-nodes-state");
+        var nodeResult = await apiInvoker.ExecuteAsync<List<NodeDTO>>(RestMethod.GET, $"api/Nodes");
+        if (nodeResult.IsSuccess)
+            nodes.AddRange(nodeResult.Data.Select(m => new KeyValuePair<string, string>(m.Ip, m.Ip)));
+    }
+
+    public void SetModel(InfraAppSettingValueDto InfraAppSettingData)
+    {
+        if (InfraAppSettingData is not null)
+        {
+            infraAppSettingValueDto.Bank_Name = InfraAppSettingData.Bank_Name;
+            infraAppSettingValueDto.Value = InfraAppSettingData.Value;
+            infraAppSettingValueDto.Id = InfraAppSettingData.Id;
+            InfraAppSettingValueId = InfraAppSettingData.Id;
+            infraAppSettingValueDto.Node_Key = InfraAppSettingData.Node_Key;
+            infraAppSettingValueDto.IsEnabled = InfraAppSettingData.IsEnabled;
+        }
+        StateHasChanged();
+        ResetForm();
+    }
+
+
+    private void ResetForm()
+    {
+        editContext = new EditContext(infraAppSettingValueDto);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    private async void OnSave()
+    {
+        if (infraAppSettingValueDto.Bank_Name == null || infraAppSettingValueDto.Bank_Name == string.Empty)
+        {
+            editContext.EnableDataAnnotationsValidation();
+        }
+
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (infraAppSettingValueDto != null && InfraAppSettingValueId.HasValue)
+            {
+                var updateCommand = new InfraAppSettingValueDto()
+                    {
+                        Bank_Name = infraAppSettingValueDto.Bank_Name,
+                        Value = infraAppSettingValueDto.Value,
+                        InfraAppSettingId = InfraAppSettingId,
+                        Id = InfraAppSettingValueId.Value,
+                        Node_Key = infraAppSettingValueDto.Node_Key,
+                        IsEnabled = infraAppSettingValueDto.IsEnabled
+                    };
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/InfraAppSettings/InfraAppSettingValue", updateCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "تنظیمات با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/InfraAppSettings/InfraAppSettingValue/{InfraAppSettingId}", infraAppSettingValueDto);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "تنظیمات با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            infraAppSettingValueDto = new();
+            InfraAppSettingId = null;
+            InfraAppSettingValueId = null;
+        }
+    }
+}

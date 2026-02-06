@@ -1,0 +1,54 @@
+<html>
+<body class="loginBody">
+  <div class="loginContainer">
+    <div class="loginCadre">
+      <div class="container-fluid loginTitleContainer">
+        <div class="loginTitle"><h2>پورتال درگاه ارائه‏ سرویس داتین</h2></div>
+        <form #form="ngForm" data-toggle="validator" (ngSubmit)="login(form)">
+          <div class="form-group loginPanel">
+            <div class="input-data-entry userNeme">
+              <span class="glyphicon glyphicon-user"></span>
+              <input required type="text" #usrName="ngModel" [(ngModel)]="loginModel.userName"
+                     [ngClass]="{'loginInputRequired':(form.submitted && !usrName.valid && usrName.touched)}"
+                     name="loginUser" placeholder="نام کاربری" />
+              <span><esb-serverMessageViewer [serverErrorCss]="'loginInputRequired'" [problemDetail]="problemDetail" [errorProperty]="'loginUser'"></esb-serverMessageViewer></span>
+            </div>
+            <div *ngIf="loginState != 1" class="input-data-entry passWord">
+              <span class="glyphicon glyphicon-lock"></span>
+              <input required type="password" #usrPass="ngModel" [(ngModel)]="loginModel.password"
+                     [ngClass]="{'loginInputRequired':(form.submitted && !usrPass.valid && usrPass.touched)}"
+                     name="loginPassword" placeholder="  گذر واژه" />
+              <span><esb-serverMessageViewer [serverErrorCss]="'loginInputRequired'" [problemDetail]="problemDetail" [errorProperty]="'loginPassword'"></esb-serverMessageViewer></span>
+            </div>
+            <div *ngIf="loginState == 0">
+              <span (click)="forgetPassword()"><a style="color:white">رمز را فراموش کرده اید؟</a></span>
+              <div class="loginBtn">
+                <input type="submit" value="ورود" />
+              </div>
+            </div>
+            <div *ngIf="loginState == 1">
+              <div class="loginBtn" dir="ltr">
+                <input type="button" value="{{simpleAccountModel.phoneNumber}} ارسال کد به موبایل" (click)="sendResetCodeSms()" [hidden]="!simpleAccountModel.phoneNumber" />
+                <input type="button" value="{{simpleAccountModel.email}} ارسال کد به ایمیل" (click)="sendResetCodeMail()" [hidden]="!simpleAccountModel.email" />
+                <input type="button" value="بازگشت" (click)="setLoginState(0)" />
+              </div>
+            </div>
+            <div *ngIf="loginState == 2">
+              <!--<input type="text" id="timerId" name="timer" [disabled]="true" style="width: 5%; color: red; text-align: center " [(ngModel)]="counter" />-->
+              <div class="loginBtn">
+                <div><span>{{counter}}</span></div>
+                <!--<span>{{counter}}</span>-->
+                <!--<span>{{counter}} زمان باقیمانده به ثانیه</span>-->
+                <input type="submit" value="ورود" />
+                <input type="button" value="بازگشت" (click)="setLoginState(0)" />
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+

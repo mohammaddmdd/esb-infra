@@ -1,0 +1,262 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Entities;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.EventBusTopics.Commands;
+@using ServiceBus.Dashboard.Feature.EventBusTopics.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+
+@inject ApiInvoker apiInvoker;
+@inject IJSRuntime jsRuntime;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="@componentViewId">
+	<DataAnnotationsValidator />
+	<div class="card-body p-9">
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				@if (IsUpdateMode)
+				{
+				    <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=true,
+                                    IsRequired=true,
+                                    Title="Api"
+                                })"
+						  Items="@moduleApis"
+						  TValue="int"
+						  @bind-Value="@command.ModuleApiId"
+						  ValidationFor="@(()=>command.ModuleApiId)" />
+				}
+				else
+				{
+					<SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="Api"
+                                })"
+						  Items="@moduleApis"
+						  TValue="int"
+						  @bind-Value="@command.ModuleApiId"
+						  ValidationFor="@(()=>command.ModuleApiId)" />
+				}
+			</div>
+			<div class="col-lg-6">
+				@if (IsUpdateMode)
+				{
+				<SelectKt SharedFiled="@(new ElementSharedFiled{
+								Disabled=true,
+								IsRequired=false,
+								Title="مدیاتور"
+								})"
+						  Items="@mediators"
+						  TValue="Guid"
+						  @bind-Value="@command.WrapperMediatorId"
+						  ValidationFor="@(()=>command.WrapperMediatorId)" />
+				}
+				else
+				{
+					<SelectKt SharedFiled="@(new ElementSharedFiled{
+								Disabled=false,
+								IsRequired=false,
+								Title="مدیاتور"
+								})"
+						  Items="@mediators"
+						  TValue="Guid"
+						  @bind-Value="@command.WrapperMediatorId"
+						  ValidationFor="@(()=>command.WrapperMediatorId)" />
+				}
+			</div>
+		</div>
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				<SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="استراتژی تایید"
+                                })"
+						  Items="@acknowledgementStrategy"
+						  TValue="ServiceBus.ApiGateway.Core.Business.Enums.AcknowledgementStrategy"
+						  @bind-Value="@command.AcknowledgementStrategy"
+						  ValidationFor="@(()=>command.AcknowledgementStrategy)" />
+			</div>
+			<div class="col-lg-6">
+				<SelectKt SharedFiled="@(new ElementSharedFiled{
+								Disabled=false,
+								IsRequired=true,
+								Title="استراتژی پردازش"
+								})"
+						  Items="@processStrategy"
+						  TValue="ServiceBus.ApiGateway.Core.Business.Enums.ProcessStrategy"
+						  @bind-Value="@command.ProcessStrategy"
+						  ValidationFor="@(()=>command.ProcessStrategy)" />
+			</div>
+		</div>
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				<InputNumberKt SharedFiled="@(new ElementSharedFiled{
+								Placeholder="حداکثر تعداد همزمان",
+								Disabled=false,
+								IsRequired=true,
+								IsLTR=true,
+								Title="حداکثر تعداد همزمان"})"
+							   @bind-Value="@command.MaxConcurrentRequest"
+							   ValidationFor="@(()=>command.MaxConcurrentRequest)" />
+			</div>
+			<div class="col-lg-6">
+				<InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="حداکثر تعداد",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    IsLTR=true,
+                                    Placeholder="1"
+                                                })"
+							   @bind-Value="@command.MaxBatchCount"
+							   ValidationFor="@(()=>command.MaxBatchCount)" />
+			</div>
+		</div>
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				<InputTextKt SharedFiled="@(new ElementSharedFiled{
+								Placeholder="GroupId",
+								Disabled=false,
+								IsRequired=true,
+								IsLTR=true,
+								Title="GroupId"})"
+							 @bind-Value="@command.GroupId"
+							 ValidationFor="@(()=>command.GroupId)" />
+			</div>
+			<div class="col-lg-6">
+				<InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="حداکثر مدت",
+                                    Disabled=false,
+                                    IsLTR=true,
+                                    Placeholder="1"
+                                                })"
+							   @bind-Value="@command.MaxBatchTime"
+							   ValidationFor="@(()=>command.MaxBatchTime)" />
+			</div>
+		</div>
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+
+				<SwitchKt Title="فعال" @bind-Value="@command.IsActive"></SwitchKt>
+			</div>
+			<div class="col-lg-6">
+				<SwitchKt Title="گروهی؟" @bind-Value="@command.IsBatch"></SwitchKt>
+			</div>
+		</div>
+
+	</div>
+	<div class="card-footer d-flex justify-content-end py-6 px-9">
+		<button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+	</div>
+</EditForm>
+
+@code {
+	[Parameter] public Action OnSuccess { get; set; }
+	[Parameter] public Guid EventBusTopicId { get; set; }
+	[Parameter] public bool IsUpdateMode { get; set; } = false;
+	private List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.AcknowledgementStrategy, string>> acknowledgementStrategy { get; set; } = new List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.AcknowledgementStrategy, string>>();
+	private List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.ProcessStrategy, string>> processStrategy { get; set; } = new List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.ProcessStrategy, string>>();
+	private List<KeyValuePair<int, string>> moduleApis { get; set; } = new();
+	private List<KeyValuePair<Guid, string>> mediators { get; set; } = new();
+	List<ModuleApiDTO>? ModuleApiList = new List<ModuleApiDTO>();
+	List<MediatorDTO>? MediatorsList = new List<MediatorDTO>();
+	EventBusTopicModuleApiDTO eventBusTopicModuleApiDTO = new();
+	UpdateEventBusTopicModuleApiCommand command = new();
+	private EditContext editContext;
+
+	private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+	protected override async Task OnInitializedAsync()
+	{
+		acknowledgementStrategy.AddRange(CommonTools.GetEnumLists<ApiGateway.Core.Business.Enums.AcknowledgementStrategy>().Select(m => new KeyValuePair<ApiGateway.Core.Business.Enums.AcknowledgementStrategy, string>(m.Key, m.Value)).ToList());
+		processStrategy.AddRange(CommonTools.GetEnumLists<ApiGateway.Core.Business.Enums.ProcessStrategy>().Select(m => new KeyValuePair<ApiGateway.Core.Business.Enums.ProcessStrategy, string>(m.Key, m.Value)).ToList());
+		ResetForm();
+	}
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender && (await accessManager.IsAccess(Permission.ModuleApi.GetAccessKey(AccessMode.View))))
+			LoadModuleApi();
+	}
+
+	private async Task LoadModuleApi()
+	{
+		var _ModuleApiList = await apiInvoker.ExecuteAsync<List<ModuleApiDTO>>(RestMethod.GET, $"/api/modules/moduleApis", htmlElement: $"#{componentViewId}");
+		var _Mediators = await apiInvoker.ExecuteAsync<List<MediatorDTO>>(RestMethod.GET, "/api/mediators/withMediatorType/3", htmlElement: $"#{componentViewId}");
+
+		if (_ModuleApiList.IsSuccess && _ModuleApiList.Data is not null && _Mediators.IsSuccess && _Mediators.Data is not null)
+		{
+			ModuleApiList = _ModuleApiList.Data;
+			moduleApis.AddRange(_ModuleApiList.Data.Select(m => new KeyValuePair<int, string>(m.Id, $"{m.OperationId} ({m.Name})")));
+
+			MediatorsList = _Mediators.Data;
+			mediators.AddRange(_Mediators.Data.Select(m => new KeyValuePair<Guid, string>(m.Guid, $"{m.Name} ({m.NameSpace})")));
+
+			StateHasChanged();
+			uiTools.RefreshKT();
+		}
+	}
+
+	private void ResetForm()
+	{
+		command = new();
+		editContext = new EditContext(command);
+		editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+	}
+
+	public void SetModel(EventBusTopicModuleApiDTO eventBusTopicModuleApi)
+	{
+		if (eventBusTopicModuleApi is not null)
+		{
+			command.Id = eventBusTopicModuleApi.Id;
+			command.IsActive = eventBusTopicModuleApi.IsActive;
+			command.IsBatch = eventBusTopicModuleApi.IsBatch;
+			command.MaxBatchCount = eventBusTopicModuleApi.MaxBatchCount;
+			command.MaxBatchTime = eventBusTopicModuleApi.MaxBatchTime;
+			command.AcknowledgementStrategy = eventBusTopicModuleApi.AcknowledgementStrategy;
+			command.ProcessStrategy = eventBusTopicModuleApi.ProcessStrategy;
+			command.GroupId = eventBusTopicModuleApi.GroupId;
+			command.MaxConcurrentRequest = eventBusTopicModuleApi.MaxConcurrentRequest;
+			command.ModuleApiId = eventBusTopicModuleApi.ApiId;
+			command.WrapperMediatorId = eventBusTopicModuleApi.MediatorId;
+
+			StateHasChanged();
+		}
+	}
+
+	private async void OnSave()
+	{
+		command.EventBusTopicId = EventBusTopicId;
+		editContext.NotifyValidationStateChanged();
+		if (editContext.Validate())
+		{
+			if (command.Id != Guid.Empty)
+			{
+				var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/EventBusTopics/EventBusTopicModuleApi", command, htmlElement: $"#{componentViewId}");
+				if (isOk)
+				{
+					uiTools.Notification(UITools.MessageType.Success, $"جزئیات رویداد با موفقیت ویرایش شد");
+					if (OnSuccess is not null)
+						OnSuccess();
+				}
+				ResetForm();
+			}
+			else
+			{
+				var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/EventBusTopics/EventBusTopicModuleApi", command, htmlElement: $"#{componentViewId}");
+				if (isOk)
+				{
+					uiTools.Notification(UITools.MessageType.Success, $"جزئیات رویداد با موفقیت ایجاد شد");
+					if (OnSuccess is not null)
+						OnSuccess();
+				}
+				ResetForm();
+			}
+		}
+	}
+}

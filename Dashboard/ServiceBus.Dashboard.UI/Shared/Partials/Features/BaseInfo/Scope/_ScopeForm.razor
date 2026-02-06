@@ -1,0 +1,99 @@
+﻿﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Scopes.Commands;
+@using ServiceBus.Dashboard.Feature.Scopes.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="frm_edit_scope">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام اسکوپ",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام اسکوپ",
+                                    IsLTR=true
+                                })"
+                @bind-Value="@createScopeCommand.Name"
+                             ValidationFor="@(()=>createScopeCommand.Name)" />
+            </div>
+
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="توضیحات",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="توضیحات",
+                                    IsLTR=true
+                                })"
+                @bind-Value="@createScopeCommand.Description"
+                             ValidationFor="@(()=>createScopeCommand.Description)" />
+            </div>
+
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+
+    [Parameter] public Action OnSuccess { get; set; }
+    public int? ScopeId { get; set; }
+    CreateScopeCommand createScopeCommand = new();
+    EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createScopeCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    public void PassData(ScopeDTO scopeData)
+    {
+        if (scopeData is not null)
+        {
+            this.ScopeId = scopeData.Id;
+            createScopeCommand.Description = scopeData.Description;
+            createScopeCommand.Name = scopeData.Name;
+            StateHasChanged();
+        }
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (ScopeId.HasValue)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/Scopes",
+                new UpdateScopeCommand() { Id = ScopeId.Value, Name = createScopeCommand.Name, Description = createScopeCommand.Description }, htmlElement: "#frm_edit_scope");
+
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "اسکوپ با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/Scopes", createScopeCommand, htmlElement: "#frm_edit_scope");
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "اسکوپ با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            createScopeCommand.Name = null;
+            createScopeCommand.Description = null;
+
+            ScopeId = null;
+        }
+    }
+}

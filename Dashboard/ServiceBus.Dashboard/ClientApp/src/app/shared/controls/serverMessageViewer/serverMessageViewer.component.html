@@ -1,0 +1,18 @@
+<!--<div>
+  rowIndex:{{rowIndex}}
+</div>
+<div>
+  problemDetail:{{problemDetail}}
+</div>
+<div>
+  listName:{{listName}}
+</div>-->
+
+
+<div class="{{serverErrorCss}}" *ngIf="(rowIndex > -1 && problemDetail != undefined && problemDetail && problemDetail.getPropertyErrorFromListWithListName(listName,rowIndex,property) != '')">
+  {{problemDetail.getPropertyErrorFromListWithListName(listName,rowIndex,property)}}
+</div>
+
+<div class="{{serverErrorCss}}" *ngIf="(rowIndex == -1 && problemDetail != undefined && problemDetail && problemDetail.getPropertyErrorFromObject(property) != '')">
+  {{problemDetail.getPropertyErrorFromObject(property)}}
+</div>

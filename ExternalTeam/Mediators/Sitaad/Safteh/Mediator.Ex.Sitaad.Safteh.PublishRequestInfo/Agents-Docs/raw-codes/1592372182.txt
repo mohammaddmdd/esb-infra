@@ -1,0 +1,16 @@
+namespace Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Shared
+{
+    public static class MediatorConst
+    {
+        public const string SuccessCode = "200";
+        public const string SuccessCodeAlt = "201";
+        public const string ResponseSuccessCode = "1";
+        public const string ContentTypeHeader = "Content-Type";
+        public const string ApiKeyHeader = "API_KEY";
+        public const string PidHeader = "pid";
+        public const string TerminalIdHeader = "terminalId";
+        public const string TokenHeader = "token";
+        public const string ClientInfoHeader = "clientInfo";
+        public const string DefaultErrorMessage = "An error occurred while processing the request.";
+    }
+}

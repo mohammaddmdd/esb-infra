@@ -1,0 +1,64 @@
+<!--<h1 style="text-align:center; color: rgb(99, 95, 95); padding: 50px; background-color: #eee;">{{ getLanguageManager().GetMainTitleText() }}</h1>-->
+<div class='container-fluid'>
+  <div class='row'>
+    <div class="master-page clearfix">
+      <header class="main-header">
+        <a class="logo" [routerLink]='["/"]'>
+          <span>{{ getLanguageManager().GetMainTitleText() }}</span>
+          <i class="glyphicon glyphicon-menu-hamburger"></i>
+        </a>
+        <nav class="navbar-top">
+          <div class="header-menu">
+            <ul>
+              <li class="header-menu-item-logOut glyphicon glyphicon-log-out" title="خروج" (click)="goLogInPage()"></li>
+              <li class="header-menu-item-home glyphicon glyphicon-home" title="خانه" (click)="goHomePage()"></li>
+              <li class="header-menu-item-user glyphicon glyphicon-user" title="{{userName}}" (click)="onClickSettingOptions()">
+                <ul [hidden]="IsHiddenSettings" class="user-management-container">
+                  <li class="user-management-title"><i class="glyphicon glyphicon-remove"></i><span>{{userName}}</span></li>
+                  <li class="user-management-item"><a (click)="goChangeAccountInfoPage()">تغییر اطلاعات کاربری</a></li>
+                  <li class="user-management-item"><a (click)="goResetPassPage()">تغییر کلمه عبور</a></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+          <div class="col-xs-6 col-xs-push-6 text-right">
+            <div class="col-xs-6 col-xs-pull-6 text-left power-off"></div>
+          </div>
+        </nav>
+      </header>
+      <div class='sidebar-section'>
+        <div class="search-box">
+          <div class="input-group">
+            <span class="input-group-btn">
+              <i class="glyphicon glyphicon-search"></i>
+              <input type="button" class="btn btn-default" />
+            </span>
+            <input type="text" class="form-control" [(ngModel)]="searchInput" (input)="onSearch()" [placeholder]="getLanguageManager().GetSearchText()" />
+          </div>
+        </div>
+        <esbMenu #menu></esbMenu>
+      </div>
+      <div class='main-body'>
+        <div class="box-content clearfix">
+          <div class="form-group" *ngIf="displayBackButton()">
+            <div class="col-md-1 return-button" (click)="goBack()">
+              <span class="glyphicon glyphicon-menu-left glyphicon-back-page"></span><a class="back-link">{{ getLanguageManager().GetBackText() }} </a>
+            </div>
+          </div>
+          <router-outlet>
+
+          </router-outlet>
+        </div>
+      </div>
+      <footer>
+        <!--<div class="sidebar-footer">
+          <input type="button" value="EN" (click)="switchLanguage('EN')" />
+          <input type="button" value="FA" (click)="switchLanguage('FA')" />
+        </div>-->
+        <div class="footer-content"><p>Powered by<span>© 2018 - Dotin Service Bus</span></p></div>
+      </footer>
+    </div>
+  </div>
+</div>
+
+

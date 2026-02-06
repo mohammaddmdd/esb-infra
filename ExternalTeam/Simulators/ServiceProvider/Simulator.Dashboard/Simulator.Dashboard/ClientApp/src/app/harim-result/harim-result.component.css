@@ -1,0 +1,39 @@
+p {
+  overflow-wrap: break-word;
+  white-space: pre-wrap
+}
+
+.main-harimRs {
+  margin: 30px;
+  margin-top: 10px;
+}
+
+.box {
+  padding-bottom: 15px
+}
+
+p.outset {
+  box-shadow: 0 0 0 1px rgba(0,0,0,.1);
+  padding: 15px;
+  border-radius: 5px;
+}
+
+.download-btn {
+  position: absolute;
+  right: 10px;
+  top: 5px;
+}
+
+.download-div {
+  position: relative;
+}
+.beautify-btn:hover{
+  background-color:#f0f0f0;
+}
+.beautify-btn{
+  border: hidden;
+  background-color:transparent;
+  position: absolute;
+  right: 16px;
+  border-radius: 5px;
+ }

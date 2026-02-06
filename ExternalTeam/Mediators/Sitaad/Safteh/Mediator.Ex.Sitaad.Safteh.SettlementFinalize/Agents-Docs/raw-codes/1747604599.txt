@@ -1,0 +1,37 @@
+using ServiceBus.ApiGateway.Core.Business.MessageQueue;
+using System;
+
+namespace Mediator.Ex.Sitaad.Safteh.SettlementFinalize.Helpers
+{
+    /// <summary>
+    /// Helper for extracting configuration and common values from DispatcherMessage.
+    /// </summary>
+    public static class CommonHelper
+    {
+        /// <summary>
+        /// Gets a configuration value from DispatcherMessage, checking StaticValues first, then ApiOptions.
+        /// </summary>
+        /// <param name="dispatcherMessage">The message object containing configuration.</param>
+        /// <param name="configName">The configuration key to retrieve.</param>
+        /// <returns>The configuration value, or null if not found.</returns>
+        public static string GetConfig(DispatcherMessage dispatcherMessage, string configName)
+        {
+            if (dispatcherMessage == null || string.IsNullOrWhiteSpace(configName)) return null;
+            if (dispatcherMessage.StaticValues != null && dispatcherMessage.StaticValues.TryGetValue(configName, out var configValue) && !string.IsNullOrWhiteSpace(configValue))
+                return configValue;
+            if (dispatcherMessage.ApiOptions != null && dispatcherMessage.ApiOptions.TryGetValue(configName, out var optionValue) && !string.IsNullOrWhiteSpace(optionValue))
+                return optionValue;
+            return null;
+        }
+
+        /// <summary>
+        /// Safely extracts a value from a dictionary, returning null if not found or empty.
+        /// </summary>
+        public static string GetValueOrDefault(System.Collections.Generic.IDictionary<string, string> dict, string key)
+        {
+            if (dict != null && dict.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value))
+                return value;
+            return null;
+        }
+    }
+}

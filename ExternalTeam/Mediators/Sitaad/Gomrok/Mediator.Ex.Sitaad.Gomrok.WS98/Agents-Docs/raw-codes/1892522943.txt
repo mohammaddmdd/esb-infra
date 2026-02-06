@@ -1,0 +1,17 @@
+// Models/Info.cs
+using Newtonsoft.Json;
+
+namespace Mediators.New.Sitaad.Models.Submodels
+{
+    public class Info
+    {
+        [JsonProperty("result")]
+        public bool Result { get; set; }
+
+        [JsonProperty("bankGuaranteeNo")]
+        public string BankGuaranteeNo { get; set; }
+
+        [JsonProperty("description")]
+        public string Description { get; set; }
+    }
+}

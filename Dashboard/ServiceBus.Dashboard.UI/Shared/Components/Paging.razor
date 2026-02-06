@@ -1,0 +1,203 @@
+﻿
+<div class="d-flex justify-content-between align-items-center flex-wrap">
+
+    <div class="d-flex flex-wrap py-2 mr-3">
+
+
+
+        <ul class="pagination">
+            <li class="page-item previous @(IsFirst?"disabled":"")"><button @onclick="@(e=>GoToPage(Math.Max(PaginModel.PageNo-1, 1)))" class="page-link"><i class="previous"></i></button></li>
+            @if (PageNumbers.Contains(1))
+            {
+                <li class="page-item @(PaginModel.PageNo<=1?"active":"")"><button @onclick="@(e=>GoToPage(1))" class="page-link">1</button></li>
+            }
+
+            @*<button class="btn btn-icon btn-light-primary mr-2 my-1 @(IsFirst?"btn-color-muted":"")" @onclick="@(e=>GoToPage(1))"><i class="fas fa-angle-double-right"></i></button>
+            <button class="btn btn-light-primary mr-2 my-1" @onclick="@(e=>GoToPage(PaginModel.PageNo-1))">1</button>*@
+
+
+            @if (HasReward)
+            {
+                @*<button class="btn btn-light-primary mr-2 my-1" @onclick="@(e=>GoToPage(PaginModel.PageNo-10))">...</button>*@
+                <li class="page-item "><button @onclick="@(e=>GoToPage(Math.Max(PaginModel.PageNo-10, 1)))" class="page-link">...</button></li>
+            }
+
+            @foreach (var item in PageNumbers)
+            {
+                if (item == 1 || item == pagesCount)
+                    continue;
+
+
+                <li class="page-item @(item == PaginModel.PageNo?"active":"")"><button @onclick="@(e=>GoToPage(item))" class="page-link">@item</button></li>
+                @*if (item == PaginModel.PageNo)
+            {
+            <button class="btn btn-primary mr-2 my-1" @onclick="@(e=>GoToPage(item))">@item</button>
+            }
+            else
+            {
+            <button class="btn btn-light-primary mr-2 my-1" @onclick="@(e=>GoToPage(item))">@item</button>
+            }*@
+            }
+
+            @if (HasForward)
+            {
+                @*<button class="btn btn-light-primary mr-2 my-1" @onclick="@(e=>GoToPage(PaginModel.PageNo+10))">...</button>*@
+                <li class="page-item "><button @onclick="@(e=>GoToPage(Math.Min(PaginModel.PageNo+10, pagesCount)))" class="page-link">...</button></li>
+            }
+
+            @if (PageNumbers.Contains(pagesCount) && pagesCount > 1 )
+            {
+                <li class="page-item @(PaginModel.PageNo==pagesCount?"active":"")"><button @onclick="@(e=>GoToPage(pagesCount))" class="page-link">@pagesCount</button></li>
+            }
+            <li class="page-item next @(IsLast?"disabled":"")"><button @onclick="@(e=>GoToPage(Math.Min(PaginModel.PageNo+1, pagesCount)))" class="page-link"><i class="next"></i></button></li>
+        </ul>
+
+        @* <button href="#" class="btn btn-light-primary mr-2 my-1 @(IsLast?"btn-color-muted":"")" @onclick="@(e=>GoToPage(9999999))">@pagesCount</button>
+        <button href="#" class="btn btn-icon btn-light-primary mr-2 my-1" @onclick="@(e=>GoToPage(PaginModel.PageNo+1))"><i class="fas fa-angle-left"></i></button>*@
+
+    </div>
+    <div class="d-flex align-items-center py-3">
+        @* <div class="d-flex align-items-center">
+        <div class="mr-2 text-muted">Loading...</div>
+        <div class="spinner spinner-primary mr-10"></div>
+        </div>
+        *@
+        <select id="page_size_id" class="form-control text-primary font-weight-bold mr-4 border-0 bg-light-primary" style="width: 75px;"
+                value="@PaginModel.PageSize" onchange="@((ChangeEventArgs e) => ChangePageSize(e))"
+                >
+            @foreach (var item in PageSizes)
+            {
+                <option value="@item">@item</option>
+            }
+        </select>
+        <span class="text-muted">تعداد کل: @PaginModel.TotalCount</span>
+    </div>
+</div>
+
+
+@code {
+    [Parameter] public EventCallback<PaginModel> OnChangePaging { get; set; }
+    [Parameter] public PaginModel PaginModel { get; set; } = new();
+    [Parameter] public EventCallback<int> CountChanged { get; set; }
+    private int pagesCount;
+    private int _count;
+    [Parameter]
+    public int Count //{ get; set; }
+    {
+        get => _count;
+        set
+        {
+            if (_count == value) return;
+            _count = value;
+            CountChanged.InvokeAsync(value);
+            CalcPageNumbers();
+            StateHasChanged();
+        }
+    }
+
+    private List<int> PageNumbers = new List<int>();
+    private List<int> PageSizes = new List<int> { 10, 20, 30, 50, 100 };
+    //private PaginModel paginModel;// = new PaginModel();
+
+    private bool IsFirst { get; set; }
+    private bool IsLast { get; set; }
+    private bool HasReward { get; set; }
+    private bool HasForward { get; set; }
+
+    protected override void OnInitialized()
+    {
+        CalcPageNumbers();
+    }
+
+
+    public void CalcPageNumbers()
+    {
+        pagesCount = CalcPageCount();
+
+        IsFirst = PaginModel.PageNo == 1 || pagesCount == 0;
+        IsLast = PaginModel.PageNo == pagesCount || pagesCount == 0;
+
+        if (pagesCount <= 10)
+        {
+            HasReward = false; 
+            HasForward = false;
+            PageNumbers = Enumerable.Range(1, pagesCount).ToList();
+            //StateHasChanged();
+            return;
+        }
+
+
+
+        if (PaginModel.PageNo == 1)
+        {
+            HasReward = false;
+            HasForward = true;
+            PageNumbers = Enumerable.Range(1, 10).ToList();
+        }
+        else if (PaginModel.PageNo == pagesCount)
+        {
+            HasReward = true;
+            HasForward = false;
+            PageNumbers = Enumerable.Range(pagesCount - 9, 10).ToList();
+        }
+        else
+        {
+
+            //HasReward = PaginModel.PageNo > 4;
+            //HasForward = PaginModel.PageNo < (pagesCount - 4);
+
+            //List<int> _numbers = new List<int>();
+            //int from = PaginModel.PageNo - 5;
+            //int to = PaginModel.PageNo + 5;
+            //if (from <= 1) from = 2;
+            //if (to >= pagesCount) to = pagesCount - 1;
+            //_numbers.Clear();
+            //_numbers.AddRange(Enumerable.Range(from, PaginModel.PageNo - from).ToList());
+            //_numbers.AddRange(Enumerable.Range(PaginModel.PageNo, to - PaginModel.PageNo).ToList());
+            //PageNumbers = _numbers;
+
+
+            HasReward = PaginModel.PageNo > 10;
+            HasForward = PaginModel.PageNo <= (pagesCount - 1);
+
+            List<int> _numbers = new List<int>();
+
+            int from = PaginModel.PageNo - 9;
+            if (from <= 0) from = 1;
+
+            _numbers.Clear();
+            _numbers.AddRange(Enumerable.Range(from, 10).ToList());
+            PageNumbers = _numbers;
+        }
+        //StateHasChanged();
+    }
+
+    public async void GoToPage(int pageNo)
+    {
+        PaginModel.PageNo = pageNo;
+        if (PaginModel.PageNo < 1)
+            PaginModel.PageNo = 1;
+
+        pagesCount = CalcPageCount();
+        if (PaginModel.PageNo > pagesCount)
+            PaginModel.PageNo = pagesCount;
+
+        CalcPageNumbers();
+        await OnChangePaging.InvokeAsync(PaginModel);
+    }
+
+    private int CalcPageCount() =>
+    (PaginModel.TotalCount % PaginModel.PageSize) > 0 ? (PaginModel.TotalCount / PaginModel.PageSize) + 1 : (PaginModel.TotalCount / PaginModel.PageSize);
+
+    private async void ChangePageSize(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int _pageSize))
+        {
+            PaginModel.PageSize = _pageSize;
+            CalcPageNumbers();
+            await OnChangePaging.InvokeAsync(PaginModel);
+            StateHasChanged();
+        }
+    }
+
+}

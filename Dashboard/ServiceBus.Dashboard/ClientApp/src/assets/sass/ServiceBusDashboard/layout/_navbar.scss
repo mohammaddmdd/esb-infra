@@ -1,0 +1,151 @@
+.master-page {
+  width: 100%;
+  position: relative;
+  background-color: #203748;
+
+  .main-header {
+    max-height: 100px;
+  }
+
+  .sidebar-section {
+    width: 300px;
+    float: right;
+    background-color: #203748;
+    min-height: calc(100vh - 58px);
+    position: relative;
+    z-index: 1;
+
+    .search-box {
+      padding: 15px;
+
+      .input-group {
+        .input-group-btn {
+          background-color: #4c6373;
+
+          .btn {
+            border: none;
+            height: 32px;
+            color: #999;
+            border-top-left-radius: 2px;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            border-bottom-left-radius: 2px;
+            box-shadow: none;
+            background-color: #4c6373;
+            border: 1px solid transparent;
+          }
+        }
+
+        .form-control {
+          border: none;
+          color: #fff;
+          border-top-left-radius: 0;
+          border-top-right-radius: 2px;
+          border-bottom-right-radius: 2px;
+          border-bottom-left-radius: 0;
+          box-shadow: none;
+          background-color: #4c6373;
+          border: 1px solid transparent;
+          height: 32px;
+          text-align: right;
+          direction: rtl;
+          font-size: 13px;
+        }
+      }
+    }
+
+    ul {
+      &.nav {
+        padding-left: 0;
+        margin-bottom: 0;
+        list-style: none;
+
+        &.navbar-nav {
+          width: 100%;
+          float: none;
+
+          li {
+            float: none;
+            display: block;
+            text-align: right;
+            color: #b8c7ce;
+            font-size: 13px;
+            padding-right: 30px;
+            text-decoration: none;
+            cursor: pointer;
+
+            > & {
+              position: relative;
+              display: block;
+            }
+
+            > a {
+              position: relative;
+              display: block;
+            }
+
+            &:hover, &:focus {
+              > a {
+                color: #63a6d6;
+              }
+            }
+
+            &:last-child {
+              border-bottom: 0;
+            }
+
+            div {
+              padding: 13px 0;
+              border-bottom: 1px #496171 solid;
+              margin-left: 30px;
+
+              a {
+                color: #ecf0f5;
+                text-decoration: none;
+
+                &:hover, &:focus {
+                  color: #63a6d6;
+                }
+
+                p {
+                  margin: 0;
+                  padding: 10px 0;
+
+                  &:last-child {
+                    padding-bottom: 0 !important;
+                  }
+                }
+              }
+
+              ul {
+                &.show-subMenu {
+                  li {
+                    border-bottom: 0 !important;
+                    border-right: 0 !important;
+                  }
+                }
+              }
+
+              div {
+                color: #ecf0f5;
+
+                &:hover, &:focus {
+                  color: #63a6d6;
+                }
+
+                &.toggeled-menu {
+                  padding: 0 !important;
+                  border: 0 !important;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.search-box .input-group-addon:first-child:lang(en) {
+  border-left: 1px solid #ccc;
+}

@@ -1,0 +1,141 @@
+JobId: 1 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Develop a mediator component for the "Promissory Publish Finalize API" described in the OpenAPI specification, ensuring correct handling of requests, responses, and error conditions according to the provided workflow and structures. This mediator must correctly transform incoming requests, interact with the external API, and return a structured response to the client.
+
+**Technical Requirements:**
+- Use a code search tool to explore implementation details to understand the project's structure, including helpers, models, shared components, and the core mediator logic.
+- Implement the mediator logic as described in the Workflow Summary, handling input requests, output requests, and responses from the external service, and producing a structured result.
+- The Result and ResultData class must have a create method.
+- Incorporate the fixed structures for `Result` and `Response`, ensuring that the mediator correctly populates these classes based on the API responses.
+- The mediator should handle success cases (ResponseCode == "1"), known error codes, and non-success status codes, mapping them to appropriate messages.
+- Handle multiple nested status objects by evaluating the innermost status.
+- The final result must be serialized and stored for the client response.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Publish Finalize API
+  description: Finalizes the issuance of a promissory note by submitting signed PDF and payment details.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissoryPublishFinalize:
+    post:
+      summary: Finalize Promissory Note Issuance
+      operationId: finalizePromissoryNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - requestId
+                - signedPdf
+                - paymentId
+              properties:
+                requestId:
+                  type: string
+                  description: Unique 30-digit identifier for the tax payment
+                signedPdf:
+                  type: string
+                  format: byte
+                  description: Base64-encoded signed PDF by stakeholders and broker
+                paymentId:
+                  type: string
+                  description: Tax payment receipt reference (RRN), 10–20 characters
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Status code of the response
+                          resMessage:
+                            type: string
+                            description: Status message of the response
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        example: 200
+                      message:
+                        type: string
+                        example: OK
+                  info:
+                    type: object
+                    description: Additional response info
+                    properties:
+                      promissoryId:
+                        type: string
+                        description: Unique identifier of the promissory note
+                      multiSignedPdf:
+                        type: string
+                        format: byte
+                        description: Base64-encoded PDF signed by Ministry and stakeholders

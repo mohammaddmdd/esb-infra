@@ -1,0 +1,151 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.CircuitBreaker.Models;
+@using System.Globalization;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_view_circuitbreakestatechangehistorys" Title="متن خطا" ModalSize="ModalSize.lg" AV_Policy="@(Permission.Subscriptions_SubscriptionsList.GetAccessKey(AccessMode.View))">
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.CircuitBreaker.Elements._CircuitbreakeStateChangeHistoryView FailureContent="@FailureContent"></ServiceBus.Dashboard.UI.Shared.Partials.Features.CircuitBreaker.Elements._CircuitbreakeStateChangeHistoryView>
+</_Modal>
+
+
+<_Card Id="circuitBreaker_circuitbreakestatechangehistorys" AV_Policy="@(Permission.CircuitBreaker_CircuitBreakerStateChangeHistory.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="CircuitBreaker تاریخچه">
+        <div class="card-toolbar">
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <div class="form-group row mb-4">
+            <div class="col-lg-2">
+                <TelerikDatePicker @bind-Value="@FromDate"
+                                   Format="yyyy-MM-dd">
+                    <span>از تاریخ</span>
+                </TelerikDatePicker>
+            </div>
+            <div class="col-lg-2">
+                <TelerikDatePicker @bind-Value="@ToDate"
+                                   Format="yyyy-MM-dd">
+                    <span>تا تاریخ</span>
+                </TelerikDatePicker>
+            </div>
+            <div class="col-lg-8 mt-5">
+                <button type="button" class="btn btn-primary btn-sm" @onclick="FilterData">نمایش</button>
+            </div>
+        </div>
+
+        <hr />
+
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="stateChangeHistoryDtos"
+                     Pageable="true"
+                     OnStateChanged="(GridStateEventArgs<CircuitbreakeStateChangeHistoryDto> args) =>OnKendoChangeState(args)"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridColumns>
+                <GridColumn Field="LastChangeState" Title="تاریخ آخرین تغییر "></GridColumn> 
+                <GridColumn Field="CircuiteId" Title="شناسه نود"></GridColumn>
+                <GridColumn Field="ReporterNodeId" Title="آدرس نود"></GridColumn>
+                <GridColumn Field="CircuitState" Title="وضعیت"></GridColumn>
+                <GridColumn Field="FailureCode" Title="کدخطا"></GridColumn>
+                <GridColumn Title="متد سرویس">
+                    <Template>
+                        @{
+                            var currItem = context as CircuitbreakeStateChangeHistoryDto;
+                            <div>@(currItem.circuitBreakerStateChanger.ToDescriptionString())</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="عملیات">
+                    <Template>
+                        @{
+                            var currItem = context as CircuitbreakeStateChangeHistoryDto;
+                            <AV Policy="@(Permission.CircuitBreaker_CircuitBreakerStateChangeHistory.GetAccessKey(AccessMode.View))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=> OnShow(currItem))">نمایش جزییات</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<CircuitbreakeStateChangeHistoryDto> stateChangeHistoryDtos = new();
+    private DateTime FromDate = DateTime.Now;
+    private DateTime ToDate = DateTime.Now;
+    private string FailureContent { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        //if (firstRender && (await accessManager.IsAccess(Permission.CircuitBreaker_CircuitBreakerStateChangeHistory.GetAccessKey(AccessMode.View))))
+        //    await LoadData();
+    }
+
+
+    private async Task LoadData()
+    {
+        var _circuitbreakeStateChangeHistory = await apiInvoker.ExecuteAsync<List<CircuitbreakeStateChangeHistoryDto>>(RestMethod.GET, "/api/circuitBreaker/getCircuitbreakeStateChangeHistorys", htmlElement: "#circuitBreaker_circuitbreakestatechangehistorys");
+        if (_circuitbreakeStateChangeHistory.IsSuccess)
+        {
+            stateChangeHistoryDtos = _circuitbreakeStateChangeHistory.Data;
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<CircuitbreakeStateChangeHistoryDto> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task FilterData()
+    {
+        if (FromDate > ToDate)
+        {
+            uiTools.Alert(UITools.MessageType.Error, "تاریخ شروع بزرگتر از تاریخ پایان است");
+            return;
+        }
+
+        var _circuitbreakeStateChangeHistory = await apiInvoker.ExecuteAsync<List<CircuitbreakeStateChangeHistoryDto>>(RestMethod.GET, $"/api/circuitBreaker/preview/{FromDate.ToString("yyyy-MM-dd")}/{ToDate.ToString("yyyy-MM-dd")}", htmlElement: "#circuitBreaker_circuitbreakestatechangehistorys");
+        if (_circuitbreakeStateChangeHistory.IsSuccess)
+        {
+            stateChangeHistoryDtos = _circuitbreakeStateChangeHistory.Data;
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+
+    private async void OnShow(CircuitbreakeStateChangeHistoryDto stateDto)
+    {
+        FailureContent = "";
+        var _currentCircuitBreakerState = await apiInvoker.ExecuteAsync<string>(RestMethod.GET, $"/api/circuitBreaker/detailCircuitbreakeStateChangeHistory/{stateDto.Id}", htmlElement: "#circuitBreaker_currentcircuitbreakerstate");
+        if (_currentCircuitBreakerState.IsSuccess)
+        {
+            FailureContent = _currentCircuitBreakerState.Data;
+            uiTools.ModalHandler("#modal_view_circuitbreakestatechangehistorys", UITools.ModalState.Show);
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+}

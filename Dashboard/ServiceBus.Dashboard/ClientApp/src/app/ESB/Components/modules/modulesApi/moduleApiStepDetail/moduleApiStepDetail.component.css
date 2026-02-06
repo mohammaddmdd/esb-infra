@@ -1,0 +1,13 @@
+input, select, textarea{
+  max-width: none !important;
+}
+
+.col-md-12{
+  margin-top: 10px !important;
+}
+
+.switch{
+  display: grid !important;
+  float: right !important;
+  margin-right: 5px !important;
+}

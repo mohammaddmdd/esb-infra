@@ -1,0 +1,654 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Customers.Commands
+@using ServiceBus.ApiGateway.Dashboard.Feature.Deployment
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command
+@using Microsoft.AspNetCore.Mvc
+@using System.Net;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+
+
+<_Modal Id="modal_upload_mediators_file" Title="ذخیره در دیتابیس از فایل انتخابی (import)" AV_Policy="@(Permission.MediatorFileUpload.GetAccessKey(AccessMode.View))">
+    <_Upload @ref="uploadMediatorFileComponent" ResultType="object" RestMethod="RestMethod.POST" AcceptableExtentions=".zip" FieldName="file" OnUploadedVoid="OnFileUploaded" />
+</_Modal>
+
+
+<EditForm EditContext="editContext" id="version_management">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="col-md-12" style="direction: ltr">
+            <button class="btn btn-primary" @onclick="GetBranchList">Get Branches</button>
+            <button class="btn btn-primary" @onclick="GetUpdated">Get Updated</button>
+            <button class="btn btn-primary" @onclick="GetAll">Get All</button>
+            <button class="btn btn-primary" @onclick="GetExcluded">Get Excluded</button>
+            <button class="btn btn-danger" @onclick="CleanGit">Clean Git</button>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-4">
+                <div class="col-lg-12">
+                    <SelectKt SharedFiled="@(new ElementSharedFiled{
+                            Disabled= false,
+                            IsRequired=false,
+                            Title="برنچ مبدا",
+                            IsLTR=true
+                            })"
+                              Searchable=true
+                              Items="@sourceBranchList"
+                              TValue="string"
+                              @bind-Value="@sourceBranch"
+                              ValidationFor="@(()=>sourceBranch)" />
+
+                </div>
+                <div class="col-lg-12">
+                    <SelectKt SharedFiled="@(new ElementSharedFiled{
+                            Disabled= false,
+                            IsRequired=false,
+                            Title="برنچ مقصد",
+                            IsLTR=true
+                            })"
+                              Searchable=true
+                              Items="@destBranchList"
+                              TValue="string"
+                              @bind-Value="@destBranch"
+                              ValidationFor="@(()=>destBranch)" />
+
+                </div>
+                <div class="col-lg-12">
+                    <div class="col-lg-6">
+                        <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="رمز گیت",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="رمز گیت",
+                                    Type="password",
+                                    IsLTR=true
+                                })"
+                                     @bind-Value="@password"
+                                     ValidationFor="@(()=>password)" />
+                    </div>
+                    <div class="col-lg-6">
+
+@*
+                        <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="تعداد CPU",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    IsLTR=true,
+                                    Placeholder="2"
+                                                })"
+                                       @bind-Value="@cpuCount"
+                                       ValidationFor="@(()=>cpuCount)" />
+
+*@
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group col-md-12">
+                        <input type="checkbox" @bind="@withRestore" id="withRestore" name="withRestore">
+                        <label>بازگردانی پکیجها</label>
+                    </div>
+                </div>
+
+                <div class="col-lg-12">
+                    <input type="checkbox" @bind="@isSettings" id="settings" name="settings">
+                    <label>Settings</label>
+                    <input type="checkbox" @bind="@isVersion" id="version" name="version">
+                    <label>Version</label>
+                    <input type="checkbox" @bind="@isBuild" id="build" name="build">
+                    <label>Build</label>
+                    <button class="btn btn-info" @onclick="ApplyAll">AppyAll</button>
+                    <button class="btn btn-info" @onclick="PushAll">Push</button>
+                </div>
+            </div>
+
+            <div class="col-lg-8" style="direction: ltr">
+                <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="deploymentList"
+                             SelectionMode="@GridSelectionMode.Multiple"
+                             SelectedItemsChanged="@((IEnumerable<TextCommand> items)=>OnSelectedRow(items))"
+                             SelectedItems="@selectedMediators"
+                             Pageable="true"
+                             Sortable="true"
+                             FilterMode="@GridFilterMode.FilterRow">
+                    <GridSettings>
+                        <GridPagerSettings InputType="PagerInputType.Buttons"
+                                           PageSizes="@PageSizes"
+                                           ButtonCount="5"
+                                           Adaptive="true"
+                                           Position="PagerPosition.Bottom">
+                        </GridPagerSettings>
+                    </GridSettings>
+                    <GridToolBarTemplate>
+                        <button class="btn btn-primary" @onclick="GoToSource">Source</button>
+                        <button class="btn btn-primary" @onclick="CopyProjects">Copy</button>
+                        <button class="btn btn-primary" @onclick="GoToDest">Dest</button>
+                        <button class="btn btn-primary" @onclick="PasteProjects">Paste</button>
+                        <button class="btn btn-primary" @onclick="AddToSolution">AddToSolution</button>
+                        <button class="btn btn-primary" @onclick="Version">Version</button>
+                        <button class="btn btn-primary" @onclick="AppSetting">AppSetting</button>
+                        <button class="btn btn-primary" @onclick="Build">Build</button>
+                        <button class="btn btn-primary" @onclick="PushAll">Push</button>
+                        <button class="btn btn-primary" @onclick="AllStep">AllStep</button>
+                    </GridToolBarTemplate>
+
+                    <GridColumns>
+                        <GridCheckboxColumn />
+                        <GridColumn Field="Text" Title="Mediator Name" TextAlign=ColumnTextAlign.Left />
+                    </GridColumns>
+                </TelerikGrid>
+                <div class="row form-horizontal separated-part" style="height: 250px;">
+                    <div style="text-align: center;">
+                        عملیات مدیریت مدیاتور در دیتابیس
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="row" style="padding: 10px 30px 0 30px;">
+                            <button class="btn btn-warning form-control" style="direction: rtl;" type="button" @onclick="ResetMediatorsVersion">
+                                <span class="glyphicon glyphicon-refresh"></span> ریست کردن ورژن مدیاتور ها
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="row" style="padding: 10px 30px 0 30px;">
+                            <button class="btn btn-success form-control" style="direction: rtl;" type="button" @onclick="ImportZipedDllsToDb">
+                                <span class="glyphicon glyphicon-open"></span> ذخیره در دیتابیس از فایل انتخابی (import)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="row" style="padding: 10px 30px 0 30px;">
+                            <button class="btn btn-primary form-control" style="direction: rtl;" type="button" @onclick="ExportZipedDllsFromExportPath">
+                                <span class="glyphicon glyphicon-download-alt"></span> دانلود از dll های تولید شده (export)
+                            </button>
+                        </div>
+                        <div class="row" style="padding: 10px 30px 0 30px;">
+                            <button class="btn btn-success form-control" style="direction: rtl;" type="button" @onclick="SaveDllsToDbFromExportPath">
+                                <span class="glyphicon glyphicon-floppy-disk"></span> انتقال به دیتابیس از dll های تولید شده
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+            </div>
+
+        </div>
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <textarea class="form-control" type="text" id="inPutName" name="inPutName"
+                          style="width:100%;max-width: 100%;text-align: left;direction: ltr" rows="3">@inPutString</textarea>
+
+            </div>
+            <div class="panel panel-default">
+                <textarea class="form-control" type="text" id="outPutName" name="outPutName"
+                          style="width:100%;max-width: 100%;text-align: left;direction: ltr" rows="15">@outPutString</textarea>
+
+            </div>
+
+        </div>
+
+    </div>
+</EditForm>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public Action OnSuccess { get; set; }
+
+    private EditContext editContext;
+    private List<TextCommand> deploymentList = new();
+    private IEnumerable<TextCommand> selectedMediators = Enumerable.Empty<TextCommand>();
+
+
+    private List<KeyValuePair<string, string>> sourceBranchList = new();
+    private List<KeyValuePair<string, string>> destBranchList = new();
+    private string sourceBranch = null;
+    private string destBranch = null;
+    private string password = null;
+    private bool isSettings;
+    private bool isVersion;
+    private bool isBuild;
+    private bool withRestore;
+    private int cpuCount = 2;
+    private ServiceBus.Dashboard.UI.Shared.Components.Upload._Upload<object>? uploadMediatorFileComponent;
+
+
+
+
+    //public dllFileServiceModel: FileServiceModel = new FileServiceModel();
+
+    private DeployBoolResult deployBoolResult = new();
+    private string cryptographyResponsePublicKey;
+
+
+    private string inPutString;
+    private string outPutString;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(deployBoolResult);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    //protected override Task OnParametersSetAsync()
+    //{
+    //    return base.OnParametersSetAsync();
+    //}
+
+
+    private async void GetUpdated()
+    {
+        if (!ValidInputs(false))
+            return;
+
+        var getAllResult = await apiInvoker.ExecuteAsync<DeployArrayResult>(RestMethod.POST, $"/api/Deployment/GetUpdated", new Branches(sourceBranch, destBranch), htmlElement: "#version_management");
+
+        if (getAllResult.IsSuccess && getAllResult.Data != null)
+        {
+            selectedMediators = Enumerable.Empty<TextCommand>();
+            deploymentList.Clear();
+            deploymentList.AddRange(getAllResult.Data.Data.Select(m => new TextCommand() { Text = m }));
+            deploymentList = deploymentList.ToList();
+            SetInOut(getAllResult.Data.InPut, getAllResult.Data.OutPut);
+
+            StateHasChanged();
+        }
+
+    }
+
+    private async void GetAll()
+    {
+        if (!this.ValidInputs(false))
+            return;
+
+        var getAllResult = await apiInvoker.ExecuteAsync<DeployArrayResult>(RestMethod.POST, $"/api/Deployment/GetAll", new Branches(sourceBranch, destBranch), htmlElement: "#version_management");
+
+        if (getAllResult.IsSuccess && getAllResult.Data != null)
+        {
+            selectedMediators = Enumerable.Empty<TextCommand>();
+            deploymentList.Clear();
+            deploymentList.AddRange(getAllResult.Data.Data.Select(m => new TextCommand() { Text = m }));
+            deploymentList = deploymentList.ToList();
+            SetInOut(getAllResult.Data.InPut, getAllResult.Data.OutPut);
+
+            StateHasChanged();
+        }
+    }
+
+    private async void GetExcluded()
+    {
+
+        if (!ValidInputs(false))
+            return;
+
+        var getAllResult = await apiInvoker.ExecuteAsync<DeployArrayResult>(RestMethod.POST, $"/api/Deployment/GetExcluded", new Branches(sourceBranch, destBranch), htmlElement: "#version_management");
+
+        if (getAllResult.IsSuccess && getAllResult.Data != null)
+        {
+            selectedMediators = Enumerable.Empty<TextCommand>();
+            deploymentList.Clear();
+            deploymentList.AddRange(getAllResult.Data.Data.Select(m => new TextCommand() { Text = m }));
+            deploymentList = deploymentList.ToList();
+            SetInOut(getAllResult.Data.InPut, getAllResult.Data.OutPut);
+
+            StateHasChanged();
+        }
+
+    }
+
+
+    private void SetInOut(string inPut, string outPut)
+    {
+        inPutString = inPut;
+        outPutString = outPut;
+        GotToEnd();
+    }
+
+
+    private async void GoToSource()
+    {
+        if (!ValidInputs(true))
+            return;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/GoToSource", new Branches(sourceBranch, destBranch), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+    }
+
+    private async void CopyProjects()
+    {
+        if (!ValidInputs(true))
+            return;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/CopyProjects", new SelectedProjects(sourceBranch, destBranch, selectedMediators.Select(x => x.Text).ToArray()), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+    }
+
+    private async void GoToDest()
+    {
+        if (!ValidInputs(true))
+            return;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/GoToDest", new Branches(sourceBranch, destBranch), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+
+    }
+
+    private async void PasteProjects()
+    {
+        if (!ValidInputs(true))
+            return;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/PasteProjects", new SelectedProjects(sourceBranch, destBranch, selectedMediators.Select(x => x.Text).ToArray()), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+
+    }
+
+    private async void AddToSolution()
+    {
+        if (!ValidInputs(false))
+            return;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/AddToSolution", new SelectedProjects(sourceBranch, destBranch, selectedMediators.Select(x => x.Text).ToArray()), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+
+    }
+
+    private async void Version()
+    {
+        if (!ValidInputs(true))
+            return;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/Version", new SelectedProjects(sourceBranch, destBranch, selectedMediators.Select(x => x.Text).ToArray()), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+
+    }
+
+    private async void AppSetting()
+    {
+        if (!ValidInputs(true))
+            return;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/AppSetting", new SelectedProjects(sourceBranch, destBranch, selectedMediators.Select(x => x.Text).ToArray()), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+    }
+
+    private async void Build()
+    {
+        if (!ValidInputs(false))
+            return;
+
+        if (cpuCount < 0 || cpuCount > 4)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "cpuCount باید عددی بین 0 تا 4 باشد ");
+            return;
+        }
+
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/Build", new SelectedProjects(sourceBranch, destBranch, selectedMediators.Select(x => x.Text).ToArray(), cpuCount, withRestore), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+    }
+
+    private async void PushAll()
+    {
+        if (!ValidInputs(false))
+            return;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/PushAll", new Branches(sourceBranch, destBranch), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+
+    }
+
+    private async void AllStep()
+    {
+        if (!ValidInputs(true))
+            return;
+
+        if (cpuCount< 0 || cpuCount> 4)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "cpuCount باید عددی بین 0 تا 4 باشد ");
+            return;
+        }
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/AllStep", new SelectedProjects(sourceBranch, destBranch, selectedMediators.Select(x => x.Text).ToArray(), cpuCount, withRestore), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+
+    }
+
+    private async void ApplyAll()
+    {
+        if (!ValidInputs(false))
+            return;
+
+        int action = 0;
+        if (isVersion)
+            action += (int)ApplyAction.Version;
+        if (isSettings)
+            action += (int)ApplyAction.Settings;
+        if (isBuild)
+            action += (int)ApplyAction.Build;
+
+        if (action == 0)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "هیچ حالتی انتخاب نشده است.");
+            return;
+        }
+
+        if (cpuCount < 0 || cpuCount > 4)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "cpuCount باید عددی بین 0 تا 4 باشد ");
+            return;
+        }
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/ApplyAll", new ApplyAllModel(destBranch, action, cpuCount, withRestore), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+
+    }
+
+    private bool ValidInputs(bool checkProject)
+    {
+        if (checkProject && string.IsNullOrEmpty(sourceBranch))
+        {
+            uiTools.Notification(UITools.MessageType.Error, "برنچ مبدا خالی است.");
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(destBranch))
+        {
+            uiTools.Notification(UITools.MessageType.Error, "برنچ مقصد خالی است");
+            return false;
+        }
+
+        if (checkProject && selectedMediators.Count() == 0)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "هیچ مدیاتوری انتخاب نشده است.");
+            return false;
+        }
+
+
+        return true;
+    }
+
+    private async void CleanGit()
+    {
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.GET, $"/api/Deployment/CleanGit", htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+
+    }
+
+    private void GotToEnd()
+    {
+        //let ms = Date.now();
+        ////console.log("goToEnd Called", ms);
+        //var textareaInPut = document.getElementById('inPutName');
+        //if (textareaInPut)
+        //{
+        //    textareaInPut.scrollTop = textareaInPut.scrollHeight;
+        //    //textareaInPut.focus();
+        //}
+
+        //var textareaOutPut = document.getElementById('outPutName');
+        //if (textareaInPut)
+        //{
+        //    textareaOutPut.scrollTop = textareaOutPut.scrollHeight;
+        //    let ms0 = Date.now();
+        //    //console.log("textareaOutPut.scrollHeight", textareaOutPut.scrollHeight, ms0);
+        //    //textareaOutPut.focus()
+        //}
+
+
+    }
+
+    private void GetBranchList()
+    {
+        GetBranches(password);
+    }
+
+    private async void GetBranches(string password)
+    {
+        var apiResult = await apiInvoker.ExecuteAsync<DeployArrayResult>(RestMethod.POST, $"/api/Deployment/GetBranches", new ApiGateway.Dashboard.Feature.Deployment.Password(password), htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            sourceBranchList = new();
+            sourceBranchList.AddRange(apiResult.Data.Data.Select(m => new KeyValuePair<string, string>(m, m)));
+            destBranchList = sourceBranchList;
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+
+            StateHasChanged();
+        }
+    }
+
+
+    private async void SaveDllsToDbFromExportPath()
+    {
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/SaveDllsToDbFromExportPath", htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "ثبت با موفقیت انجام شد");
+            StateHasChanged();
+        }
+    }
+
+    public async void ExportZipedDllsFromExportPath()
+    {
+        var apiResult = await apiInvoker.DownloadBytesAsync(RestMethod.POST, "/api/Deployment/exportZipedDllsFromExportPath", htmlElement: "#version_management");
+        if (apiResult.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "فایل جهت ایمپورت دانلود شد");
+            Stream stream = new MemoryStream(apiResult.Data);
+            uiTools.DownloadFile("mediators.zip", stream);
+        }
+    }
+
+    private async void ImportZipedDllsToDb()
+    {
+        var url = $"/api/Deployment/importZipedDllsToDb";
+        if (uploadMediatorFileComponent is not null)
+        {
+            uiTools.ModalHandler("#modal_upload_mediators_file", UITools.ModalState.Show);
+            uploadMediatorFileComponent.FileServiceUrl = url;
+        }
+    }
+
+
+    private async void ResetMediatorsVersion()
+    {
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/ResetMediatorVersions", htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "ریست کردن ورژن با موفقیت انجام شد");
+            StateHasChanged();
+        }
+
+    }
+
+
+    private void OnSelectedRow(IEnumerable<TextCommand> items)
+    {
+        selectedMediators = items;
+    }
+
+    private async void OnFileUploaded()
+    {
+        uiTools.ModalHandler("#modal_upload_mediators_file", UITools.ModalState.Hide);
+        uiTools.Notification(UITools.MessageType.Success, "انتقال با موفقیت انجام شد");
+
+    }
+
+
+
+}

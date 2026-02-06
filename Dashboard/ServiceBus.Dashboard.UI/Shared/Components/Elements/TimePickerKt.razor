@@ -1,0 +1,40 @@
+﻿@using System.Text.RegularExpressions
+@inherits InputBase<DateTime>
+
+<div class="form-group">
+    <label class="form-control-label">
+        @SharedFiled.Title
+        @if (SharedFiled.IsRequired)
+        {
+            <span class="text-danger">*</span>
+        }
+    </label>
+    <input type="time" class="form-control" @bind=CurrentValue />
+</div>
+
+@code {
+    [Parameter] public ElementSharedFiled SharedFiled { get; set; } = new();
+    [CascadingParameter] private EditContext EditContext { get; set; }
+
+    protected override bool TryParseValueFromString(string value, out DateTime result, out string validationErrorMessage)
+    {
+        validationErrorMessage = null;
+        try
+        {
+            result = DateTime.Parse(value, System.Globalization.CultureInfo.CurrentCulture);
+            return true;
+        }
+        catch
+        {
+            result = default;
+            return false;
+        }
+    }
+
+    private void OnInputValueChange(DateTime value)
+    {
+        CurrentValue = value;
+        EditContext.NotifyValidationStateChanged();
+        EditContext.Validate();
+    }
+}

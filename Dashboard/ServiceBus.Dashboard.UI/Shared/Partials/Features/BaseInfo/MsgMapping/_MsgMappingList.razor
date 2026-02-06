@@ -1,0 +1,154 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.MsgMapping.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.MsgMapping.Models;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف"
+        OnConfirm="ConfirmRemove" />
+
+<_Alert @ref="transferToRedisAlert"
+        AlertType="AlertType.Question"
+        Title="انتقال به ردیس"
+        OnConfirm="ConfirmTransferToRedis" />
+
+<_Modal Id="modal_create_msgMapping" Title="" ModalSize="ModalSize.xl" AV_Policy="@(Permission.BaseInfo_MsgMapping.GetAccessKey(AccessMode.Create))">
+    <_MsgMappingCreate OnSave="OnCreated"></_MsgMappingCreate>
+</_Modal>
+
+<_Card Id="base_info_msgMapping_list" AV_Policy="@(Permission.BaseInfo_MsgMapping.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="نگاشت پیام های سیستم">
+        <div class="card-toolbar">
+            <button type="button" class="btn btn-sm btn-success" style="margin-left:10px" @onclick="OnFillMsgMappingToRedisAsync" data-bs-toggle="tooltip" title="جهت ثبت کلیه رکورد های مربوط به نگاشت پیام های سیستم در دیتابیس ردیس می توانید از دکمه مقابل استفاده نمایید.">ثبت در ردیس</button>
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_msgMapping" AV_Policy="@(Permission.BaseInfo_MsgMapping.GetAccessKey(AccessMode.Create))"> ثبت</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="messageMappingList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="SourceName" Title="نام منبع" />
+                <GridColumn Field="SourceRsCode" Title="کد منبع" />
+                <GridColumn Field="Title" Title="عنوان" />
+                <GridColumn Field="EnMessage" Title="انگلیسی" />
+                <GridColumn Field="FaMessage" Title="فارسی" />
+                <GridColumn Field="IPGRsCode" Title="کد" />
+
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            MsgMappingDtO currItem = context as MsgMappingDtO;
+
+                            <AV Policy="@(Permission.BaseInfo_MsgMapping.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private IJSObjectReference module { get; set; }
+    private _Alert deleteAlert;
+    private _Alert transferToRedisAlert;
+    private List<MsgMappingDtO> messageMappingList = new();
+    private MsgMappingCommand msgMappingCommand = null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_MsgMapping.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        msgMappingCommand = null;
+
+        var _msgMappings = await apiInvoker.ExecuteAsync<List<MsgMappingDtO>>(RestMethod.POST, "/api/MsgMapping/GetMsgMapping", htmlElement: "#base_info_msgMapping_list");
+        if (_msgMappings.IsSuccess)
+        {
+            messageMappingList = _msgMappings.Data;
+            StateHasChanged();
+        }
+    }
+
+    private async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_msgMapping", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnDelete(MsgMappingDtO dto)
+    {
+        msgMappingCommand = new MsgMappingCommand() { SourceName = dto.SourceName, SourceRsCode = dto.SourceRsCode };
+        deleteAlert.ShowAlert(description: $"آیا از حذف منبع و کد مربوطه {dto.SourceName}:{dto.SourceRsCode} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemove()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/MsgMapping/DeleteMsgMapping", msgMappingCommand, htmlElement: "#base_info_msgMapping_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"عملیات حذف با موفقیت انجام شد");
+            await LoadData();
+        }
+        msgMappingCommand = null;
+
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<MsgMappingDtO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnFillMsgMappingToRedisAsync()
+    {
+        transferToRedisAlert.ShowAlert("ثبت در ردیس", $"آیا از ثبت تمام رکوردهای نگاشت پیام های سیستم در ردیس اطمینان دارید؟");
+    }
+
+    private async void ConfirmTransferToRedis()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/MsgMapping/FillRedisByAllMsgMapping", htmlElement: "#base_info_msgMapping_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"عملیات ثبت با موفقیت انجام شد");
+            await LoadData();
+        }
+        msgMappingCommand = null;
+    }
+}

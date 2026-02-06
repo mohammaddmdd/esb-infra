@@ -1,0 +1,48 @@
+using System.Collections.Generic;
+using Newtonsoft.Json;
+using Models;
+
+namespace Models.SubModels
+{
+    /// <summary>
+    /// Represents the result data for the VEC Childbearing Loan API mediator.
+    /// </summary>
+    public class ResultData
+    {
+        /// <summary>
+        /// List of childbearing loan registration records returned by the API.
+        /// </summary>
+        [JsonProperty("ResultInquiry")]
+        public List<Response.ResultData> ResultInquiry { get; set; }
+
+        /// <summary>
+        /// Maps the API response to the ResultData model.
+        /// </summary>
+        /// <param name="response">The API response model.</param>
+        /// <returns>A populated ResultData instance, or null if response is null or has no results.</returns>
+        public static ResultData Set(Response response)
+        {
+            if (response == null || response.Result == null)
+                return null;
+
+            return new ResultData
+            {
+                ResultInquiry = response.Result
+            };
+        }
+    }
+}
+
+/*
+Comparison with code search result:
+- The code search result defines ResultInquiry as bool? and maps response.ResultValue to it, which is appropriate for a boolean result API.
+- For the VEC Childbearing Loan API, the OpenAPI spec defines the response as a list of registration records (CustomerInfoVC), so ResultInquiry should be a List<Response.ResultData> (or List<CustomerInfoVC> if defined separately).
+- This implementation avoids recursive referencing of ResultData within itself and instead references the correct response model.
+- The Set method performs null checks and maps the response.Result to ResultInquiry, which is best practice for data mapping.
+- XML documentation is provided for maintainability.
+
+Potential Improvements:
+- If a separate CustomerInfoVC model exists, use List<CustomerInfoVC> instead of List<Response.ResultData> for stronger typing.
+- Ensure naming conventions (ResultInquiry) are consistent with project standards; otherwise, consider renaming to something more descriptive (e.g., Records).
+- If the API response structure changes, update the property type and mapping logic accordingly.
+*/

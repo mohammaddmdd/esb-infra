@@ -1,0 +1,17 @@
+﻿@using JsonViewerComponent.Components
+@attribute [Route(PageUrl.JsonViewer_Component)]
+
+<PageTitle>JSON Viewer Demo</PageTitle>
+
+<div class="container-fluid" style="direction:ltr;">
+    <div class="d-flex justify-content-between align-items-center my-3">
+        <h1>JSON Viewer Component Demo</h1>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <JsonViewer JsonData=""
+                        IsEditable="true" />
+        </div>
+    </div>
+</div>

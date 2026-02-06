@@ -1,0 +1,111 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Auth.Commands;
+@using ServiceBus.Dashboard.UI.Shared.Partials.General;
+@inject IJSRuntime JS
+@inject IAccountManagerService accountManagerService
+@inject UITools uiTools
+@inject ApiInvoker apiInvoker
+@page "/signin"
+
+<PageTitle>ورود به سامانه ESB</PageTitle>
+
+<script suppress-error="BL9992" src='@KTTheme.getAssetPath("js/custom/authentication/sign-in/general.js")'></script>
+
+<!--begin::Form-->
+<EditForm EditContext="@editContext" OnSubmit="OnLogin" class="form w-100" id="kt_login_panel">
+    <DataAnnotationsValidator />
+    <!--begin::Heading-->
+    <div class="text-center mb-11">
+        <!--begin::Title-->
+        <h1 class="text-dark fw-bolder mb-3">ورود</h1>
+        <!--end::Title-->
+        <!--begin::Subtitle-->
+        <div class="text-gray-500 fw-semibold fs-6">مدیریت سامانه</div>
+        <!--end::Subtitle=-->
+    </div>
+    <!--begin::Heading-->
+    <!--begin::Input group=-->
+    <div class="form-group row mb-4">
+        <!--begin::Email-->
+        @*<input type="text" placeholder="نام کاربری" name="email" autocomplete="off" class="form-control bg-transparent" />*@
+        <div class="col-lg-12">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام کاربری",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام کاربری",
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@loginCommand.UserName"
+                         ValidationFor="@(()=>loginCommand.UserName)" />
+        </div>
+        @*<input type="password" placeholder="رمز عبور" name="password" autocomplete="off" class="form-control bg-transparent" />*@
+        <div class="col-lg-12">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="رمز عبور",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="رمز عبور",
+                                    Type="password",
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@loginCommand.Password"
+                         ValidationFor="@(()=>loginCommand.Password)" />
+        </div>
+        <!--end::Password-->
+    </div>
+    <!--end::Input group=-->
+    <!--begin::Wrapper-->
+    <div class="d-flex flex-stack flex-wrap gap-3 fs-base fw-semibold mb-8">
+        <div></div>
+        <!--begin::Link-->
+        @*<a href="/reset-password" class="link-primary">فراموشی رمز عبور</a>*@
+        <!--end::Link-->
+    </div>
+    <!--end::Wrapper-->
+    <!--begin::Submit button-->
+    <div class="d-grid mb-10">
+        <button type="submit" class="btn btn-primary">
+            <_ButtonIndicator ButtonLabel="ورود"></_ButtonIndicator>
+        </button>
+    </div>
+    <!--end::Submit button-->
+
+</EditForm>
+<!--end::Form-->
+@code {
+    private LoginCommand loginCommand = new LoginCommand();
+    private EditContext editContext;
+
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(loginCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+        uiTools.Signout(false);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Task.Delay(1000);
+            //await JS.InvokeVoidAsync("KTSigninGeneral.init");
+        }
+
+        apiInvoker.LogOut();
+        await accountManagerService.Logout();
+    }
+
+    private async void OnLogin()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            var result = await accountManagerService.Login(loginCommand.UserName, loginCommand.Password);
+
+            if (result == null)
+                uiTools.Notification(UITools.MessageType.Error, "نام کاربری یا رمز عبور صحیح نیست");
+            else
+                uiTools.ReturnBackToUri();
+        }
+    }
+}

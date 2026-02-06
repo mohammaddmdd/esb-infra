@@ -1,0 +1,66 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<esb-modal (onModalNoConfirmClicked)="onNoReloadConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesReloadConfirmClicked()"
+           *ngIf="displayReloadConfirmationBox">
+</esb-modal>
+<h4 class="title-page">لیست پشتیبان محدودیت دسترسی سرویس‌ها<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<form #form="ngForm" data-toggle="validator" (ngSubmit)="onThrottleSubmit(form)" *ngIf="HasBackupAccess">
+  <div class="form-horizontal">
+    <div class="form-group">
+      <div class="col-md-10 form-direction-elm">
+        <button class="btn btn-info" (click)="onBackupClick()"><span class="glyphicon glyphicon-file"></span>ایجاد نسخه پشتیبان</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="row">
+
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="throttle.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="persianDateTime" title="تاریخ" [editable]="false" width="300" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.dateTime | jalali:'تاریخ YYYY/MM/DD ، ساعت HH:mm'}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasRestoreAccess" kendoButton [icon]="'reload'" style="color: #3a6380;border: none;background: transparent;" title="انتقال به ردیس" (click)="redirectToBrDetail(dataItem)"></button>
+          <button *ngIf="HasDownloadAccess" kendoButton [icon]="'download'" style="color: #3a6380;border: none;background: transparent;" title="دانلود" (click)="downloadFile(dataItem)"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+    <grid-context-menu [for]="grid"></grid-context-menu>
+  </div>
+</div>

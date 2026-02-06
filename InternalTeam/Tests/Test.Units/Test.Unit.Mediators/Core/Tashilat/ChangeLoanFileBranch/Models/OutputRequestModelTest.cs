@@ -1,0 +1,56 @@
+﻿using System.Xml.Serialization;
+using System.Collections.Generic;
+
+namespace Test.Unit.Mediators.Core.Tashilat.ChangeLoanFileBranch.Models
+{
+
+    [XmlRoot(ElementName = "parameter")]
+    public class Parameter
+    {
+        [XmlAttribute(AttributeName = "key")]
+        public string Key { get; set; }
+
+        [XmlAttribute(AttributeName = "value")]
+        public string Value { get; set; }
+    }
+
+    [XmlRoot(ElementName = "usecase")]
+    public class Usecase
+    {
+        [XmlElement(ElementName = "parameter")]
+        public List<Parameter> Parameter { get; set; }
+
+        [XmlAttribute(AttributeName = "name")]
+        public string Name { get; set; }
+    }
+
+    [XmlRoot(ElementName = "usecases")]
+    public class Usecases
+    {
+        [XmlElement(ElementName = "usecase")]
+        public Usecase Usecase { get; set; }
+
+        [XmlAttribute(AttributeName = "username")]
+        public string Username { get; set; }
+
+        [XmlAttribute(AttributeName = "password")]
+        public string Password { get; set; }
+
+        [XmlAttribute(AttributeName = "ip")]
+        public string Ip { get; set; }
+
+        [XmlAttribute(AttributeName = "currentBranch")]
+        public string CurrentBranch { get; set; }
+    }
+
+    [XmlRoot(ElementName = "list")]
+    public class OutputRequestModelTest
+    {
+        [XmlElement(ElementName = "usecases")]
+        public Usecases Usecases { get; set; }
+
+        [XmlAttribute(AttributeName = "version")]
+        public string Version { get; set; }
+    }
+
+}

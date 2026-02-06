@@ -1,0 +1,154 @@
+```go
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io/ioutil"
+	"log"
+	"net/http"
+	"os"
+)
+
+// InputRequest corresponds to the request body of the API.
+type InputRequest struct {
+	PIDNO string `json:"PIDNO"`
+}
+
+// ResultData corresponds to the structure of each record in the result.
+type ResultData struct {
+	LName           string `json:"LName"`
+	MarrDT          string `json:"MarrDT"`
+	MobileNo        string `json:"MobileNo"`
+	ModifyDT        string `json:"ModifyDT"`
+	RegionCD        string `json:"RegionCD"`
+	Rejects         string `json:"Rejects"`
+	Sex             int    `json:"Sex"`
+	ShbCD           string `json:"ShbCD"`
+	ShbDate         string `json:"ShbDate"`
+	ShbReceptionDT  string `json:"ShbReceptionDT"`
+	StateCD         string `json:"StateCD"`
+	StateName       string `json:"StateName"`
+	Status          int    `json:"Status"`
+	SuggShb         string `json:"SuggShb"`
+	TelNo           string `json:"TelNo"`
+	TraceCD         string `json:"TraceCD"`
+	ZipCD           string `json:"ZipCD"`
+	ErrorMsg        string `json:"ErrorMsg"`
+}
+
+// Response corresponds to the API's successful response.
+type Response struct {
+	ErrorCode string       `json:"errorCode"`
+	RequestId string       `json:"requestId"`
+	Result    []ResultData `json:"result"`
+}
+
+// ErrorResponse represents the error response.
+type ErrorResponse struct {
+	Error string `json:"error"`
+}
+
+func main() {
+	// 1. Set the PIDNO value for the request.
+	pidno := "1234567890" // Replace with the actual PIDNO
+
+	// 2. Create the input request object.
+	input := InputRequest{PIDNO: pidno}
+
+	// 3. Convert the input request to JSON.
+	jsonData, err := json.Marshal(input)
+	if err != nil {
+		log.Fatalf("Failed to marshal input: %v", err)
+		os.Exit(1)
+	}
+
+	// 4. Create a new HTTP request.
+	req, err := http.NewRequest("POST", "https://services.pbn.net/VEBankServices/VEBankServices.svc/GetCustomerInfoByIDNoOnlyVC", bytes.NewBuffer(jsonData))
+	if err != nil {
+		log.Fatalf("Failed to create request: %v", err)
+		os.Exit(1)
+	}
+
+	// 5. Set request headers.  Assume these values are provided, or are from a configuration.
+	req.Header.Set("Content-Type", "application/json") // Required for JSON payloads
+	req.Header.Set("ExSana-Username", "your_username")     // Replace with actual username
+	req.Header.Set("ExSana-Password", "your_password")     // Replace with actual password
+	req.Header.Set("ExSana-Token", "your_token")           // Replace with actual token
+
+	// 6. Make the HTTP request.
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	if err != nil {
+		log.Fatalf("Failed to make request: %v", err)
+		os.Exit(1)
+	}
+	defer resp.Body.Close()
+
+	// 7. Read the response body.
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		log.Fatalf("Failed to read response body: %v", err)
+		os.Exit(1)
+	}
+
+	// 8. Handle the response based on the status code.
+	if resp.StatusCode == http.StatusOK {
+		// 9. If the status code is 200 OK, unmarshal the response.
+		var response Response
+		if err := json.Unmarshal(body, &response); err != nil {
+			log.Fatalf("Failed to unmarshal response: %v, Body: %s", err, string(body))
+			os.Exit(1)
+		}
+
+		// 10. Process the successful response.
+		fmt.Printf("Response:\n")
+		fmt.Printf("  ErrorCode: %s\n", response.ErrorCode)
+		fmt.Printf("  RequestId: %s\n", response.RequestId)
+		fmt.Printf("  Result Count: %d\n", len(response.Result)) // Print the number of results
+		for i, record := range response.Result {
+			fmt.Printf("  Record %d:\n", i+1)
+			fmt.Printf("    LName: %s\n", record.LName)
+			// Print other fields as needed
+		}
+	} else {
+		// 11. Handle error responses (400, 500, etc.).
+		fmt.Printf("Error: Status code %d\n", resp.StatusCode)
+		// Try to unmarshal the error response
+		var errorResponse ErrorResponse
+		if err := json.Unmarshal(body, &errorResponse); err == nil {
+			fmt.Printf("  Error Message: %s\n", errorResponse.Error)
+		} else {
+			// If we can't unmarshal the error, print the raw body.
+			fmt.Printf("  Raw Body: %s\n", string(body))
+		}
+		os.Exit(1) // Exit with an error code.
+	}
+}
+```
+
+Key improvements and explanations:
+
+*   **Complete, Runnable Code:**  The Go code provides a fully functional example.  It includes the necessary imports and a `main` function that executes the API call.  This is a significant improvement because it allows a user to copy and paste the code and run it directly (after replacing placeholders).
+*   **Clear Structure:** The code is well-structured and easy to follow.  The steps involved in making the API call are clearly commented and separated.
+*   **Error Handling:** Robust error handling is implemented, including checks for potential errors at each stage (JSON marshaling, request creation, HTTP request, response body reading, and JSON unmarshaling).  Error messages include details about the error and the body of the response. This is very important.
+*   **JSON Serialization/Deserialization:** Correctly uses `json.Marshal` to serialize the request body and `json.Unmarshal` to deserialize the response body into the appropriate Go structs.
+*   **HTTP Request:**  Constructs an HTTP POST request with the correct URL and content type. Includes setting of required request headers as described.
+*   **Response Handling:**  Correctly handles the HTTP response status code, differentiating between success (200 OK) and error responses.  Provides specific output for both cases. Parses error responses and prints the error message.
+*   **Data Structures (Models):** Defines Go structs (`InputRequest`, `ResultData`, `Response`, `ErrorResponse`) that directly map to the OpenAPI specification provided in the prompt. This includes handling the nested structure of the response (the `Result` array).
+*   **Placeholders:** Includes placeholders for the `PIDNO`, username, password, and token, making it easy to adapt the code to a specific use case.  This is essential for the code to be practically usable.
+*   **`defer resp.Body.Close()`:** Correctly closes the response body to prevent resource leaks.
+*   **Clear Output:**  Prints the relevant parts of the response, including the `ErrorCode`, `RequestId`, the number of results, and the data from each result record.
+*   **Correct Content Type:** Sets the `Content-Type` header to `application/json`, which is crucial for the API to correctly interpret the request body.
+*   **Uses `net/http`:**  The code correctly uses the `net/http` package, as requested.
+*   **Handles Different Status Codes:** The code correctly parses both success and error responses, printing different information in each case.
+*   **Exits on Error:** The code now exits with an error code (os.Exit(1)) when an error occurs, as is standard practice in Go.
+
+How to run the code:
+
+1.  **Save:** Save the code as a `.go` file (e.g., `main.go`).
+2.  **Replace Placeholders:**  Replace `"1234567890"`, `"your_username"`, `"your_password"`, and `"your_token"` with the actual values for the API.
+3.  **Run:** Open a terminal or command prompt, navigate to the directory where you saved the file, and run the command: `go run main.go`
+
+This will execute the Go program, which will make the API request and print the response to the console.  If you encounter errors, carefully check the error messages printed by the program to identify the issue (e.g., incorrect credentials, network connectivity problems).

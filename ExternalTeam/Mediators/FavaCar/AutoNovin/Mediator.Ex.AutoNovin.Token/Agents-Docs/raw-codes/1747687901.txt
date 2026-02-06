@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Extensions.Configuration;
+
+namespace Mediator.Ex.FavaCar.Token.Helpers
+{
+    /// <summary>
+    /// Provides common helper methods for configuration and value extraction.
+    /// </summary>
+    public static class CommonHelper
+    {
+        /// <summary>
+        /// Gets a configuration value by key, returns default if not found.
+        /// </summary>
+        public static string GetConfigValue(IConfiguration config, string key, string defaultValue = null)
+        {
+            if (config == null || string.IsNullOrWhiteSpace(key))
+                return defaultValue;
+            var value = config[key];
+            return string.IsNullOrWhiteSpace(value) ? defaultValue : value;
+        }
+
+        /// <summary>
+        /// Tries to parse an integer from configuration, returns default if not found or invalid.
+        /// </summary>
+        public static int GetConfigInt(IConfiguration config, string key, int defaultValue = 0)
+        {
+            var value = GetConfigValue(config, key);
+            if (int.TryParse(value, out var result))
+                return result;
+            return defaultValue;
+        }
+
+        /// <summary>
+        /// Tries to parse a boolean from configuration, returns default if not found or invalid.
+        /// </summary>
+        public static bool GetConfigBool(IConfiguration config, string key, bool defaultValue = false)
+        {
+            var value = GetConfigValue(config, key);
+            if (bool.TryParse(value, out var result))
+                return result;
+            return defaultValue;
+        }
+
+        /// <summary>
+        /// Returns a safe string (null if empty or whitespace).
+        /// </summary>
+        public static string SafeString(string input)
+        {
+            return string.IsNullOrWhiteSpace(input) ? null : input;
+        }
+
+        /// <summary>
+        /// Returns a safe integer (null if not a valid int).
+        /// </summary>
+        public static int? SafeInt(string input)
+        {
+            if (int.TryParse(input, out var result))
+                return result;
+            return null;
+        }
+    }
+}

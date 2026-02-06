@@ -1,0 +1,52 @@
+.master-page .main-body {
+  width: calc(100% - 300px);
+  float: right;
+  background-color: #ecf0f5;
+  min-height: calc(100vh - 58px);
+  padding: 25px;
+}
+
+.master-page .main-body .box-content {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-top: 3px solid #d2d6de;
+  margin-bottom: 55px;
+  width: 100%;
+  min-height: calc(100vh - 200px);
+  padding: 15px;
+}
+
+.first-load-page {
+  min-height: calc(100vh - 200px);
+}
+
+.first-load-page .jumbotron {
+  text-align: center;
+}
+
+.first-load-page .jumbotron h1 {
+  color: rgb(119, 119, 119);
+}
+
+.title-page {
+  color: #577c96;
+  padding: 10px 30px;
+  border-bottom: 1px solid #e8e8e8;
+  text-align: right;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.title-page .glyphicon-stop:before {
+  margin-left: 15px;
+  vertical-align: middle;
+}
+
+.title-info {
+  font-weight: 600;
+  color: #577c96;
+  position: absolute;
+  top: 0%;
+  right: 3%;
+}

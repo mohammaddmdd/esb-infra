@@ -1,0 +1,232 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Title="ثبت مدیاتور" Id="modal_create_mediator" AV_Policy="@(Permission.Mediator.GetAccessKey(AccessMode.Create))">
+    <_MediatorForm OnSuccess="OnCreated" />
+</_Modal>
+
+<_Modal Title="ویرایش مدیاتور" Id="modal_edit_mediator" AV_Policy="@(Permission.Mediator.GetAccessKey(AccessMode.Edit))">
+    <_MediatorForm @ref="mediatorFormComponent" OnSuccess="OnEdited" />
+</_Modal>
+
+<_Modal Id="modal_upload_mediators_config" Title="آپلود تنظیمات مدیاتورها" AV_Policy="@(Permission.MediatorConfigUpload.GetAccessKey(AccessMode.View))">
+    <_Upload @ref="uploadMediatorConfigComponent" ResultType="object" RestMethod="RestMethod.POST" AcceptableExtentions=".txt" FieldName="file" OnUploadedVoid="OnConfigUploaded" />
+</_Modal>
+
+<_Modal Id="modal_upload_mediators_file" Title="آپلود فایل مدیاتور" AV_Policy="@(Permission.MediatorFileUpload.GetAccessKey(AccessMode.View))">
+    <_Upload @ref="uploadMediatorFileComponent" ResultType="object" RestMethod="RestMethod.POST" AcceptableExtentions=".dll" FieldName="file" OnUploadedVoid="OnFileUploaded" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف مدیاتور"
+        OnConfirm="ConfirmRemoveMediator" />
+
+<_Card Id="mediator_list" AV_Policy="@(Permission.Mediator.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست مدیاتور‌ها">
+        <div class="card-toolbar">
+            <AV Policy="@(Permission.MediatorFileUpload.GetAccessKey(AccessMode.View))">
+                <button type="button" class="btn btn-sm btn-warning text-black mx-2" @onclick="OnUploadMediatorFile">بروزرسانی فایل مدیاتور</button>
+            </AV>
+
+            <AV Policy="@(Permission.MediatorConfigUpload.GetAccessKey(AccessMode.View))">
+                <button type="button" class="btn btn-sm btn-warning text-black mx-2" @onclick="OnUploadMediatorConfig">بروزرسانی تنظیمات مدیاتور</button>
+            </AV>
+            <AV Policy="@(Permission.MediatorConfigDownload.GetAccessKey(AccessMode.View))">
+                <button type="button" class="btn btn-sm btn-info mx-2" @onclick="OnDownloadMediatorConfig">دانلود تنظیمات مدیاتور</button>
+            </AV>
+
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_mediator" AV_Policy="@(Permission.Mediator.GetAccessKey(AccessMode.Create))">ثبت مدیاتور</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="mediatorList"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<MediatorDTO> args) =>OnKendoChangeState(args)"
+                     
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <DetailTemplate>
+                @{
+                    var item = context as MediatorDTO;
+                    <_MediatorGridView Mediator="item" />
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridColumn Field="Name" Title="عنوان مدیاتور" />
+                <GridColumn Field="NameSpace" Title="فضای نام" TextAlign="ColumnTextAlign.Left">
+                    <Template>
+                        @{
+                            MediatorDTO item = context as MediatorDTO;
+                            <a href="@PageUrl.Mediator_MediatorOverviewUrl("service",item.NameSpace)">@item.NameSpace</a>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="MediatorType" Title="نوع مدیاتور">
+                    <Template>
+                        @{
+                            MediatorDTO item = context as MediatorDTO;
+
+                            ServiceBus.ApiGateway.Core.Business.Enums.MediatorType type = (ServiceBus.ApiGateway.Core.Business.Enums.MediatorType)item.MediatorType;
+
+                            <span>@type.ToDescriptionString()</span>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            MediatorDTO currItem = context as MediatorDTO;
+
+                            <_SelectButton Title="عملیات" TItem="MediatorDTO">
+                                <_SelectButtonItem TItem="MediatorDTO" Title="سرویس های مرتبط" Data="currItem" OnClick="@((currItem)=>{uiTools.RedirectTo(PageUrl.Mediator_MediatorOverviewUrl("service",currItem.NameSpace));})" AV_Policy="@(Permission.Mediator.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="MediatorDTO" Title="مخدوش‌سازی پارامتر لاگ" Data="currItem" OnClick="@((currItem)=>{uiTools.RedirectTo(PageUrl.Mediator_MediatorDetailOverviewUrl(currItem.Guid));})" AV_Policy="@(Permission.Mediator.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="MediatorDTO" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.Mediator.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="MediatorDTO" Title="حذف" Data="currItem" OnClick="OnDelete" AV_Policy="@(Permission.Mediator.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<MediatorDTO> mediatorList = new();
+
+    private MediatorDTO? mediatorData;
+    private _MediatorForm? mediatorFormComponent;
+    private _Alert? deleteAlert;
+
+    private ServiceBus.Dashboard.UI.Shared.Components.Upload._Upload<object>? uploadMediatorConfigComponent;
+    private ServiceBus.Dashboard.UI.Shared.Components.Upload._Upload<object>? uploadMediatorFileComponent;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Mediator.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<MediatorDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var _mediatorList = await apiInvoker.ExecuteAsync<List<MediatorDTO>>(RestMethod.GET, "/api/mediators", htmlElement: "#mediator_list");
+        if (_mediatorList.IsSuccess)
+        {
+            mediatorList = _mediatorList.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_mediator", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_mediator", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(MediatorDTO mediatorDto)
+    {
+        mediatorFormComponent.PassData(mediatorDto);
+        uiTools.ModalHandler("#modal_edit_mediator", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(MediatorDTO mediatorDto)
+    {
+        mediatorData = mediatorDto;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف مدیاتور [{mediatorData.Name}] اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveMediator()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/mediators/{mediatorData.Guid}", htmlElement: "#mediator_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"مدیاتور [{mediatorData.Name}] با موفقیت حذف شد");
+            await LoadData();
+        }
+        mediatorData = null;
+    }
+
+    private async void OnDownloadMediatorConfig()
+    {
+        var url = $"/api/mediators/downloadMediatorsFile";
+        var result = await apiInvoker.DownloadStreamAsync(RestMethod.GET, url);
+        if (result.IsSuccess)
+            uiTools.DownloadFile($"Mediators-{DateTime.Now.ToString("yyyy-MM-dd")}.txt", result.Data);
+    }
+
+    private void OnUploadMediatorConfig()
+    {
+        var url = $"/api/mediators/importMediatorFile";
+        if (uploadMediatorConfigComponent is not null)
+        {
+            uiTools.ModalHandler("#modal_upload_mediators_config", UITools.ModalState.Show);
+            uploadMediatorConfigComponent.FileServiceUrl = url;
+        }
+    }
+
+    private async void OnConfigUploaded()
+    {
+        uiTools.ModalHandler("#modal_upload_mediators_config", UITools.ModalState.Hide);
+        uiTools.Notification(UITools.MessageType.Success, "بروزرسانی مدیاتورها با موفقیت انجام شد");
+        await LoadData();
+    }
+
+    private void OnUploadMediatorFile()
+    {
+        var url = $"/api/mediators/transferFile";
+        if (uploadMediatorFileComponent is not null)
+        {
+            uiTools.ModalHandler("#modal_upload_mediators_file", UITools.ModalState.Show);
+            uploadMediatorFileComponent.FileServiceUrl = url;
+        }
+    }
+
+    private async void OnFileUploaded()
+    {
+        uiTools.ModalHandler("#modal_upload_mediators_file", UITools.ModalState.Hide);
+        uiTools.Notification(UITools.MessageType.Success, "بروزرسانی فایل مدیاتور با موفقیت انجام گردید");
+    }
+}

@@ -1,0 +1,162 @@
+JobId: 7 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Create a mediator for the provided Promissory Full Settlement Request API (openapi: 3.0.3) to handle the request, transformation, and response, adhering to the specified project structure and workflow.
+
+**Technical Requirements:**
+- Implement the mediator logic, including request validation, status code handling, error mapping, and result finalization, based on the provided workflow summary.
+- Utilize the existing project structure (Helpers, Models, Shared, Mediator) and the `Result`, `Response`, `Status`, `ResultData`, `Data`, and `Info` classes.
+- Use the code search tool to explore implementation details as needed, focusing on code structure.
+- Do not write any sample codes
+
+**Technical Document:**
+The task involves building a mediator for the Promissory Full Settlement Request API. The mediator must orchestrate the entire process, from receiving the initial request to returning a structured response. The implementation must consider the API's input parameters, expected responses, and error handling. The existing project structure defines the data models (`InputRequest`, `OutputRequest`, `Response`, `Result`, `Data`, `Info`) and helper classes for various operations.
+
+The workflow involves the following steps:
+
+1.  **Input Request:** Receive the `InputRequest` from the client.
+2.  **Transformation:** Convert the `InputRequest` into an `OutputRequest`.
+3.  **External API Call:** Interact with the external API using the `OutputRequest`.
+4.  **Response Handling:**
+    *   Check if status exists, returning a generic error if missing.
+    *   Validate the status code against configured success codes.
+    *   Evaluate response data, returning an error if missing or invalid.
+    *   Handle success (ResponseCode == "1"), returning a success result with message and data.
+    *   Handle known error codes, mapping response codes to predefined error messages.
+    *   Fallback to a custom message if no predefined one is found.
+    *   Handle non-success status codes, mapping status codes to error messages.
+5.  **Result Finalization:** Serialize and store the final structured `Result` for the client response.
+
+The `ResultData` class must be instantiated via the Create method after receiving an API response of type Info.  The `Response` object will contain `Result`, `Status` and `Data`. The most inner status object must be evaluated to determine the outcome of the request.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Full Settlement Request API
+  description: Submits a request to fully settle a promissory note. The request is valid only until midnight of the current day.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissorySettlementRequest:
+    post:
+      summary: Submit Full Settlement Request
+      operationId: submitFullSettlement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ownerNN
+                - promissoryId
+              properties:
+                ownerNN:
+                  type: string
+                  description: National ID of the promissory note holder
+                settlementAmount:
+                  type: number
+                  description: Settlement amount (can be zero or exceed the promissory value)
+                promissoryId:
+                  type: string
+                  description: 16-digit unique identifier of the promissory note
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code
+                          resMessage:
+                            type: string
+                            description: Response status message
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        example: 200
+                      message:
+                        type: string
+                        example: OK
+                  info:
+                    type: object
+                    description: Additional response info
+                    properties:
+                      requestId:
+                        type: string
+                        description: Request identifier
+                      unSignedPdf:
+                        type: string
+                        format: byte
+                        description: Base64-encoded unsigned PDF of the initial request
+                      clientName:
+                        type: string
+                        description: Name of the requesting broker
+                      requestType:
+                        type: string
+                        description: Type of request

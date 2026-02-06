@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	
+	<ItemGroup>
+	  <ProjectReference Include="..\..\..\..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+	  <ProjectReference Include="..\..\Simulator.DbLayer\Simulator.DbLayer.csproj" />
+	  <ProjectReference Include="..\..\Simulator.ORMProvider\Simulator.ORMProvider.csproj" />
+	  <ProjectReference Include="..\..\Simulator.Shared\Simulator.Shared.csproj" />
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,106 @@
+<h4 class="title-page">قیمت گذاری<span class="glyphicon glyphicon-stop"></span></h4>
+<form #form="ngForm">
+
+  <div class="form-horizontal">
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9">نام کلاینت <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <kendo-combobox [data]="clientListFiltered" [textField]="'name'" [valueField]="'id'" [(ngModel)]="selectedClient"
+                        [ngClass]="{'mandatory-input-style':(form.submitted && (selectedClient==undefined))}" [suggest]="true"
+                        name="client" #clientInput="ngModel" [filterable]="true" required (filterChange)="handleClientFilter($event)"
+                        (valueChange)="clientChange($event)"
+                        tabindex="2" class="form-control" style="width: 90%"></kendo-combobox>
+
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9">نام مشتری <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <kendo-combobox [data]="customerListFiltered" [textField]="'name'" [valueField]="'id'" [(ngModel)]="selectedCustomer"
+                        [ngClass]="{'mandatory-input-style':(form.submitted && selectedCustomer==undefined)}" [suggest]="true"
+                        name="customer" #customer="ngModel" [filterable]="true" required (filterChange)="handleCustomerFilter($event)"
+                        (valueChange)="customerChange($event)"
+                        tabindex="1" class="form-control" style="width: 90%"></kendo-combobox>
+
+      </div>
+    </div>
+    <div class="form-group col-md-6"></div>
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9">نام ماژول <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <kendo-combobox [data]="subscriptionListFiltered" [textField]="'moduleName'" [valueField]="'subscriptionId'" [(ngModel)]="selectedSubscription"
+                        [ngClass]="{'mandatory-input-style':(form.submitted && selectedSubscription==undefined)}" [suggest]="true"
+                        name="subscriptionInput" #subscriptionInput="ngModel" [filterable]="true" required (filterChange)="handleSubscriptionFilter($event)"
+                        tabindex="3" class="form-control" style="width: 90%"></kendo-combobox>
+
+      </div>
+    </div>
+
+    <div class="form-group col-md-6"></div>
+    <div class="form-group col-md-6">
+      <div class="col-md-12 col-md-pull-3 form-direction-elm">
+        <button class="btn btn-primary" tabindex="4" (click)="getApis()">سرویس ها<span class="glyphicon glyphicon-search"></span></button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="col-md-12">
+  <div class="form-group clearfix">
+    <kendo-grid #grid class="k-rtl"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="priceList.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="ردیف">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="operationId" title="شناسه سرویس">
+      </kendo-grid-column>
+      <kendo-grid-column field="name" title="نام سرویس" width="150" [filterable]="false">
+      </kendo-grid-column>
+      <kendo-grid-column field="path" title="آدرس سرویس" width="150" [filterable]="false">
+      </kendo-grid-column>
+      <kendo-grid-column field="isEnabled" title="فعال" width="150" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isEnabled" kendoGridFocusable name="isEnabled" class="table-input" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="methodTypeText" title="نوع سرویس" [editable]="false" width="150" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getMethodTypeName(dataItem.methodType)}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column width="150">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <!--<span class="glyphicon glyphicon-list" title="جزئیات" (click)="invoiceDeatil(invoice.id)"></span>-->
+          <button *ngIf="HasCreatePriceAccess" kendoButton [icon]="'hyperlink-open-sm'" style="color: #3a6380;border: none;background: transparent;" title="قیمت گذاری" (click)="pricing(dataItem.id)"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+
+    </kendo-grid>
+  </div>
+</div>

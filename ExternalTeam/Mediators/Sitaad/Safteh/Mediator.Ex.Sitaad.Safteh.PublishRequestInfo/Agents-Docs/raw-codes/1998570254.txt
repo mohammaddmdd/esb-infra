@@ -1,0 +1,12 @@
+using System;
+
+namespace Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Models
+{
+    public class Info
+    {
+        public string RequestId { get; set; }
+        public string UnSignedPdf { get; set; }
+        public string Message { get; set; }
+        public object RequestDTO { get; set; }
+    }
+}

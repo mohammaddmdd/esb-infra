@@ -1,0 +1,90 @@
+## Implementation Review and Documentation
+
+This document reviews the provided code, verifying its adherence to the project specifications outlined in the prompt. The code implements a mediator for the `c-ws95` API, handling both inflow (request transformation) and outflow (response processing) logic.  The structure and flow align with the provided examples and data models.
+
+### 📁 Project Structure
+
+The project structure is well-defined, mirroring the specifications:
+
+*   **Helpers:**
+    *   `HeadersHelper.cs`: Manages header operations, including adding headers to the `DispatcherMessage`.
+    *   `CommonHelper.cs`: Provides utility methods, specifically for retrieving configuration values from the `DispatcherMessage`.
+
+*   **Models:**
+    *   `InputRequest.cs`: Defines the structure of the incoming request, containing properties like `BankGuaranteeNo`.
+    *   `OutputRequest.cs`: Represents the transformed request sent to the external API, containing `BankGuaranteeNo`.  The `Create` method correctly transforms an `InputRequest` into an `OutputRequest`.
+    *   `Response.cs`:  Represents the response received from the external API, containing `ResponseResult` and `Status`.
+    *   `ResponseResult.cs`: A container for `Data` and `Status` within the API response.
+    *   `Data.cs`: Contains the core data returned from the external service.
+    *   `Info.cs`:  Defines the structure for the detailed data within the `Data` object, mapping to the `Info` object in the OpenAPI spec.
+    *   `Result.cs`:  The final, structured response to be returned to the client, including `RsCode`, `IsSuccess`, `Message`, `ResultData`, and `ErrorList`.
+    *   `ResultData.cs`:  A data transfer object (DTO) that holds the data to be returned to the client. This class includes a `Create` method for populating from the external API response (`Info` class).
+    *   `Status.cs`:  Represents the status of the request/response, containing `StatusCode` and `Message`.
+    *   `BankGuaranteeInfo`: The class used to hold the data in `ResultData`
+
+*   **Shared:**
+    *   `MediatorConst.cs`:  Contains constants used throughout the mediator, such as content types, header keys, and source names.
+    *   `RsCodeType.cs`: Defines an enumeration for result and error codes.
+
+*   **Mediator:**
+    *   `IMediator.cs`: Defines the interface for the mediator, specifying `MediateInFlow` and `MediateOutFlow` methods.
+    *   `Mediator.cs`: Implements the `IMediator` interface, orchestrating the request and response handling.
+
+### 🛠️ Helpers
+
+The `HeadersHelper` and `CommonHelper` classes are implemented as specified. `HeadersHelper` correctly adds headers to the `DispatcherMessage`, and `CommonHelper` retrieves configuration values.
+
+### 📐 Models
+
+All required models (`InputRequest`, `OutputRequest`, `Response`, `ResponseResult`, `Data`, `Info`, `Result`, `ResultData`, `Status`) are implemented and correctly map to the data structures defined in the OpenAPI specification and the provided documentation. The `OutputRequest` class contains a static `Create` method as requested to transform from `InputRequest`.
+
+### 🔁 Shared
+
+`MediatorConst` and `RsCodeType` are correctly implemented, providing constants and an enum for shared values.
+
+### 🧩 Mediator
+
+The `Mediator.cs` class implements the core logic.
+
+*   **InFlow:**
+    *   Extracts required headers and configuration values using `CommonHelper`.
+    *   Deserializes the `InputRequest` from the `dispatcherMessage.BodyBytes`.
+    *   Creates an `OutputRequest` from the `InputRequest`.
+    *   Sets headers using `HeadersHelper`.
+    *   Sets the `SecondaryBodyBytes`, `ContentType`, and `HttpMethod` of the `dispatcherMessage` for the external API call.
+*   **OutFlow:**
+    *   Checks if `dispatcherMessage.EndPointResponse` is null or empty.
+    *   Deserializes the response from the external API into a `Response` object.
+    *   Handles different scenarios based on the `StatusCode` from the response's `Status`.
+    *   Uses `Result.Create` to construct the final `Result` object.
+    *   Uses `ResultData.Create` method to populate the ResultData from `Info` object
+    *   Maps error codes to messages using `requestManager.GetThirdPartyResultMessagesOrSelectRsCode`.
+    *   Sets the `EndPointResponse` and `ContentType` of the `dispatcherMessage` with the serialized `Result`.
+    *   Implements the specified workflow, including error handling and success/failure scenarios.
+
+### 🔄 Mediator Workflow
+
+The workflow summary is correctly implemented in the `Mediator.cs` class for both InFlow and OutFlow.  The code follows the steps outlined in the prompt's documentation:
+
+*   **InFlow:**
+    1.  Extracts configuration and headers.
+    2.  Deserializes the input request.
+    3.  Creates an output request.
+    4.  Sets headers.
+    5.  Sets the secondary body and content type.
+*   **OutFlow:**
+    1.  Checks if the response exists.
+    2.  Validates the response structure.
+    3.  Processes the status code to determine success or failure.
+    4.  Handles success cases (StatusCode in success codes) with `ResultData.Create`.
+    5.  Handles error codes, mapping them to messages.
+    6.  Constructs the final `Result` object.
+    7.  Sets the `EndPointResponse`.
+
+### 🧱 Fixed Structures
+
+The `Result` and `ResultData` classes are implemented as specified, including the necessary properties and the `Create` methods.  The `Response` class is also present, containing the required nested structures.
+
+### ✅ Summary
+
+The provided code successfully implements the mediator as described in the prompt. It adheres to all specified requirements, including the project structure, models, helpers, shared components, and the detailed InFlow/OutFlow workflow. The code is well-structured, easy to understand, and follows best practices. The use of helpers and constants promotes maintainability and reusability. The error handling is comprehensive, covering various scenarios and mapping error codes appropriately.

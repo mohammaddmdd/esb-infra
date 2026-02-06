@@ -1,0 +1,6 @@
+@IBMProxyHost_HostAddress = http://localhost:5250
+
+GET {{IBMProxyHost_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,49 @@
+﻿@using ServiceBus.Dashboard.UI.Shared.Components.Grid;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Account.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@typeparam TItem
+
+<CascadingValue Value="this">
+    <div>
+        <TelerikGrid Resizable="true" Data="@Data"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridColumns>
+                @foreach (var item in columns)
+                {
+                    if (item.ChildContent == null)
+                    {
+                        <GridColumn Field="@item.Column" Title="@item.Title"></GridColumn>
+                    }
+                    else
+                    {
+                        <GridColumn Field="@item.Column" Title="@item.Title">
+                            <Template>
+                                @item.ChildContent
+                            </Template>
+                        </GridColumn>
+                    }
+                }
+            </GridColumns>
+        </TelerikGrid>
+    </div>
+    @ChildContent
+</CascadingValue>
+
+@code {
+    [Parameter] public IEnumerable<TItem> Data { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    //[Parameter] public RenderFragment<TItem> Columns { get; set; }
+
+    private List<GridColumnKt<TItem>> columns { get; set; } = new();
+
+    internal void AddColumn(GridColumnKt<TItem> column)
+    {
+        columns.Add(column);
+        StateHasChanged();
+    }
+}

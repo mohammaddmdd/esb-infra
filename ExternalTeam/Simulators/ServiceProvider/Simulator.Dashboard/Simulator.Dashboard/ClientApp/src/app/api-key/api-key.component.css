@@ -1,0 +1,99 @@
+.kendo-grid-btn {
+  color: #3a6380;
+  border: none;
+  background: transparent;
+}
+
+kendo-breadcrumb {
+  background-color: #fff9e7;
+}
+
+legend h1 {
+  margin-bottom: 25px
+}
+
+.accept-btn {
+  color: #00a65a;
+  background: transparent;
+  border: none;
+}
+
+.cancel-btn {
+  color: #cc2219;
+  background: transparent;
+  border: none;
+}
+
+.close-alert {
+  float: right;
+  padding-top: 0;
+}
+
+main {
+  min-height: 75%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: 100%;
+}
+
+#success {
+  background: #03a679;
+  color: #f0f0f0;
+}
+
+#failure {
+  background: #ff3939;
+  color: #f0f0f0;
+}
+
+.notify {
+  position: absolute;
+  top: 0;
+  width: 93%;
+  height: 0;
+  color: white;
+  text-align: center;
+  background: rgba(0, 0, 0, .6);
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: height .7s;
+}
+
+#notifyType:before {
+  display: block;
+  margin-top: 15px;
+
+}
+
+.active {
+  height: 50px;
+}
+
+.success:before {
+  Content: "Success!";
+}
+
+.failure:before {
+  Content: "Error!";
+}
+
+.header-position {
+  position: relative;
+  z-index: 1;
+}
+
+.apiKey-title {
+  text-align: right;
+  padding-right: 2%;
+  font-family: arvo;
+}
+
+.apiKey-grid {
+  position: relative;
+  font-family: arvo;
+}
+.area-state{
+  padding-right: 2px;color: darkgray;
+  font-size: 13px;
+  padding-left: 30px;
+}

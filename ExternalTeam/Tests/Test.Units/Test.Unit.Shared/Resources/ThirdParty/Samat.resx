@@ -1,0 +1,621 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="100" xml:space="preserve">
+    <value>3743</value>
+  </data>
+  <data name="101" xml:space="preserve">
+    <value>3747</value>
+  </data>
+  <data name="102" xml:space="preserve">
+    <value>3756</value>
+  </data>
+  <data name="104" xml:space="preserve">
+    <value>3764</value>
+  </data>
+  <data name="105" xml:space="preserve">
+    <value>3768</value>
+  </data>
+  <data name="106" xml:space="preserve">
+    <value>3772</value>
+  </data>
+  <data name="107" xml:space="preserve">
+    <value>3774</value>
+  </data>
+  <data name="108" xml:space="preserve">
+    <value>3775</value>
+  </data>
+  <data name="109" xml:space="preserve">
+    <value>3776</value>
+  </data>
+  <data name="11" xml:space="preserve">
+    <value>1650</value>
+  </data>
+  <data name="110" xml:space="preserve">
+    <value>3706</value>
+  </data>
+  <data name="111" xml:space="preserve">
+    <value>3777</value>
+  </data>
+  <data name="112" xml:space="preserve">
+    <value>3778</value>
+  </data>
+  <data name="113" xml:space="preserve">
+    <value>3779</value>
+  </data>
+  <data name="114" xml:space="preserve">
+    <value>3780</value>
+  </data>
+  <data name="115" xml:space="preserve">
+    <value>3781</value>
+  </data>
+  <data name="116" xml:space="preserve">
+    <value>3792</value>
+  </data>
+  <data name="117" xml:space="preserve">
+    <value>3793</value>
+  </data>
+  <data name="118" xml:space="preserve">
+    <value>3794</value>
+  </data>
+  <data name="119" xml:space="preserve">
+    <value>3795</value>
+  </data>
+  <data name="12" xml:space="preserve">
+    <value>1107</value>
+  </data>
+  <data name="120" xml:space="preserve">
+    <value>3796</value>
+  </data>
+  <data name="121" xml:space="preserve">
+    <value>3797</value>
+  </data>
+  <data name="122" xml:space="preserve">
+    <value>3798</value>
+  </data>
+  <data name="123" xml:space="preserve">
+    <value>3799</value>
+  </data>
+  <data name="124" xml:space="preserve">
+    <value>3800</value>
+  </data>
+  <data name="125" xml:space="preserve">
+    <value>3801</value>
+  </data>
+  <data name="14" xml:space="preserve">
+    <value>1651</value>
+  </data>
+  <data name="141" xml:space="preserve">
+    <value>3802</value>
+  </data>
+  <data name="142" xml:space="preserve">
+    <value>3803</value>
+  </data>
+  <data name="143" xml:space="preserve">
+    <value>3804</value>
+  </data>
+  <data name="144" xml:space="preserve">
+    <value>3805</value>
+  </data>
+  <data name="145" xml:space="preserve">
+    <value>3806</value>
+  </data>
+  <data name="146" xml:space="preserve">
+    <value>3807</value>
+  </data>
+  <data name="147" xml:space="preserve">
+    <value>3808</value>
+  </data>
+  <data name="148" xml:space="preserve">
+    <value>3809</value>
+  </data>
+  <data name="149" xml:space="preserve">
+    <value>3701</value>
+  </data>
+  <data name="171" xml:space="preserve">
+    <value>3726</value>
+  </data>
+  <data name="172" xml:space="preserve">
+    <value>3727</value>
+  </data>
+  <data name="173" xml:space="preserve">
+    <value>3729</value>
+  </data>
+  <data name="174" xml:space="preserve">
+    <value>3732</value>
+  </data>
+  <data name="175" xml:space="preserve">
+    <value>3734</value>
+  </data>
+  <data name="176" xml:space="preserve">
+    <value>3735</value>
+  </data>
+  <data name="177" xml:space="preserve">
+    <value>3736</value>
+  </data>
+  <data name="178" xml:space="preserve">
+    <value>3737</value>
+  </data>
+  <data name="20" xml:space="preserve">
+    <value>2279</value>
+  </data>
+  <data name="200" xml:space="preserve">
+    <value>2293</value>
+  </data>
+  <data name="201" xml:space="preserve">
+    <value>3770</value>
+  </data>
+  <data name="202" xml:space="preserve">
+    <value>3769</value>
+  </data>
+  <data name="21" xml:space="preserve">
+    <value>2165</value>
+  </data>
+  <data name="22" xml:space="preserve">
+    <value>2167</value>
+  </data>
+  <data name="23" xml:space="preserve">
+    <value>2168</value>
+  </data>
+  <data name="24" xml:space="preserve">
+    <value>2280</value>
+  </data>
+  <data name="25" xml:space="preserve">
+    <value>2281</value>
+  </data>
+  <data name="250" xml:space="preserve">
+    <value>2294</value>
+  </data>
+  <data name="251" xml:space="preserve">
+    <value>2295</value>
+  </data>
+  <data name="252" xml:space="preserve">
+    <value>3767</value>
+  </data>
+  <data name="26" xml:space="preserve">
+    <value>2282</value>
+  </data>
+  <data name="27" xml:space="preserve">
+    <value>3749</value>
+  </data>
+  <data name="30" xml:space="preserve">
+    <value>40</value>
+  </data>
+  <data name="300" xml:space="preserve">
+    <value>3766</value>
+  </data>
+  <data name="31" xml:space="preserve">
+    <value>3751</value>
+  </data>
+  <data name="32" xml:space="preserve">
+    <value>3754</value>
+  </data>
+  <data name="35" xml:space="preserve">
+    <value>35</value>
+  </data>
+  <data name="40" xml:space="preserve">
+    <value>3771</value>
+  </data>
+  <data name="400" xml:space="preserve">
+    <value>3765</value>
+  </data>
+  <data name="401" xml:space="preserve">
+    <value>3763</value>
+  </data>
+  <data name="402" xml:space="preserve">
+    <value>3762</value>
+  </data>
+  <data name="403" xml:space="preserve">
+    <value>3761</value>
+  </data>
+  <data name="404" xml:space="preserve">
+    <value>3760</value>
+  </data>
+  <data name="405" xml:space="preserve">
+    <value>3759</value>
+  </data>
+  <data name="406" xml:space="preserve">
+    <value>3758</value>
+  </data>
+  <data name="407" xml:space="preserve">
+    <value>3757</value>
+  </data>
+  <data name="408" xml:space="preserve">
+    <value>3755</value>
+  </data>
+  <data name="409" xml:space="preserve">
+    <value>3753</value>
+  </data>
+  <data name="41" xml:space="preserve">
+    <value>1676</value>
+  </data>
+  <data name="410" xml:space="preserve">
+    <value>3752</value>
+  </data>
+  <data name="411" xml:space="preserve">
+    <value>3750</value>
+  </data>
+  <data name="412" xml:space="preserve">
+    <value>3748</value>
+  </data>
+  <data name="413" xml:space="preserve">
+    <value>3745</value>
+  </data>
+  <data name="414" xml:space="preserve">
+    <value>3741</value>
+  </data>
+  <data name="415" xml:space="preserve">
+    <value>3740</value>
+  </data>
+  <data name="416" xml:space="preserve">
+    <value>1640</value>
+  </data>
+  <data name="417" xml:space="preserve">
+    <value>1641</value>
+  </data>
+  <data name="418" xml:space="preserve">
+    <value>1642</value>
+  </data>
+  <data name="419" xml:space="preserve">
+    <value>1643</value>
+  </data>
+  <data name="420" xml:space="preserve">
+    <value>1644</value>
+  </data>
+  <data name="421" xml:space="preserve">
+    <value>1645</value>
+  </data>
+  <data name="422" xml:space="preserve">
+    <value>1646</value>
+  </data>
+  <data name="423" xml:space="preserve">
+    <value>1647</value>
+  </data>
+  <data name="424" xml:space="preserve">
+    <value>1648</value>
+  </data>
+  <data name="425" xml:space="preserve">
+    <value>1649</value>
+  </data>
+  <data name="426" xml:space="preserve">
+    <value>1650</value>
+  </data>
+  <data name="427" xml:space="preserve">
+    <value>1651</value>
+  </data>
+  <data name="428" xml:space="preserve">
+    <value>1652</value>
+  </data>
+  <data name="429" xml:space="preserve">
+    <value>1653</value>
+  </data>
+  <data name="430" xml:space="preserve">
+    <value>1654</value>
+  </data>
+  <data name="431" xml:space="preserve">
+    <value>1655</value>
+  </data>
+  <data name="432" xml:space="preserve">
+    <value>1656</value>
+  </data>
+  <data name="433" xml:space="preserve">
+    <value>1657</value>
+  </data>
+  <data name="434" xml:space="preserve">
+    <value>1658</value>
+  </data>
+  <data name="435" xml:space="preserve">
+    <value>1659</value>
+  </data>
+  <data name="436" xml:space="preserve">
+    <value>1660</value>
+  </data>
+  <data name="437" xml:space="preserve">
+    <value>3709</value>
+  </data>
+  <data name="438" xml:space="preserve">
+    <value>3710</value>
+  </data>
+  <data name="439" xml:space="preserve">
+    <value>3711</value>
+  </data>
+  <data name="450" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="451" xml:space="preserve">
+    <value>1012</value>
+  </data>
+  <data name="460" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="461" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="470" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="471" xml:space="preserve">
+    <value>1122</value>
+  </data>
+  <data name="480" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="481" xml:space="preserve">
+    <value>1661</value>
+  </data>
+  <data name="482" xml:space="preserve">
+    <value>1662</value>
+  </data>
+  <data name="483" xml:space="preserve">
+    <value>3822</value>
+  </data>
+  <data name="600" xml:space="preserve">
+    <value>2296</value>
+  </data>
+  <data name="601" xml:space="preserve">
+    <value>3733</value>
+  </data>
+  <data name="602" xml:space="preserve">
+    <value>2297</value>
+  </data>
+  <data name="603" xml:space="preserve">
+    <value>2298</value>
+  </data>
+  <data name="700" xml:space="preserve">
+    <value>3712</value>
+  </data>
+  <data name="701" xml:space="preserve">
+    <value>3713</value>
+  </data>
+  <data name="702" xml:space="preserve">
+    <value>3714</value>
+  </data>
+  <data name="703" xml:space="preserve">
+    <value>3715</value>
+  </data>
+  <data name="704" xml:space="preserve">
+    <value>3716</value>
+  </data>
+  <data name="705" xml:space="preserve">
+    <value>3717</value>
+  </data>
+  <data name="706" xml:space="preserve">
+    <value>3718</value>
+  </data>
+  <data name="707" xml:space="preserve">
+    <value>3719</value>
+  </data>
+  <data name="708" xml:space="preserve">
+    <value>3720</value>
+  </data>
+  <data name="709" xml:space="preserve">
+    <value>3721</value>
+  </data>
+  <data name="710" xml:space="preserve">
+    <value>3722</value>
+  </data>
+  <data name="711" xml:space="preserve">
+    <value>3723</value>
+  </data>
+  <data name="CDR101" xml:space="preserve">
+    <value>1663</value>
+  </data>
+  <data name="CDR102" xml:space="preserve">
+    <value>1664</value>
+  </data>
+  <data name="CDR104" xml:space="preserve">
+    <value>1665</value>
+  </data>
+  <data name="CDR105" xml:space="preserve">
+    <value>1666</value>
+  </data>
+  <data name="CDR106" xml:space="preserve">
+    <value>1077</value>
+  </data>
+  <data name="CDR107" xml:space="preserve">
+    <value>1010</value>
+  </data>
+  <data name="CDR108" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="CDR109" xml:space="preserve">
+    <value>1122</value>
+  </data>
+  <data name="CDR110" xml:space="preserve">
+    <value>1667</value>
+  </data>
+  <data name="CDR111" xml:space="preserve">
+    <value>1122</value>
+  </data>
+  <data name="CDR112" xml:space="preserve">
+    <value>1667</value>
+  </data>
+  <data name="CDR113" xml:space="preserve">
+    <value>1668</value>
+  </data>
+  <data name="CDR114" xml:space="preserve">
+    <value>1669</value>
+  </data>
+  <data name="CDR115" xml:space="preserve">
+    <value>1135</value>
+  </data>
+  <data name="CDR116" xml:space="preserve">
+    <value>1670</value>
+  </data>
+  <data name="CDR117" xml:space="preserve">
+    <value>22</value>
+  </data>
+  <data name="CDR118" xml:space="preserve">
+    <value>1671</value>
+  </data>
+  <data name="CDR119" xml:space="preserve">
+    <value>1672</value>
+  </data>
+  <data name="CDR120" xml:space="preserve">
+    <value>1673</value>
+  </data>
+  <data name="CDR121" xml:space="preserve">
+    <value>3810</value>
+  </data>
+  <data name="CHQ13" xml:space="preserve">
+    <value>3731</value>
+  </data>
+  <data name="CHQ14" xml:space="preserve">
+    <value>3730</value>
+  </data>
+  <data name="CHQ18" xml:space="preserve">
+    <value>3728</value>
+  </data>
+  <data name="CHQ21" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="MLT007" xml:space="preserve">
+    <value>3783</value>
+  </data>
+  <data name="MLT010" xml:space="preserve">
+    <value>3784</value>
+  </data>
+  <data name="MLT050" xml:space="preserve">
+    <value>3782</value>
+  </data>
+  <data name="MLT100" xml:space="preserve">
+    <value>3785</value>
+  </data>
+  <data name="MLT101" xml:space="preserve">
+    <value>3783</value>
+  </data>
+  <data name="MLT102" xml:space="preserve">
+    <value>3787</value>
+  </data>
+  <data name="MLT103" xml:space="preserve">
+    <value>3788</value>
+  </data>
+  <data name="MLT300" xml:space="preserve">
+    <value>3789</value>
+  </data>
+  <data name="MLT400" xml:space="preserve">
+    <value>3790</value>
+  </data>
+  <data name="MLT500" xml:space="preserve">
+    <value>3791</value>
+  </data>
+  <data name="SIAM0000" xml:space="preserve">
+    <value>3830</value>
+  </data>
+</root>

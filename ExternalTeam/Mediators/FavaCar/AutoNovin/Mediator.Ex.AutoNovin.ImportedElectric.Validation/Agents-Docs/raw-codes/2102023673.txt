@@ -1,0 +1,33 @@
+using Newtonsoft.Json;
+
+namespace Mediators.Fava.Save.Models
+{
+    /// <summary>
+    /// The core data returned from the external service
+    /// </summary>
+    public class ResultData
+    {
+        [JsonProperty("nationalcode")]
+        public string Nationalcode { get; set; }
+
+        [JsonProperty("grade")]
+        public string Grade { get; set; }
+
+        [JsonProperty("dateTime")]
+        public string DateTime { get; set; }
+
+        [JsonProperty("status")]
+        public int Status { get; set; }
+
+        public static ResultData Create(string nationalcode, string grade, string dateTime, int status)
+        {
+            return new ResultData
+            {
+                Nationalcode = nationalcode,
+                Grade = grade,
+                DateTime = dateTime,
+                Status = status
+            };
+        }
+    }
+}

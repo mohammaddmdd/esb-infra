@@ -1,0 +1,44 @@
+﻿{
+  "MQ_ENDPOINTS": [
+    {
+      "HOST": "10.100.8.107", //"127.0.0.1",
+      "PORT": "1414",
+      "CHANNEL": "DEV.APP.SVRCONN",
+      "QMGR": "QM2", // "*QMGroupA", 
+      "APP_USER": "app", //"z.samadzadegan", //"app",
+      "APP_PASSWORD": "a@123456",
+      "QUEUE_NAME": "DeleteMeQueue",
+      "MODEL_QUEUE_NAME": "DEV.APP.MODEL.QUEUE",
+      "DYNAMIC_QUEUE_PREFIX": "APP.REPLIES.*",
+      "TOPIC_NAME": "dev/"
+    },
+
+    {
+      "HOST": "10.100.8.107", //"127.0.0.1",
+      "PORT": "1414",
+      "CHANNEL": "DEV.APP.SVRCONN",
+      "QMGR": "*QMGroupB",
+      "APP_USER": "app",
+      "APP_PASSWORD": "a@123456",
+      "QUEUE_NAME": "DEV.QUEUE.1",
+      "MODEL_QUEUE_NAME": "DEV.APP.MODEL.QUEUE",
+      "DYNAMIC_QUEUE_PREFIX": "APP.REPLIES.*",
+      "TOPIC_NAME": "dev/"
+    },
+    {
+      "HOST": "10.100.8.107", //"127.0.0.1",
+      "PORT": "1415",
+      "CHANNEL": "DEV.APP.SVRCONN",
+      "QMGR": "*QM1TLS",
+      "APP_USER": "app",
+      "APP_PASSWORD": "a@123456",
+      "QUEUE_NAME": "DEV.QUEUE.1",
+      "MODEL_QUEUE_NAME": "DEV.APP.MODEL.QUEUE",
+      "DYNAMIC_QUEUE_PREFIX": "APP.REPLIES.*",
+      "TOPIC_NAME": "dev/",
+      "CIPHER": "TLS_RSA_WITH_AES_128_CBC_SHA256",
+      "CIPHER_SUITE": "TLS_RSA_WITH_AES_128_CBC_SHA256",
+      "KEY_REPOSITORY": "../../../keys/clientkey"
+    }
+  ]
+}

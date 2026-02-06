@@ -1,0 +1,75 @@
+## Project Implementation Review: Promissory Full Settlement Request API
+
+This document outlines the implementation of the Promissory Full Settlement Request API based on the provided OpenAPI specification and project structure. The code adheres to the specified requirements for request validation, response handling, and error management, with a focus on the `Mediator` component's role in orchestrating the workflow.
+
+### 1. Project Structure and Components
+
+The project follows the defined structure, utilizing the following components:
+
+*   **Helpers:** Provides utility classes for common operations, including `HeadersHelper.cs` for managing HTTP headers and `CommonHelper.cs` for configuration retrieval and value extraction.
+*   **Models:** Defines the data structures for requests, responses, and internal data representation. This includes:
+    *   `InputRequest`: Represents the incoming request from the client, containing `ownerNN`, `settlementAmount`, and `promissoryId`.
+    *   `OutputRequest`: Represents the transformed request, mirroring the `InputRequest` structure. It includes a `Create` method for transformation.
+    *   `Result`: The final output structure, containing `RsCode`, `IsSuccess`, `Message`, `ResultData`, and `ErrorList`. It includes a `Create` method.
+    *   `ResultData`: Represents the structured data returned in a successful response. It includes a `Create` method to map the `Info` from the `Response`.
+    *   `Response`: Represents the response from the external service, containing `Result`, `Status`, and `Info`.
+    *   `ResponseResult`: contains data and status from the external service.
+    *   `Status`: Contains `StatusCode` and `Message`.
+    *   `Info`: Contains additional response info like `requestId`, `unSignedPdf`, `clientName`, and `requestType`.
+*   **Shared:** Defines constants and enums used throughout the project, including `MediatorConst.cs` for constants like header keys and `RsCodeType.cs` for result and error codes.
+*   **Mediator:** Implements the core logic for orchestrating the request and response processing.
+    *   `IMediator`: Interface defining the contract for the Mediator.
+    *   `Mediator.cs`: The implementation of the `IMediator` interface, handling both `InFlow` and `OutFlow` operations.
+
+### 2. Key Functionality and Implementation Details
+
+#### 2.1. Request Validation (`MediateInFlow`)
+
+*   Validates the incoming `InputRequest` to ensure required fields (`ownerNN`, `promissoryId`, `settlementAmount`) are present and that `settlementAmount` is not negative.
+*   Creates an `OutputRequest` from the validated `InputRequest`.
+*   Adds the required headers to the `DispatcherMessage` using the `HeadersHelper`, retrieving values from configuration via `CommonHelper`.
+
+#### 2.2. Request Transformation
+
+*   The `OutputRequest` is created directly from the `InputRequest` using the `Create` method.
+
+#### 2.3. Header Handling
+
+*   `HeadersHelper.AddHeaders` is used to set the required headers (`Content-Type`, `API_KEY`, `pid`, `terminalId`, `token`, `clientInfo`) in the `DispatcherMessage`.  The header values are retrieved from configuration using `CommonHelper.GetConfig`.
+
+#### 2.4. Response Handling (`MediateOutFlow`)
+
+*   **Status Check:** Checks if the `Status` and `Result` objects exist in the `Response`.  If not, it returns an error.
+*   **Status Code Validation:** Validates the status code against a list of success codes (e.g., "200", "201") configured in `MediatorConst.SuccessCodes`.
+*   **Data Evaluation:** Checks if the `data` and `ResCode` exist in the `Response`. If not, it returns an error.
+*   **Success Handling:** If the `ResCode` is "1" and the status code is considered successful, it creates a `ResultData` object using `ResultData.Create(info)` and returns a successful `Result`.
+*   **Error Handling:**
+    *   **Known Error Codes:** Maps specific `ResCode` values to predefined error messages using a dictionary.
+    *   **Custom Message Fallback:** If no known error code is matched, uses the `ResMessage` from the external service.
+    *   **Non-Success Status Codes:** Handles non-success status codes by mapping the `status.Message` to an error message.
+    *   **Generic Error:** If none of the above conditions are met, returns a generic "Unknown error occurred" message.
+*   Creates the `Result` object using the `Result.Create` method.
+
+#### 2.5. Create methods
+
+*   `OutputRequest.Create()`: creates `OutputRequest` instance from `InputRequest`.
+*   `Result.Create()`: creates `Result` instance with `RsCode`, `IsSuccess`, `Message`, `ResultData`, and `ErrorList`.
+*   `ResultData.Create()`: creates `ResultData` instance using `Info` object.
+
+### 3. Workflow Compliance
+
+The implementation strictly follows the provided workflow summary:
+
+*   **InFlow:** Validates the `InputRequest`, transforms it into an `OutputRequest`, adds headers, and stores the transformed request in the `DispatcherMessage`.
+*   **OutFlow:** Processes the `Response` from the external service, validates the status code, evaluates response data, handles success and various error conditions, and constructs the final `Result` to be returned to the client.
+
+### 4. Error Handling
+
+*   Uses `RsCodeType` enum to define error codes.
+*   Handles various error scenarios, including missing data, invalid input parameters, and different response codes.
+*   Provides specific error messages for known error codes.
+*   Uses a fallback mechanism to display error messages from the external service.
+
+### 5. Conclusion
+
+The implemented code successfully fulfills the requirements outlined in the prompt. It adheres to the specified project structure, implements request validation, transformation, and response handling according to the workflow summaries, and provides robust error handling. The use of the `Mediator` component to orchestrate the process and the `Create` methods ensures a clear separation of concerns and maintainability.

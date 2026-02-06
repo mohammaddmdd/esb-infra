@@ -1,0 +1,109 @@
+JobId: 13 
+ --------
+ SearchTag: Mediators.Sana 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Implement a mediator for the provided VEC Childbearing Loan API (OpenAPI 3.0.3), which retrieves childbearing loan registration records by a father's national ID. The mediator should handle incoming requests, process them, and return the appropriate responses based on the API specification.
+
+**Technical Requirements:**
+- Implement all necessary models within the `Models`, `SubModels`, and `Shared` folders.
+- Implement header and common helpers.
+- Implement the mediator with inflow and outflow, ensuring the structure and flow match the provided example mediator.
+- Use the provided OpenAPI specification to guide the implementation of the request and response models.
+- The mediator should correctly handle request validation, API calls, and response formatting, including error handling.
+- The project structure, including folder names and file names, must adhere to the provided structure.
+- Adhere strictly to the defined data types and descriptions in the OpenAPI specification for all model properties.
+- Ensure the code is well-documented and follows consistent coding standards.
+
+**Technical Document:**
+- **Model Implementation:** Create the `InputRequestModels.cs`, `OutputRequestModels.cs`, `ResponseModels.cs`, `ResultModels.cs`, and `ResultDataModel.cs` within their respective folders.  These models should accurately represent the request and response structures defined in the OpenAPI specification, paying close attention to data types and descriptions. The `OutputRequestModels.cs` should include a `Create` method as specified. The `Shared` folder should contain `MediatorConst.cs` and `RsCodeTypes.cs` as defined.
+- **Helper Implementation:** Implement `HeadersHelper.cs` and `CommonExtension.cs` within their respective folders, incorporating methods for adding headers to dispatcher messages and providing common extension methods (e.g., checking if a string is a digit).
+- **Mediator Implementation:** Implement the `Mediator.cs` file, adhering to the provided mediator structure and the `IMediator` interface.  The mediator should handle the flow of requests, including input validation, calling the external API endpoint as defined in the OpenAPI specification, and formatting the response.  Inflow and outflow processes must be clearly defined and implemented within the mediator. Use the `PIDNO` from the `InputRequestModels` as input.
+- **Error Handling:** Implement robust error handling to manage potential issues such as invalid requests (400), internal server errors (500), and any other exceptions that may arise during the process. Ensure appropriate error messages are returned to the client.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: VEC Childbearing Loan API
+  description: Retrieve all registration records for a father in the childbearing loan system by national ID
+  version: 1.0.0
+servers:
+  - url: https://services.pbn.net/VEBankServices/VEBankServices.svc
+    description: Production SOAP endpoint
+
+paths:
+  /GetCustomerInfoByIDNoOnlyVC:
+    post:
+      summary: Get all childbearing loan registration records by father's national ID
+      operationId: GetCustomerInfoByIDNoOnlyVC
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                PIDNO:
+                  type: string
+                  description: National ID of the father or guardian
+              required:
+                - PIDNO
+      responses:
+        '200':
+          description: List of childbearing loan registration records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerInfoVC'
+        '400':
+          description: Bad request – missing or invalid parameters
+        '500':
+          description: Internal server error
+
+components:
+  schemas:
+    CustomerInfoVC:
+      type: object
+      properties:
+        LName:
+          type: string
+        MarrDT:
+          type: string
+        MobileNo:
+          type: string
+        ModifyDT:
+          type: string
+        RegionCD:
+          type: string
+        Rejects:
+          type: string
+        Sex:
+          type: integer
+        ShbCD:
+          type: string
+        ShbDate:
+          type: string
+        ShbReceptionDT:
+          type: string
+        StateCD:
+          type: string
+        StateName:
+          type: string
+        Status:
+          type: integer
+        SuggShb:
+          type: string
+        TelNo:
+          type: string
+        TraceCD:
+          type: string
+        ZipCD:
+          type: string
+        ErrorMsg:
+          type: string

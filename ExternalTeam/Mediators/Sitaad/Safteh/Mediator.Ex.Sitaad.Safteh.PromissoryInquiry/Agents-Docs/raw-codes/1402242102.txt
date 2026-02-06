@@ -1,0 +1,12 @@
+namespace Mediator.Ex.Sitaad.Safteh.PromissoryInquiry.Shared
+{
+    public class MediatorConst
+    {
+        public const string ContentType = "Content-type";
+        public const string SourceName = "SitaadPromissoryInquiry";
+        public const string JsonContentType = "application/json";
+        public const string SuccessCodes = "Ex-Sitaad-SuccessCodes";
+        public const string ApiKey = "API_KEY";
+        public const string Token = "token";
+    }
+}

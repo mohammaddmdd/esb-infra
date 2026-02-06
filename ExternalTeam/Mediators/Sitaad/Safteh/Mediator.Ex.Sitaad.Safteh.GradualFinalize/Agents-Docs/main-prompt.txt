@@ -1,0 +1,134 @@
+JobId: 6 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Develop a mediator component for the provided Promissory Gradual Finalize API, ensuring robust request handling, response mapping, and error management, incorporating the existing project structure and workflow.
+
+**Technical Requirements:**
+- Implement request transformation and response handling based on the API specifications.
+- Utilize the provided `HeadersHelper.cs`, `CommonHelper.cs`, `MediatorConst`, and `RsCodeType` for utility operations, constants, and enum definitions.
+- Follow the defined workflow for checking status, validating status codes, and evaluating response data.
+- Implement success and error handling as per the specified logic, mapping response codes to predefined error messages when available, and using custom messages as a fallback.
+- Ensure the final structured response includes `Result` with `RsCode`, `IsSuccess`, `Message`, `ResultData`, and `ErrorList`, as well as the  `Response` with `Result` and `Status`.
+- Use code search to explore implementation details as needed.
+- Do NOT write any sample codes
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Gradual Finalize API
+  description: Finalizes the gradual settlement process of a promissory note after a prior settlement request.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissoryGradualFinalize:
+    post:
+      summary: Finalize Gradual Settlement
+      operationId: finalizeGradualSettlement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - requestId
+                - signedPdf
+              properties:
+                requestId:
+                  type: string
+                  description: Identifier of the gradual settlement request
+                signedPdf:
+                  type: string
+                  format: byte
+                  description: Base64-encoded signed PDF by stakeholders and broker
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code
+                          resMessage:
+                            type: string
+                            description: Response status message
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        example: 200
+                      message:
+                        type: string
+                        example: OK
+                  info:
+                    type: object
+                    description: Additional response info
+                    properties:
+                      multiSignedPdf:
+                        type: string
+                        format: byte
+                        description: Base64-encoded PDF signed by Ministry and stakeholders

@@ -1,0 +1,103 @@
+<main>
+  <div class="notify"><span id="notifyType"></span></div>
+  <legend class="k-form-legend">
+    <div class="row header-position">
+      <app-header class="col-md-10"></app-header>
+    </div>
+    <div class="row">
+      <h3 class="col-md-2 offset-10 api-title">Templates</h3>
+    </div>
+  </legend>
+  <kendo-grid class="Template-grid" style="overflow-x:hidden"
+              (add)="addHandler()"
+              (dataStateChange)="onStateChange($event)"
+              (edit)="editHandler($event)"
+              (remove)="removeHandler($event)"
+              [data]="view"
+              [sort]="gridState.sort"
+              [sortable]="true"
+              [filterable]="true"
+              [kendoGridBinding]="selectedTemplate"
+              [pageSize]="pageSize"
+              [skip]="skip"
+              [pageable]="{
+                buttonCount: buttonCount,
+                info: info,
+                type: type,
+                pageSizes: pageSizes,
+                previousNext: previousNext,
+                 position: position
+              }"
+              (pageChange)="pageChange($event)"
+  >
+    <ng-template kendoGridToolbarTemplate>
+      <button kendoGridAddCommand class="k-button k-primary">
+        Add new template
+      </button>
+    </ng-template>
+    <kendo-grid-column [width]="55" title="#">
+      <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+        {{rowIndex + 1}}
+      </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column [width]="250" field="name" title="Name">
+      <ng-template kendoGridEditTemplate class="kendoGridEditBg" let-dataItem="dataItem">
+        <input
+          [(ngModel)]="dataItem.name"
+          class="k-textbox"
+          id="name" kendoGridFocusable
+          name="name"
+          required
+        />
+      </ng-template>
+    </kendo-grid-column>
+
+    <kendo-grid-column [width]="250" field="kind" title="Kind">
+      <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+        <input
+          [(ngModel)]="dataItem.kind"
+          id="kind" kendoGridFocusable
+          name="kind"
+        />
+      </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column  [width]="500" field="content" title="Content">
+      <ng-template kendoGridEditTemplate let-dataItem="dataItem" class="kendoGridEditBg">
+        <input
+          [(ngModel)]="dataItem.content"
+          class="k-textbox"
+          id="content" kendoGridFocusable
+          name="content"
+          required
+        />
+      </ng-template>
+    </kendo-grid-column>
+
+    <kendo-grid-command-column [width]="100" title="">
+      <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-isNew="isNew">
+        <button class="kendo-grid-btn"
+                icon="edit"
+                kendoGridEditCommand
+                title="edit"
+                type="button"
+        ></button>
+        <button class="kendo-grid-btn"
+                icon="delete"
+                kendoGridRemoveCommand
+                title="remove"
+                type="button">
+        </button>
+      </ng-template>
+    </kendo-grid-command-column>
+  </kendo-grid>
+
+  <kendo-grid-edit-form
+    [model]="editDataItem"
+    [isNew]="isNew"
+    (save)="saveHandler($event)"
+    (cancel)="cancelHandler()"
+  >
+  </kendo-grid-edit-form>
+</main>
+<dotin-footer></dotin-footer>
+

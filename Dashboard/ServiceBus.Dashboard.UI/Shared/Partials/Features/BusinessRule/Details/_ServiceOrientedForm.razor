@@ -1,0 +1,237 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف هدر"
+        OnConfirm="ConfirmRemove" />
+
+<_Card>
+    <_CardHeader Title="ویرایش آیتم"></_CardHeader>
+    <_CardBody>
+        <EditForm EditContext="editContext" OnSubmit="OnSave" id="@componentViewId">
+            <DataAnnotationsValidator />
+            <div class="form-group row mb-4">
+                <div class="col-lg-6">
+                    <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="لیست ورودی",
+                                    IsRequired=true,
+                                })"
+                              Items="inputs"
+                              TValue="InputPlace"
+                              OnChange="OnInputChange"
+                              @bind-Value="@command.InputPlace"
+                              ValidationFor="@(()=>command.InputPlace)" />
+                </div>
+                @if (command.InputPlace == InputPlace.Body)
+                {
+                    <div class="col-lg-6">
+                        <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="بدنه درخواست",
+                                    IsRequired=true,
+                                })"
+                              Items="bodyItems"
+                              TValue="string"
+                              @bind-Value="@command.InputSelectorString"
+                              ValidationFor="@(()=>command.InputSelectorString)" />
+                    </div>
+                }
+                else if (command.InputPlace == InputPlace.Header || command.InputPlace == InputPlace.QueryString || command.InputPlace == InputPlace.OAuth)
+                {
+                    <div class="col-lg-6">
+                        <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="نام متغیر ورودی",
+                                    IsRequired=true,
+                                })"
+                                 @bind-Value="@command.InputSelectorString"
+                                 ValidationFor="@(()=>command.InputSelectorString)" />
+                    </div>
+                }
+                else if (command.InputPlace == InputPlace.ClientEntity)
+                {
+                    <div class="col-lg-6">
+                        <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="جدول کلاینت",
+                                    IsRequired=true,
+                                })"
+                              Items="clientItems"
+                              TValue="string"
+                              @bind-Value="@command.InputSelectorString"
+                              ValidationFor="@(()=>command.InputSelectorString)" />
+                    </div>
+                }
+            </div>
+            <div class="form-group row mb-4">
+                <div class="col-lg-6">
+                    <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="کد وضعیت http",
+                                })"
+                                   TValue="int?"
+                                   @bind-Value="@command.ErrorStatusCode"
+                                   ValidationFor="@(()=>command.ErrorStatusCode)" />
+                </div>
+                <div class="col-lg-3">
+                    <SwitchKt Title="اجباری" @bind-Value="command.IsMandetory" />
+                </div>
+                <div class="col-lg-3">
+                    <SwitchKt Title="فعال" @bind-Value="command.IsActive" />
+                </div>
+            </div>
+            <div class="form-group row mb-4">
+                <div class="col-lg-12">
+                    <InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="متن خطای اختصاصی",
+                                })"
+                                     @bind-Value="@command.SpecificError"
+                                     ValidationFor="@(()=>command.SpecificError)" />
+                </div>
+            </div>
+            <div class="d-flex justify-content-end mt-4">
+                <AV Policy="@GetAccessKey(AccessMode.Delete)">
+                    <button type="button" class="btn btn-danger fw-semibold" @onclick="OnDelete">حذف</button>
+                </AV>
+                <AV Policy="@GetAccessKey(AccessMode.Create)">
+                    <button type="submit" class="btn btn-success fw-semibold mx-4">ثبت</button>
+                </AV>
+            </div>
+        </EditForm>
+    </_CardBody>
+</_Card>
+
+@code {
+    [Parameter] public BusinessRuleEntity BusinessRuleEntityType { get; set; }
+    [Parameter] public int BusinessRuleEntityId { get; set; }
+    [Parameter] public Guid BusinessRuleId { get; set; }
+    [Parameter] public BusinessRuleServiceDTO BusinessRuleService { get; set; }
+    [Parameter] public BusinessRuleTemplatePropServiceModel BusinessRulePropItem { get; set; }
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    private _Alert? deleteAlert;
+
+    private BusinessRuleItemCommand command = new();
+    private EditContext editContext;
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    private List<KeyValuePair<InputPlace, string>> inputs { get; set; } = new();
+    private List<KeyValuePair<string, string>> bodyItems { get; set; } = new();
+    private List<KeyValuePair<string, string>> clientItems { get; set; } = new();
+
+    protected override Task OnInitializedAsync()
+    {
+        ResetForm();
+
+        inputs.AddRange(CommonTools.GetEnumLists<InputPlace>().Select(m => new KeyValuePair<InputPlace, string>(m.Key, m.Value)).ToList());
+        inputs.RemoveAll(m => m.Key == InputPlace.Static);
+
+        bodyItems.AddRangeNotNull(BusinessRuleService.Inputs?.Select(m => new KeyValuePair<string, string>(m.Path, $"{m.Path}:{m.Type}")));
+        clientItems.AddRangeNotNull(BusinessRuleService.ClientEntity?.Select(m => new KeyValuePair<string, string>(m.Name, m.FullName)));
+
+
+        return base.OnInitializedAsync();
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (BusinessRulePropItem.Item is not null)
+        {
+            //command.BrtPropOperatorId = BusinessRulePropItem.gu;
+            //command.ExpectedValue =;
+            command.BusinessRuleId = BusinessRuleId;
+            command.Guid = BusinessRulePropItem.Guid;
+            command.BrtPropId = BusinessRulePropItem.Item.BrtPropId;
+            command.DeletePath = BusinessRulePropItem.Item.DeletePath;
+            command.ErrorStatusCode = BusinessRulePropItem.Item.ErrorStatusCode;
+            command.ErrorContentType = BusinessRulePropItem.Item.ErrorContentType;
+            command.GeneralError = BusinessRulePropItem.Item.GeneralError;
+            command.InputPlace = BusinessRulePropItem.Item.InputPlace;
+            command.InputSelectorString = BusinessRulePropItem.Item.InputSelectorString;
+            command.IsActive = BusinessRulePropItem.Item.IsActive;
+            command.IsMandetory = BusinessRulePropItem.Item.IsMandetory;
+            command.SpecificError = BusinessRulePropItem.Item.SpecificError;
+
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+    private void ResetForm()
+    {
+        command = new();
+        editContext = new EditContext(command);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    private void OnInputChange(InputPlace val)
+    {
+        command.InputSelectorString = null;
+    }
+
+    private string GetAccessKey(AccessMode accessMode) =>
+       BusinessRuleEntityType == BusinessRuleEntity.ModuleApi ?
+       Permission.ModuleApiBusinessRule_ServiceOriented.GetAccessKey(accessMode) :
+       Permission.ModuleApiSubscriptionBusinessRule_ServiceOriented.GetAccessKey(accessMode);
+
+    private async void OnSave()
+    {
+        if (!(await accessManager.IsAccess(GetAccessKey(AccessMode.Create))))
+            return;
+
+        command.BrtPropId = BusinessRulePropItem.Guid;
+        command.BusinessRuleId = BusinessRuleId;
+
+        bool isEdit = BusinessRulePropItem.Item is not null;
+
+        if (isEdit)
+            command.Guid = BusinessRulePropItem.Item.Guid.Value;
+
+        if (command.InputPlace == ApiGateway.Core.Business.Enums.InputPlace.Body &&
+            string.IsNullOrEmpty(command.InputSelectorString.GetInputOutputFullName(BusinessRuleService.Inputs)))
+        {
+            await uiTools.Notification(UITools.MessageType.Error, "تایپ ورودی خروجی موجود نیست یا غیر فعال است.");
+            return;
+        }
+
+
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            var data = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/BusinessRules/InsertOrUpdateItem", command, htmlElement: $"#{componentViewId}");
+            if (data)
+            {
+                await uiTools.Notification(UITools.MessageType.Success, $"تغییرات قانون با موفقیت اعمال شد");
+                ResetForm();
+
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+        }
+    }
+
+    private async void OnDelete()
+    {
+        if (BusinessRulePropItem.Item is null)
+        {
+            await uiTools.Notification(UITools.MessageType.Warning, $"آیتم تکمیل نشده است");
+            return;
+        }
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف مقدار {BusinessRuleService.Title} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemove()
+    {
+        var data = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BusinessRules/DeleteRuleItem/{BusinessRulePropItem.Item.Guid.Value}/{BusinessRuleId}", command, htmlElement: $"#{componentViewId}");
+        if (data)
+        {
+            await uiTools.Notification(UITools.MessageType.Success, $"مقادیر قانون حذف گردید");
+            ResetForm();
+
+            if (OnSuccess is not null)
+                OnSuccess();
+        }
+    }
+}

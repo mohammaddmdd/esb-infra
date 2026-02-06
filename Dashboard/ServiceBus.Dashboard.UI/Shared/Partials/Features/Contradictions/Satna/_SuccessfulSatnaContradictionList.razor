@@ -1,0 +1,160 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using System.Globalization;
+@using ServiceBus.ApiGateway.Core.Business.Models.Contradictions.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Card Id="successfulSatnaContradiction_list" AV_Policy="@(Permission.Contradiction_SuccessfulSatna.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست مغایرت ساتنا (موفق)">
+        <div class="card-toolbar">
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <div class="form-group row mb-4">
+            <div class="col-lg-2">
+                <TelerikDatePicker @bind-Value="@successfulSatnaContradictionData.FromDate"
+                                   Format="yyyy-MM-dd">
+                    <span>از تاریخ</span>
+                </TelerikDatePicker>
+            </div>
+            <div class="col-lg-2">
+                <TelerikDatePicker @bind-Value="@successfulSatnaContradictionData.ToDate"
+                                   Format="yyyy-MM-dd">
+                    <span>تا تاریخ</span>
+                </TelerikDatePicker>
+            </div>
+            <div class="col-lg-8 mt-5">
+                <button type="button" class="btn btn-primary btn-sm" @onclick="FilterData">نمایش</button>
+            </div>
+        </div>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="@successfulSatnaContradictionList"
+                     Pageable="true"
+                     Sortable="true"
+                     SelectionMode="@GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<TransactionDto> items)=>OnSelectedRow(items))"
+                     SelectedItems="@selectedItems"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                <AV Policy="@(Permission.Contradiction_SuccessfulSatna.GetAccessKey(AccessMode.Edit))">
+                    <button type="button" class="btn btn-info btn-sm" @onclick="OnDownloadFileAsync">رفع مغایرت</button>
+                </AV>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridCheckboxColumn Width="40px" />
+                <GridColumn Field="ClientId" Title="کلاینت" Width="150px" TextAlign="ColumnTextAlign.Center" />
+                <GridColumn Title="تاریخ ثبت" Width="180px" TextAlign="ColumnTextAlign.Center">
+                    <Template>
+                        @{
+                            TransactionDto item = context as TransactionDto;
+                            <div>@item.InsertDate.ToShamsiDateTime()</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="RequestId" Title="RequestId" Width="300px" TextAlign="ColumnTextAlign.Center" />
+                <GridColumn Field="State" Title="وضعیت" TextAlign="ColumnTextAlign.Center">
+                    <Template>
+                        @{
+                            TransactionDto currItem = context as TransactionDto;
+                            <span>@currItem.State?.ToDescriptionString() (@currItem.State.ToString())</span>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="تاریخ بروزرسانی" Width="180px" TextAlign="ColumnTextAlign.Center">
+                    <Template>
+                        @{
+                            TransactionDto item = context as TransactionDto;
+                            <div>@item.UpdatedDateTime?.ToShamsiDateTime()</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="TransactionId" Title="id تراکنش" Width="550px" TextAlign="ColumnTextAlign.Center" />
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<TransactionDto> successfulSatnaContradictionList = new();
+    private InputFilterDto? successfulSatnaContradictionData = new() { FromDate = DateTime.Now, ToDate = DateTime.Now };
+    private IEnumerable<TransactionDto> selectedItems = Enumerable.Empty<TransactionDto>();
+
+    private IEnumerable<string> TransactionIds
+    {
+        get { return selectedItems.Select(m => m.TransactionId); }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Contradiction_SuccessfulSatna.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task FilterData()
+    {
+        if (successfulSatnaContradictionData.FromDate > successfulSatnaContradictionData.ToDate)
+        {
+            uiTools.Alert(UITools.MessageType.Error, "تاریخ شروع بزرگتر از تاریخ پایان است");
+            return;
+        }
+
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        var _successfulSatnaContradictionList = await apiInvoker.ExecuteAsync<List<TransactionDto>>(RestMethod.POST, "/api/Contradictions/GetSatnaSuccessContradictions", successfulSatnaContradictionData, "#successfulSatnaContradiction_list");
+        if (_successfulSatnaContradictionList.IsSuccess)
+        {
+            successfulSatnaContradictionList = _successfulSatnaContradictionList.Data;
+            StateHasChanged();
+        }
+    }
+
+    private void OnSelectedRow(IEnumerable<TransactionDto> transactions)
+    {
+        selectedItems = transactions;
+    }
+
+    private async void OnDownloadFileAsync()
+    {
+        if (!selectedItems.Any())
+        {
+            uiTools.Alert(UITools.MessageType.Warning, "حداقل یک سطر باید انتخاب گردد");
+            return;
+        }
+
+        var url = "/api/Contradictions/InquirySuccessSatna";
+        var data = await apiInvoker.DownloadBytesAsync(RestMethod.POST, url, body: TransactionIds, htmlElement: "#successfulSatnaContradiction_list");
+        if (data.IsSuccess && data.Data != null && data.Data.Any())
+        {
+            Stream stream = new MemoryStream(data?.Data);
+            uiTools.DownloadFile($"Transactions.xlsx", stream);
+            uiTools.Notification(UITools.MessageType.Error, "عملیات انجام گردید. نتیجه(آیتم های به خطا خورده) در قالب فایل اکسل دانلود گردید");
+        }
+        else
+            uiTools.Notification(UITools.MessageType.Success, "عملیات با موفقیت انجام شد");
+
+        await LoadData();
+    }
+}

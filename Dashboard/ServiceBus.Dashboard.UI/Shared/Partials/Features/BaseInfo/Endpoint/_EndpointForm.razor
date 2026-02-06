@@ -1,0 +1,212 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.EndPoints.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.EndPoints.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@using Telerik.Blazor.Extensions
+@using Telerik.DataSource
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+	<DataAnnotationsValidator />
+	<div class="card-body p-9">
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام سرویس دهنده",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام"})"
+							 @bind-Value="@createEndpoint.Name"
+							 ValidationFor="@(()=>createEndpoint.Name)" />
+			</div>
+
+			<div class="col-lg-6">
+				<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Type="url",
+                                    Placeholder="آدرس سرویس دهنده",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="آدرس",
+                                    IsLTR=true})"
+							 @bind-Value="@createEndpoint.Address"
+							 ValidationFor="@(()=>createEndpoint.Address)" />
+			</div>
+
+		</div>
+		<div class="form-group row mb-4">
+
+			<div class="col-lg-6">
+				<SelectKt SharedFiled="@(new ElementSharedFiled{
+                                IsRequired=true,
+                                Title="نوع پروتوکول ارتباطی",
+                                    IsLTR = true
+                            })"
+						  Items="@communicationTypes"
+						  TValue="@CommunicationType"
+						  @bind-Value="@createEndpoint.CommunicationType"
+						  ValidationFor="@(()=>createEndpoint.CommunicationType)" />
+			</div>
+
+			@if (createEndpoint.CommunicationType == CommunicationType.Http)
+			{
+				<div class="col-lg-6">
+					<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="ThumbPrint",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="فینگرپرینت",
+                                    IsLTR=true})"
+								 @bind-Value="@createEndpoint.ThumbPrint"
+								 ValidationFor="@(()=>createEndpoint.ThumbPrint)" />
+				</div>
+
+				<div class="col-lg-6">
+					<SwitchKt Title="وضعیت گواهینامه" @bind-Value="@createEndpoint.IncludeCertificate"></SwitchKt>
+				</div>
+			}
+
+		</div>
+
+		@if (createEndpoint.CommunicationType == CommunicationType.Http)
+		{
+			@if (createEndpoint != null && EndpointGuid.HasValue)
+			{
+				<div class="form-group row mb-4">
+					<div class="col-lg-6">
+						<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="پسورد گواهینامه ssl",
+                                    Disabled=false,
+                                    Type = "password",
+                                    Title="پسورد گواهینامه ssl"})"
+									 @bind-Value="@createEndpoint.CertificatePassword"
+									 ValidationFor="@(()=>createEndpoint.CertificatePassword)" />
+					</div>
+
+					<div class="col-lg-6">
+					</div>
+				</div>
+			}
+		}
+
+		@if (createEndpoint.CommunicationType == CommunicationType.Queue)
+		{
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام کاربری صف",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="نام کاربری صف"})"
+							 @bind-Value="@createEndpoint.QueueUsername"
+							 ValidationFor="@(()=>createEndpoint.QueueUsername)" />
+			</div>
+
+			<div class="col-lg-6">
+				<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="کلمه ی عبور صف",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="کلمه ی عبور صف"})"
+							 @bind-Value="@createEndpoint.QueuePassword"
+							 ValidationFor="@(()=>createEndpoint.QueuePassword)" />
+			</div>
+
+		</div>
+		}
+
+
+	</div>
+	<div class="card-footer d-flex justify-content-end py-6 px-9">
+		<button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+	</div>
+</EditForm>
+
+@code {
+	[Parameter] public Action OnSuccess { get; set; }
+	// [Parameter] public UpdateEndpointCommand? EndpointData { get; set; }
+	[Parameter] public Guid? EndpointGuid { get; set; }
+
+	private UpdateEndpointCommand createEndpoint = new();
+	private EditContext editContext;
+
+	private List<KeyValuePair<CommunicationType, string>> communicationTypes { get; set; } = new();
+
+	protected override async Task OnInitializedAsync()
+	{
+		communicationTypes.AddRange(CommonTools.GetEnumLists<CommunicationType>().Select(m => new KeyValuePair<CommunicationType, string>(m.Key, m.Value)).ToList());
+		createEndpoint = new UpdateEndpointCommand();
+		editContext = new EditContext(createEndpoint);
+		editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+	}
+
+	// protected override Task OnParametersSetAsync()
+	// {
+	//     if (EndpointData != null && EndpointGuid.HasValue)
+	//     {
+	//         createEndpoint.Guid = EndpointData.Guid;
+	//         createEndpoint.Name = EndpointData.Name;
+	//         createEndpoint.Address = EndpointData.Address;
+	//         createEndpoint.ThumbPrint = EndpointData.ThumbPrint;
+	//         createEndpoint.IncludeCertificate = EndpointData.IncludeCertificate;
+	//         createEndpoint.CertificatePassword = EndpointData.CertificatePassword;
+
+	//     }
+
+	//     return base.OnParametersSetAsync();
+	// }
+
+	private async void OnSave()
+	{
+		editContext.NotifyValidationStateChanged();
+		if (editContext.Validate())
+		{
+			if (createEndpoint != null && EndpointGuid.HasValue)
+			{
+				var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/Endpoints", createEndpoint);
+				if (isOk)
+				{
+					uiTools.Notification(UITools.MessageType.Success, "سرویس دهنده با موفقیت ویرایش شد");
+					if (OnSuccess is not null)
+						OnSuccess();
+				}
+			}
+			else
+			{
+				var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/Endpoints", createEndpoint);
+				if (isOk)
+				{
+					uiTools.Notification(UITools.MessageType.Success, "سرویس دهنده با موفقیت ایجاد شد");
+					if (OnSuccess is not null)
+						OnSuccess();
+				}
+			}
+
+			createEndpoint = new();
+
+			EndpointGuid = null;
+		}
+	}
+
+	public void SetModel(EndpointDTO updateEndpointData)
+	{
+		if (updateEndpointData is not null)
+		{
+			EndpointGuid = updateEndpointData.Guid;
+			createEndpoint.Guid = updateEndpointData.Guid;
+			createEndpoint.Name = updateEndpointData.Name;
+			createEndpoint.Address = updateEndpointData.Address;
+			createEndpoint.ThumbPrint = updateEndpointData.ThumbPrint;
+			createEndpoint.IncludeCertificate = updateEndpointData.IncludeCertificate;
+			createEndpoint.CommunicationType = updateEndpointData.CommunicationType;
+			createEndpoint.QueueUsername = updateEndpointData.QueueUsername;
+			createEndpoint.QueuePassword = updateEndpointData.QueuePassword;
+
+			StateHasChanged();
+		}
+	}
+}

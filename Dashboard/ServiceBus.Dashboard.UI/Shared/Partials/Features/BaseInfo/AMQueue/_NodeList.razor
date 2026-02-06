@@ -1,0 +1,103 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Nodes.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Nodes.Models;
+@using Telerik.Blazor.Components
+@using Telerik.Blazor;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+
+<TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" 
+             Data="@SortedNodes"
+             Pageable="true"
+             Sortable="true"
+             SelectionMode="@GridSelectionMode.Multiple"
+             SelectedItemsChanged="@((IEnumerable<NodeDTO> items)=>OnSelectedRow(items))"
+             SelectedItems="@selectedItems"
+             FilterMode="@GridFilterMode.FilterRow">
+    <GridSettings>
+        <GridPagerSettings InputType="PagerInputType.Buttons"
+                           PageSizes="@PageSizes"
+                           ButtonCount="5"
+                           Adaptive="true"
+                           Position="PagerPosition.Bottom">
+        </GridPagerSettings>
+    </GridSettings>
+    <GridColumns>
+        <GridCheckboxColumn />
+        <GridColumn Field="Ip" Title="آی پی" />
+        <GridColumn Field="MachineName" Title="نام سیستم" />
+    </GridColumns>
+</TelerikGrid>
+
+<AV Policy="@(Permission.BaseInfo_Node.GetAccessKey(AccessMode.Edit))">
+    <div class="card-footer d-flex justify-content-end py-2">
+        <button class="btn btn-success" @onclick="OnSaveNode">ذخیره</button>
+    </div>
+</AV>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    // [Parameter]
+    // public IEnumerable<int> SelectedItems1
+    // {
+    //     get { return selectedItems.Select(m => m.Id); }
+    //     set { selectedItems = nodes.Where(m => value.Equals(m.Id)); }
+    // }
+    [Parameter]
+    public IEnumerable<int> SelectedItems
+    {
+        get { return selectedItems.Select(m => m.Id); }
+        set 
+        { 
+            selectedItems = nodes.Where(m => value.Contains(m.Id));
+            initialSelectedIds = value.ToList();
+        }
+    }
+
+    [Parameter] public Guid? AmQueueId { get; set; }
+    [Parameter] public Action OnAfterSave { get; set; }
+
+    private List<NodeDTO> nodes = new();
+    private IEnumerable<NodeDTO> selectedItems = Enumerable.Empty<NodeDTO>();
+    private List<int> initialSelectedIds = new List<int>();
+    
+    private IEnumerable<NodeDTO> SortedNodes
+    {
+        get
+        {
+            return nodes.OrderByDescending(n => initialSelectedIds.Contains(n.Id));
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await GetRoles();
+    }
+
+    private async Task GetRoles()
+    {
+        var nodeList = await apiInvoker.ExecuteAsync<List<NodeDTO>>(RestMethod.GET, "/api/Nodes");
+        if (nodeList.IsSuccess)
+        {
+            nodes = nodeList.Data;
+            StateHasChanged();
+        }
+    }
+
+    private void OnSelectedRow(IEnumerable<NodeDTO> nodes)
+    {
+        selectedItems = nodes;
+    }
+
+    private async void OnSaveNode()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/AmQueues/Nodes/{AmQueueId}", selectedItems.Select(s => s.Id));
+        if (isOk && OnAfterSave != null)
+            OnAfterSave();
+    }
+
+}

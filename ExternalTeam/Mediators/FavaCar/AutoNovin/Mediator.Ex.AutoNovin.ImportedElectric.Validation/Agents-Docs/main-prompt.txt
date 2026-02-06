@@ -1,0 +1,108 @@
+JobId: 5 
+ --------
+ SearchTag: Mediators.Fava.Save 
+ --------
+  
+ ```text
+Build a project with these exact specifications:  
+
+**Objective:**  
+Create a mediator to process and validate data based on the provided OpenAPI specification for the `/api/services/app/Bank/CommitValidationData` endpoint, ensuring proper request handling, response validation, and error mapping according to the given workflow, and leveraging code search for implementation details.
+
+**Technical Requirements:**  
+- Implement a mediator component that handles the orchestration logic, request transformation, and response handling as defined in the workflow summary.
+- Utilize the provided `Result`, `ResultData`, `Response`, and `Status` classes and adhere to their structure.
+- Implement error handling and mapping based on the status codes and response data.
+- Use code search to explore and learn about the implementation details.
+
+**Technical Document:**
+- The project involves creating a mediator to process requests and responses for the `/api/services/app/Bank/CommitValidationData` endpoint defined in the OpenAPI specification.
+- The mediator must handle the following:
+  1.  Receive an `InputRequest`.
+  2.  Convert the `InputRequest` to an `OutputRequest` suitable for the external service.
+  3.  Send the `OutputRequest` to the external service.
+  4.  Receive a `Response` from the external service.
+  5.  Validate the `Response` based on the status codes and response data.
+  6.  Map the response to a `Result` object.
+  7.  Handle success and error scenarios, providing appropriate messages.
+  8.  Return the `Result` to the client.
+- The `Result` object should include: `RsCode`, `IsSuccess`, `Message`, `ResultData`, and `ErrorList`.
+- The `Response` object includes: `Status` and `Data`.
+- The workflow should follow these steps:
+  1.  Check if the status exists. If missing, return a generic error.
+  2.  Validate the status code against configured success codes.
+  3.  Evaluate response data. If missing or invalid, return an error.
+  4.  Handle success (ResponseCode == "1") — return success result with message and data.
+  5.  Handle known error codes — map the response code to a predefined error message.
+  6.  Fallback to a custom message — use the external message if no predefined one is found.
+  7.  Handle non-success status codes — map status code to an error message.
+  8.  Finalize the result — serialize and store the result for the client response.
+- Utilize the provided file structure and class definitions.
+```
+**Documents:**
+```yaml
+openapi: 3.0.0
+info:
+  title: اعتبارسنجی جهت تشکیل لیست مجاز متقاضیان
+  version: '1.0'
+paths:
+  /api/services/app/Bank/CommitValidationData:
+    post:
+      summary: اعتبارسنجی متقاضیان
+      description: اعتبارسنجی متقاضیان جهت تشکیل لیست مجاز.
+      operationId: commitValidationData
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                properties:
+                  nationalcode:
+                    type: string
+                    description: ملی کد
+                  grade:
+                    type: string
+                    description: رتبه حساب
+                  dateTime:
+                    type: string
+                    format: date-time
+                    description: تاریخ و ساعت
+                  status:
+                    type: integer
+                    description: وضعیت اعتبارسنجی
+                required:
+                  - nationalcode
+                  - grade
+                  - dateTime
+                  - status
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    nationalcode:
+                      type: string
+                      description: ملی کد
+                    grade:
+                      type: string
+                      description: رتبه حساب
+                    dateTime:
+                      type: string
+                      format: date-time
+                      description: تاریخ و ساعت
+                    status:
+                      type: integer
+                      description: وضعیت اعتبارسنجی
+        '400':
+          description: Invalid input
+        '500':
+          description: Internal server error
+```

@@ -1,0 +1,220 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()" (onModalYesConfirmClicked)="onYesConfirmClicked()" *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmDuplicateClicked()" (onModalYesConfirmClicked)="onYesConfirmDuplicateClicked()" *ngIf="displayDuplicateConfirmationBox">
+</esb-modal>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<h4 class="title-page">لیست قالب های قوانین کسب و کار
+  <span class="glyphicon glyphicon-stop"></span>
+</h4>
+
+<div class="row">
+  <div class="col-md-12">
+    <div class="panel panel-default">
+      <div class="panel-body">
+        <div class="col-md-12" style="float: right; direction: rtl;">
+          تعریف قالب قانون :
+          <hr/>
+        </div>
+        <div class="col-md-8">
+          <div class="table-section col-md-12 clearfix">
+            <kendo-grid #grid class="k-rtl" (edit)="editHandler($event)" (cancel)="cancelHandler($event)" (save)="saveHandler($event)"
+                        (remove)="removeHandler($event)" [data]="gridData" [pageSize]="state.take" [skip]="state.skip" [sort]="state.sort"
+                        [selectable]="selectableSettings"
+                        kendoGridSelectBy="id"
+                        [selectedKeys]="selectedBrtsForExport"
+                        (selectedKeysChange)="onSelectedKeysChange($event)"
+                        [filter]="state.filter" [sortable]="true" [filterable]="true" (dataStateChange)="dataStateChange($event)" [pageable]="{
+                                  buttonCount: kendoConsts.buttonCount,
+                                  info: kendoConsts.info,
+                                  type: kendoConsts.type,
+                                  pageSizes: kendoConsts.pageSizes,
+                                  previousNext: kendoConsts.previousNext
+                          }" (pageChange)="pageChange($event)">
+              <ng-template kendoGridToolbarTemplate>
+                <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+              </ng-template>
+              <kendo-grid-excel fileName="businessRuleTemplate.xlsx"></kendo-grid-excel>
+              <kendo-grid-checkbox-column width="30">
+                <ng-template let-dataItem>
+                  <input id="dataItem.id">
+                  <label class="k-checkbox-label" for="dataItem.id"></label>
+                </ng-template>
+              </kendo-grid-checkbox-column>
+              <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  {{rowIndex + 1}}
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column field="title" title="نام قانون" width="250">
+                <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+                  <input [(ngModel)]="dataItem.title" class="input-size" type="text" name="title" required #title="ngModel" [ngClass]="{'mandatory-input-style':(!title.valid && title.touched)}" />
+                  <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditBusinessRuleTemplate" [errorProperty]="'title'"></esb-serverMessageViewer>
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column field="ruleTypeText" title="نوع قانون " width="100" [filterable]="false">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                  {{getRuleTypeName(dataItem.ruleType)}}
+                </ng-template>
+                <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+                  <select [(ngModel)]="dataItem.ruleType" class="input-size" name="ruleType_{{businessRuleTemplate.id}}" #ruleType="ngModel">
+                    <option *ngFor="let enumItem of businessRuleTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+                  </select>
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column field="isActive" title="{{getLanguageManager().getIsActive()}}" width="100" filter="boolean">
+                <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                  <label class="switch">
+                    <input [(ngModel)]="dataItem.isActive" name="isActive" type="checkbox" [disabled]="true" />
+                    <span class="slider round"></span>
+                  </label>
+                </ng-template>
+                <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column">
+                  <label class="switch">
+                    <input [(ngModel)]="dataItem.isActive" kendoGridFocusable name="isActive" type="checkbox" />
+                    <span class="slider round"></span>
+                  </label>
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column field="webServiceAccess" title="دسترسی وب سرویس" width="100" filter="boolean">
+                <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                  <label class="switch">
+                    <input [(ngModel)]="dataItem.webServiceAccess" name="isActive" type="checkbox" [disabled]="true" />
+                    <span class="slider round"></span>
+                  </label>
+                </ng-template>
+                <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column">
+                  <label class="switch">
+                    <input [(ngModel)]="dataItem.webServiceAccess" kendoGridFocusable name="webServiceAccess" type="checkbox" />
+                    <span class="slider round"></span>
+                  </label>
+                </ng-template>
+              </kendo-grid-column>
+
+              <kendo-grid-command-column width="100">
+                <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+                  <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;"
+                          [title]="getLanguageManager().getDeleteText()"></button>
+                  <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;"
+                          [title]="getLanguageManager().getEdit()"></button>
+                  <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+                  <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+                  <button *ngIf="HasBrtDetailAccess && !grid.isEditing()" kendoButton [icon]="'hyperlink-open-sm'"
+                          style="color: #3a6380;border: none;background: transparent;" title="جزئیات" (click)="redirectToBrtDetail(dataItem)"></button>
+                  <button *ngIf="HasBusinessRuleMapAccess && !grid.isEditing()" kendoButton [icon]="'style-builder'"
+                          style="color: #3a6380;border: none;background: transparent;" title="سرویس ها و دسترسیهای قوانین" (click)="redirectToBusinessRuleApiSubscription(dataItem)"></button>
+                </ng-template>
+              </kendo-grid-command-column>
+            </kendo-grid>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <br/><br/>
+               <form #form="ngForm" data-toggle="validator" (ngSubmit)="onBusinessRuleTemplateSubmit(form)" *ngIf="HasCreateAccess">
+                 <div class="form-group col-md-12">
+                   <div class="col-md-9">
+                     <input tabindex="1" [ngClass]="{'mandatory-input-style':(form.submitted && !title.valid && title.touched)}" [(ngModel)]="addBusinessRuleTemplateModel.title"
+                            class="form-control" type="text" required name="title" #title="ngModel" />
+                     <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailBusinessRuleTemplate" [errorProperty]="'name'"></esb-serverMessageViewer>
+                   </div>
+                   <label class="control-label col-md-3">
+                     عنوان
+                     <span class="star-mandatory-field">*</span>
+                   </label>
+                 </div>
+
+                 <div class="form-group col-md-12">
+                   <div class="col-md-9">
+                     <select tabindex="2" [ngClass]="{'mandatory-input-style':(form.submitted && !ruleType.valid && ruleType.touched)}" [(ngModel)]="addBusinessRuleTemplateModel.ruleType"
+                             class="form-control" name="ruleType" #ruleType="ngModel" required>
+                       <option *ngFor="let enumItem of businessRuleTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+                     </select>
+                     <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailBusinessRuleTemplate" [errorProperty]="'ruleType'"></esb-serverMessageViewer>
+                   </div>
+                   <label class="control-label col-md-3">
+                     نوع قانون
+                     <span class="star-mandatory-field">*</span>
+                   </label>
+                 </div>
+
+                 <div class="form-group col-md-12">
+                   <div class="col-md-9">
+                     <div class="col-md-9"></div>
+                     <label class="switch">
+                       <input [(ngModel)]="addBusinessRuleTemplateModel.isActive" class="table-input" type="checkbox" name="businessRuleTemplateSkipProviderErrors"
+                              #businessRuleTemplateSkipProviderErrors="ngModel" />
+                       <span class="slider round"></span>
+                     </label>
+                   </div>
+                   <label class="control-label col-md-3">
+                     فعال
+                     <span class="star-mandatory-field">*</span>
+                   </label>
+                 </div>
+                 <div class="form-group col-md-12">
+                   <div class="col-md-9">
+                     <div class="col-md-9"></div>
+                     <label class="switch">
+                       <input [(ngModel)]="addBusinessRuleTemplateModel.webServiceAccess" class="table-input" type="checkbox" name="webServiceAccess"
+                              #webServiceAccess="ngModel" />
+                       <span class="slider round"></span>
+                     </label>
+                   </div>
+                   <label class="control-label col-md-3">
+                     دسترسی وب سرویس
+                   </label>
+                 </div>
+                 <div class="form-group col-md-12">
+                   <div class="col-md-12" style="text-align: center">
+                     <button tabindex="4" class="btn btn-success" type="submit" style="text-align: center;margin: 0 auto;">
+                       افزودن
+                       <span class="glyphicon glyphicon-floppy-disk"></span>
+                     </button>
+                   </div>
+                 </div>
+               </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="col-md-12">
+  <div class="row form-horizontal separated-part">
+    <form #formImportBrt="ngForm" data-toggle="validator">
+      <div class="row clearfix">
+        <div class="form-group col-md-4">
+          <div *ngIf="HasImportAccess">
+            <label class="control-label col-md-3 col-md-push-9">بارگذاری فایل  <span class="star-mandatory-field"></span></label>
+            <div class="col-md-9 col-md-pull-3">
+              <div class="fileUpload glyphicon glyphicon-open-file">
+                <input #brtfile name="brtfile" type="file" (change)="uploadBrt(brtfile.files)" class="upload" />
+              </div>
+              <input class="form-control upload-show" readonly id="jsonBrtFile" #brtFile="ngModel" name="brtFile" [(ngModel)]="brtFileForImportServiceModel.name"
+                     [ngClass]="{'mandatory-input-style':(formImportBrt.submitted && !brtFile.valid && brtFile.touched)}" />
+            </div>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div *ngIf="hasBrtFile">
+            <div class="col-md-3">
+              <span (click)="onImportClick(formImportBrt)" class="register-container" title=" بارگذاری"><i class="glyphicon glyphicon-floppy-disk"></i></span>
+            </div>
+            <div class="col-md-9">
+              <label class="control-label"> بارگذاری قانون کسب و کار </label>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3" *ngIf="HasExportAccess && selectItemsForExport">
+          <div class="col-md-3 col-md-offset-6">
+            <span (click)="onExportClick()" class="download-container" title=" دانلود فایل"><i class="glyphicon glyphicon-download-alt"></i></span>
+          </div>
+          <div class="col-md-3">
+            <label class="control-label">دانلود فایل </label>
+          </div>
+        </div>
+      </div>
+      <br />
+      <br />
+    </form>
+  </div>
+</div>

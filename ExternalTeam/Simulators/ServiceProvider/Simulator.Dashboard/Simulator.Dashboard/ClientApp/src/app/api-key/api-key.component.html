@@ -1,0 +1,111 @@
+<main>
+  <div class="notify"><span id="notifyType" class=""></span></div>
+  <form novalidate #apiKeyForm="ngForm">
+    <legend class="k-form-legend">
+      <div class="row header-position">
+        <app-header class="col-md-10"></app-header>
+      </div>
+      <div class="row">
+        <div class="col-md-10">
+          <kendo-breadcrumb
+            [items]="items"
+            (itemClick)="onItemClick($event)"
+          ></kendo-breadcrumb>
+          <div>
+            <span class="area-state" >{{currentAreaName}}</span>
+          </div>
+        </div>
+        <h3 class="col-md-2 apiKey-title">Api keys</h3>
+      </div>
+    </legend>
+    <kendo-grid #grid class="apiKey-grid"
+                (add)="addHandler($event)"
+                (save)="saveHandler($event)"
+                (edit)="editHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="apiKeys"
+                [kendoGridBinding]="apiKeys "
+                [kendoGridTemplateEditing]="createNewApiKey"
+                [navigable]="true"
+                [pageSize]="pageSize"
+                [skip]="skip"
+                [pageable]="{
+                buttonCount: buttonCount,
+                info: info,
+                type: type,
+                pageSizes: pageSizes,
+                previousNext: previousNext,
+                 position: position
+              }"
+                (pageChange)="pageChange($event)"
+                [sortable]="true"
+                [filterable]="true"
+    >
+      <ng-template kendoGridToolbarTemplate>
+        <button kendoGridAddCommand type="button" class="k-button k-primary" icon="add">New ApiKey</button>
+      </ng-template>
+
+      <kendo-grid-column [width]="55" title="#">
+        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column
+        field="value"
+        title="Value"
+        [filterable]="true">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input
+            [(ngModel)]="dataItem.value"
+            field="value"
+            kendoGridFocusable
+            name="name"
+            class="k-textbox"
+            id="name"
+            required
+          />
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column
+        field="areaName"
+        title="Area"
+        [filterable]="true">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" >
+          <kendo-dropdownlist
+            required
+            [data]="areas"
+            name="areaId"
+            id="areaId"
+            [(ngModel)]="dataItem.areaName"
+            class="col-md-8"
+          ></kendo-dropdownlist>
+
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column [width]="120">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem="dataItem">
+          <button kendoGridEditCommand
+                  class="kendo-grid-btn"
+                  title="edit"
+                  type="button"
+                  icon="edit">
+          </button>
+          <button kendoGridSaveCommand type="button" [disabled]="apiKeyForm.invalid==true" class="accept-btn">
+            <span class="k-icon k-i-checkmark" role="presentation"></span>
+          </button>
+          <button kendoGridCancelCommand class="cancel-btn" type="button">
+            <span class="k-icon k-i-close" role="presentation"></span>
+          </button>
+          <button kendoGridRemoveCommand
+                  type="button"
+                  title="remove"
+                  icon="delete"
+                  class="kendo-grid-btn">
+          </button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </form>
+</main>
+<dotin-footer></dotin-footer>

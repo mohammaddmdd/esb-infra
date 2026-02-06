@@ -1,0 +1,34 @@
+.tab-style {
+  direction: rtl;
+  background-color: #577c96;
+  border-radius: 10px 10px 0 0;
+  color: #fff;
+  padding: 10px 3px;
+  margin: 0 -5px;
+
+  span {
+    border-left: 1px dotted #eee;
+    padding: 5px 15px;
+    border-radius: 7px;
+
+    &:hover, &:focus {
+      background-color: #6b94b1;
+      padding: 5px 15px;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    &.selected-tab {
+      background-color: #e7eff5;
+      color: #577c96;
+    }
+  }
+}
+
+.tab-page {
+  background-color: #fbfdfd;
+  padding: 20px !important;
+  border: 1px solid #e7edf1;
+  margin-top: 0;
+  border-top: 0;
+}

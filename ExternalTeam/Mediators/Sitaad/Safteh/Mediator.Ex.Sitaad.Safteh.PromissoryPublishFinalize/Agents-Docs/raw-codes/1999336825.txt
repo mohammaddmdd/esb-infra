@@ -1,0 +1,37 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Mediator.Ex.Sitaad.PromissoryPublishFinalize.Shared;
+
+namespace Mediator.Ex.Sitaad.PromissoryPublishFinalize.Helpers
+{
+    public static class CommonHelper
+    {
+        // Retrieves a configuration value from the dispatcher message or environment
+        public static string GetConfig(DispatcherMessage dispatcherMessage, string key)
+        {
+            // Try to get from dispatcher message first
+            if (dispatcherMessage?.Configs != null && dispatcherMessage.Configs.TryGetValue(key, out var value))
+                return value;
+
+            // Fallback to environment variable
+            return Environment.GetEnvironmentVariable(key);
+        }
+
+        // Splits a comma-separated string into an array
+        public static string[] SplitString(string input, string separator = ",")
+        {
+            if (string.IsNullOrWhiteSpace(input))
+                return Array.Empty<string>();
+            return input.Split(new[] { separator }, StringSplitOptions.RemoveEmptyEntries)
+                        .Select(s => s.Trim())
+                        .ToArray();
+        }
+
+        // Converts an object to a safe string
+        public static string ToSafeString(this object obj)
+        {
+            return obj?.ToString() ?? string.Empty;
+        }
+    }
+}

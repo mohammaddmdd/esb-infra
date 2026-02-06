@@ -1,0 +1,29 @@
+using System.Collections.Generic;
+using System.Net.Http;
+
+namespace Mediators.Fava.Save.Helpers
+{
+    /// <summary>
+    /// Helper for managing HTTP headers for outgoing requests.
+    /// </summary>
+    public static class HeadersHelper
+    {
+        /// <summary>
+        /// Adds headers from a dictionary to an HttpRequestMessage.
+        /// </summary>
+        /// <param name="request">The HttpRequestMessage to add headers to.</param>
+        /// <param name="headers">A dictionary of header key-value pairs.</param>
+        public static void AddHeaders(HttpRequestMessage request, Dictionary<string, string> headers)
+        {
+            if (headers == null || request == null) return;
+            foreach (var header in headers)
+            {
+                // Try to add to request headers, fallback to content headers if needed
+                if (!request.Headers.TryAddWithoutValidation(header.Key, header.Value))
+                {
+                    request.Content?.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                }
+            }
+        }
+    }
+}

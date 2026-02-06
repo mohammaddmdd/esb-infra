@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.1.32210.238
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServiceBus.ApiGateway.BTS", "BTS\ServiceBus.ApiGateway.BTS\ServiceBus.ApiGateway.BTS.csproj", "{BEFDC49C-62BF-48E4-96B0-A13D7C60CC82}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServiceBus.ApiGateway.BTS.Config", "BTS\ServiceBus.ApiGateway.BTS.Config\ServiceBus.ApiGateway.BTS.Config.csproj", "{929BA731-985D-49A9-A796-675C9E85E2C4}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServiceBus.ApiGateway.BTS.Contracts", "BTS\ServiceBus.ApiGateway.BTS.Contracts\ServiceBus.ApiGateway.BTS.Contracts.csproj", "{A0B7E142-1528-4C21-BEE6-A4071CF5BAD3}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServiceBus.ApiGateway.BTS.Infrastructure.AutoMapper", "BTS\ServiceBus.ApiGateway.BTS.Infrastructure.AutoMapper\ServiceBus.ApiGateway.BTS.Infrastructure.AutoMapper.csproj", "{51A4B5FF-DCF7-43CD-8AC5-8AA5A0D98B65}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServiceBus.ApiGateway.BTS.QueueProvider.ActiveMQ", "BTS\ServiceBus.ApiGateway.BTS.QueueProvider.ActiveMQ\ServiceBus.ApiGateway.BTS.QueueProvider.ActiveMQ.csproj", "{7C9E9586-EA1B-49DC-9DF1-84DC4314277C}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ServiceBus.ApiGateway.BTS.ApplicationService", "BTS\ServiceBus.ApiGateway.BTS.Services\ServiceBus.ApiGateway.BTS.ApplicationService.csproj", "{52178046-BC99-4828-8214-11A061D28893}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BEFDC49C-62BF-48E4-96B0-A13D7C60CC82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BEFDC49C-62BF-48E4-96B0-A13D7C60CC82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BEFDC49C-62BF-48E4-96B0-A13D7C60CC82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BEFDC49C-62BF-48E4-96B0-A13D7C60CC82}.Release|Any CPU.Build.0 = Release|Any CPU
+		{929BA731-985D-49A9-A796-675C9E85E2C4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{929BA731-985D-49A9-A796-675C9E85E2C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{929BA731-985D-49A9-A796-675C9E85E2C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{929BA731-985D-49A9-A796-675C9E85E2C4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A0B7E142-1528-4C21-BEE6-A4071CF5BAD3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A0B7E142-1528-4C21-BEE6-A4071CF5BAD3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A0B7E142-1528-4C21-BEE6-A4071CF5BAD3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A0B7E142-1528-4C21-BEE6-A4071CF5BAD3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{51A4B5FF-DCF7-43CD-8AC5-8AA5A0D98B65}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{51A4B5FF-DCF7-43CD-8AC5-8AA5A0D98B65}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{51A4B5FF-DCF7-43CD-8AC5-8AA5A0D98B65}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{51A4B5FF-DCF7-43CD-8AC5-8AA5A0D98B65}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7C9E9586-EA1B-49DC-9DF1-84DC4314277C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C9E9586-EA1B-49DC-9DF1-84DC4314277C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C9E9586-EA1B-49DC-9DF1-84DC4314277C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C9E9586-EA1B-49DC-9DF1-84DC4314277C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{52178046-BC99-4828-8214-11A061D28893}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{52178046-BC99-4828-8214-11A061D28893}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{52178046-BC99-4828-8214-11A061D28893}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{52178046-BC99-4828-8214-11A061D28893}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {DBEF42DC-4538-4031-89A9-82E05C148524}
+	EndGlobalSection
+EndGlobal

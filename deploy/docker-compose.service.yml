@@ -1,0 +1,130 @@
+
+#run first
+#podman network create esb-network
+networks:
+  esb-network:
+    external: true
+
+volumes:
+  esb_log:
+
+services:
+  esb-service:
+    build:
+      context: ../
+      dockerfile: ApiGateway/ServiceBus.ApiGateway.NewWebApi/Dockerfile
+    image: openbanking/esb
+    container_name: esb-service
+    hostname: esb-service
+    volumes:
+      - esb_log:/logs
+    ports:
+      - "12000:80"
+    networks:
+      - esb-network
+    environment:
+      TZ: "Asia/Tehran"
+    env_file:
+      - ./env/common.env
+      - ./env/esb-service.env
+ 
+  dashboardapi-service:
+    build:
+      context: ../
+      dockerfile: Dashboard/ServiceBus.Dashboard.Api/Dockerfile
+    image: openbanking/dashboardapi
+    container_name: dashboardapi-service
+    hostname: dashboardapi-service
+    volumes:
+      - esb_log:/logs
+    ports:
+      - "12001:80"
+    networks:
+      - esb-network
+    environment:
+      TZ: "Asia/Tehran"
+    env_file:
+      - ./env/common.env
+      - ./env/dashboardapi-service.env 
+   
+  dashboardui-service:
+    build:
+      context: ../
+      dockerfile: Dashboard/ServiceBus.Dashboard.UI/Dockerfile
+    image: openbanking/dashboardui
+    container_name: dashboardui-service
+    hostname: dashboardui-service
+    volumes:
+      - esb_log:/logs
+    ports:
+      - "12002:80"
+    networks:
+      - esb-network
+    depends_on:
+      - dashboardapi-service
+    environment:
+      TZ: "Asia/Tehran"
+    env_file:
+      - ./env/common.env
+      - ./env/dashboardui-service.env 
+      
+  btm-service:
+    build:
+      context: ../
+      dockerfile: ApiGateway/BTM/ServiceBus.ApiGateway.BTM/Dockerfile
+    image: openbanking/btm
+    container_name: btm-service
+    hostname: btm-service
+    volumes:
+      - esb_log:/logs
+    ports:
+      - "80"
+    networks:
+      - esb-network
+    environment:
+      TZ: "Asia/Tehran"
+    env_file:
+      - ./env/common.env
+      - ./env/btm-service.env
+      
+  bts-service:
+    build:
+      context: ../
+      dockerfile: ApiGateway/BTS/ServiceBus.ApiGateway.BTS/Dockerfile
+    image: openbanking/bts
+    container_name: bts-service
+    hostname: bts-service
+    volumes:
+      - esb_log:/logs
+    ports:
+      - "80"
+    networks:
+      - esb-network
+    environment:
+      TZ: "Asia/Tehran"
+    env_file:
+      - ./env/common.env
+      - ./env/bts-service.env
+
+  proxy-service:
+    build:
+      context: ../
+      dockerfile: ApiGateway/ProxyApi/Dockerfile
+    image: openbanking/proxy
+    container_name: proxy-service
+    hostname: proxy-service
+    volumes:
+      - esb_log:/logs
+    ports:
+      - "80"
+    networks:
+      - esb-network
+    environment:
+      TZ: "Asia/Tehran"
+    env_file:
+      - ./env/common.env
+      - ./env/proxy-service.env
+      
+
+    
+

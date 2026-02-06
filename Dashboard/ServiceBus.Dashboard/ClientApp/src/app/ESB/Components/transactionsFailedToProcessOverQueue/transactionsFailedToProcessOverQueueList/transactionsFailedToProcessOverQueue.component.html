@@ -1,0 +1,151 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()" (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displaySendConfirmationBox">
+</esb-modal>
+
+
+<div *ngIf="showEditDialog" id="showEditDialog" style="width:100%; height:100%;z-index:1050; top:0px; left:0; position:absolute; background-color: rgba(113,113,113,0.7);">
+  <div class="modal" role="dialog" style="opacity:1;z-index:1040;">
+    <div class="modal-dialog">
+      <div class="modal-content" style="background-color:#fff;">
+        <div class="modal-header">
+          <button type="button" (click)="onNoConfirmEditClicked()" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+          <h4 class="modal-title" style="text-align:center;color:#9c9c9c;">جزییات</h4>
+        </div>
+        <div class="modal-body">
+          <label class="control-label col-md-12" style="direction:rtl;">اطلاعات:</label>
+          <div style="direction:ltr;">
+            <pre style="max-height: 70vh;overflow: scroll;">{{transactionsFailedToProcessOverQueueData}}</pre>
+          </div>
+          <br />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">تراکنشهای ناموفق در صف<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<form #form1="ngForm" data-toggle="validator" (ngSubmit)="onPreviewSubmit(form1)">
+
+  <div class="form-horizontal">
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">تا تاریخ <span class="star-mandatory-field">*</span> </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <dp-date-picker id="toDate" name="toDate" dir="rtl" [(ngModel)]="transactionsFailedToProcessOverQueueModel.toDate" mode="day" placeholder="تا تاریخ"
+                        style="width: 90%;" theme="dp-material" [config]="datePickerConfig" required
+                        #toDate1="ngModel" [ngClass]="{'mandatory-input-style':(form1.submitted && !transactionsFailedToProcessOverQueueModel.toDate && toDate1.touched)}">
+        </dp-date-picker>
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">از تاریخ <span class="star-mandatory-field">*</span> </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <dp-date-picker id="fromDate" name="fromDate" dir="rtl" [(ngModel)]="transactionsFailedToProcessOverQueueModel.fromDate" mode="day" placeholder="از تاریخ"
+                        theme="dp-material" [config]="datePickerConfig" required
+                        #fromDate1="ngModel" [ngClass]="{'mandatory-input-style':(form1.submitted && !transactionsFailedToProcessOverQueueModel.fromDate && fromDate1.touched)}">
+        </dp-date-picker>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="col-md-10 form-direction-elm">
+        <div>
+          <button class="btn btn-primary"><span class="glyphicon glyphicon-eye-open"></span>نمایش</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="row">
+
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl"
+                  [selectable]="selectableSettings"
+                  kendoGridSelectBy="id"
+                  [data]="gridData"
+                  [selectedKeys]="selectedKeys"
+                  (selectedKeysChange)="onSelectedKeysChange($event)"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        <button type="button" (click)="sendHandler()" class="btn btn-warning">ارسال انتخاب شده ها به صف</button>
+      </ng-template>
+      <kendo-grid-excel fileName="transactionsFailedToProcessOverQueue.xlsx"></kendo-grid-excel>
+
+      <kendo-grid-checkbox-column width="50">
+        <ng-template let-dataItem>
+          <input id="dataItem.id">
+          <label class="k-checkbox-label" for="dataItem.id"></label>
+        </ng-template>
+      </kendo-grid-checkbox-column>
+
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="transactionId" title="شماره تراکنش" width="200">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.transactionId">{{dataItem.transactionId}}</span>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="requestId" title="شماره درخواست" width="200">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.requestId">{{dataItem.requestId}}</span>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="executerZone" title="بستر ارتباطی" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.executerZone">{{dataItem.executerZone}}</span>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="transactionKinds" title="نوع تراکنش " width="150">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.transactionKinds">{{dataItem.transactionKinds}}</span>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="persianInsertDate" title="تاریخ ثبت" [editable]="false" width="200" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.insertDate | jalali:'تاریخ YYYY/MM/DD ، ساعت HH:mm'}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="!grid.isEditing()" kendoButton [icon]="'hyperlink-open-sm'" style="color: #3a6380;border: none;background: transparent;"
+                  title="جزئیات" (click)="redirectToBrDetail(dataItem)"></button>
+          <!--<button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>-->
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+    <grid-context-menu [for]="grid"></grid-context-menu>
+  </div>
+</div>

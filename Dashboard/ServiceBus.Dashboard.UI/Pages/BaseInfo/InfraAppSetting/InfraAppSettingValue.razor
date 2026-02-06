@@ -1,0 +1,11 @@
+﻿@attribute [Route(PageUrl.InfaAppSetting_InfaAppSettingValueList)]
+@attribute [Authorize]
+
+<PageTitle>جزئیات تنظیمات اختصاصی به ازای هر نود</PageTitle>
+
+<ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.InfraAppSettings._InfraAppSettingValueList InfraAppSettingId="@InfraAppSettingId" />
+
+@code {
+    [Parameter] public Guid InfraAppSettingId { get; set; }
+}
+

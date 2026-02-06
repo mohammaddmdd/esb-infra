@@ -1,0 +1,47 @@
+.form-check label {
+  padding-left: 15px;
+}
+
+.conditio-form {
+  margin-top: 30px;
+}
+.activeBtnRow{
+  padding-top: 15px;
+}
+.operator-div {
+  padding-bottom: 25px;
+  padding-top: 10px
+}
+input[type="radio"] {
+  margin-right: 16px;
+  vertical-align: text-bottom;
+}
+.condition-radio-btn{
+  margin-right: 0px;
+}
+.condition-radio-label{
+padding-left: 0px;
+}
+.k-form {
+  overflow-x: hidden;
+}
+
+.information-span {
+  background-color: white;
+  border-color: white;
+  background-image: none;
+  padding-top: 0
+}
+.label-padding{
+  padding-bottom: 7px;
+}
+.beautify-btn:hover{
+  background-color:#f0f0f0;
+}
+.beautify-btn{
+  border: hidden;
+  background-color:transparent;
+  position: absolute;
+  right: 16px;
+  border-radius: 5px;
+}

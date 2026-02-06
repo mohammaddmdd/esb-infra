@@ -1,0 +1,47 @@
+using Newtonsoft.Json;
+using Mediator.Ex.Sitaad.Safteh.GuaranteeRequest.Models.SubModels;
+
+namespace Mediator.Ex.Sitaad.Safteh.GuaranteeRequest.Models
+{
+    public class Response
+    {
+        [JsonProperty("result")]
+        public ResponseResult Result { get; set; }
+        [JsonProperty("status")]
+        public Status Status { get; set; }
+        [JsonProperty("info")]
+        public Info Info { get; set; }
+    }
+
+    public class ResponseResult
+    {
+        [JsonProperty("data")]
+        public Data Data { get; set; }
+        [JsonProperty("status")]
+        public Status Status { get; set; }
+    }
+
+    public class Data
+    {
+        [JsonProperty("resCode")]
+        public string ResCode { get; set; }
+        [JsonProperty("resMessage")]
+        public string ResMessage { get; set; }
+    }
+
+    public class Status
+    {
+        [JsonProperty("statusCode")]
+        public int StatusCode { get; set; }
+        [JsonProperty("message")]
+        public string Message { get; set; }
+    }
+
+    public class Info
+    {
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+        [JsonProperty("unSignedPdf")]
+        public string UnSignedPdf { get; set; }
+    }
+}

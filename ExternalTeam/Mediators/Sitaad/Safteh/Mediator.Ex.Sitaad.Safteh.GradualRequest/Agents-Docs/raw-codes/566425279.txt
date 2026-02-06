@@ -1,0 +1,31 @@
+using System.Collections.Generic;
+using System.Linq;
+using System;
+using System.Net.Http;
+
+namespace Mediator.Ex.Sitaad.Safteh.GradualRequest.Helpers
+{
+    public static class HeadersHelper
+    {
+        /// <summary>
+        /// Adds required headers to the HttpRequestMessage for PromissoryGradualRequest API.
+        /// </summary>
+        public static void AddHeaders(HttpRequestMessage request, Dictionary<string, string> headers)
+        {
+            if (request == null || headers == null) return;
+            foreach (var kvp in headers)
+            {
+                // Avoid duplicate headers
+                if (!request.Headers.Contains(kvp.Key))
+                {
+                    request.Headers.Add(kvp.Key, kvp.Value);
+                }
+                else
+                {
+                    request.Headers.Remove(kvp.Key);
+                    request.Headers.Add(kvp.Key, kvp.Value);
+                }
+            }
+        }
+    }
+}

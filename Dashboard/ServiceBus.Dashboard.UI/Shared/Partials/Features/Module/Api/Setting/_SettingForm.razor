@@ -1,0 +1,125 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject AccessManager accessManager
+@inject UITools uiTools
+
+<div id="form_appsetting_select">
+    <div class="form-group row mb-4">
+        <div class="col-lg-12">
+            <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="appSettingList"
+                         Pageable="true"
+                         Sortable="true"
+                         SelectionMode="@GridSelectionMode.Multiple"
+                         SelectedItemsChanged="@((IEnumerable<AppSettingDTO> items)=>OnSelectedRow(items))"
+                         SelectedItems="@selectedItems"
+                         FilterMode="@GridFilterMode.FilterRow">
+                <GridSettings>
+                    <GridPagerSettings InputType="PagerInputType.Buttons"
+                                       PageSizes="@PageSizes"
+                                       ButtonCount="5"
+                                       Adaptive="true"
+                                       Position="PagerPosition.Bottom">
+                    </GridPagerSettings>
+                </GridSettings>
+                <GridColumns>
+                    <GridCheckboxColumn />
+                    <GridColumn Field="Key" Title="نام" TextAlign="ColumnTextAlign.Left" Width="100px"/>
+                    <GridColumn Field="Value" Title="مقدار" TextAlign="ColumnTextAlign.Left" />
+                    <GridColumn Field="Group" Title="گروه" TextAlign="ColumnTextAlign.Left" />
+                    <GridColumn Field="Description" Title="توضیحات" />
+                    <GridColumn Field="IsEncrypted" Title="رمز شده">
+                        <Template>
+                            @{
+                                AppSettingDTO currItem = context as AppSettingDTO;
+                                if (currItem.IsEncrypted)
+                                {
+                                    <div class="badge badge-light-success">بله</div>
+                                }
+                                else
+                                {
+                                    <div class="badge badge-light-danger">خیر</div>
+                                }
+                            }
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field="ConfigType" Title="نوع کانفیگ">
+                        <Template>
+                            @{
+                                AppSettingDTO currItem = context as AppSettingDTO;
+                                <span>@currItem.ConfigType.ToDescriptionString()</span>
+                            }
+                        </Template>
+                    </GridColumn>
+                </GridColumns>
+            </TelerikGrid>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="button" class="btn btn-success fw-semibold" @onclick="OnSave">ثبت</button>
+    </div>
+</div>
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleApiId { get; set; }
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    private List<AppSettingDTO> appSettingList = new();
+    private IEnumerable<AppSettingDTO> selectedItems = Enumerable.Empty<AppSettingDTO>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        var _appSettingList = await apiInvoker.ExecuteAsync<List<AppSettingDTO>>(RestMethod.GET, "/api/AppSettings", htmlElement: "#form_appsetting_select");
+        if (_appSettingList.IsSuccess)
+        {
+            appSettingList = new();
+            if (await accessManager.IsAccess(Permission.BaseInfo_AppSetting_Op.GetAccessKey(AccessMode.View)))
+            {
+                appSettingList.AddRange(_appSettingList.Data.Where(m => m.ConfigType == ApiGateway.Core.Business.Enums.ConfigType.Operation));
+            }
+            if (await accessManager.IsAccess(Permission.BaseInfo_AppSetting_Bu.GetAccessKey(AccessMode.View)))
+            {
+                appSettingList.AddRange(_appSettingList.Data.Where(m => m.ConfigType == ApiGateway.Core.Business.Enums.ConfigType.Business));
+            }
+            StateHasChanged();
+        }
+    }
+
+    private void OnSelectedRow(IEnumerable<AppSettingDTO> settings)
+    {
+        selectedItems = settings;
+    }
+
+    private async void OnSave()
+    {
+        if (selectedItems.Count() > 0)
+        {
+            var command = new List<CreateModuleApiAppSettingCommand>();
+            command.AddRange(selectedItems.Select(m => new CreateModuleApiAppSettingCommand { ModuleApiId = ModuleApiId, AppSettingId = m.Guid }));
+            var data = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/AppSettings/{ModuleApiId}/ApiAppSettings/batch", command, htmlElement: "#form_appsetting_select");
+            if (data)
+            {
+                selectedItems = Enumerable.Empty<AppSettingDTO>();
+                await uiTools.Notification(UITools.MessageType.Success, "تنظیمات با موفقیت ثبت شد");
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+        }
+        else
+            await uiTools.Notification(UITools.MessageType.Error, "آیتمی انتخاب نشده است");
+    }
+}
+

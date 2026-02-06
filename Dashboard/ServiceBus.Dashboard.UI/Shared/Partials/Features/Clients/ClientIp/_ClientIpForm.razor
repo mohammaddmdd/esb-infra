@@ -1,0 +1,185 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Model;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using System.Net;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@using static ServiceBus.Dashboard.UI.Shared.Components.IPRange._IpRangeComponent
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+
+
+<EditForm EditContext="editContext">
+    <DataAnnotationsValidator />
+
+    <div class="card-body">
+        <ServiceBus.Dashboard.UI.Shared.Components.IPRange._IpRangeComponent @ref="componentRef"
+                                                                             ipStart="@ipStart"
+                                                                             ipEnd="@ipEnd"
+                                                                             activeFrom="@activeFrom"
+                                                                             activeUntil="@activeUntil"
+                                                                             isActiveDateTimesVisible="true"
+                                                                             showIpEnd="IsClientIpDataNullOrEmpty" />
+
+
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold" @onclick="OnSave">ثبت</button>
+    </div>
+</EditForm>
+
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public ClientIpCommand? ClientIpData { get; set; }
+    [Parameter] public int ClientId { get; set; }
+    public string ipStart = string.Empty;
+    public string ipEnd = string.Empty;
+    public DateTime? activeFrom;
+    public DateTime? activeUntil;
+    private ServiceBus.Dashboard.UI.Shared.Components.IPRange._IpRangeComponent? componentRef;
+    private bool IsClientIpDataNullOrEmpty => (ClientIpData == null || (ClientIpData.Id == 0 && ClientIpData.ClientId == 0));
+    private IEnumerable<TextCommand> selectedItems = Enumerable.Empty<TextCommand>();
+    private ClientIpCommand clientIpCommand = new();
+    private EditContext editContext;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(clientIpCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (!IsClientIpDataNullOrEmpty)
+        {
+            ipStart = ClientIpData.IpAddress;
+            activeFrom = ClientIpData.ActiveFrom;
+            activeUntil = ClientIpData.ActiveUntil;
+            clientIpCommand.Id = ClientIpData.Id;
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+
+    private async void OnSave()
+    {
+        clientIpCommand.ClientId = ClientId;
+
+        var now = DateOnly.FromDateTime(DateTime.Now);
+
+        if (!IsClientIpDataNullOrEmpty)
+        {
+            if (string.IsNullOrEmpty(componentRef.ipStart) || !componentRef.IsValidIP(componentRef.ipStart))
+            {
+                uiTools.Notification(UITools.MessageType.Error, "آیپی خالی است یا فرمت آن نامعتبر است. ");
+                return;
+            }
+
+            clientIpCommand.IpAddress = componentRef.ipStart;
+
+            if (componentRef.activeUntil.HasValue && DateOnly.FromDateTime(componentRef.activeUntil.Value) < now)
+            {
+                ShowActiveUntilDateCanNotBeInThePastMessage();
+
+                return;
+            }
+
+            if (componentRef.activeUntil.HasValue && componentRef.activeFrom.HasValue
+                && DateOnly.FromDateTime(componentRef.activeUntil.Value) < DateOnly.FromDateTime(componentRef.activeFrom.Value))
+            {
+                ShowActiveUntilDateCanNotBeBeforeActiveFromDateMessage();
+
+                return;
+            }
+
+            clientIpCommand.ActiveFrom = componentRef.activeFrom;
+            clientIpCommand.ActiveUntil = componentRef.activeUntil.HasValue ? componentRef.activeUntil.Value.AddHours(24).AddMilliseconds(-1) : null;
+
+            var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"​/api/Clients/UpdateClientIp", clientIpCommand);
+            if (isOk)
+            {
+                uiTools.Notification(UITools.MessageType.Success, "آیپی  با موفقیت ویرایش شد");
+                if (OnSuccess is not null)
+                    OnSuccess();
+
+                ClearData();
+            }
+        }
+        else
+        {
+            if (componentRef.ipInfoList.Count == 0)
+            {
+                uiTools.Notification(UITools.MessageType.Error, "لیست آیپی ها خالی است (دکمه + را بزنید)");
+                return;
+            }
+
+            if (componentRef.ipInfoList.Any(x => x.ActiveUntil.HasValue && x.ActiveUntil.Value < now))
+            {
+                ShowActiveUntilDateCanNotBeInThePastMessage();
+
+                return;
+            }
+
+            if (componentRef.ipInfoList.Any(x => x.ActiveFrom.HasValue && x.ActiveUntil.HasValue && x.ActiveUntil.Value < x.ActiveFrom))
+            {
+                ShowActiveUntilDateCanNotBeBeforeActiveFromDateMessage();
+
+                return;
+            }
+
+            var clientIpAddCommand = new ClientIpAddCommand()
+                {
+                    ClientId = ClientId,
+                    IpInfo = componentRef.ipInfoList.Select(x => new ClientIpDTO()
+                    {
+                        Id = x.Id,
+                        ClientId = x.ClientId,
+                        IpAddress = x.IpAddress,
+                        ActiveFrom = x.ActiveFrom?.ToDateTime(default),
+                        ActiveUntil = x.ActiveUntil?.ToDateTime(default).AddHours(24).AddMilliseconds(-1)
+                    }).ToList()
+                };
+
+            var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/Clients/AddClientIp", clientIpAddCommand);
+            if (isOk)
+            {
+                uiTools.Notification(UITools.MessageType.Success, "آیپی ها با موفقیت ایجاد شدند");
+                if (OnSuccess is not null)
+                    OnSuccess();
+                componentRef.ipInfoList.Clear();
+                StateHasChanged();
+
+                ClearData();
+            }
+        }
+
+    }
+
+    private void ShowActiveUntilDateCanNotBeInThePastMessage()
+    {
+        uiTools.Notification(UITools.MessageType.Error, "تاریخ پایان نباید در گذشته باشد.");
+    }
+
+    private void ShowActiveUntilDateCanNotBeBeforeActiveFromDateMessage()
+    {
+        uiTools.Notification(UITools.MessageType.Error, "تاریخ پایان نباید قبل از تاریخ شروع باشد.");
+    }
+
+    private void ClearData()
+    {
+        clientIpCommand = new();
+        ClientIpData = new();
+        ipStart = string.Empty;
+        ipEnd = string.Empty;
+        componentRef.ipStart = string.Empty;
+        componentRef.ipEnd = string.Empty;
+    }
+
+}

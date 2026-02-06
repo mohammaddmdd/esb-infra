@@ -1,0 +1,426 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.ApiGateway.Core.Infra.Cryptography;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.EndPoints.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="@componentViewId">
+	<DataAnnotationsValidator />
+	<div class="form-group row mb-4">
+		<div class="col-lg-2">
+			<InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="ترتیب",
+                                    IsRequired=true,
+                                })"
+						   @bind-Value="@command.Step"
+						   ValidationFor="@(()=>command.Step)" />
+		</div>
+		@if (command.MediatorStepKind == MediatorStepKind.Standard || command.MediatorStepKind == MediatorStepKind.SelfCallEsb)
+		{
+			<div class="col-lg-4">
+				<SelectKt SharedFiled="@(new ElementSharedFiled{
+                                            Title="نوع گام",
+                                            Disabled=false,
+                                            IsRequired=true,
+                                        })"
+						  Items="mediatorKindsStandard"
+						  TValue="MediatorStepKind"
+						  @bind-Value="@command.MediatorStepKind"
+						  ValidationFor="@(()=>command.MediatorStepKind)" />
+			</div>
+		}
+		else
+		{
+			<div class="col-lg-4">
+				<SelectKt SharedFiled="@(new ElementSharedFiled{
+                                            Title="نوع گام",
+                                            Disabled=true,
+                                            IsRequired=true,
+                                        })"
+						  Items="mediatorKindsAuto"
+						  TValue="MediatorStepKind"
+						  @bind-Value="@command.MediatorStepKind"
+						  ValidationFor="@(()=>command.MediatorStepKind)" />
+			</div>
+		}
+		<div class="col-lg-6">
+			<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="نام گام",
+                                    IsRequired=true,
+                                })"
+						 @bind-Value="@command.StepName"
+						 ValidationFor="@(()=>command.StepName)" />
+		</div>
+	</div>
+
+	@if (command.MediatorStepKind == MediatorStepKind.Standard || command.MediatorStepKind == MediatorStepKind.SelfCallEsb)
+	{
+		<div class="form-group row mb-4">
+			<SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="سرویس دهنده",
+                                    IsLTR=true,
+                                    HasEmptyItem=true,
+                                    Placeholder="---"
+                                })"
+					  Items="serviceProviders"
+					  EmptyValue="Guid.Empty"
+					  TValue="Guid"
+					  @bind-Value="@command.StepEndpointAddressId"
+					  Searchable=true
+					  ValidationFor="@(()=>command.StepEndpointAddressId)" />
+		</div>
+
+		<div class="form-group row mb-4">
+			@if (EndpointsDto.FirstOrDefault(p => p.Guid == command.StepEndpointAddressId) != null)
+			{
+				@if (EndpointsDto.FirstOrDefault(p => p.Guid == command.StepEndpointAddressId)?.CommunicationType == CommunicationType.Http)
+				{
+					<div class="col-lg-12">
+						<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="آدرس سرویس",
+                                    IsLTR=true
+                                })"
+									 @bind-Value="@command.StepAttachPath"
+									 ValidationFor="@(()=>command.StepAttachPath)" />
+					</div>
+				}
+				else
+				{
+					<div class="form-group row mb-4">
+						<div class="col-lg-6">
+							<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="آدرس صف درخواست",
+                                    IsLTR=true
+                                })"
+										 @bind-Value="@command.RequestQueue"
+										 ValidationFor="@(()=>command.RequestQueue)" />
+						</div>
+
+						<div class="col-lg-6">
+							<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="آدرس صف پاسخ",
+                                    IsLTR=true
+                                })"
+										 @bind-Value="@command.ResponseQueue"
+										 ValidationFor="@(()=>command.ResponseQueue)" />
+						</div>
+					</div>
+				}
+			}
+		</div>
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				<SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="بستر ارتباطی",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+						  Items="zones"
+						  TValue="string"
+						  @bind-Value="@command.StepZone"
+						  ValidationFor="@(()=>command.StepZone)" />
+			</div>
+			<div class="col-lg-6">
+				<SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="روش پردازش",
+                                    IsRequired=true,
+                                })"
+						  Items="stepRunings"
+						  TValue="StepRunningKind"
+						  @bind-Value="@command.StepRunningKind"
+						  ValidationFor="@(()=>command.StepRunningKind)" />
+			</div>
+		</div>
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				<InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="مدت زمان انقضا درخواست",
+                                    Description="میلی ثانیه"
+                                })"
+							   @bind-Value="@command.StepRequestTimeout"
+							   ValidationFor="@(()=>command.StepRequestTimeout)" />
+			</div>
+			<div class="col-lg-6">
+				<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="ورژن",
+                                    IsLTR=true,
+                                })"
+							 @bind-Value="@command.UsingVersion"
+							 ValidationFor="@(()=>command.UsingVersion)" />
+			</div>
+		</div>
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				<SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="الگوریتم رمزنگاری صف",
+                                    HasEmptyItem=true,
+                                    Placeholder="پیش فرض"
+                                })"
+						  Items="algoritms"
+						  EmptyValue="10"
+						  TValue="int"
+						  @bind-Value="@command.CryptographyAlgorithmInt"
+						  ValidationFor="@(()=>command.CryptographyAlgorithmInt)" />
+			</div>
+			<div class="col-lg-6">
+				<SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="استراتژی تایید در صف",
+                                })"
+                      Items="acks"
+                      TValue="int?"
+                      @bind-Value="@command.SendAckBeforeProcessUI"
+                      ValidationFor="@(()=>command.SendAckBeforeProcessUI)" />
+            </div>
+        </div>
+    }
+
+    <div class="form-group row mb-4">
+        <div class="col-lg-12">
+          <MultiSelectKt SharedFiled="@(new ElementSharedFiled {
+                        Title = "ذخیره‌سازی خروجی گام",
+                        IsRequired = false,
+                        Placeholder = "آیتم های مورد نظرتان را انتخاب کنید."
+                    })"
+                    Items="@recordStepData"
+                    @bind-SelectedValues="@command.RecordStepData"
+                    ValidationFor="@(() => command.RecordStepData)"
+                    ShowSelectAll="true" 
+                    InitialAllSelected="@(command.RecordStepData?.Count == recordStepData?.Count)"/>
+        </div>
+    </div>
+
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="نوع دسترسی کلاینت",
+                                    IsRequired=true,
+                                })"
+					  Items="clientAccessKinds"
+					  TValue="ClientAccessKind"
+					  @bind-Value="@command.ClientAccessKind"
+					  ValidationFor="@(()=>command.ClientAccessKind)" />
+		</div>
+	</div>
+
+	<div class="form-group row mb-4">
+		<div class="col-lg-3">
+			<SwitchKt Title="فعال" @bind-Value="@command.IsActive" />
+		</div>
+
+		@if (command.MediatorStepKind == MediatorStepKind.Standard)
+		{
+			<div class="col-lg-3">
+				<SwitchKt Title="لاگ سرویس دهنده" @bind-Value="@command.PersistEndpointReq" />
+			</div>
+			<div class="col-lg-3">
+				<SwitchKt Title="عدم خطای سرویس‌دهنده" @bind-Value="@command.StepSkipProviderErrors" />
+			</div>
+			<div class="col-lg-3">
+				<SwitchKt Title="شبیه سازی" @bind-Value="@command.UseSimulator" />
+			</div>
+			<div class="col-lg-3">
+				<SwitchKt Title="تراکنش برگشت‌ناپذیر" @bind-Value="@command.StepReversible" />
+			</div>
+			<div class="col-lg-3">
+				<SwitchKt Title="عدم ارسال کوکی" @bind-Value="@command.IsIgnoreCookie" />
+			</div>
+			<div class="col-lg-3">
+				<SwitchKt Title="الزام ارسال درخواست به پروکسی" @bind-Value="@command.UseHttpRequestQueue" />
+			</div>
+		}
+		else if (command.MediatorStepKind == MediatorStepKind.SelfCallEsb)
+		{
+			<div class="col-lg-3">
+				<SwitchKt Title="عدم خطای سرویس‌دهنده" @bind-Value="@command.StepSkipProviderErrors" />
+			</div>
+			<div class="col-lg-3">
+				<SwitchKt Title="مدیریت تراکنش در سطح سرویس" @bind-Value="@command.IsServiceLevelTransaction" />
+			</div>
+		}
+	</div>
+
+	<Collapsible Title="وضعیت ثبت لاگ" Id="module_api_step_form_LogState" IsCollapsed="true">
+        <div class="form-group row mb-4">
+
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=false,
+                                    Title="نوع درج لاگ بدنه ی درخواست ",
+                                    IsLTR = true
+                                })"
+                      Items="@requestBodyLogState"
+                      TValue="ServiceBus.ApiGateway.Core.Infra.Log.LogState"
+                      @bind-Value="@command.RequestBodyLogState"
+                      ValidationFor="@(()=>command.RequestBodyLogState)" />
+        </div>
+
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=false,
+                                    Title="نوع درج لاگ بدنه ی پاسخ ",
+                                    IsLTR = true
+                                })"
+                      Items="@responseBodyLogState"
+                      TValue="ServiceBus.ApiGateway.Core.Infra.Log.LogState"
+                      @bind-Value="@command.ResponseBodyLogState"
+                      ValidationFor="@(()=>command.ResponseBodyLogState)" />
+        </div>
+
+        </div>
+    </Collapsible>
+
+	<div class="card-footer d-flex justify-content-end mt-4">
+		<button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+	</div>
+</EditForm>
+
+@code {
+	[Parameter] public int ModuleApiId { get; set; }
+	[Parameter] public Action? OnSuccess { get; set; }
+	[Parameter] public ModuleApiStepDTO? ModuleApiStep { get; set; }
+
+	private UpdateModuleApiStepCommand command = new();
+	private EditContext editContext;
+
+    private List<KeyValuePair<MediatorStepKind, string>> mediatorKindsAuto { get; set; } = new();
+    private List<KeyValuePair<MediatorStepKind, string>> mediatorKindsStandard { get; set; } = new();
+    private List<KeyValuePair<Guid, string>> serviceProviders { get; set; } = new();
+    private List<KeyValuePair<string, string>> zones { get; set; } = new();
+    private List<KeyValuePair<StepRunningKind, string>> stepRunings { get; set; } = new();
+    private List<KeyValuePair<int, string>> algoritms { get; set; } = new();
+    private List<KeyValuePair<int, string>> recordStepData { get; set; } = new();
+    private List<KeyValuePair<int?, string>> acks { get; set; } = new();
+    private List<KeyValuePair<ClientAccessKind, string>> clientAccessKinds { get; set; } = new();
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+	private List<KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>> requestBodyLogState { get; set; } = new();
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>> responseBodyLogState { get; set; } = new();
+
+	private List<EndpointDTO> EndpointsDto { get; set; } = new();
+
+	protected override async Task OnInitializedAsync()
+	{
+		ResetForm();
+
+		mediatorKindsAuto.AddRange(CommonTools.GetEnumLists<MediatorStepKind>().Select(m => new KeyValuePair<MediatorStepKind, string>(m.Key, m.Value)).ToList());
+		mediatorKindsStandard.AddRange(CommonTools.GetEnumLists<MediatorStepKind>().Select(m => new KeyValuePair<MediatorStepKind, string>(m.Key, m.Value)).ToList());
+		mediatorKindsStandard.RemoveAll(m => m.Key == MediatorStepKind.AutoServiceDecision);
+		mediatorKindsStandard.RemoveAll(m => m.Key == MediatorStepKind.AutoServicePropMapping);
+		mediatorKindsStandard.RemoveAll(m => m.Key == MediatorStepKind.AutoServiceDataMapping);
+
+		requestBodyLogState.AddRange(CommonTools.GetEnumLists<ServiceBus.ApiGateway.Core.Infra.Log.LogState>().Select(m => new KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>(m.Key, m.Value)).ToList());
+        responseBodyLogState.AddRange(CommonTools.GetEnumLists<ServiceBus.ApiGateway.Core.Infra.Log.LogState>().Select(m => new KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>(m.Key, m.Value)).ToList());
+
+		stepRunings.AddRange(CommonTools.GetEnumLists<StepRunningKind>().Select(m => new KeyValuePair<StepRunningKind, string>(m.Key, m.Value)).ToList());
+
+		algoritms.AddRange(CommonTools.GetEnumLists<CryptographyAlgorithmType>().Select(m => new KeyValuePair<int, string>((int)m.Key, m.Value)).ToList());
+
+        recordStepData.AddRange(CommonTools.GetEnumLists<RecordStepData>().Select(m => new KeyValuePair<int, string>((int)m.Key, m.Value)).ToList());
+
+        clientAccessKinds.AddRange(CommonTools.GetEnumLists<ClientAccessKind>().Select(m => new KeyValuePair<ClientAccessKind, string>(m.Key, m.Value)).ToList());
+
+		acks.Add(new KeyValuePair<int?, string>(2, "پیش فرض"));
+		acks.Add(new KeyValuePair<int?, string>(1, "قبل از پردازش"));
+		acks.Add(new KeyValuePair<int?, string>(0, "بعد از پردازش"));
+
+		var serviceData = await apiInvoker.ExecuteAsync<List<EndpointDTO>>(RestMethod.GET, $"/api/endpoints");
+		if (serviceData.IsSuccess)
+		{
+			serviceProviders.AddRange(serviceData.Data.Select(m => new KeyValuePair<Guid, string>(m.Guid, $"{m.Name} ({m.Address}) - {m.CommunicationType}")));
+			EndpointsDto.AddRange(serviceData.Data);
+		}
+
+		var zoneData = await apiInvoker.ExecuteAsync<List<QueueExecutorZoneDto>>(RestMethod.GET, $"/api/QueueExecutorZone");
+		if (zoneData.IsSuccess)
+			zones.AddRange(zoneData.Data.Select(m => new KeyValuePair<string, string>(m.QueueName, m.QueueName)));
+	}
+
+	protected override Task OnParametersSetAsync()
+	{
+		if (ModuleApiStep is not null)
+		{
+			SetData(ModuleApiStep);
+		}
+		return base.OnParametersSetAsync();
+	}
+
+	private void ResetForm()
+	{
+		editContext = new EditContext(command);
+		editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+	}
+
+	public void SetData(ModuleApiStepDTO data)
+	{
+		if (data is not null)
+		{
+			//if (ModuleApiStep is null)
+			//    ModuleApiStep = data;
+
+			command = new UpdateModuleApiStepCommand
+				{
+					Guid = data.Guid,
+					CryptographyAlgorithm = data.CryptographyAlgorithm,
+					IsActive = data.IsActive,
+					IsIgnoreCookie = data.IsIgnoreCookie,
+					MediatorId = data.MediatorId,
+					MediatorStepKind = data.MediatorStepKind,
+					//ModuleApiId = data.ModuleId,
+					//ModuleId = data.ModuleId,
+					PersistEndpointReq = data.PersistEndpointReq,
+					SendAckBeforeProcess = data.SendAckBeforeProcess,
+					SendAckBeforeProcessUI = data.SendAckBeforeProcessUI,
+					Step = data.Step,
+					StepAttachPath = data.StepAttachPath,
+					StepEndpointAddressId = data.StepEndpointAddressId,
+					StepName = data.StepName,
+					StepNameSpace = data.StepNameSpace,
+					StepRequestTimeout = data.StepRequestTimeout,
+					StepReversible = data.StepReversible,
+					StepRunningKind = data.StepRunningKind,
+					StepSkipProviderErrors = data.StepSkipProviderErrors,
+					StepZone = data.StepZone,
+					UseHttpRequestQueue = data.UseHttpRequestQueue,
+					UseSimulator = data.UseSimulator,
+					UsingVersion = data.UsingVersion,
+					ClientAccessKind = data.ClientAccessKind,
+					ResponseQueue = data.ResponseQueue,
+					RequestQueue = data.RequestQueue,
+					RecordStepData = data.RecordStepData,
+					IsServiceLevelTransaction=data.IsServiceLevelTransaction,
+					RequestBodyLogState = data.RequestBodyLogState,
+					ResponseBodyLogState = data.ResponseBodyLogState
+				};
+
+			ResetForm();
+			StateHasChanged();
+		}
+	}
+
+	private async void OnSave()
+	{
+		editContext.NotifyValidationStateChanged();
+		if (editContext.Validate())
+		{
+			var data = await apiInvoker.ExecuteAsync(
+				RestMethod.PUT,
+				$"api/moduleApis/{ModuleApiId}/moduleApiSteps",
+				command,
+				htmlElement: $"#{componentViewId}");
+			if (data)
+			{
+				await uiTools.Notification(UITools.MessageType.Success, "گام با موفقیت ویرایش شد");
+
+				if (OnSuccess is not null)
+					OnSuccess();
+
+				command = new();
+				ResetForm();
+			}
+		}
+	}
+
+}

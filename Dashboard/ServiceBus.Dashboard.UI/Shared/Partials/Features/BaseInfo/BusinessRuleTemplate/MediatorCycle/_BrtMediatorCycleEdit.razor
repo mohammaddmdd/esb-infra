@@ -1,0 +1,141 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Commands;
+@using ServiceBus.Dashboard.Feature.BusinessRule.BusinessRuleTemplates.Models;
+@using Api.SharedModel.Feature.Mediators.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@attribute [Authorize]
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="base-info-brt-mediatorCycle_edit">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=true,
+                                    Title="نام"
+                                })"
+                             @bind-Value="@EditDto.Mediator.Name"
+                             ValidationFor="@(()=> EditDto.Mediator.Name)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=true,
+                                    Title="فضای نام"
+                                })"
+                             @bind-Value="@EditDto.Mediator.NameSpace"
+                             ValidationFor="@(()=> EditDto.Mediator.NameSpace)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=true,
+                                    Title="آدرس سرویس"
+                                })"
+                             @bind-Value="@EditDto.Mediator.AttachPath"
+                             ValidationFor="@(()=> EditDto.Mediator.AttachPath)" />
+            </div>
+            <div class="col-lg-6">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=true,
+                                    Title="(ms) Timeout مدت زمان"
+                                })"
+                               @bind-Value="@EditDto.Mediator.RequestTimeout"
+                               ValidationFor="@(()=> EditDto.Mediator.RequestTimeout)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=true,
+                                    Title="بستر ارتباطی"
+                                })"
+                             @bind-Value="@EditDto.Mediator.Zone"
+                             ValidationFor="@(()=> EditDto.Mediator.Zone)" />
+            </div>
+            <div class="col-lg-6">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+						        Placeholder="ترتیب",
+							        Disabled=false,
+							        Title="ترتیب"
+						        })"
+                               @bind-Value="@command.Step"
+                               ValidationFor="@(()=>command.Step)" />
+
+            </div>
+
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SwitchKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=true,
+                                })"
+                          Title="تراکنش برگشت‌ناپذیر"
+                          @bind-Value="@EditDto.Mediator.Reversible"></SwitchKt>
+            </div>
+
+            <div class="col-lg-6">
+                <SwitchKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=true,
+                                })"
+                          Title="عدم خطای سرویس‌دهنده"
+                          @bind-Value="@EditDto.Mediator.SkipProviderErrors"></SwitchKt>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold" dir="ltr">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action? OnSuccess { get; set; }
+    [Parameter] public BrtMediatorDTO? EditDto { get; set; } = new();
+
+    private BrtMediatorCommand command = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(command);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (EditDto != null)
+        {
+            command.Id = EditDto.Id;
+            command.MediatorId = EditDto.MediatorId;
+            command.BrtId = EditDto.BrtId;
+            command.Step = EditDto.Step;
+        }
+        else
+            EditDto = new BrtMediatorDTO { Mediator = new MediatorDTO() };
+
+        return base.OnParametersSetAsync();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (!editContext.Validate())
+            return;
+
+        var data = await apiInvoker.ExecuteAsync<BrtMediatorDTO>(RestMethod.PUT, $"/api/BusinessRules/Mediators/{command.BrtId}", command, htmlElement: "#base-info-brt-mediatorCycle_edit");
+        if (data.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "ویرایش با موفقیت انجام شد");
+            if (OnSuccess is not null)
+                OnSuccess();
+        }
+
+        EditDto = null;
+        command = new();
+    }
+}
+
+
+

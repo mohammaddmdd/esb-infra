@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<ItemGroup>
+		<PackageReference Include="Scrutor.AspNetCore" />
+		<PackageReference Include="AutoMapper" />
+		<PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\BTMLogics\Domain\BTM.Domain\BTM.Domain.csproj" />
+		<ProjectReference Include="..\..\BTMLogics\Infrastructure\ServiceBus.ApiGateway.BTM.Persistense\ServiceBus.ApiGateway.BTM.Persistense.EF.csproj" />
+		<ProjectReference Include="..\..\BTM\BTM.ApplicationService.Temp\BTM.ApplicationService.Temp.csproj" />
+		<ProjectReference Include="..\..\BTM\ServiceBus.ApiGateway.BTM.ActiveMqHandler\ServiceBus.ApiGateway.BTM.ActiveMqHandler.csproj" />
+		<ProjectReference Include="..\ServiceBus.ApiGateway.BTS.Contracts\ServiceBus.ApiGateway.BTS.Contracts.csproj" />
+		<ProjectReference Include="..\ServiceBus.ApiGateway.BTS.Infrastructure.AutoMapper\ServiceBus.ApiGateway.BTS.Infrastructure.AutoMapper.csproj" />
+		<ProjectReference Include="..\ServiceBus.ApiGateway.BTS.QueueProvider.ActiveMQ\ServiceBus.ApiGateway.BTS.QueueProvider.ActiveMQ.csproj" />
+		<ProjectReference Include="..\ServiceBus.ApiGateway.BTS.Services\ServiceBus.ApiGateway.BTS.ApplicationService.csproj" />
+	</ItemGroup>
+
+</Project>

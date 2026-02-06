@@ -1,0 +1,90 @@
+<h4 class="title-page">سرویس ها و دسترسیهای قوانین<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="col-md-12 clearfix">
+  <div class="info-container">
+    <h5 class="title-info">اطلاعات قالب قوانین<span class="glyphicon glyphicon-info-sign"></span></h5>
+    <div class="form-horizontal read-only-style">
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">: نام قانون </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{businessRuleTemplate.title}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:نوع قانون  </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          <span id="registerDateLabel">{{businessRuleTemplate.ruleTypeText}}</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:فعال </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm">
+          <label class="switch">
+            <input disabled type="checkbox" class="check-box" [checked]="businessRuleTemplate.isActive" name="isActive" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-12">
+    <div class="form-group clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  kendoGridSelectBy="id"
+                  [data]="gridData"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [resizable]="true"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="dataStateChange($event)"
+                  [pageable]="{
+                          buttonCount: kendoConsts.buttonCount,
+                          info: kendoConsts.info,
+                          type: kendoConsts.type,
+                          pageSizes: kendoConsts.pageSizes,
+                          previousNext: kendoConsts.previousNext
+                  }"
+                  (cellClick)="onCellClick($event)"
+                  (pageChange)="pageChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="BusinessRuleApiSubscription.xlsx"></kendo-grid-excel>
+        <kendo-grid-column title="ردیف" width="50">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="title" title="نام">
+        </kendo-grid-column>
+        <kendo-grid-column field="moduleName" title="نام ماژول">
+        </kendo-grid-column>
+        <kendo-grid-column field="apiName" title="نام سرویس">
+        </kendo-grid-column>
+        <kendo-grid-column field="apiUrl" title="آدرس سرویس">
+        </kendo-grid-column>
+        <kendo-grid-column field="productionId" title="شناسه سرویس">
+        </kendo-grid-column>
+        <kendo-grid-column field="clientName" title="نام کلاینت">
+        </kendo-grid-column>
+        <kendo-grid-column field="customerName" title="نام مشتری">
+        </kendo-grid-column>
+        <kendo-grid-column field="isActive" title="فعال" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isActive" name="isActive" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+      </kendo-grid>
+      <grid-context-menu [for]="grid" [menuItems]="menuItems" (select)="onSelect($event)" ></grid-context-menu>
+    </div>
+  </div>
+</div>
+

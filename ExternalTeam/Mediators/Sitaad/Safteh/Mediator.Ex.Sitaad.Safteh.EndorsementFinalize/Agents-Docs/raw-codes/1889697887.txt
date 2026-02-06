@@ -1,0 +1,18 @@
+using Newtonsoft.Json;
+using Mediator.Ex.Sitaad.Safteh.EndorsementFinalize.Models.SubModels;
+
+namespace Mediator.Ex.Sitaad.Safteh.EndorsementFinalize.SubModels
+{
+    public class Data
+    {
+        [JsonProperty("resCode")]
+        public string ResponseCode { get; set; }
+
+        [JsonProperty("resMessage")]
+        public string ResponseMessage { get; set; }
+
+        [JsonProperty("info")]
+        public Info Info { get; set; }
+    }
+}
+// This matches the code search result and project structure.

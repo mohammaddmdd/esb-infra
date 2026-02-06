@@ -1,0 +1,163 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Throttles.Model;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف"
+        OnConfirm="ConfirmRemoveThrottle" />
+
+<_Alert @ref="transferToRedisAlert"
+        AlertType="AlertType.Question"
+        Title="انتقال به ردیس"
+        OnConfirm="ConfirmTransferToRedis" />
+
+
+<_Card Id="base_info_throttle_list" AV_Policy="@(Permission.Deployment_Throttle.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست پشتیبان محدودیت دسترسی سرویس‌ها">
+        <div class="card-toolbar">
+            <AV Policy="@(Permission.Deployment_Throttle.GetAccessKey(AccessMode.Create))">
+                <button type="button" class="btn btn-sm btn-info" @onclick="(_ => OnBackupAsync())">ایجاد نسخه پشتیبان</button>
+            </AV>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="throttleList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridColumns>
+                <GridColumn Field="DateTime" Title="تاریخ" />
+                <GridColumn Width="300px" Title="عملیات">
+                    <Template>
+                        @{
+                            ThrottleDto currItem = context as ThrottleDto;
+
+                            <AV Policy="@(Permission.Deployment_Throttle.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+
+                            <AV Policy="@(Permission.Deployment_Throttle.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-warning" @onclick="@(_=>OnTransferToRedis(currItem))">انتقال به ردیس</button>
+                            </AV>
+
+                            <AV Policy="@(Permission.Deployment_Throttle.GetAccessKey(AccessMode.View))">
+                                <button class="btn btn-sm btn-light btn-active-info" @onclick="@(_=>OnDownloadFileThrottleAsync(currItem))">دانلود</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<ThrottleDto> throttleList = new();
+    private Guid selectedItem = Guid.Empty;
+    private _Alert deleteAlert;
+    private _Alert transferToRedisAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Deployment_Throttle.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        var throttles = await apiInvoker.ExecuteAsync<List<ThrottleDto>>(RestMethod.GET, "/api/Throttle", htmlElement: "#base_info_throttle_list");
+        if (throttles.IsSuccess)
+        {
+            throttleList = throttles.Data;
+            StateHasChanged();
+        }
+    }
+
+
+    private void OnKendoChangeState(GridStateEventArgs<ThrottleDto> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async void OnDelete(ThrottleDto dto)
+    {
+        selectedItem = dto.Guid;
+        deleteAlert.ShowAlert(description: $"آیا از حذف پشتیبان تاریخ {dto.DateTime} اطمینان دارید؟");
+    }
+
+    private async Task OnBackupAsync()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.GET, $"/api/Throttle/backupthrottle", htmlElement: "#base_info_throttle_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"عملیات با موفقیت انجام شد");
+            await LoadData();
+        }
+        selectedItem = Guid.Empty;
+    }
+
+    private async void OnTransferToRedis(ThrottleDto dto)
+    {
+        selectedItem = dto.Guid;
+        transferToRedisAlert.ShowAlert(description: $"آیا از انتقال فایل پشتیبان تاریخ: {dto.DateTime} به ردیس اطمینان دارید؟ ");
+
+    }
+
+    private async void ConfirmRemoveThrottle()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/Throttle/{selectedItem}", htmlElement: "#base_info_throttle_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"عملیات حذف با موفقیت انجام شد");
+            await LoadData();
+        }
+        selectedItem = Guid.Empty;
+
+    }
+
+    private async void ConfirmTransferToRedis()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.GET, $"/api/Throttle/{selectedItem}", htmlElement: "#base_info_throttle_list");
+        if (isOk)
+            uiTools.Notification(UITools.MessageType.Success, $"عملیات با موفقیت انجام شد");
+
+        selectedItem = Guid.Empty;
+
+    }
+
+    private async void OnDownloadFileThrottleAsync(ThrottleDto dto)
+    {
+        var url = $"/api/Throttle/{dto.Guid}/downloadthrottle";
+        var data = await apiInvoker.DownloadBytesAsync(RestMethod.GET, url);
+        if (data.IsSuccess)
+        {
+            Stream stream = new MemoryStream(data.Data);
+            uiTools.DownloadFile("throttle.json", stream);
+        }
+
+    }
+
+}

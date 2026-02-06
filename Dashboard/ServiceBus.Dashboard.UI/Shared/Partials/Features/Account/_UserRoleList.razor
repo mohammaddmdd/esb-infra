@@ -1,0 +1,110 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Account.Commands;
+@using ServiceBus.Dashboard.Core.Business.Entities;
+@using Telerik.Blazor.Components
+@using Telerik.Blazor;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+
+<TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="@roleAccesses"
+             Pageable="true"
+             Sortable="true"
+             SelectionMode="@GridSelectionMode.Multiple"
+             SelectedItemsChanged="@((IEnumerable<RoleAccess> items)=>OnSelectedRow(items))"
+             SelectedItems="@selectedItems"
+             FilterMode="@GridFilterMode.FilterRow">
+    <GridSettings>
+        <GridPagerSettings InputType="PagerInputType.Buttons"
+                           PageSizes="@PageSizes"
+                           ButtonCount="5"
+                           Adaptive="true"
+                           Position="PagerPosition.Bottom">
+        </GridPagerSettings>
+    </GridSettings>
+    <GridColumns>
+        <GridCheckboxColumn />
+        <GridColumn Field="Name" Title="نقش" />
+        <GridColumn Field="Description" Title="توضیحات" />
+        @*
+        <GridColumn Width="250px">
+        <Template>
+        @{
+        RoleAccess currItem = context as RoleAccess;
+
+        <button class="btn btn-sm btn-info" @onclick="@( _ => OnAccessListModalClick(currItem.RoleAccessList.ToList(),currItem.Name) )">دسترسی‌ها</button>
+
+        }
+        </Template>
+        </GridColumn>*@
+    </GridColumns>
+</TelerikGrid>
+
+<AV Policy="@(Permission.User_Role.GetAccessKey(AccessMode.Edit))">
+    <div class="card-footer d-flex justify-content-end py-2">
+        <button class="btn btn-success" @onclick="OnSaveUserRoles">ذخیره</button>
+    </div>
+</AV>
+
+@*
+<_Modal Id="@($"kt_role_claim_list_modal")" Title="لیست دسترسی‌های نقش">
+    <_AccessList Claims="@roleAccessList" AccessPageMode="_AccessList.PageMode.Role" Identity="@roleName" ActiveTab="@activeTab" IsViewMode="true"></_AccessList>
+</_Modal>*@
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter]
+    public IEnumerable<string> SelectedItems
+    {
+        get { return selectedItems.Select(m => m.Name); }
+        set { selectedItems = roleAccesses.Where(m => value.Contains(m.Name)); }
+    }
+    [Parameter] public string UserId { get; set; }
+    [Parameter] public Action OnAfterSave { get; set; }
+
+    private List<RoleAccess> roleAccesses = new();
+    private IEnumerable<RoleAccess> selectedItems = Enumerable.Empty<RoleAccess>();
+
+    private List<string> roleAccessList = new();
+    private string roleName;
+    private string activeTab;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await GetRoles();
+    }
+
+    private async Task GetRoles()
+    {
+        var roleList = await apiInvoker.ExecuteAsync<List<RoleAccess>>(RestMethod.GET, "/api/Roles");
+        if (roleList.IsSuccess)
+        {
+            roleAccesses = roleList.Data;
+            StateHasChanged();
+        }
+    }
+
+    private void OnSelectedRow(IEnumerable<RoleAccess> roleAccesses)
+    {
+        selectedItems = roleAccesses;
+    }
+
+    private async void OnSaveUserRoles()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/accounts/changeRole", new ChangeRoleCommand { UserId = UserId, Roles = SelectedItems.ToList() });
+        if (isOk && OnAfterSave != null)
+            OnAfterSave();
+    }
+
+    private async void OnAccessListModalClick(List<string> accessList, string rolename)
+    {
+        roleName = rolename;
+        roleAccessList = accessList;
+        activeTab = "";
+
+        uiTools.ModalHandler("#kt_role_claim_list_modal", UITools.ModalState.Show);
+    }
+}

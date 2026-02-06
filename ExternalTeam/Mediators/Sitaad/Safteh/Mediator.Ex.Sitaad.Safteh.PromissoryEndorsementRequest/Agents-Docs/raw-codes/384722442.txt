@@ -1,0 +1,70 @@
+using System;
+using System.Collections.Generic;
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Barat.EndorsementRequest.Models
+{
+    public class InputRequest
+    {
+        [JsonProperty("ownerNN", Required = Required.Always)]
+        public string OwnerNationalNumber { get; set; }
+
+        [JsonProperty("ownerSanaCheck", Required = Required.Always)]
+        public bool OwnerSanaCheck { get; set; }
+
+        [JsonProperty("ownerCellphone", Required = Required.Always)]
+        public string OwnerCellPhone { get; set; }
+
+        [JsonProperty("ownerAccountNumber", Required = Required.Always)]
+        public string OwnerAccountNumber { get; set; }
+
+        [JsonProperty("ownerAddress", Required = Required.Always)]
+        public string OwnerAddress { get; set; }
+
+        [JsonProperty("recipientType", Required = Required.Always)]
+        public string RecipientType { get; set; }
+
+        [JsonProperty("recipientNN", Required = Required.Always)]
+        public string RecipientNationalNumber { get; set; }
+
+        [JsonProperty("recipientCellphone", Required = Required.Always)]
+        public string RecipientCellphone { get; set; }
+
+        [JsonProperty("recipientFullName", Required = Required.Always)]
+        public string RecipientFullName { get; set; }
+
+        [JsonProperty("paymentPlace", Required = Required.Always)]
+        public string PaymentPlace { get; set; }
+
+        [JsonProperty("description")]
+        public string Description { get; set; }
+
+        [JsonProperty("promissoryId", Required = Required.Always)]
+        public string DraftId { get; set; }
+
+        [JsonProperty("clientInfo", Required = Required.Always)]
+        public string ClientInfo { get; set; }
+
+        // Optional fields
+        [JsonProperty("recipientAccountNumber")]
+        public string RecipientAccountNumber { get; set; }
+        [JsonProperty("recipientShahabId")]
+        public string RecipientShahabId { get; set; }
+        [JsonProperty("recipientBirthDate")]
+        public string RecipientBirthDate { get; set; }
+        [JsonProperty("recipientRegistrationDate")]
+        public string RecipientRegistrationDate { get; set; }
+        [JsonProperty("recipientIdNumber")]
+        public string RecipientIdNumber { get; set; }
+        [JsonProperty("recipientBirthCityCode")]
+        public int? RecipientBirthCityCode { get; set; }
+        [JsonProperty("recipientRegistrationCityCode")]
+        public int? RecipientRegistrationCityCode { get; set; }
+        [JsonProperty("recipientPostalCode")]
+        public string RecipientPostalCode { get; set; }
+        [JsonProperty("recipientGender")]
+        public string RecipientGender { get; set; }
+        [JsonProperty("amount")]
+        public long? Amount { get; set; }
+    }
+}

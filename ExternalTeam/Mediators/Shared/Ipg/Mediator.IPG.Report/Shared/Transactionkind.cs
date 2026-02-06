@@ -1,0 +1,45 @@
+﻿namespace Mediator.IPG.Report.Shared
+{
+    public enum Transactionkind
+    {
+        BillPayment = 1001,
+        ChargeCard = 1002,
+        EPayment = 1003,
+        Refund = 1004,
+        PayOrder = 1005,
+        CardInformation = 1006,
+        GetBalance = 1007,
+        ChangePin = 1009,
+        GetStatement = 1010,
+        MCITopup = 1011,
+        AccountInformation = 1012,
+        TransferToAccount = 1013,
+        OnlineBillPayment = 1014,
+        PrepareOnlineBill = 1015,
+        OnlineBillTracking = 1016,
+        ThirdPartyPayment = 1017,
+        GetSubAccount = 1018,
+        CardAuthenticate = 1019,
+        GetIbanInfo = 1029,
+
+
+        BillPaymentReverse = 2001,
+        ChargeCardReverse = 2002,
+        EPaymentReverse = 2003,
+        RefundReverse = 2004,
+        PayOrderReverse = 2005,
+        CardInformationReverse = 2006,
+        GetBalanceReverse = 2007,
+        ChangePinReverse = 2009,
+        GetStatementReverse = 2010,
+        MCITopupReverse = 2011,
+        AccountInformationReverse = 2012,
+        TransferToAccountReverse = 2013,
+        OnlineBillReverse = 2014,
+        PrepareOnlineBillReverse = 2015,
+        OnlineBillTrackingReverse = 2016,
+        ThirdPartyPaymentReverse = 2017,
+        GetSubAccountReverse = 2018,
+        CardAuthenticateReverse = 2019,
+    }
+}

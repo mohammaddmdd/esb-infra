@@ -1,0 +1,17 @@
+// Models/Data.cs
+using Newtonsoft.Json;
+
+namespace Mediators.New.Sitaad.Models.Submodels
+{
+    public class Data
+    {
+        [JsonProperty("errorCode")]
+        public int ErrorCode { get; set; }
+
+        [JsonProperty("errorMessage")]
+        public string ErrorMessage { get; set; }
+
+        [JsonProperty("data")]
+        public Info Info { get; set; }
+    }
+}

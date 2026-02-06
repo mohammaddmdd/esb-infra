@@ -1,0 +1,144 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Command;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateStaticValue.Name"
+                             ValidationFor="@(()=>updateStaticValue.Name)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="مقدار",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="مقدار",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateStaticValue.Value"
+                             ValidationFor="@(()=>updateStaticValue.Value)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="توضیحات",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="توضیحات",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateStaticValue.Description"
+                             ValidationFor="@(()=>updateStaticValue.Description)" />
+            </div>
+        </div>
+
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public UpdateStaticValueCommand? StaticValueData { get; set; }
+    [Parameter] public Guid? StaticValueId { get; set; }
+    [Parameter] public StaticValueType StaticValueType { get; set; }
+    [Parameter] public int StaticValueTypeId { get; set; }
+
+    private UpdateStaticValueCommand updateStaticValue = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(updateStaticValue);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (StaticValueData != null && StaticValueId.HasValue)
+        {
+            updateStaticValue.Name = StaticValueData.Name;
+            updateStaticValue.Value = StaticValueData.Value;
+            updateStaticValue.Description = StaticValueData.Description;
+            updateStaticValue.ClientId = StaticValueData.ClientId;
+            updateStaticValue.ModuleId = StaticValueData.ModuleId;
+            updateStaticValue.ModuleApiId = StaticValueData.ModuleApiId;
+            updateStaticValue.SubscriptionId = StaticValueData.SubscriptionId;
+            updateStaticValue.Guid = StaticValueData.Guid;
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+    private async void OnSave()
+    {
+        if (StaticValueType == StaticValueType.None || StaticValueTypeId == 0)
+            throw new Exception("StaticValueType or StaticValueTypeId are empty");
+
+
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (StaticValueData != null && StaticValueId.HasValue)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/StaticValues/{StaticValueType.ToString()}", updateStaticValue);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "مقدار ثابت با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                SetStaticValueId();
+
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/StaticValues", updateStaticValue);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "مقدار ثابت با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            updateStaticValue = new();
+            StaticValueData = new();
+            StaticValueId = null;
+        }
+    }
+
+    private void SetStaticValueId()
+    {
+        switch (StaticValueType)
+        {
+            case StaticValueType.None:
+                break;
+            case StaticValueType.Client:
+                updateStaticValue.ClientId = StaticValueTypeId; break;
+            case StaticValueType.Module:
+                updateStaticValue.ModuleId = StaticValueTypeId; break;
+            case StaticValueType.ModuleApi:
+                updateStaticValue.ModuleApiId = StaticValueTypeId; break;
+            case StaticValueType.Subscription:
+                updateStaticValue.SubscriptionId = StaticValueTypeId; break;
+            default:
+                break;
+        }
+    }
+
+}

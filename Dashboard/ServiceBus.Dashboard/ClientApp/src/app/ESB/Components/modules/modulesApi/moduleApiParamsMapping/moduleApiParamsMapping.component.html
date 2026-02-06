@@ -1,0 +1,185 @@
+
+<div id="testetestetstetes" style="width:100%; height:100%;z-index:1050; top:0px; left:0; position:absolute; background-color: rgba(113,113,113,0.7);"  *ngIf="displayDeleteConfirmationBox">
+    <div class="modal" role="dialog" style="opacity:1;z-index:1040;">
+      <div class="modal-dialog">
+        <div class="modal-content" style="background-color:#fff;">
+          <div class="modal-header">
+            <button type="button" (click)="onNoConfirmClicked()" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h4 class="modal-title" style="text-align:center;color:#9c9c9c;" id="myModalLabel">توجه</h4>
+          </div>
+          <div class="modal-body" style="direction:rtl;">آیا از حذف مطمئن هستید؟</div>
+          <div class="modal-footer">
+            <button type="button" (click)="onYesConfirmClicked()" data-dismiss="modal" class="btn btn-default btn-danger" value="تایید" style="width:50%; float:right;border-radius: 0 !important;padding: 10px;">تایید</button>
+            <button type="button" (click)="onNoConfirmClicked()" class="ladda-button btn" data-dismiss="modal" style="width:50%;float:left;border-radius:0 !important;padding: 10px; background-color:#fafafa; border: 1px solid #eee; color:#6f6f6f;">لغو</button>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+
+<div id="testModalPlay" style="width:100%; height:100%;z-index:1050; top:0px; left:0; position:absolute; background-color: rgba(113,113,113,0.7);"  *ngIf="displayTestPlayConfirmationBox">
+  <div class="modal" role="dialog" style="opacity:1;z-index:1040;">
+    <div class="modal-dialog">
+      <div class="modal-content" style="background-color:#fff;">
+        <div class="modal-header">
+          <button type="button" (click)="onCancelTest()" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+          <h4 class="modal-title" style="text-align:center;color:#9c9c9c;" id="myModalLabel">اجرای تست</h4>
+        </div>
+        <div class="modal-body">
+          <label class="control-label" style="direction: rtl;">مقدار json/xml خود را وارد نمایید</label>
+          <textarea type="text" tabindex="1" rows="8" class="form-control" [(ngModel)]="InputDataForTest"></textarea>
+          <br/>
+          <label class="control-label" >نتیجه</label>
+          <div>{{testDataResult}}</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" (click)="onTestClicked()" data-dismiss="modal" class="btn btn-default btn-info" style="width:50%; float:right;border-radius: 0 !important;padding: 10px;">تست</button>
+          <button type="button" (click)="onCancelTest()" class="ladda-button btn" data-dismiss="modal" style="width:50%;float:left;border-radius:0 !important;padding: 10px; background-color:#fafafa; border: 1px solid #eee; color:#6f6f6f;">لغو</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  
+
+<div class="row" style="margin-top: 5vh;">
+    <div class="col-md-8">
+      <table class="table">
+        <thead>
+          <tr>
+            <table class="table" style="margin-bottom:0">
+              <thead>
+                <tr>
+                  <th style="width: 40%;">متغیر</th>
+                  <th style="width: 30%;">جایگاه</th>
+                  <th style="width: 20%;">نوع محتوا</th>
+                  <th style="width: 10%;"></th>
+                </tr>
+              </thead>
+            </table>
+            <table class="table" style="margin-bottom:0">
+              <thead>
+                <tr>
+                  <th style="width: 100%;">مسیر مقدار دهی</th>
+                </tr>
+              </thead>
+            </table>
+          </tr>
+         
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of ModuleApiPropMappingList;">
+            <table class="table " style="margin-bottom:0">
+              <tbody>
+                <tr>
+                  <td style="width: 40%;border-top: 0;">@{{item.propName}}</td>
+                  <td style="width: 30%;border-top: 0;">{{item.valuePlace}}</td>
+                  <td style="width: 20%;border-top: 0;">{{item.contentType}}</td>
+                  <td style="width: 10%;border-top: 0;">
+                    <button *ngIf="!isEditModeState" class="k-button-icon k-button k-grid-edit-command" style="color: #535353;border: none;background: transparent;" title="ویرایش" dir="ltr" 
+                    (click)="onShowItemModuleApiParam(item)">
+                      <span class="k-icon k-i-pencil" role="presentation"></span>
+                    </button>
+                    
+                    <button *ngIf="isEditModeState" style="color: #cc2219; border: none; background: transparent;" class="k-button-icon k-button k-grid-cancel-command" title="انصراف" dir="ltr" (click)="onCancelEditModuleApiParam()">
+                      <span class="k-icon k-i-close" role="presentation"></span>
+                    </button>
+      
+                    <button *ngIf="!isEditModeState" class="k-button-icon k-button k-grid-remove-command" style="color: #cc2219;border: none;background: transparent;" title="حذف" dir="ltr" (click)="onDeleteModuleApiParam(item.id)">
+                      <span class="k-icon k-i-delete" role="presentation"></span>
+                    </button>
+
+                    <button *ngIf="!isEditModeState && (item.contentType=='application/json' || item.contentType=='application/xml')" class="k-button-icon k-button k-grid-play-command" style="color: #42bcf5;border: none;background: transparent;" title="تست" dir="ltr" (click)="onTestPlayModuleApiParam(item.id)">
+                      <span class="k-icon k-i-play" role="presentation"></span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <table class="table" style="margin-bottom:0">
+              <tbody>
+                <tr>
+                  <td style="width: 100%;">{{item.propValuePaths}}</td>
+                </tr>
+              </tbody>
+            </table>
+            <hr style="border-top:1px dashed #577c96;"/>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col-md-4">
+    <input class="form-control" [(ngModel)]="ModuleApiPropMappingOperation.id" type="hidden"/>
+    <input class="form-control" [(ngModel)]="ModuleApiPropMappingOperation.moduleApiStepId" type="hidden"/>
+
+    <div class="form-group col-md-12" *ngIf="IsInsertStepState">
+      <label class="control-label col-md-3 col-md-push-9">نام گام </label>
+      <div class="col-md-9 col-md-pull-3">
+        <input type="text" tabindex="1" class="form-control" [disabled]="!IsInsertStepState" [(ngModel)]="ModuleApiPropMappingOperation.moduleApiStepName"/>
+      </div>
+    </div>
+    <div class="form-group col-md-12">
+      <label class="control-label col-md-3 col-md-push-9">متغیر <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3">
+        <select tabindex="2" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiPropMappingOperation.propName">
+          <option *ngFor="let enumIt of ModuleApiParamList" [value]="enumIt.name">@({{enumIt.name}})</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group col-md-12">
+      <label class="control-label col-md-3 col-md-push-9">جایگاه <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3">
+        <select tabindex="3" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiPropMappingOperation.valuePlace">
+          <option *ngFor="let enumItem of ModuleApiParamValuePlaceList" [value]="enumItem.name">{{enumItem.name}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group col-md-12" *ngIf="ModuleApiPropMappingOperation.valuePlace=='RequestBody' || ModuleApiPropMappingOperation.valuePlace=='ResponseBody' ">
+      <label class="control-label col-md-3 col-md-push-9">نوع محتوا <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3">
+        <select tabindex="4" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiPropMappingOperation.contentType">
+          <option *ngFor="let enumItem of ModuleApiBodyContentTypeList" [value]="enumItem.name">{{enumItem.name}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group col-md-12">
+      <label class="control-label col-md-3 col-md-push-9">مسیر مقدار دهی <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3">
+        
+        <input tabindex="5" class="form-control" *ngIf="ModuleApiPropMappingOperation.valuePlace!='AppSettings' && ModuleApiPropMappingOperation.valuePlace!='InternalOperations'" [(ngModel)]="ModuleApiPropMappingOperation.propValuePaths" type="text" style="text-align: left;">
+        
+        <select tabindex="5" class="form-control" *ngIf="ModuleApiPropMappingOperation.valuePlace=='AppSettings'" style="text-align: left;" [(ngModel)]="ModuleApiPropMappingOperation.propValuePaths">
+          <option *ngFor="let enumItem of apiAppSettingList" [value]="enumItem.appSetting.key">{{enumItem.appSetting.key}}</option>
+        </select>
+
+        <select tabindex="5" class="form-control" *ngIf="ModuleApiPropMappingOperation.valuePlace=='InternalOperations'" style="text-align: left;" [(ngModel)]="ModuleApiPropMappingOperation.propValuePaths">
+          <option value="AddedDatetimeYears">AddedDatetimeYears</option>
+          <option value="AddedDatetimeMonths">AddedDatetimeMonths</option>
+          <option value="AddedDatetimeDays">AddedDatetimeDays</option>
+          <option value="AddedDatetimeHours">AddedDatetimeHours</option>
+          <option value="AddedDatetimeMinutes">AddedDatetimeMinutes</option>
+          <option value="AddedDatetimeSeconds">AddedDatetimeSeconds</option>
+          <option value="AddedDatetimeMiliseconds">AddedDatetimeMiliseconds</option>
+          <option value="AddedDatetimePersianYears">AddedDatetimePersianYears</option>
+          <option value="AddedDatetimePersianMonths">AddedDatetimePersianMonths</option>
+          <option value="AddedDatetimePersianDays">AddedDatetimePersianDays</option>
+          <option value="AddedDatetimePersianHours">AddedDatetimePersianHours</option>
+          <option value="AddedDatetimePersianMinutes">AddedDatetimePersianMinutes</option>
+          <option value="AddedDatetimePersianSeconds">AddedDatetimePersianSeconds</option>
+          <option value="AddedDatetimePersianMiliseconds">AddedDatetimePersianMiliseconds</option>
+          <option value="GetRequestId">GetRequestId</option>
+          <option value="GetTid">GetTid</option>
+          <option value="GetReqTid">GetReqTid</option>
+        </select>
+        <!-- <input tabindex="5" class="form-control" *ngIf="ModuleApiPropMappingOperation.valuePlace=='InternalOperations'" [(ngModel)]="ModuleApiPropMappingOperation.propValuePaths" type="text" style="text-align: left;"> -->
+      </div>
+    </div>
+    <div class="form-group col-md-12">
+      <label class="control-label col-md-3 col-md-push-9"></label>
+      <div class="col-md-9 col-md-pull-3">
+          <input class="form-control btn btn-success btn-block" tabindex="6" style="text-align: center; color: aliceblue;" type="button" value="{{IsInsertStepState?'ثبت' : isEditModeState?'ویرایش':'افزودن'}}" 
+          (click)="onSaveModuleApiParam()" />
+      </div>
+    </div>
+  </div>

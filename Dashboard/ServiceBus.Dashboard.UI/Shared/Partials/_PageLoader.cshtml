@@ -1,0 +1,17 @@
+﻿@using ServiceBus.Dashboard.UI.Infra;
+@using ServiceBus.Dashboard.UI._keenthemes.libs;
+
+@inject IKTTheme KTTheme;
+@inject UITools uiTools;
+
+<!--begin::Page loader-->
+<div class="app-page-loader flex-column">
+	<img alt="Logo" src='@KTTheme.getAssetPath($"media/logos/{uiTools.GetBankPartFileName()}/default.svg")' class="theme-light-show h-25px" />
+	<img alt="Logo" src='@KTTheme.getAssetPath($"media/logos/{uiTools.GetBankPartFileName()}/default-dark.svg")' class="theme-dark-show h-25px" />
+
+	<div class="d-flex align-items-center mt-5">
+		<span class="spinner-border text-primary" role="status"></span>
+		<span class="text-muted fs-6 fw-semibold ms-5">در حال بارگذاری...</span>
+	</div>
+</div>
+<!--end::Page loader-->

@@ -1,0 +1,117 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Card AV_Policy="@(Permission.ModuleApi.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="سرویس های مرتبط">
+    </_CardHeader>
+    <_CardBody Id="mediator_api_list_card">
+        <div class="form-group row mb-4">
+            <div class="col-lg-4">
+                <input type="text" class='form-control ltr' placeholder="mediator namespace" @bind="@MediatorNamespace" />
+            </div>
+            <div class="col-lg-2">
+                <button type="button" class="btn btn-primary btn-lg" @onclick="SearchData"> جستجو <i class="fa fa-search"></i></button>
+            </div>
+        </div>
+
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="mediatorApi"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<ModuleApiDTO> args) =>OnKendoChangeState(args)"
+                     
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <DetailTemplate>
+                @{
+                    var moduleApi = context as ModuleApiDTO;
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Module.Api.Elements._ApiGridView ModuleApi="moduleApi" />
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridColumn Field="ModuleName" Title="نام ماژول">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiDTO;
+                            <a href="@PageUrl.Module_ModuleOverviewUrl(currItem.ModuleId)">@currItem.ModuleName</a>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="Name" Title="نام سرویس">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiDTO;
+                            <a href="@PageUrl.Module_ModuleApiOverviewUrl(currItem.ModuleId,currItem.Id)">@currItem.Name</a>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="OperationId" Title="شناسه سرویس" />
+                <GridColumn Field="Path" Title="آدرس سرویس" />
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public string? MediatorNamespace { get; set; }
+
+    //public string MediatorName { get; set; }
+    private List<ModuleApiDTO> mediatorApi = new List<ModuleApiDTO>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.MediatorApi.GetAccessKey(AccessMode.View))))
+            SearchData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ModuleApiDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async void SearchData()
+    {
+        if (!string.IsNullOrWhiteSpace(MediatorNamespace))
+        {
+            var apis = await apiInvoker.ExecuteAsync<List<ModuleApiDTO>>(
+            RestMethod.GET,
+            $"/api/modules/{MediatorNamespace}/mediatorApis",
+            htmlElement: "#mediator_api_list_card");
+
+            if (apis.IsSuccess)
+            {
+                mediatorApi = apis.Data;
+                StateHasChanged();
+                uiTools.RefreshKT();
+            }
+        }
+    }
+}

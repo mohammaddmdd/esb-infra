@@ -1,0 +1,240 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Model;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Commands;
+@inject IJSRuntime jsRuntime;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components;
+@using Telerik.Blazor.Components.Grid
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@using Telerik.Documents.SpreadsheetStreaming;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+
+
+<_Modal Id="modal_create_clientIp" Title="ثبت IP کلاینت" ModalSize="ModalSize.xl" AV_Policy="@(Permission.Clients_ClientIp.GetAccessKey(AccessMode.Create))">
+    <_ClientIpForm OnSuccess="OnSuccess" ClientId="@ClientId"></_ClientIpForm>
+</_Modal>
+
+<_Modal Id="modal_edit_clientIp" Title="ویرایش IP کلاینت" ModalSize="ModalSize.sm" AV_Policy="@(Permission.Clients_ClientIp.GetAccessKey(AccessMode.Edit))">
+    <_ClientIpForm OnSuccess="OnSuccess" ClientIpData="@SelectedClientIpData" ClientId="@ClientId"></_ClientIpForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف آیپی‌ کلاینت"
+        OnConfirm="ConfirmRemoveClientIp" />
+
+<_Card Id="clientIp_list" AV_Policy="@(Permission.Clients_ClientIp.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست آیپی‌های کلاینت">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_clientIp" AV_Policy="@(Permission.Clients_ClientIp.GetAccessKey(AccessMode.Create))"> ثبت آیپی</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="clientIpList"
+                     Pageable="true"
+                     Sortable="true"
+                     SelectionMode="@GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<ClientIpDTO> items)=>OnSelectedRow(items))"
+                     SelectedItems="@selectedItems"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                <button type="button" class="btn btn-sm btn-danger" @onclick="OnDeleteSelected">حذف آیپی‌های انتخابی</button>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" OnBeforeExport="@OnBeforeExcelExport" />
+            </GridExport>
+            <GridColumns>
+                <GridCheckboxColumn Visible="@(clientIpList.Count>0)" />
+                <GridColumn Field="IpAddress" Title="آیپی" />
+                <GridColumn Title="فعال از تاریخ:">
+                    <Template>
+                        @{
+                            var currItem = context as ClientIpDTO;
+                            var activeFrom = currItem.ActiveFrom;
+                            <span dir="ltr">@activeFrom?.ToShamsiDate()</span>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="فعال تا تاریخ:">
+                    <Template>
+                        @{
+                            var currItem = context as ClientIpDTO;
+                            var activeFrom = currItem.ActiveUntil;
+                            <span dir="ltr">@activeFrom?.ToShamsiDate()</span>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            ClientIpDTO currItem = context as ClientIpDTO;
+
+                            <AV Policy="@(Permission.Clients_ClientIp.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.Clients_ClientIp.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ClientId { get; set; }
+
+    private List<ClientIpDTO> clientIpList = new();
+    private ClientIpCommand? SelectedClientIpData { get; set; }
+    private IEnumerable<ClientIpDTO> selectedItems = Enumerable.Empty<ClientIpDTO>();
+    private _Alert deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Clients_ClientIp.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        SelectedClientIpData = new();
+
+        var _clientIp = await apiInvoker.ExecuteAsync<List<ClientIpDTO>>(RestMethod.GET, $"/api/Clients/GetClientIp/{ClientId}", htmlElement: "#clientIp_list");
+        if (_clientIp.IsSuccess)
+        {
+            clientIpList = _clientIp.Data;
+            StateHasChanged();
+        }
+    }
+
+    private async void ConfirmRemoveClientIp()
+    {
+
+        var list = new List<ClientIpCommand>();
+        list.Add(SelectedClientIpData);
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/Clients/DeleteClientIp", list, htmlElement: "#clientIp_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $" آیپی {SelectedClientIpData?.IpAddress} با موفقیت حذف شد");
+            await LoadData();
+        }
+        SelectedClientIpData = new();
+    }
+
+    public async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_clientIp", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#modal_edit_clientIp", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(ClientIpDTO clientIpDTO)
+    {
+        SelectedClientIpData = new ClientIpCommand()
+            {
+                Id = clientIpDTO.Id,
+                IpAddress = clientIpDTO.IpAddress,
+                ClientId = clientIpDTO.ClientId,
+                ActiveFrom = clientIpDTO.ActiveFrom,
+                ActiveUntil = clientIpDTO.ActiveUntil
+            };
+        uiTools.ModalHandler("#modal_edit_clientIp", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(ClientIpDTO clientIpDTO)
+    {
+
+        SelectedClientIpData = new ClientIpCommand() { IpAddress = clientIpDTO.IpAddress, Id = clientIpDTO.Id, ClientId = clientIpDTO.ClientId };
+        deleteAlert.ShowAlert(description: $"آیا از حذف آیپی {SelectedClientIpData?.IpAddress} اطمینان دارید؟");
+    }
+
+
+    private void OnSelectedRow(IEnumerable<ClientIpDTO> items)
+    {
+        selectedItems = items;
+    }
+
+    private async Task OnDeleteSelected()
+    {
+        if (selectedItems.Count() == 0)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "هیچ آیپی انتخاب نشده است ");
+            return;
+
+        }
+
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/Clients/DeleteClientIp", selectedItems, htmlElement: "#clientIp_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $" آیپی‌های منتخب با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedItems = Enumerable.Empty<ClientIpDTO>();
+        SelectedClientIpData = new();
+    }
+
+    //ExcelExport feature of telerik doesn't support custom columns (ActiveFrom and ActiveUntil),
+    // so we have to manually add them to excel
+    private void OnBeforeExcelExport(GridBeforeExcelExportEventArgs args)
+    {
+        //this is the ip column
+        args.Columns[0].Width = "150px";
+
+        var activeFromColumn = new GridExcelExportColumn()
+            {
+                Title = "فعال از تاریخ:",
+                Field = nameof(ClientIpDTO.ActiveFrom),
+                Width = "150px"
+            };
+
+        var activeUntilColumn = new GridExcelExportColumn()
+            {
+                Title = "فعال تا تاریخ:",
+                Field = nameof(ClientIpDTO.ActiveUntil),
+                Width = "150px"
+            };
+
+        args.Columns.Insert(1, activeFromColumn);
+        args.Columns.Insert(2, activeUntilColumn);
+
+        args.Columns = args.Columns.Take(3).ToList();
+
+        var exportedRows = new List<Dictionary<string, object>>();
+
+        foreach (var rowObject in args.Data)
+        {
+            var rowModel = rowObject as ClientIpDTO;
+
+            if (rowModel == null)
+                break;
+
+            var row = new Dictionary<string, object>()
+            {
+                { nameof(ClientIpDTO.IpAddress), rowModel.IpAddress},
+                { nameof(ClientIpDTO.ActiveFrom), rowModel.ActiveFrom.HasValue ? rowModel.ActiveFrom.Value.ToShamsiDate() : ""},
+                { nameof(ClientIpDTO.ActiveUntil), rowModel.ActiveUntil.HasValue ? rowModel.ActiveUntil.Value.ToShamsiDate() : ""},
+            };
+
+            exportedRows.Add(row);
+        }
+
+        args.Data = exportedRows;
+    }
+}

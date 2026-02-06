@@ -1,0 +1,127 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Account.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@using Telerik.Blazor.Extensions
+@using Telerik.DataSource
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager
+@page "/dashboard-features"
+@attribute [Authorize]
+<PageTitle>امکانات داشبورد</PageTitle>
+
+<AV Policy="SuperFullAccess">
+    <button type="button" class="btn btn-block btn-success" @onclick="OnSaveChange">ثبت تغییرات</button>
+    <_Card Class="mt-6">
+        <_CardHeader Title="لیست امکانات داشبورد">
+            <div class="card-toolbar">
+            </div>
+        </_CardHeader>
+        <_CardBody Id="card_feature_dashboard_component_list">
+            <TelerikGrid Resizable="true" Data="gridFeatureItems"
+                         SelectionMode="GridSelectionMode.Multiple"
+                         SelectedItemsChanged="@((IEnumerable<Permission> items)=>OnSelectedFeatureRow(items))"
+                         SelectedItems="@selectedFeatureItems"
+                         Sortable="true"
+                         FilterMode="@GridFilterMode.FilterRow">
+                <GridColumns>
+                    <GridCheckboxColumn />
+                    <GridColumn Field="AccessGroupType" Title="گروه" />
+                    <GridColumn Field="Key" Title="کلید" />
+                    <GridColumn Field="Value" Title="توضیحات" />
+                    <GridColumn Field="AccessType" Title="نوع" />
+                </GridColumns>
+            </TelerikGrid>
+        </_CardBody>
+    </_Card>
+
+    <_Card Class="mt-6">
+        <_CardHeader Title="لیست کاربران مدیر داشبورد">
+            <div class="card-toolbar">
+            </div>
+        </_CardHeader>
+        <_CardBody Id="card_user_dashboard_component_list">
+            <TelerikGrid Resizable="true" Data="gridUserItems"
+                         SelectionMode="GridSelectionMode.Multiple"
+                         SelectedItemsChanged="@((IEnumerable<UserDTO> items)=>OnSelectedUserRow(items))"
+                         SelectedItems="@selectedUserItems"
+                         Sortable="true"
+                         FilterMode="@GridFilterMode.FilterRow">
+                <GridColumns>
+                    <GridCheckboxColumn />
+                    <GridColumn Field="UserName" Title="نام کاربری" />
+                </GridColumns>
+            </TelerikGrid>
+        </_CardBody>
+    </_Card>
+</AV>
+
+
+
+@code {
+    private List<Permission> gridFeatureItems = new();
+    private List<UserDTO> gridUserItems = new();
+    IEnumerable<Permission> selectedFeatureItems { get; set; } = new List<Permission>();
+    IEnumerable<UserDTO> selectedUserItems { get; set; } = new List<UserDTO>();
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            LoadData();
+
+        return base.OnAfterRenderAsync(firstRender);
+    }
+
+    private async void LoadData()
+    {
+        gridFeatureItems = Permission.GetAll<Permission>().ToList();
+
+        var userList = await apiInvoker.ExecuteAsync<List<UserDTO>>(
+            RestMethod.GET,
+            "/api/accounts",
+            htmlElement: "#card_feature_dashboard_component_list");
+        if (userList.IsSuccess && userList.Data is not null)
+        {
+            gridUserItems = userList.Data;
+        }
+
+        var data = await apiInvoker.ExecuteAsync<FeatureAndUser>(
+            RestMethod.GET,
+            $"/api/accounts/getfeatures",
+            htmlElement: "#card_user_dashboard_component_list");
+        if (data.IsSuccess && data.Data is not null)
+        {
+            selectedFeatureItems = data.Data.Features;
+            selectedUserItems = gridUserItems.Where(m => data.Data.Users.Contains(m.UserName)).ToList();
+        }
+
+        StateHasChanged();
+        uiTools.RefreshKT();
+    }
+
+    private void OnSelectedFeatureRow(IEnumerable<Permission> selecteds)
+    {
+        selectedFeatureItems = selecteds;
+    }
+
+    private void OnSelectedUserRow(IEnumerable<UserDTO> selecteds)
+    {
+        selectedUserItems = selecteds;
+    }
+
+    private async void OnSaveChange()
+    {
+        var data = await apiInvoker.ExecuteAsync(
+           RestMethod.POST,
+           $"/api/accounts/setfeatures",
+           body: new FeatureAndUser { Features = selectedFeatureItems.ToList(), Users = selectedUserItems.Select(m=>m.UserName).ToList() },
+           htmlElement: "#card_user_dashboard_component_list");
+        if (data)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "تغییرات با موفقیت اعمال شد");
+            LoadData();
+        }
+    }
+}

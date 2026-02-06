@@ -1,0 +1,176 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">لیست تنظیمات<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="filter-table clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onAppSettingSubmit(form)">
+    <div class="form-horizontal">
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">مقدار <!--<span class="star-mandatory-field">*</span>--> </label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="2" [(ngModel)]="addAppSettingModel.value"
+                   class="form-control" type="text" name="appSettingValue" [ngClass]="{'mandatory-input-style':(form.submitted && !appSettingValue.valid && appSettingValue.touched)}"
+                   #appSettingValue="ngModel" />
+            <span class="lock-button glyphicon glyphicon-lock" (click)="onEncrypt(addAppSettingModel)" title="رمزگذاری"></span>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">نام   <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !appSettingKey.valid && appSettingKey.touched)}" [(ngModel)]="addAppSettingModel.key"
+                   class="form-control" type="text" required name="appSettingKey" #appSettingKey="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAppSetting" [errorProperty]="'key'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">توضیحات </label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !appSettingDescription.valid && appSettingDescription.touched)}" [(ngModel)]="addAppSettingModel.description"
+                   class="form-control" type="text" name="appSettingDescription" #appSettingDescription="ngModel" />
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">گروه </label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !appSettingGroup.valid && appSettingGroup.touched)}" [(ngModel)]="addAppSettingModel.group"
+                   class="form-control" type="text" name="appSettingGroup" #appSettingGroup="ngModel" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> نوع کانفیگ </label>
+          <div class="col-md-9 col-md-pull-3">
+            <select [ngClass]="{'mandatory-input-style':(form.submitted && !configType.valid && configType.touched)}"
+                    [(ngModel)]="addAppSettingModel.configType" class="form-control" name="configType" #configType="ngModel">
+              <option *ngFor="let enumItem of configTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+            </select>
+            <!--<esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailApiList" [errorProperty]="'configType'"></esb-serverMessageViewer>-->
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">رمز شده</label>
+          <div class="col-md-9 col-md-pull-3 form-direction-elm">
+            <label class="switch">
+              <input [(ngModel)]="addAppSettingModel.isEncrypted" class="table-input" type="checkbox" name="appSettingIsEncrypted" #appSettingIsEncrypted="ngModel" />
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="row">
+
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="appSetting.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="key" title="نام" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.key" class="input-size" type="text" name="key"
+                 required #key="ngModel" [ngClass]="{'mandatory-input-style':(!key.valid && key.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAppSetting" [errorProperty]="'key'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="value" title="مقدار " width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.value" class="input-size" type="text" name="value"
+                 #value="ngModel" [ngClass]="{'mandatory-input-style':(!value.valid && value.touched)}" />
+          <span class="lock-button glyphicon glyphicon-lock" (click)="onEncrypt(dataItem)" title="رمزگذاری"></span>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAppSetting" [errorProperty]="'value'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="group" title="گروه" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.group" class="input-size" type="text" name="group"
+                 #group="ngModel" [ngClass]="{'mandatory-input-style':(!group.valid && group.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="description" title="توضیحات" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.description" class="input-size" type="text" name="description"
+                 #description="ngModel" [ngClass]="{'mandatory-input-style':(!description.valid && description.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="isEncrypted" title="رمز شده" width="120" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isEncrypted" name="isEncrypted" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isEncrypted" kendoGridFocusable name="isEncrypted" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="configTypeText" title="نوع کانفیگ" width="120" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getConfigTypeName(dataItem.configType)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.configType" class="input-size"
+                  name="configType_{{dataItem.id}}" #configType="ngModel">
+            <option *ngFor="let enumItem of configTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+    <grid-context-menu [for]="grid"></grid-context-menu>
+  </div>
+</div>

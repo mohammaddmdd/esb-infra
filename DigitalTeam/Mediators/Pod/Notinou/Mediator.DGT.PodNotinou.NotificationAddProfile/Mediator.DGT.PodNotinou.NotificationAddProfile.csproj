@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <OutputPath>D:\Mediators</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='MediatorPublish|AnyCPU'">
+    <OutputPath>D:\Mediators</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Extentions\**" />
+    <Compile Remove="Models\ResponseModels\**" />
+    <Compile Remove="Models\ResultModels\**" />
+    <EmbeddedResource Remove="Extentions\**" />
+    <EmbeddedResource Remove="Models\ResponseModels\**" />
+    <EmbeddedResource Remove="Models\ResultModels\**" />
+    <None Remove="Extentions\**" />
+    <None Remove="Models\ResponseModels\**" />
+    <None Remove="Models\ResultModels\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Helper\MyContractResolver.cs" />
+    <Compile Remove="Models\InputModels\InputActionStatementDetailModel.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    
+    
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+  </ItemGroup>
+</Project>

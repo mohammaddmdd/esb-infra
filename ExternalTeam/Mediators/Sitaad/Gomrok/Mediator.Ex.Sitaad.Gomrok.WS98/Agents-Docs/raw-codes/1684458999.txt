@@ -1,0 +1,47 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Mediators.New.Sitaad.Helpers
+{
+    public static class HeadersHelper
+    {
+        /// <summary>
+        /// Adds multiple headers to the provided headers dictionary.
+        /// </summary>
+        /// <param name="headers">The dictionary representing HTTP headers.</param>
+        /// <param name="keyValues">Key-value pairs to add as headers.</param>
+        public static void AddHeaders(IDictionary<string, string[]> headers, IDictionary<string, string> keyValues)
+        {
+            if (headers == null || keyValues == null) return;
+            foreach (var kvp in keyValues)
+            {
+                AddHeader(headers, kvp.Key, kvp.Value);
+            }
+        }
+
+        /// <summary>
+        /// Adds or updates a single header in the provided headers dictionary.
+        /// </summary>
+        /// <param name="headers">The dictionary representing HTTP headers.</param>
+        /// <param name="headerKey">Header key.</param>
+        /// <param name="headerValue">Header value.</param>
+        public static void AddHeader(IDictionary<string, string[]> headers, string headerKey, string headerValue)
+        {
+            if (headers == null || string.IsNullOrWhiteSpace(headerKey)) return;
+            // If header already exists (case-insensitive), add new value; else set it
+            var existingKey = headers.Keys.FirstOrDefault(x => x.Equals(headerKey, StringComparison.OrdinalIgnoreCase));
+            if (existingKey != null)
+            {
+                // Append value to existing array
+                var values = headers[existingKey].ToList();
+                values.Add(headerValue);
+                headers[existingKey] = values.ToArray();
+            }
+            else
+            {
+                headers[headerKey] = new string[] { headerValue };
+            }
+        }
+    }
+}

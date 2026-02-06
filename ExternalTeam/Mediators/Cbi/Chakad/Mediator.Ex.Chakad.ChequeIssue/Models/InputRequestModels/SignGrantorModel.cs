@@ -1,0 +1,14 @@
+﻿using Newtonsoft.Json;
+using System.ComponentModel;
+using ServiceBus.ApiGateway.Core.Business.Helper;
+
+namespace Mediator.Ex.Chakad.ChequeIssue.Models.InputRequestModels
+{
+    public class InputSignGrantor : InputUser, ICustomer
+    {
+        [Description("کد شهاب مشتری مجوز دهنده")]
+        [JsonProperty(Required = Required.Always)]
+        [JsonConverter(typeof(ESBJsonConverter), "NonEmptyString=>1313;Length(16:16)=>1114")]
+        public string ShahabId { get; set; }
+    }
+}

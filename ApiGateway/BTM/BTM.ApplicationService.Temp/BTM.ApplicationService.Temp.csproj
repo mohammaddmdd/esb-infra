@@ -1,0 +1,42 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Apache.NMS" />
+    <PackageReference Include="Apache.NMS.ActiveMQ" />
+    <PackageReference Include="Common.Logging" />
+    <PackageReference Include="Microsoft.AspNet.WebApi.Core" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+    <!--<PackageReference Include="NETStandard.Library" />-->
+    <PackageReference Include="System.Collections" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="hostsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+    <ProjectReference Include="..\..\BTMLogics\Domain\BTM.Domain\BTM.Domain.csproj" />
+    <ProjectReference Include="..\..\BTMLogics\Infrastructure\ServiceBus.ApiGateway.BTM.Persistense\ServiceBus.ApiGateway.BTM.Persistense.EF.csproj" />
+    <ProjectReference Include="..\..\ServiceBus.ApiGateway.ExternalRequestHandler\ServiceBus.ApiGateway.ExternalRequestHandler.csproj" />
+    <ProjectReference Include="..\ServiceBus.ApiGateway.BTM.ActiveMqHandler\ServiceBus.ApiGateway.BTM.ActiveMqHandler.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Data.Entity">
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.2\System.Data.Entity.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

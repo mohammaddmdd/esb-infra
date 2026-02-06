@@ -1,0 +1,99 @@
+﻿@using ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.VersionManagement.Models
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<TelerikForm EditContext="editContext"  @ref="@CurrentTelerikForm" OnSubmit="OnSave">
+    <FormValidation>
+        <DataAnnotationsValidator></DataAnnotationsValidator>
+    </FormValidation>
+    <FormItems>
+        <div class="col-lg-3">
+            @*
+            <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+            Title="تعداد CPU",
+            Disabled=false,
+            IsRequired=false,
+            IsLTR=true,
+            Placeholder="2"
+            })"
+            @bind-Value="@SelectedOptionData.CpuCount"
+            ValidationFor="@(()=>SelectedOptionData.CpuCount)" />
+
+            *@
+
+            <SwitchKt Title="Restore Package" @bind-Value="@SelectedOptionData.IsRestore"></SwitchKt>
+            @switch (BuildOptionState)
+            {
+                case Models.BuildOptionState.Exclude:
+                    <SwitchKt Title="Excluded" @bind-Value="@SelectedOptionData.IsExcluded"></SwitchKt>
+                    break;
+                case Models.BuildOptionState.ApplyAll:
+                        <SwitchKt Title="Settings" @bind-Value="@SelectedOptionData.IsSetting"></SwitchKt>
+                        <SwitchKt Title="Version" @bind-Value="@SelectedOptionData.IsVersion"></SwitchKt>
+                        <SwitchKt Title="Build" @bind-Value="@SelectedOptionData.IsBuild"></SwitchKt>
+                    break;
+                case Models.BuildOptionState.Transfer:
+                    break;
+            }
+        </div>
+    </FormItems>
+    <FormButtons></FormButtons>
+ </TelerikForm>
+
+
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public BuildOption? SelectedOptionData { get; set; }
+    [Parameter] public BuildOptionState BuildOptionState { get; set; } = BuildOptionState.Exclude;
+    [Parameter] public TelerikForm CurrentTelerikForm { get; set; }
+
+
+    private EditContext editContext;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(SelectedOptionData);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        return base.OnParametersSetAsync();
+    }
+
+    public void SetSelectedBuild(BuildOptionState buildOptionState)
+    {
+        BuildOptionState = buildOptionState;
+    }
+
+    public async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+
+            if (BuildOptionState == BuildOptionState.ApplyAll && (SelectedOptionData != null && !SelectedOptionData.IsBuild && !SelectedOptionData.IsSetting && !SelectedOptionData.IsVersion))
+            {
+                uiTools.Notification(UITools.MessageType.Error, "هیچ حالتی انتخاب نشده است.");
+                return;
+            }
+            if (SelectedOptionData != null && (SelectedOptionData.CpuCount < 0 || SelectedOptionData.CpuCount > 4))
+            {
+                uiTools.Notification(UITools.MessageType.Error, "cpuCount باید عددی بین 0 تا 4 باشد ");
+                return;
+            }
+
+            if (OnSuccess is not null)
+                OnSuccess();
+        }
+
+
+    }
+
+}

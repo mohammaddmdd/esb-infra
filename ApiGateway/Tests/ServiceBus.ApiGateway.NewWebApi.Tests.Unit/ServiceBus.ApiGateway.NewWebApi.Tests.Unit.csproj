@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netcoreapp3.1</TargetFramework>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="FakeItEasy" />
+		<PackageReference Include="FluentAssertions" />
+		<PackageReference Include="Microsoft.AspNetCore.Http" />
+		<PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" />
+		<PackageReference Include="Moq" />
+		<PackageReference Include="Typemock.Isolator" />
+		<PackageReference Include="xunit" />
+		<PackageReference Include="xunit.runner.visualstudio" />
+		<PackageReference Include="coverlet.collector" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\Dashboard\ServiceBus.Dashboard.Core.Business\ServiceBus.Dashboard.Core.Business.csproj" />
+		<ProjectReference Include="..\..\ServiceBus.ApiGateway.NewWebApi\ServiceBus.ApiGateway.NewWebApi.csproj" />
+		<ProjectReference Include="..\ServiceBus.ApiGateway.NewWebApi.Tests.Infrastructure\ServiceBus.ApiGateway.NewWebApi.Tests.Infrastructure.csproj" />
+
+
+	</ItemGroup>
+
+</Project>

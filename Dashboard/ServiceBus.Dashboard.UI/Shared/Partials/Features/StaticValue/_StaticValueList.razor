@@ -1,0 +1,215 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Models;
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.StaticValue;
+@inject IJSRuntime jsRuntime;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components;
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+
+
+
+<_Modal Id="modal_create_staticValue" Title="@staticValueModalText" ModalSize="ModalSize.lg" AV_Policy="@(GetStaiceValueAccessKey(AccessMode.Create))">
+    <_StaticValueForm OnSuccess="OnCreated" StaticValueType="@StaticValueType" StaticValueTypeId="@StaticValueTypeId"></_StaticValueForm>
+</_Modal>
+
+<_Modal Id="modal_edit_staticValue" Title="@staticValueModalText" ModalSize="ModalSize.lg" AV_Policy="@(GetStaiceValueAccessKey(AccessMode.Edit))">
+    <_StaticValueForm OnSuccess="OnEdited" StaticValueData="SelectedStaticValueData" StaticValueId="SelectedStaticValueId" StaticValueType="@StaticValueType" StaticValueTypeId="@StaticValueTypeId"></_StaticValueForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title=" حذف مقدار ثابت"
+        OnConfirm="ConfirmRemoveStaticValue" />
+
+<_Card Id="staticValue_list" AV_Policy="@(GetStaiceValueAccessKey(AccessMode.View))">
+    <_CardHeader Title="@staticValueTitle">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_staticValue" AV_Policy="@(GetStaiceValueAccessKey(AccessMode.Create))"> ثبت مقدار ثابت</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="staticValueList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="Name" Title="نام" />
+                <GridColumn Field="Value" Title="مقدار" />
+                <GridColumn Field="Description" Title="توضیحات" />
+
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            StaticValueDTO currItem = context as StaticValueDTO;
+
+                            <AV Policy="@(GetStaiceValueAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(GetStaiceValueAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public StaticValueType StaticValueType { get; set; }
+    [Parameter] public int StaticValueTypeId { get; set; }
+
+    private List<StaticValueDTO> staticValueList = new();
+
+    private UpdateStaticValueCommand? SelectedStaticValueData { get; set; }
+    private Guid? SelectedStaticValueId { get; set; }
+    private string staticValueModalText => (SelectedStaticValueId.HasValue ? " ویرایش مقدار ثابت " : " ثبت مقدار ثابت ") + GetStaticValueTypeName();
+    private string staticValueTitle => "لیست مقادیر ثابت " + GetStaticValueTypeName();
+    private _Alert? deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+
+        if (StaticValueType == StaticValueType.None || StaticValueTypeId == 0)
+            throw new Exception("StaticValueType or StaticValueTypeId are empty");
+
+        if (firstRender && (await accessManager.IsAccess(GetStaiceValueAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        SelectedStaticValueData = new();
+        SelectedStaticValueId = null;
+
+        var _staticValueList = await apiInvoker.ExecuteAsync<List<StaticValueDTO>>(RestMethod.GET, $"/api/StaticValues/{StaticValueType.ToString()}/{StaticValueTypeId}", htmlElement: "#staticValue_list");
+        if (_staticValueList.IsSuccess)
+        {
+            staticValueList = _staticValueList.Data;
+            StateHasChanged();
+        }
+    }
+
+    private async void ConfirmRemoveStaticValue()
+    {
+        if (StaticValueType == StaticValueType.None || StaticValueTypeId == 0)
+            throw new Exception("StaticValueType or StaticValueTypeId are empty");
+
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/StaticValues/{SelectedStaticValueId}", htmlElement: "#staticValue_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"مقدار ثابت {SelectedStaticValueData?.Name} با موفقیت حذف شد");
+            await LoadData();
+        }
+        SelectedStaticValueData = new();
+        SelectedStaticValueId = null;
+    }
+
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_staticValue", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_staticValue", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(StaticValueDTO staticValueDTO)
+    {
+        if (StaticValueType == StaticValueType.None || StaticValueTypeId == 0)
+            throw new Exception("StaticValueType or StaticValueTypeId are empty");
+
+        SelectedStaticValueData = new UpdateStaticValueCommand()
+            {
+                Guid = staticValueDTO.Guid,
+                Name = staticValueDTO.Name,
+                Value = staticValueDTO.Value,
+                Description = staticValueDTO.Description,
+                ClientId = staticValueDTO.ClientId,
+                ModuleId = staticValueDTO.ModuleId,
+                ModuleApiId = staticValueDTO.ModuleApiId,
+                SubscriptionId = staticValueDTO.SubscriptionId,
+            };
+        SelectedStaticValueId = staticValueDTO.Guid;
+        uiTools.ModalHandler("#modal_edit_staticValue", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(StaticValueDTO staticValueDTO)
+    {
+        if (StaticValueType == StaticValueType.None || StaticValueTypeId == 0)
+            throw new Exception("StaticValueType or StaticValueTypeId are empty");
+
+        SelectedStaticValueData = new UpdateStaticValueCommand() { Name = staticValueDTO.Name };
+        SelectedStaticValueId = staticValueDTO.Guid;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف مقدار ثابت {SelectedStaticValueData?.Name} اطمینان دارید؟");
+    }
+
+    private string GetStaiceValueAccessKey(AccessMode accessMode)
+    {
+        switch (StaticValueType)
+        {
+            case StaticValueType.None:
+                return string.Empty;
+            case StaticValueType.Client:
+                return Permission.ClientStaticValue.GetAccessKey(accessMode);
+            case StaticValueType.Module:
+                return Permission.ModuleStaticValue.GetAccessKey(accessMode);
+            case StaticValueType.ModuleApi:
+                return Permission.ModuleApiStaticValue.GetAccessKey(accessMode);
+            case StaticValueType.Subscription:
+                return Permission.SubscriptionStaticValue.GetAccessKey(accessMode);
+            default:
+                return string.Empty;
+        }
+
+    }
+
+    private string GetStaticValueTypeName()
+    {
+        switch (StaticValueType)
+        {
+            case StaticValueType.None:
+                return string.Empty;
+            case StaticValueType.Client:
+                return "کلاینت";
+            case StaticValueType.Module:
+                return "ماژول";
+            case StaticValueType.ModuleApi:
+                return "سرویس";
+            case StaticValueType.Subscription:
+                return "دسترسی";
+            default:
+                return string.Empty;
+        }
+
+    }
+
+}

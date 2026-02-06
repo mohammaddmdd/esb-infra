@@ -1,0 +1,29 @@
+<h4 class="title-page">{{getLanguageManager().getPageTitle_ChangeOfUserInformation()}}<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="filter-table clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onAccountSubmit(form)">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">پست الکترونیک</label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [(ngModel)]="accountModel.email" id="email" #email="ngModel" name="email" class="form-control" />
+          <span><esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetail" [errorProperty]="'email'"></esb-serverMessageViewer></span>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">نام کاربری <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [(ngModel)]="accountModel.userName" #userName="ngModel" required
+                 [ngClass]="{'mandatory-input-style':(form.submitted && !userName.valid && userName.touched)}"
+                 id="userName" name="userName" type="text" class="form-control" />
+          <span><esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetail" [errorProperty]="'userName'"></esb-serverMessageViewer></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>ثبت</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,158 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Model;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Commands;
+
+@inject IJSRuntime jsRuntime;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components;
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+
+
+<_Modal Id="modal_create_validAccount" Title="@validAccountModalText" ModalSize="ModalSize.sm" AV_Policy="@(Permission.Clients_ValidAccount.GetAccessKey(AccessMode.Create))">
+    <_ValidAccountForm OnSuccess="OnCreated" ClientId="@ClientId"></_ValidAccountForm>
+</_Modal>
+
+<_Modal Id="modal_edit_validAccount" Title="@validAccountModalText" ModalSize="ModalSize.sm" AV_Policy="@(Permission.Clients_ValidAccount.GetAccessKey(AccessMode.Edit))">
+    <_ValidAccountForm OnSuccess="OnEdited" ValidAccountData="SelectedValidAccountData" ValidAccountId="@SelectedValidAccountId" ClientId="@ClientId"></_ValidAccountForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف حسابهای کلاینت"
+        OnConfirm="ConfirmRemoveValidAccount" />
+
+
+<_Card Id="validAccount_list" AV_Policy="@(Permission.Clients_ValidAccount.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست حساب های کلاینت">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_validAccount" AV_Policy="@(Permission.Clients_ValidAccount.GetAccessKey(AccessMode.Create))"> ثبت حساب کلاینت</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="validAccountList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="AccountNo" Title="شماره حساب" />
+
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            ClientAccountDto currItem = context as ClientAccountDto;
+
+                            <AV Policy="@(Permission.Clients_ValidAccount.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.Clients_ValidAccount.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ClientId { get; set; }
+
+
+    private List<ClientAccountDto> validAccountList = new();
+
+    private ClientAccountCommand? SelectedValidAccountData { get; set; }
+    private int? SelectedValidAccountId { get; set; }
+    private string validAccountModalText => (SelectedValidAccountId.HasValue ? " ویرایش حساب کلاینت " : " ثبت حساب کلاینت "); 
+    private _Alert deleteAlert;
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Clients_ValidAccount.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        SelectedValidAccountData = new();
+        SelectedValidAccountId = null;
+
+        var _validAccount = await apiInvoker.ExecuteAsync<List<ClientAccountDto>>(RestMethod.GET, $"/api/Clients/GetClientAccount/{ClientId}", htmlElement: "#validAccount_list");
+        if (_validAccount.IsSuccess)
+        {
+            validAccountList = _validAccount.Data;
+            StateHasChanged();
+        }
+    }
+
+    private async void ConfirmRemoveValidAccount()
+    {
+
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/Clients/DeleteClientAccount/{SelectedValidAccountId}", htmlElement: "#validAccount_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"حساب کلاینت  {SelectedValidAccountData?.AccountNo} با موفقیت حذف شد");
+            await LoadData();
+        }
+        SelectedValidAccountData = new();
+        SelectedValidAccountId = null;
+    }
+
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_validAccount", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_validAccount", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(ClientAccountDto clientAccountDto)
+    {
+
+        SelectedValidAccountData = new ClientAccountCommand()
+        {
+            AccountNo = clientAccountDto.AccountNo,
+            ClientId = clientAccountDto.ClientId,
+        };
+        SelectedValidAccountId = clientAccountDto.Id;
+        uiTools.ModalHandler("#modal_edit_validAccount", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(ClientAccountDto clientAccountDto)
+    {
+
+        SelectedValidAccountData = new ClientAccountCommand() { AccountNo = clientAccountDto.AccountNo };
+        SelectedValidAccountId = clientAccountDto.Id;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف شماره حساب {SelectedValidAccountData?.AccountNo} اطمینان دارید؟");
+    }
+
+
+}

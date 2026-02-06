@@ -1,0 +1,136 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BankVersion.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BankVersion.Models;
+@using ServiceBus.Dashboard.Feature.Banks.Models;
+@using ServiceBus.Dashboard.UI.Infra;
+@using ServiceBus.Dashboard.UI.Shared.Components.Elements;
+
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+
+
+<EditForm EditContext="@editContext" OnSubmit="HandleSubmit" class="form">
+    <DataAnnotationsValidator />
+
+    <!--begin::Card body-->
+    <div class="card-body">
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+@*                 <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="مثال: pasargad",
+                                    Description="نام بانک را به صورت انگلیسی را وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام بانک"
+                                })"
+                @bind-Value="@updateBankVersionCommand.Bank_Name"
+                             ValidationFor="@(()=>updateBankVersionCommand.Bank_Name)" /> *@
+                <select class="form-control ng-pristine ng-valid ng-touched" @bind="@updateBankVersionCommand.Bank_Name" required>
+                    @foreach (var item in @banks)
+                    {
+                        <option value="@item.Key">@item.Value</option>
+                    }
+                </select>
+            </div>
+           
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="مثال: 7.0.0.0",
+                                    Description="ورژن را وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    IsLTR=true,
+                                    Title="ورژن"
+                                 })"
+                @bind-Value="@updateBankVersionCommand.Using_Version"
+                               ValidationFor="@(()=>updateBankVersionCommand.Using_Version)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    IsLTR=true,
+                                    Title="توضیحات"
+                                })"
+                @bind-Value="@updateBankVersionCommand.Description"
+                             ValidationFor="@(()=>updateBankVersionCommand.Description)" />
+            </div>
+        </div>
+
+
+    </div>
+
+    <!--end::Card body-->
+    <!--begin::Card footer-->
+    <div class="card-footer d-flex justify-content-end py-6 px-9">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+    <!--end::Card footer-->
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSave { get; set; }
+    [Parameter] public UpdateBankVersionCommand updateBankVersionCommand { get; set; }
+
+    private EditContext editContext;
+    private List<KeyValuePair<string, string>> banks { get; set; } = new();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        updateBankVersionCommand = new UpdateBankVersionCommand();
+        editContext = new EditContext(updateBankVersionCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        banks.Add(new KeyValuePair<string, string>(string.Empty, "لطفا نام بانک را انتخاب نمایید"));
+        var bankData = await apiInvoker.ExecuteAsync<List<BankDTO>>(RestMethod.GET, "/api/banks");
+        if (bankData.IsSuccess)
+            banks.AddRange(bankData.Data.Select(m => new KeyValuePair<string, string>($"{m.Name}", $"{m.Name}")));
+    }
+
+    public void SetModel(BankVersionDTO bankVersionData)
+    {
+        if (bankVersionData is not null)
+        {
+            updateBankVersionCommand.Id = bankVersionData.Id;
+            updateBankVersionCommand.Bank_Name = bankVersionData.Bank_Name;
+            updateBankVersionCommand.Description = bankVersionData.Description;
+            updateBankVersionCommand.Using_Version = bankVersionData.Using_Version;
+            StateHasChanged();
+        }
+    }
+
+    private async void HandleSubmit()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (updateBankVersionCommand.Id == Guid.Empty)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/bankVersion", updateBankVersionCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, $"نسخه بانکی {updateBankVersionCommand.Bank_Name} با موفقیت ایجاد شد");
+                    if (OnSave is not null)
+                        OnSave();
+                }
+                updateBankVersionCommand = new();
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/bankVersion", updateBankVersionCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, $"نسخه بانکی {updateBankVersionCommand.Bank_Name} با موفقیت ویرایش شد");
+                    if (OnSave is not null)
+                        OnSave();
+
+                    updateBankVersionCommand = new();
+                }
+            }
+
+        }
+    }
+}

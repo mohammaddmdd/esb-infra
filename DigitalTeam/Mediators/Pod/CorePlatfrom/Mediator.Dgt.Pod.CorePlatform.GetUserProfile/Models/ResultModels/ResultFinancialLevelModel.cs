@@ -1,0 +1,25 @@
+﻿using Mediator.Dgt.Pod.CorePlatform.GetUserProfile.Models.ResponseModels;
+namespace Mediator.Dgt.Pod.CorePlatform.GetUserProfile.Models.ResultModels
+{
+    public class ResultFinancialLevel
+    {
+        public string Level { get; set; }
+
+        public string LevelName { get; set; }
+
+        public long? Value { get; set; }
+
+        public static ResultFinancialLevel Create(ResponseFinancialLevelSrv data)
+        {
+            if (data == null)
+                return null;
+
+            return new ResultFinancialLevel()
+            {
+                Level = data.Level,
+                LevelName = data.LevelName,
+                Value = data.Value
+            };
+        }
+    }
+}

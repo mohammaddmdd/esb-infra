@@ -1,0 +1,20 @@
+﻿@inject UITools uiTools;
+
+<AV Policy="@AV_Policy">
+    <div class="modal fade" id="@Id" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <div class="modal-body scroll-y mx-5 my-7">
+                    @ChildContent
+                </div>
+            </div>
+        </div>
+    </div>
+</AV>
+
+@code {
+    [Parameter] public string AV_Policy { get; set; }
+    [Parameter] public string Id { get; set; }
+    [Parameter] public string Title { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+}

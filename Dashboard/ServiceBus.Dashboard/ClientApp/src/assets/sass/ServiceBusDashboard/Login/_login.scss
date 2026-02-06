@@ -1,0 +1,100 @@
+*:focus {
+  outline: none;
+}
+
+.loginBody {
+  direction: rtl !important;
+  background: url('../img/backgroundLogin.png') no-repeat center;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+
+  .loginContainer {
+    margin: 0 auto;
+    width: 100%;
+    min-height: 100%;
+    color: #ffffff;
+    font-weight: 500;
+    text-align: center;
+
+    .loginCadre {
+      width: 430px;
+      height: 500px;
+      border-radius: 10px;
+      margin: 0 auto;
+      background-color: rgba(255, 255, 255, 0.06);
+      box-shadow: 5px 4px 9px 0px #1a2e3e;
+      position: absolute;
+      top: 20%;
+      right: 0;
+      left: 0;
+
+      .loginTitleContainer {
+        border-radius: 10px 10px 0 0;
+
+        .loginTitle {
+          padding: 10px 0;
+          margin: 40px 0;
+          text-shadow: 3px 1px 3px #182d3e;
+        }
+
+        .loginPanel {
+          width: 100%;
+          margin: 40px auto;
+          position: absolute;
+          right: 0;
+          left: 0;
+          padding: 20px 30px;
+
+          .input-data-entry {
+            input {
+              font-family: "IRANSans_Medium", Tahoma;
+              border: 0;
+              background-color: #f3f4f5 !important;
+              height: 38px;
+              width: 290px;
+              border-bottom: 3px solid #183446;
+              border-radius: 5px;
+              color: #48627a !important;
+              text-align: center;
+              font-size: 13px;
+              margin-bottom: 15px;
+            }
+
+            span {
+              .loginInputRequired {
+              }
+            }
+          }
+
+          .loginBtn {
+            input {
+              border: 0;
+              width: 280px;
+              height: 38px;
+              border-bottom: 3px solid #183446;
+              border-radius: 5px;
+              text-align: center;
+              font-size: 14px;
+              margin: 13px 5px 0 0;
+              background-color: #009462 !important;
+              color: #fff !important;
+
+              &:focus, &:hover {
+                border: 0;
+                background-color: #046342;
+                border-bottom: 3px solid #033c28;
+                color: #ffffff
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.loginInputRequired {
+  border-bottom: 3px solid #d21515 !important;
+  background-color: #fdf4f4 !important;
+}

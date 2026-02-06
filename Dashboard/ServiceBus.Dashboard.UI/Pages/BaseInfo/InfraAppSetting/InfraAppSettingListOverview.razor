@@ -1,0 +1,12 @@
+﻿@attribute [Route(PageUrl.InfaAppSetting_InfaAppSettingOverview)]
+@attribute [Authorize]
+
+<PageTitle>لیست تنظیمات زیرساخت</PageTitle>
+
+<ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.InfraAppSettings._InfraAppSettingList AppName="@AppName" Version="@Version" FirstRender="@FirstRender" />
+
+@code {
+    [Parameter] public string AppName { get; set; }
+    [Parameter] public string Version { get; set; }
+    [Parameter] public string FirstRender { get; set; }
+}

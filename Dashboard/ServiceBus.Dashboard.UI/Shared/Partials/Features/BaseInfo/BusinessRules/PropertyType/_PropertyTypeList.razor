@@ -1,0 +1,140 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Commands;
+@using ServiceBus.Dashboard.Feature.BusinessRule.BusinessRuleTemplates.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_create_propertyType" Title="@propertyTypeModalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_BusinessRulesPropertyType.GetAccessKey(AccessMode.Create))">
+    <_PropertyTypeForm OnSuccess="OnCreated"></_PropertyTypeForm>
+</_Modal>
+
+<_Modal Id="modal_edit_propertyType" Title="@propertyTypeModalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_BusinessRulesPropertyType.GetAccessKey(AccessMode.Edit))">
+    <_PropertyTypeForm OnSuccess="OnEdited" PropertyTypeData="PropertyTypeData" PropertyTypeId="PropertyTypeId"></_PropertyTypeForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف نوع داده"
+        OnConfirm="ConfirmRemovePropertyType" />
+
+<_Card Id="base_info_businessRules_propertyType_list" AV_Policy="@(Permission.BaseInfo_BusinessRulesPropertyType.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست نوع داده">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_propertyType" AV_Policy="@(Permission.BaseInfo_BusinessRulesPropertyType.GetAccessKey(AccessMode.Create))">ثبت نوع داده</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="propertyTypeList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="Name" Title="نام" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="Title" Title="عنوان" TextAlign="ColumnTextAlign.Right" />
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            BrtPropTypeDTO currItem = context as BrtPropTypeDTO;
+                            <AV Policy="@(Permission.BaseInfo_BusinessRulesPropertyType.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.BaseInfo_BusinessRulesPropertyType.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<BrtPropTypeDTO> propertyTypeList = new();
+
+    private BrtPropTypeCommand? PropertyTypeData { get; set; }
+    private Guid? PropertyTypeId { get; set; }
+    private string propertyTypeModalText => PropertyTypeId.HasValue ? "ویرایش نوع داده" : "ثبت نوع داده";
+    private _Alert? deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_BusinessRulesPropertyType.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        PropertyTypeData = null;
+        PropertyTypeId = null;
+
+        var _propertyTypeList = await apiInvoker.ExecuteAsync<List<BrtPropTypeDTO>>(RestMethod.GET, "/api/BusinessRules/PropTypes", htmlElement: "#base_info_businessRules_propertyType_list");
+        if (_propertyTypeList.IsSuccess)
+        {
+            propertyTypeList = _propertyTypeList.Data;
+            StateHasChanged();
+        }
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_propertyType", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_propertyType", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(BrtPropTypeDTO propertyTypeDto)
+    {
+        PropertyTypeData = new BrtPropTypeCommand() { Id = propertyTypeDto.Id, Name = propertyTypeDto.Name, Title = propertyTypeDto.Title, };
+        PropertyTypeId = propertyTypeDto.Id;
+        uiTools.ModalHandler("#modal_edit_propertyType", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(BrtPropTypeDTO propertyTypeDto)
+    {
+        PropertyTypeData = new BrtPropTypeCommand() { Name = propertyTypeDto.Name };
+        PropertyTypeId = propertyTypeDto.Id;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف نوع داده {PropertyTypeData.Name} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemovePropertyType()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BusinessRules/PropTypes/{PropertyTypeId}", htmlElement: "#base_info_businessRules_propertyType_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"نوع داده {PropertyTypeData.Name} با موفقیت حذف شد");
+            await LoadData();
+        }
+
+        PropertyTypeData = null;
+        PropertyTypeId = null;
+    }
+}

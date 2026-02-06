@@ -1,0 +1,12 @@
+// MediatorConst.cs
+namespace Mediator.Ex.FavaCar.Token.Shared
+{
+    public static class MediatorConst
+    {
+        public const string RedisKey = "FavaCarToken";
+        public const string UserNameKey = "Ex-FavaCar-UserName";
+        public const string PasswordKey = "Ex-FavaCar-Password";
+        public const string UseCacheKey = "Ex-FavaCar-UseCache";
+        public const string DecreaseCacheTokenTimeMinKey = "Ex-FavaCar-DecreaseCacheTokenTimeMin";
+    }
+}

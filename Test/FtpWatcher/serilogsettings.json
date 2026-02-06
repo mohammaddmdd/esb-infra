@@ -1,0 +1,58 @@
+{
+  "Serilog": {
+    "Using": [  "Serilog.Sinks.Async", "Serilog.Sinks.File", "Serilog.Sinks.Debug" ],
+    "MinimumLevel": {
+      "Override": {
+        "Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager": "Warning",
+        "Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker": "Warning",
+        "Microsoft.AspNetCore.Mvc.ViewFeatures.ViewResultExecutor": "Warning",
+        "Microsoft.AspNetCore.Mvc.Infrastructure.FileContentResultExecutor": "Warning",
+        "Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware": "Warning",
+        "System": "Warning"
+      }
+    },
+    "WriteTo": [
+      "Console",
+      "Debug",
+      {
+        "Name": "Async",
+        "Args": {
+          "configure": [
+            {
+              "Name": "File",
+              "Args": {
+                "buffered": false,
+                "bufferSize": 100000,
+                "fileSizeLimitBytes": 324288000,
+                "flushToDiskInterval": null,
+                "outputTemplate": "---- {Level:u3} ---- {Timestamp:yyyy-MM-dd HH:mm:ss.fff} - RId {JobId}{RequestId} - {SourceContext} ==> {Message:lj}{Properties}{NewLine}",
+                "path": "D:\\Logs\\FtpWatcher\\Commons\\Common.log",
+                "restrictedToMinimumLevel": "Verbose",
+                "retainedFileCountLimit": null,
+                "rollingInterval": "Hour",
+                "rollOnFileSizeLimit": true
+              }
+            },
+            {
+              "Name": "File",
+              "Args": {
+                "buffered": false,
+                "bufferSize": 100000,
+                "fileSizeLimitBytes": 324288000,
+                "flushToDiskInterval": null,
+                "outputTemplate": "---- {Level:u3} ---- {Timestamp:yyyy-MM-dd HH:mm:ss.fff} - RId {JobId}{RequestId} - {SourceContext} ==> {Message:lj}{NewLine}{Exception:lj}",
+                "path": "D:\\Logs\\FtpWatcher\\Errors\\Error.log",
+                "restrictedToMinimumLevel": "Error",
+                "retainedFileCountLimit": null,
+                "rollingInterval": "Hour",
+                "rollOnFileSizeLimit": true
+              }
+            }
+          ],
+          "bufferSize": 10000,
+          "blockWhenFull": true
+        }
+      }
+    ]
+  }
+}

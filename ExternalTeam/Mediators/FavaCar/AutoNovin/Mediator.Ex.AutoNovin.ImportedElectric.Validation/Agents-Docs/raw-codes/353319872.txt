@@ -1,0 +1,24 @@
+using System;
+using System.Collections.Generic;
+using Newtonsoft.Json;
+
+namespace Mediators.Fava.Save.Models
+{
+    /// <summary>
+    /// Input model for /api/services/app/Bank/CommitValidationData
+    /// </summary>
+    public class InputRequest
+    {
+        [JsonProperty("nationalcode")]
+        public string Nationalcode { get; set; }
+
+        [JsonProperty("grade")]
+        public string Grade { get; set; }
+
+        [JsonProperty("dateTime")]
+        public string DateTime { get; set; }
+
+        [JsonProperty("status")]
+        public int Status { get; set; }
+    }
+}

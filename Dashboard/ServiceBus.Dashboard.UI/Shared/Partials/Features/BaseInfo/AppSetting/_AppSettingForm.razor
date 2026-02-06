@@ -1,0 +1,190 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Command;
+@inject ApiInvoker apiInvoker
+@inject AccessManager accessManager
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createAppSettingCommand.Key"
+                             ValidationFor="@(()=>createAppSettingCommand.Key)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="مقدار",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="مقدار",
+                                    IsLTR=true,
+                                    ActionOnClick=(()=>{EncryptRSA();}),
+                                    ActionIcon="bi bi-lock-fill"
+                                })"
+                             @bind-Value="@createAppSettingCommand.Value"
+                             ValidationFor="@(()=>createAppSettingCommand.Value)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="گروه",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="گروه",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createAppSettingCommand.Group"
+                             ValidationFor="@(()=>createAppSettingCommand.Group)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="توضیحات",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="توضیحات",
+                                    IsLTR=false
+                                })"
+                             @bind-Value="@createAppSettingCommand.Description"
+                             ValidationFor="@(()=>createAppSettingCommand.Description)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+
+                <SwitchKt Title="رمز شده" @bind-Value="@createAppSettingCommand.IsEncrypted"></SwitchKt>
+            </div>
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نوع کانفیگ"
+                                })"
+                          Items="@configTypes"
+                          TValue="ServiceBus.ApiGateway.Core.Business.Enums.ConfigType"
+                          @bind-Value="@createAppSettingCommand.ConfigType"
+                          ValidationFor="@(()=>createAppSettingCommand.ConfigType)" />
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public CreateAppSettingCommand? AppSettingData { get; set; }
+    [Parameter] public Guid? AppSettingId { get; set; }
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.ConfigType, string>> configTypes { get; set; } = new List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.ConfigType, string>>();
+
+    private CreateAppSettingCommand createAppSettingCommand = new();
+    private EditContext editContext;
+    private string valuebeforeEncrypte;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createAppSettingCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+        configTypes.AddRange(CommonTools.GetEnumLists<ApiGateway.Core.Business.Enums.ConfigType>().Select(m => new KeyValuePair<ApiGateway.Core.Business.Enums.ConfigType, string>(m.Key, m.Value)).ToList());
+
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (AppSettingData != null && AppSettingId.HasValue)
+        {
+
+            createAppSettingCommand.Key = AppSettingData.Key;
+            createAppSettingCommand.Value = AppSettingData.Value;
+            createAppSettingCommand.Group = AppSettingData.Group;
+            createAppSettingCommand.Description = AppSettingData.Description;
+            createAppSettingCommand.IsEncrypted = AppSettingData.IsEncrypted;
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+    private async void OnSave()
+    {
+        if (createAppSettingCommand.IsEncrypted && valuebeforeEncrypte != createAppSettingCommand.Value)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "فیلد مقدار رمز نشده است");
+            return;
+        }
+
+        if (createAppSettingCommand.ConfigType==ApiGateway.Core.Business.Enums.ConfigType.Operation && !(await accessManager.IsAccess(Permission.BaseInfo_AppSetting_Op.GetAccessKey(AccessMode.View))))
+        {
+            uiTools.Notification(UITools.MessageType.Error, "تعریف نوع کانفیگ عملیاتی برای کاربر غیر مجاز است");
+            return;
+        }
+        if (createAppSettingCommand.ConfigType == ApiGateway.Core.Business.Enums.ConfigType.Business && !(await accessManager.IsAccess(Permission.BaseInfo_AppSetting_Bu.GetAccessKey(AccessMode.View))))
+        {
+            uiTools.Notification(UITools.MessageType.Error, "تعریف نوع کانفیگ بیزنسی برای کاربر غیر مجاز است");
+            return;
+        }
+
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (AppSettingData != null && AppSettingId.HasValue)
+            {
+                var updateCommand = new UpdateAppSettingCommand()
+                    {
+                        ConfigType = createAppSettingCommand.ConfigType,
+                        Description = createAppSettingCommand.Description,
+                        Group = createAppSettingCommand.Group,
+                        Guid =(Guid)AppSettingId,
+                        IsEncrypted = createAppSettingCommand.IsEncrypted,
+                        Key = createAppSettingCommand.Key,
+                        Value = createAppSettingCommand.Value
+                    };
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/AppSettings", updateCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "تنظیمات با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/AppSettings", createAppSettingCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "تنظیمات با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            createAppSettingCommand.Key = null;
+            createAppSettingCommand.Value = null;
+            createAppSettingCommand.Group = null;
+            createAppSettingCommand.Description = null;
+            createAppSettingCommand.IsEncrypted = false;
+
+            AppSettingData = null;
+            AppSettingId = null;
+        }
+    }
+
+    private async Task EncryptRSA()
+    {
+        valuebeforeEncrypte = createAppSettingCommand.Value;
+        var encryptRsa = await apiInvoker.ExecuteAsync<string>(RestMethod.POST, "Api/AppSettings/EncryptRsa", new TextCommand { Text = createAppSettingCommand.Value });
+        if (encryptRsa.IsSuccess)
+        {
+            createAppSettingCommand.Value = encryptRsa.Data;
+            createAppSettingCommand.IsEncrypted = true;
+            valuebeforeEncrypte = createAppSettingCommand.Value;
+            StateHasChanged();
+        }
+    }
+}

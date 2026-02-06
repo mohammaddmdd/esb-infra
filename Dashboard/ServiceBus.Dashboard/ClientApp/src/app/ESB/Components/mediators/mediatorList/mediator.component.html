@@ -1,0 +1,325 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()" (onModalYesConfirmClicked)="onYesConfirmClicked()" *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">لیست مدیاتورها
+  <span class="glyphicon glyphicon-stop"></span>
+</h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="filter-table clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onMediatorSubmit(form)" *ngIf="HasCreateAccess">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">فضای نام
+          <span class="star-mandatory-field">*</span>
+        </label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [ngClass]="{'mandatory-input-style':(form.submitted && !mediatornNameSpace.valid && mediatornNameSpace.touched)}"
+            [(ngModel)]="addMediatorModel.nameSpace" tabindex="2" class="form-control" type="text" required name="mediatornNameSpace"
+            #mediatornNameSpace="ngModel" style="max-width: 90%;text-align: left" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailMediator" [errorProperty]="'nameSpace'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">نام مدیاتور
+          <span class="star-mandatory-field">*</span>
+        </label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [ngClass]="{'mandatory-input-style':(form.submitted && !mediatorName.valid && mediatorName.touched)}" [(ngModel)]="addMediatorModel.name"
+            tabindex="1" class="form-control" type="text" required name="mediatorName" #mediatorName="ngModel" style="max-width: 90%;text-align: right;direction: rtl"
+          />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailMediator" [errorProperty]="'name'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">سرویس‌دهنده</label>
+        <div class="col-md-9 col-md-pull-3">
+          <!--<select [ngClass]="{'mandatory-input-style':(form.submitted && !endpointAddress.valid && endpointAddress.touched)}"
+                  [(ngModel)]="addMediatorModel.endpointAddressId" class="form-control" name="endpointAddress" #endpointAddress="ngModel">
+            <option *ngFor="let enumItem of endpointList" [value]="enumItem.guid">{{enumItem.name}}</option>
+          </select>-->
+          <kendo-combobox [data]="endpointListFiltered" [textField]="'name'" [valueField]="'guid'" [(ngModel)]="endpointAddressSelected"
+            [suggest]="true" name="endpointAddress" #endpointAddress="ngModel" [filterable]="true" (filterChange)="handleFilter($event)"
+            tabindex="4" class="form-control" style="width: 90%"></kendo-combobox>
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetail" [errorProperty]="'customerId'"></esb-serverMessageViewer>
+
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailMediator" [errorProperty]="'endpointAddressId'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">آدرس سرویس</label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [ngClass]="{'mandatory-input-style':(form.submitted && !mediatorAttachPath.valid && mediatorAttachPath.touched)}"
+          tabindex="3" [(ngModel)]="addMediatorModel.attachPath" class="form-control" type="text" name="mediatorAttachPath" #mediatorAttachPath="ngModel"
+            style="max-width: 90%;text-align: left" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailMediator" [errorProperty]="'attachPath'"></esb-serverMessageViewer>
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9"> بستر ارتباطی </label>
+        <div class="col-md-9 col-md-pull-3">
+          <select [ngClass]="{'mandatory-input-style':(form.submitted && !mediatorZone.valid && mediatorZone.touched)}" [(ngModel)]="addMediatorModel.zone"
+          tabindex="6" class="form-control" name="mediatorZone" #mediatorZone="ngModel" style="max-width: 90%">
+            <option *ngFor="let enumItem of zoneTypeList" [value]="enumItem">{{enumItem}}</option>
+          </select>
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailMediator" [errorProperty]="'zone'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">(ms)Timeout مدت زمان</label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [(ngModel)]="addMediatorModel.requestTimeout" class="form-control" #requestTimeout="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !requestTimeout.valid && requestTimeout.touched)}"
+          tabindex="5" name="requestTimeout" type="number" style="max-width: 90%;text-align: left" />
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">ورژن</label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [(ngModel)]="addMediatorModel.usingVersion" class="form-control" #usingVersion="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !usingVersion.valid && usingVersion.touched)}"
+          tabindex="5" name="usingVersion" type="text" style="max-width: 90%;text-align: left" />
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9"> نوع مدیاتور </label>
+        <div class="col-md-9 col-md-pull-3">
+          <select [ngClass]="{'mandatory-input-style':(form.submitted && !mediatorType.valid && mediatorType.touched)}" [(ngModel)]="addMediatorModel.mediatorType"
+          tabindex="8" class="form-control" name="mediatorType" #mediatorType="ngModel" style="max-width: 90%;">
+            <option *ngFor="let enumItem of mediatorTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailMediator" [errorProperty]="'mediatorType'"></esb-serverMessageViewer>
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">عدم خطای سرویس‌دهنده</label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input [(ngModel)]="addMediatorModel.skipProviderErrors" class="table-input" type="checkbox" name="mediatorSkipProviderErrors"
+            tabindex="7" #mediatorSkipProviderErrors="ngModel" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">تراکنش برگشت‌ناپذیر </label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input [(ngModel)]="addMediatorModel.reversible" class="table-input" type="checkbox" name="mediatorReversible" #mediatorReversible="ngModel"
+            tabindex="10" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit" tabindex="9">
+            <span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="col-md-12" *ngIf="hasTransferDllAccess">
+  <div class="row form-horizontal separated-part">
+    <form #formTransferMediatorDll="ngForm" data-toggle="validator">
+      <div class="clearfix">
+        <div class="form-group col-md-4">
+          <label class="control-label col-md-3 col-md-push-9">مدیاتور dll انتخاب
+            <span class="star-mandatory-field"></span>
+          </label>
+          <div class="col-md-9 col-md-pull-3">
+            <div class="fileUpload glyphicon glyphicon-open-file">
+              <input #dllfile name="dllfile" type="file" (change)="uploadDllFile(dllfile.files)" class="upload" />
+            </div>
+            <input class="form-control upload-show" readonly id="dllFile" #dllFile="ngModel" name="dllFile" [(ngModel)]="dllFileServiceModel.name"
+              [ngClass]="{'mandatory-input-style':(formTransferMediatorDll.submitted && !dllFile.valid && dllFile.touched)}"
+            />
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="col-md-3">
+            <span (click)="transferMediatorDllFile(formTransferMediatorDll)" class="register-container" title=" انتقال فایل">
+              <i class="glyphicon glyphicon-floppy-disk"></i>
+            </span>
+          </div>
+          <div class="col-md-9">
+            <label class="control-label"> انتقال فایل</label>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="col-md-12">
+  <div class="row form-horizontal separated-part">
+    <form #formImportMediator="ngForm" data-toggle="validator">
+      <div class="clearfix">
+        <div *ngIf="hasUploadAccess">
+          <div class="form-group col-md-4">
+            <label class="control-label col-md-3 col-md-push-9">بارگذاری فایل
+              <span class="star-mandatory-field"></span>
+            </label>
+            <div class="col-md-9 col-md-pull-3">
+              <div class="fileUpload glyphicon glyphicon-open-file">
+                <input #file name="file" type="file" (change)="uploadFile(file.files)" class="upload" />
+              </div>
+              <input class="form-control upload-show" readonly id="jsonFile" #mediatorFile="ngModel" name="jsonFile" [(ngModel)]="fileServiceModel.name"
+                [ngClass]="{'mandatory-input-style':(formImportMediator.submitted && !mediatorFile.valid && mediatorFile.touched)}"
+              />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="col-md-3">
+              <span (click)="importMediatorFile(formImportMediator)" class="register-container" title=" بارگذاری">
+                <i class="glyphicon glyphicon-floppy-disk"></i>
+              </span>
+            </div>
+            <div class="col-md-9">
+              <label class="control-label">بارگذاری فایل </label>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-5" *ngIf="hasDownloadAccess">
+          <div class="col-md-3 col-md-offset-6">
+            <span (click)="onDownloadClick()" class="download-container" title=" دانلود فایل">
+              <i class="glyphicon glyphicon-download-alt"></i>
+            </span>
+          </div>
+          <div class="col-md-3 ">
+            <label class="control-label">دانلود فایل </label>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row">
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl" (edit)="editHandler($event)" (cancel)="cancelHandler($event)" (save)="saveHandler($event)"
+      (remove)="removeHandler($event)" [data]="gridData" [pageSize]="state.take" [skip]="state.skip" [sort]="state.sort" [filter]="state.filter"
+      [sortable]="true" [filterable]="true" (dataStateChange)="dataStateChange($event)" [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }" (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="mediator.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="name" title="نام مدیاتور" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.name" class="input-size" type="text" name="name" required #name="ngModel" [ngClass]="{'mandatory-input-style':(!name.valid && name.touched)}"
+          />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditMediator" [errorProperty]="'name'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="nameSpace" title="فضای نام " width="200">
+      </kendo-grid-column>
+      <kendo-grid-column field="addressNameText" title="سرویس‌دهنده" width="100" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.endpointAddressName}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.endpointAddressId" class="input-size" name="Address_{{mediator.id}}" #endpointAddressId="ngModel">
+            <option *ngFor="let enumItem of endpointList" [value]="enumItem.guid">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="attachPath" title="آدرس سرویس " width="100">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.attachPath" class="input-size" type="text" name="attachPath" #attachPath="ngModel" [ngClass]="{'mandatory-input-style':(!attachPath.valid && attachPath.touched)}"
+          />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditMediator" [errorProperty]="'attachPath'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="usingVersion" title="ورژن " width="100">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.usingVersion" class="input-size" type="text" name="usingVersion" #usingVersion="ngModel" [ngClass]="{'mandatory-input-style':(!usingVersion.valid && usingVersion.touched)}"
+          style="text-align: left;width: 60px;"
+          />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditMediator" [errorProperty]="'usingVersion'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="requestTimeout" title="(ms) Timeout مدت زمان" width="100">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.requestTimeout" class="input-size" type="number" name="requestTimeout" #requestTimeout="ngModel"
+            [ngClass]="{'mandatory-input-style':(!requestTimeout.valid && requestTimeout.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditApiStep" [errorProperty]="'requestTimeout'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="zoneTypeText" title="بستر ارتباطی " width="70" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getZoneTypeName(dataItem.zone)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.zone" class="input-size" name="zoneType_{{mediator.id}}" #zone="ngModel">
+            <option *ngFor="let enumItem of zoneTypeList" [value]="enumItem">{{enumItem}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="skipProviderErrors" title="عدم خطای سرویس‌دهنده" width="120" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.skipProviderErrors" name="skipProviderErrors" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.skipProviderErrors" kendoGridFocusable name="skipProviderErrors" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="reversible" title="تراکنش برگشت‌ناپذیر" width="100" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.reversible" name="reversible" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.reversible" kendoGridFocusable name="reversible" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="mediatorTypeText" title="نوع مدیاتور " width="70" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getMediatorTypeName(dataItem.mediatorType)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.mediatorType" class="input-size" name="mediatorType_{{mediator.id}}" #mediatorType="ngModel">
+            <option *ngFor="let enumItem of mediatorTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <!--<kendo-grid-column width="300" title="سرویسهای مدیاتور" field="mediatorApis">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.mediatorApis">{{dataItem.mediatorApis | textDiplay: '25'}}</span>
+        </ng-template>
+      </kendo-grid-column>-->
+      <kendo-grid-command-column width="100">
+        10 em
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;"
+            [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;"
+            [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+    <grid-context-menu [for]="grid" [menuItems]="menuItems" (select)="onSelect($event)"></grid-context-menu>
+  </div>
+</div>

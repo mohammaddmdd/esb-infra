@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <OutputPath>D:\Mediators</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='MediatorPublish|AnyCPU'">
+    <OutputPath>D:\Mediators</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Extentions\**" />
+    <Compile Remove="Models\OutputRequestModels\**" />
+    <EmbeddedResource Remove="Extentions\**" />
+    <EmbeddedResource Remove="Models\OutputRequestModels\**" />
+    <None Remove="Extentions\**" />
+    <None Remove="Models\OutputRequestModels\**" />
+  </ItemGroup>
+  <ItemGroup>
+    
+    
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+  </ItemGroup>
+</Project>

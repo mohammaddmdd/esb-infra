@@ -1,0 +1,14 @@
+// InputRequest.cs
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.FavaCar.Token.Models
+{
+    public class InputRequest
+    {
+        [JsonProperty("userID")]
+        public string UserID { get; set; }
+
+        [JsonProperty("userPWD")]
+        public string UserPWD { get; set; }
+    }
+}

@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using System;
+using Microsoft.Extensions.Configuration;
+
+namespace Mediator.Ex.Sitaad.Safteh.GradualRequest.Helpers
+{
+    public static class CommonHelper
+    {
+        private static IConfiguration _configuration;
+
+        public static void Initialize(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        /// <summary>
+        /// Gets a configuration value by key, with optional fallback.
+        /// </summary>
+        public static string GetConfig(string configName, IDictionary<string, string> staticValues = null)
+        {
+            if (staticValues != null && staticValues.TryGetValue(configName, out var configValue) && !string.IsNullOrWhiteSpace(configValue))
+                return configValue;
+            if (_configuration != null)
+            {
+                var value = _configuration[configName];
+                if (!string.IsNullOrWhiteSpace(value))
+                    return value;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Maps error codes to predefined error messages.
+        /// </summary>
+        public static string MapErrorCode(string code, IDictionary<string, string> errorMap)
+        {
+            if (errorMap != null && errorMap.TryGetValue(code, out var message))
+                return message;
+            return null;
+        }
+    }
+}

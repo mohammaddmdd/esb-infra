@@ -1,0 +1,107 @@
+<h4 class="title-page">لیست محدودیت‌های آی پی <span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<esb-SubscriptionViewer [subscriptionId]="subscriptionIdFromUrl" [notifier]="notifier"></esb-SubscriptionViewer>
+<div class="col-md-12">
+  <form #addForm="ngForm" data-toggle="validator" (ngSubmit)="onAddSubmit(addForm)" *ngIf="HasCreateAccess">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">آی پی تا <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <input [(ngModel)]="addModel.toIpAddress"
+                 pattern="^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$"
+                 class="form-control" type="text" name="ipTo"
+                 [ngClass]="{'mandatory-input-style':(addForm.submitted && !addIpTo.valid && addIpTo.touched)}" required #addIpTo="ngModel" />
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">آی پی از <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <input [(ngModel)]="addModel.fromIpAddress"
+                 class="form-control" type="text" name="ipFrom"
+                 pattern="^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$"
+                 [ngClass]="{'mandatory-input-style':(addForm.submitted && !addIpFrom.valid && addIpFrom.touched)}" required #addIpFrom="ngModel" />
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button type="submit" class="btn btn-success"><span class="glyphicon glyphicon-plus"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+  <div class="col-md-12 form-group">
+    <div class="clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  (edit)="editHandler($event)"
+                  (cancel)="cancelHandler($event)"
+                  (save)="saveHandler($event)"
+                  (remove)="removeHandler($event)"
+                  [data]="gridData"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="dataStateChange($event)"
+                  [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                  (pageChange)="pageChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="subscriptionIpLimitation.xlsx"></kendo-grid-excel>
+        <kendo-grid-column title="ردیف">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="fromIpAddress" title="آی پی از">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            <span [title]="dataItem.fromIpAddress">{{dataItem.fromIpAddress | textDiplay: '25'}}</span>
+            <esb-serverMessageViewer [problemDetail]="problemDetailEdit" rowIndex={{rowIndex}} [errorProperty]="'fromIpAddress'"></esb-serverMessageViewer>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.fromIpAddress" class="table-input" type="text" name="fromIpAddress" required #fromIpAddress="ngModel" placeholder="آی پی از"
+                   pattern="^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$"
+                   [ngClass]="{'mandatory-input-style':(!fromIpAddress.valid && fromIpAddress.touched)}" />
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="toIpAddress" title="آی پی تا">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            <span [title]="dataItem.toIpAddress">{{dataItem.toIpAddress | textDiplay: '25'}}</span>
+            <esb-serverMessageViewer [problemDetail]="problemDetailEdit" rowIndex={{rowIndex}} [errorProperty]="'toIpAddress'"></esb-serverMessageViewer>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.toIpAddress" class="table-input" type="text" name="toIpAddress" required #toIpAddress="ngModel" placeholder="آی پی تا"
+                   pattern="^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$"
+                   [ngClass]="{'mandatory-input-style':(!toIpAddress.valid && toIpAddress.touched)}" />
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-command-column width="250">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+            <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+            <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+            <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+    </div>
+  </div>
+</div>
+<div class="form-group">
+  <div class="col-md-10 form-direction-elm">
+    <button (click)="saveAll()" class="btn btn-success"><span class="glyphicon glyphicon-floppy-disk"></span>ثبت</button>
+  </div>
+</div>
+
+

@@ -1,0 +1,211 @@
+<h4 class="title-page">لیست محدودیت دسترسی سرویس<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="filter-table clearfix">
+  <form #addForm="ngForm" data-toggle="validator" (ngSubmit)="onAddSubmit(addForm)">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">نامحدود </label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input name="addItemUnLimited" [(ngModel)]="itemForAdd.isUnlimited" (change)="onUnlimitedChanged(itemForAdd)"
+                   class="form-control" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">تعداد فراخوانی <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [(ngModel)]="itemForAdd.callsCount"
+                 name="countAdd" #countAdd="ngModel"
+                 pattern="^[+]?[0-9]\d*$"
+                 [disabled]="itemForAdd.isUnlimited"
+                 [ngClass]="{'mandatory-input-style': addForm.submitted && !countAdd.valid && countAdd.touched && itemForAdd.isUnlimited == false}"
+                 [required]="itemForAdd.isUnlimited == false"
+                 class="form-control" type="number" min="1" />
+        </div>
+      </div>
+      <div class="form-group col-md-6"></div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">محدوده زمانی <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <select class="form-control" name="addPeriodItem"
+                  required #addPeriodItem="ngModel"
+                  [ngClass]="{'mandatory-input-style':(addForm.submitted && !addPeriodItem.valid && addPeriodItem.touched)}"
+                  [(ngModel)]="itemForAdd.periodType">
+            <option *ngFor="let data of periodTypeList; let i = index" [value]="data.id">{{data.name}}</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-plus"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="col-md-12 form-group">
+  <div class="clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="subscriptionApiRules.xlsx"></kendo-grid-excel>
+      <kendo-grid-column class="k-rtl" title="{{getLanguageManager().getRow()}}">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="subscriptionApiMasterInfoModel.clientName" title="کلاینت" [editable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{subscriptionApiMasterInfoModel.clientName}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field ="serviceName" title="سرویس" [editable]="false" width="250" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{subscriptionApiMasterInfoModel.moduleApiPath}} - {{subscriptionApiMasterInfoModel.moduleApiName}}
+        </ng-template>
+      </kendo-grid-column>
+      <!--<kendo-grid-column field="callsCount" editor="numeric" title="تعداد فراخوانی"></kendo-grid-column>-->
+      <kendo-grid-column field="callsCountText" title="تعداد فراخوانی" width="250" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getCallsCountName(dataItem.callsCount)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.callsCount" name="countEdit_{{dataItem.id}}"
+                 #countEdit="ngModel" pattern="^[+]?[0-9]\d*$" min="1"
+                 [required]="dataItem.isUnlimited == false"
+                 [disabled]="dataItem.isUnlimited"
+                 class="table-input" type="number" />
+          <span class="editable-entry">
+            <label class="switch">
+              <input name="countaddUnlimited_{{dataItem.id}}" [(ngModel)]="dataItem.isUnlimited" (change)="onUnlimitedChanged(dataItem)"
+                     class="form-control" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </span>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="periodTypeText" title="محدوده زمانی" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getPeriodTypeName(dataItem.periodType)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select class="table-input" name="editPeriodItem" required #editPeriodItem="ngModel" [(ngModel)]="dataItem.periodType">
+            <option *ngFor="let enumItem of periodTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-command-column width="250">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button kendoGridEditCommand [icon]="'pencil'" [primary]="true" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </div>
+</div>
+
+<!--<form #formEdit="ngForm" data-toggle="validator" (ngSubmit)="onEditSubmit(formEdit)">
+  <div class="form-horizontal">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>ردیف</th>
+          <th>کلاینت </th>
+          <th>سرویس</th>
+          <th>تعداد فراخوانی</th>
+          <th>محدوده زمانی</th>
+          <th></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody *ngIf="list; else noItem">
+        <tr *ngFor="let item of list | hideDeletedItems; let i = index" [ngClass]="{'edit-input-style':(item.isEditMode)}">
+          <td>{{i + 1}}</td>
+
+          <td>{{subscriptionApiMasterInfoModel.clientName}}</td>
+
+          <td>{{subscriptionApiMasterInfoModel.moduleApiPath}} - {{subscriptionApiMasterInfoModel.moduleApiName}}</td>
+
+          <td>
+            <div *ngIf="!item.isEditMode">
+              {{getCallsCountName(item.callsCount)}}
+            </div>
+            <div *ngIf="item.isEditMode">
+              <input [(ngModel)]="itemForEdit.callsCount" name="countEdit_{{item.id}}"
+                     #countEdit="ngModel" pattern="^[+]?[0-9]\d*$" min="1"
+                     [ngClass]="{'mandatory-input-style': formEdit.submitted && !countEdit.valid && countEdit.touched && itemForEdit.isUnlimited == false}"
+                     [required]="itemForEdit.isUnlimited == false"
+                     [disabled]="itemForEdit.isUnlimited"
+                     class="table-input" type="number" />
+              <span class="editable-entry">
+                <label class="switch">
+                  <input name="countaddUnlimited_{{item.id}}" [(ngModel)]="itemForEdit.isUnlimited" (change)="onUnlimitedChanged(itemForEdit)"
+                         class="form-control" type="checkbox" />
+                  <span class="slider round"></span>
+                </label>
+              </span>
+            </div>
+          </td>
+
+          <td>
+            <div *ngIf="!item.isEditMode">
+              {{getPeriodTypeName(item.periodType)}}
+            </div>
+            <div *ngIf="item.isEditMode">
+              <select class="table-input" name="editPeriodItem" required #editPeriodItem="ngModel" [(ngModel)]="itemForEdit.periodType">
+                <option *ngFor="let data of periodTypeList; let i = index" [value]="data.id">{{data.name}}</option>
+              </select>
+            </div>
+          </td>
+
+          <td>
+            <div *ngIf="!item.isEditMode"><span (click)="onDelete(item, i)" class="glyphicon glyphicon-trash" title="حذف"></span></div>
+            <div *ngIf="item.isEditMode"><span title="انصراف" class="glyphicon glyphicon-remove" (click)="onCancelEdit(item)"></span></div>
+          </td>
+
+          <td>
+            <div *ngIf="!item.isEditMode"><span (click)="gotoEditMode(item)" class="glyphicon glyphicon-pencil" title="ویرایش"></span></div>
+            <div *ngIf="item.isEditMode"><button class="transparent-element" type="submit"><span title="تایید" class="glyphicon glyphicon-ok"></span></button></div>
+          </td>
+        </tr>
+      </tbody>
+      <ng-template #noItem>
+        <tbody>{{getNoRecourdFoundMessage()}}</tbody>
+      </ng-template>
+    </table>
+  </div>
+</form>-->
+<div class="form-group">
+  <div class="col-md-10 form-direction-elm">
+    <button (click)="saveAll()" class="btn btn-success"><span class="glyphicon glyphicon-floppy-disk"></span>ثبت</button>
+  </div>
+</div>
+

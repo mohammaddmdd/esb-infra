@@ -1,0 +1,13 @@
+namespace Mediators.Fava.Save.Shared
+{
+    /// <summary>
+    /// Enum for result and error codes
+    /// </summary>
+    public enum RsCodeType
+    {
+        Success = 1,
+        InvalidInput = 400,
+        InternalError = 500,
+        GenericError = 9999
+    }
+}

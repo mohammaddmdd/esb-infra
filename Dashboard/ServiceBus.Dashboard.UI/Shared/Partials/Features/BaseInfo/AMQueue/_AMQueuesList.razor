@@ -1,0 +1,341 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BulkUpdateEnabledField
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.AMQueues.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.AMQueues.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Nodes.Models;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components;
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+@attribute [Authorize]
+
+<_Modal Id="modal_create_AMQueue" Title="@aMQueueModalText" AV_Policy="@(Permission.BaseInfo_AMQueue.GetAccessKey(AccessMode.Create))">
+    <_AMQueuesForm OnSuccess="OnCreated"></_AMQueuesForm>
+</_Modal>
+
+<_Modal Id="modal_edit_AMQueue" Title="@aMQueueModalText" AV_Policy="@(Permission.BaseInfo_AMQueue.GetAccessKey(AccessMode.Edit))">
+
+    <_AMQueuesForm OnSuccess="OnEdited" AMQueueData="AMQueueData" AMQueueId="AMQueueId"></_AMQueuesForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف صف"
+        OnConfirm="ConfirmRemoveQueueName" />
+
+<_Card Id="base_info_amqueues_list" AV_Policy="@(Permission.BaseInfo_AMQueue.GetAccessKey(AccessMode.View))">
+
+    <_CardHeader Title="لیست صف ها">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_AMQueue" AV_Policy="@(Permission.BaseInfo_AMQueue.GetAccessKey(AccessMode.Create))">ثبت صف</_ModalButton>
+
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="aMQueuesList"
+                     Pageable="true"
+                     Sortable="true"
+                     SelectionMode="@GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<AMQueueDTO> items) => OnSelectedRowsChanged(items))"
+                     SelectedItems="@selectedRows"
+                     OnStateChanged="(GridStateEventArgs<AMQueueDTO> args) => OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+                /
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+                رکورد‌های انتخابی
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <DetailTemplate>
+                @{
+                    var aMQueue = context as AMQueueDTO;
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.AMQueue.Elements._AMQueuesGridView AMQueue="aMQueue" />
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridCheckboxColumn Visible="@(aMQueuesList.Count > 0)" Width="30px" />
+                <GridColumn Field="InBondQueueName" Title="صف ورودی" TextAlign="ColumnTextAlign.Center" Width="120px" />
+                <GridColumn Field="OutBondQueueName" Title="صف خروجی" TextAlign="ColumnTextAlign.Center" Width="120px" />
+                <GridColumn Field="InEndPointAddress" Title="آدرس ورودی" TextAlign="ColumnTextAlign.Left" Width="250px" />
+                <GridColumn Field="OutEndPointAddress" Title="آدرس خروجی" TextAlign="ColumnTextAlign.Left" Width="250px" />
+                <GridColumn Field="ExecutorZone" Title="زون اجرا" TextAlign="ColumnTextAlign.Left" Width="65px" />
+                <GridColumn Field="Enabled" Title="فعال" Width="65px">
+                    <Template>
+                        @{
+                            var aMQueue = context as AMQueueDTO;
+
+                            var themeColor = aMQueue.Enabled ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+                            <TelerikToggleButton Selected="@aMQueue.Enabled" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, aMQueue))" ThemeColor="@themeColor" />
+
+                            if (aMQueue.Enabled)
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-success">فعال</span>
+                            }
+                            else
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-danger">غیر فعال</span>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="عملیات" Width="120px">
+                    <Template>
+                        @{
+                            AMQueueDTO currItem = context as AMQueueDTO;
+
+                            <AV Policy="@(Permission.BaseInfo_AMQueue.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_ => OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.BaseInfo_AMQueue.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_ => OnDelete(currItem))">حذف</button>
+                            </AV>
+                            <AV Policy="@(Permission.BaseInfo_Node.GetAccessKey(AccessMode.View))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_ => OnNodeModalClick(currItem))">مدیریت نود</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+<_Modal Id="@($"kt_node_list_modal")" Title="لیست نودها" AV_Policy="@(Permission.BaseInfo_Node.GetAccessKey(AccessMode.View))">
+    <_NodeList SelectedItems="@nodeList" AmQueueId="@AMQueueId" OnAfterSave="@OnChangeNode"></_NodeList>
+</_Modal>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private IEnumerable<AMQueueDTO> selectedRows = Enumerable.Empty<AMQueueDTO>();
+    private List<AMQueueDTO> AMQueueList = new();
+    private _Alert? deleteAlert;
+
+    private CreateAMQueueCommand? AMQueueData { get; set; }
+    private Guid? AMQueueId { get; set; }
+    private string aMQueueModalText => AMQueueId.HasValue ? "ویرایش صف" : "ثبت صف";
+    private List<AMQueueDTO> aMQueuesList = new();
+    private bool isEnableSelectedRecordsButtonEnabled;
+    private bool isDisableSelectedRecordsButtonEnabled;
+    private BulkUpdateEnabledFieldCommand<Guid> bulkUpdateEnabledCommand = new();
+
+    private List<int> nodeList = new();
+
+    private async void OnChangeNode()
+    {
+        uiTools.ModalHandler("#kt_node_list_modal", UITools.ModalState.Hide);
+        this.AMQueueId = null;
+        await LoadData();
+    }
+
+    private async void OnNodeModalClick(AMQueueDTO aMQueueDTO)
+    {
+        AMQueueId = aMQueueDTO.Guid;
+
+        var nodeIds = await apiInvoker.ExecuteAsync<List<int>>(RestMethod.GET, $"/api/aMQueues/nodes/{AMQueueId}", htmlElement: "#base_info_amqueues_list");
+        if (nodeIds.IsSuccess)
+        {
+            if (nodeIds.Data is not null)
+            {
+                nodeList = nodeIds.Data;
+                StateHasChanged();
+            }
+
+            uiTools.ModalHandler("#kt_node_list_modal", UITools.ModalState.Show);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_AMQueue.GetAccessKey(AccessMode.View))))
+                await LoadData();
+        }
+
+    }
+
+    private async Task LoadData()
+    {
+        AMQueueData = null;
+        AMQueueId = null;
+
+        var _aMQueuesList = await apiInvoker.ExecuteAsync<List<AMQueueDTO>>(RestMethod.GET, "/api/aMQueues", htmlElement: "#base_info_amqueues_list");
+        if (_aMQueuesList.IsSuccess)
+        {
+            aMQueuesList = _aMQueuesList.Data;
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_AMQueue", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_AMQueue", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(AMQueueDTO AMQueueDto)
+    {
+        AMQueueData = new CreateAMQueueCommand()
+        {
+            InBondQueueName = AMQueueDto.InBondQueueName,
+            OutBondQueueName = AMQueueDto.OutBondQueueName,
+            CorrellationName = AMQueueDto.CorrellationName,
+            InEndPointAddress = AMQueueDto.InEndPointAddress,
+            OutEndPointAddress = AMQueueDto.OutEndPointAddress,
+            ConcurrentConsumerCount = AMQueueDto.ConcurrentConsumerCount,
+            Enabled = AMQueueDto.Enabled,
+            InUserName = AMQueueDto.InUserName,
+            InPassword = AMQueueDto.InPassword,
+            OutUserName = AMQueueDto.OutUserName,
+            OutPassword = AMQueueDto.OutPassword,
+            MaxIncomingRequestCheckingInterval = AMQueueDto.MaxIncomingRequestCheckingInterval,
+            MaxIncomingRequestCount = AMQueueDto.MaxIncomingRequestCount,
+            IsBatch = AMQueueDto.IsBatch,
+            MsgDeliveryMode = AMQueueDto.MsgDeliveryMode,
+            AcknowledgementStrategy = AMQueueDto.AcknowledgementStrategy,
+            AcknowledgementMode = AMQueueDto.AcknowledgementMode,
+            EnableDlqConsumer = AMQueueDto.EnableDlqConsumer,
+            MaxCount = AMQueueDto.MaxCount,
+            MaxTime = AMQueueDto.MaxTime,
+            EnableCheckingDuplicateMsg = AMQueueDto.EnableCheckingDuplicateMsg,
+            DuplicateMsgCheckingInterval = AMQueueDto.DuplicateMsgCheckingInterval,
+            ExecutorZone = AMQueueDto.ExecutorZone
+        };
+        AMQueueId = AMQueueDto.Guid;
+        uiTools.ModalHandler("#modal_edit_AMQueue", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(AMQueueDTO AMQueueDto)
+    {
+        AMQueueData = new CreateAMQueueCommand()
+        {
+            InBondQueueName = AMQueueDto.InBondQueueName,
+            OutBondQueueName = AMQueueDto.OutBondQueueName,
+            CorrellationName = AMQueueDto.CorrellationName,
+            InEndPointAddress = AMQueueDto.InEndPointAddress,
+            OutEndPointAddress = AMQueueDto.OutEndPointAddress,
+            ConcurrentConsumerCount = AMQueueDto.ConcurrentConsumerCount,
+            Enabled = AMQueueDto.Enabled,
+            InUserName = AMQueueDto.InUserName,
+            InPassword = AMQueueDto.InPassword,
+            OutUserName = AMQueueDto.OutUserName,
+            OutPassword = AMQueueDto.OutPassword,
+            MaxIncomingRequestCheckingInterval = AMQueueDto.MaxIncomingRequestCheckingInterval,
+            MaxIncomingRequestCount = AMQueueDto.MaxIncomingRequestCount,
+            IsBatch = AMQueueDto.IsBatch,
+            MsgDeliveryMode = AMQueueDto.MsgDeliveryMode,
+            AcknowledgementStrategy = AMQueueDto.AcknowledgementStrategy,
+            EnableDlqConsumer = AMQueueDto.EnableDlqConsumer,
+            AcknowledgementMode = AMQueueDto.AcknowledgementMode,
+            MaxCount = AMQueueDto.MaxCount,
+            MaxTime = AMQueueDto.MaxTime,
+            EnableCheckingDuplicateMsg = AMQueueDto.EnableCheckingDuplicateMsg,
+            DuplicateMsgCheckingInterval = AMQueueDto.DuplicateMsgCheckingInterval,
+            ExecutorZone = AMQueueDto.ExecutorZone
+        };
+        AMQueueId = AMQueueDto.Guid;
+        deleteAlert.ShowAlert(description: $"آیا از حذف صف {AMQueueData.InBondQueueName} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveQueueName()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/aMQueues/{AMQueueId}", htmlElement: "#base_info_amqueues_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"صف {AMQueueData.InBondQueueName} با موفقیت حذف شد");
+            await LoadData();
+        }
+        AMQueueData = null;
+        AMQueueId = null;
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<AMQueueDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnSelectedRowsChanged(IEnumerable<AMQueueDTO> items)
+    {
+        selectedRows = items;
+
+        if (items == null)
+            return;
+
+        AdaptToolbarEnableDisableButtonsStates();
+    }
+
+    private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+    {
+        var itemsToBeDisabled = selectedRows.Where(x => x.Enabled == !enabled);
+
+        bulkUpdateEnabledCommand.Enabled = enabled;
+        bulkUpdateEnabledCommand.Ids = itemsToBeDisabled.Select(x => x.Guid);
+
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, "/api/aMQueues/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: "#base_info_amqueues_list");
+        if (result.IsSuccess)
+        {
+            foreach (var item in itemsToBeDisabled)
+                item.Enabled = enabled;
+
+            RefreshStates();
+        }
+    }
+
+    private async Task EnableToggleChanged(bool selected, AMQueueDTO item)
+    {
+        bulkUpdateEnabledCommand.Enabled = selected;
+        bulkUpdateEnabledCommand.Ids = [item.Guid];
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, "/api/aMQueues/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: "#base_info_amqueues_list");
+        if (result.IsSuccess)
+        {
+            item.Enabled = selected;
+
+            RefreshStates();
+        }
+    }
+
+    private void AdaptToolbarEnableDisableButtonsStates()
+    {
+        isDisableSelectedRecordsButtonEnabled = selectedRows.Any(x => x.Enabled);
+        isEnableSelectedRecordsButtonEnabled = selectedRows.Any(x => !x.Enabled);
+    }
+
+    private void RefreshStates()
+    {
+        AdaptToolbarEnableDisableButtonsStates();
+
+        uiTools.RefreshKT();
+        StateHasChanged();
+    }
+}

@@ -1,0 +1,553 @@
+﻿@using ServiceBus.ApiGateway.Core.Infra.Log
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Models;
+
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" class="mb-6" id="module-api-form-control">
+    <DataAnnotationsValidator />
+
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام سرویس",
+                                    Description="یک نام نمایشی برای سرویس وارد نمایید",
+                                    IsRequired=true,
+                                    Title="نام سرویس"
+                                })"
+                         @bind-Value="@moduleApiCommand.Name"
+                         ValidationFor="@(()=>moduleApiCommand.Name)" />
+        </div>
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="Service Id",
+                                    Description="یک نام یکتا برای ماژول وارد نمایید",
+                                    IsRequired=true,
+                                    Title="شناسه سرویس",
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@moduleApiCommand.OperationId"
+                         ValidationFor="@(()=>moduleApiCommand.OperationId)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder = "service address",
+                                    IsRequired = true,
+                                    IsLTR = true,
+                                    Title="آدرس سرویس"
+                                })"
+                         @bind-Value="@moduleApiCommand.Path"
+                         ValidationFor="@(()=>moduleApiCommand.Path)" />
+        </div>
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=true,
+                                    Title="نوع فراخوانی سرویس",
+                                        IsLTR = true
+                                })"
+                      Items="@httpMethodTypes"
+                      TValue="ServiceBus.ApiGateway.Core.Business.Enums.HttpMethodType"
+                      @bind-Value="@moduleApiCommand.MethodType"
+                      ValidationFor="@(()=>moduleApiCommand.MethodType)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=true,
+                                    Title="بستر ارتباطی",
+                                        IsLTR = true
+                                })"
+                      Items="@zones"
+                      TValue="string"
+                      @bind-Value="@moduleApiCommand.Zone"
+                      ValidationFor="@(()=>moduleApiCommand.Zone)" />
+        </div>
+        <div class="col-lg-6">
+            <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="timeout (ms)",
+                                    Description="مدت زمان انتظار تا انقضای درخواست بر حسب میلی ثانیه",
+                                    Title="مدت زمان تایم‌اوت"
+                                })"
+                           @bind-Value="@moduleApiCommand.RequestTimeout"
+                           ValidationFor="@(()=>moduleApiCommand.RequestTimeout)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="استراتژی تایید در صف"
+                                })"
+                      Items="@ackProcesses"
+                      TValue="int?"
+                      @bind-Value="@moduleApiCommand.SendAckBeforeProcessUI"
+                      ValidationFor="@(()=>moduleApiCommand.SendAckBeforeProcessUI)" />
+        </div>
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    IsLTR=true,
+                                    Title="کد خطا"
+                                })"
+                         @bind-Value="@moduleApiCommand.RsCodePath"
+                         ValidationFor="@(()=>moduleApiCommand.RsCodePath)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="توضیحات"
+                                })"
+                         @bind-Value="@moduleApiCommand.Description"
+                         ValidationFor="@(()=>moduleApiCommand.Description)" />
+        </div>
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=true,
+                                    Title="الگوی SameSession",
+                                    IsLTR = true,
+                                    Description="الگو: 0:1,4:8"
+                                })"
+                         @bind-Value="@moduleApiCommand.SameSessionPattern"
+                         ValidationFor="@(()=>moduleApiCommand.SameSessionPattern)" />
+        </div>
+    </div>
+
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                        Disabled=false,
+                                        IsRequired=false,
+                                        Title="شیوه احراز هویت",
+                                        Placeholder="لطفا یک آیتم انتخاب نمایید"
+                                    })"
+                      Items="@authTypes"
+                      TValue="string"
+                      @bind-Value="@moduleApiCommand.AuthenticationSchema"
+                      ValidationFor="@(()=>moduleApiCommand.AuthenticationSchema)" />
+        </div>
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Placeholder="صف پیش فرض",
+                                    Title="نام صف ارسال تراکنش"
+                                })"
+                      EmptyValue="@("")"
+                      Items="@configList"
+                      TValue="string"
+                      @bind-Value="@moduleApiCommand.TransactionQueue"
+                      ValidationFor="@(()=>moduleApiCommand.TransactionQueue)" />
+        </div>
+    </div>
+
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+             <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="بافر فایل های بزرگ"
+                                })"
+                      Items="@BufferBigSizeReqList"
+                      TValue="int?"
+                      @bind-Value="@moduleApiCommand.BufferBigSizeReqUI"
+                      ValidationFor="@(()=>moduleApiCommand.BufferBigSizeReqUI)" />
+        </div>
+    </div>
+
+    @if (ModuleType == ModuleTypeEunm.Soap)
+    {
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="فعالیت ماژول",
+                                        IsLTR = true
+                                })"
+                             @bind-Value="@moduleApiCommand.SoapAction"
+                             ValidationFor="@(()=>moduleApiCommand.SoapAction)" />
+            </div>
+        </div>
+    }
+    <div class="form-group row mb-10">
+        <div class="col-lg-2">
+            <SwitchKt Title="فعال" @bind-Value="@moduleApiCommand.IsEnabled"></SwitchKt>
+        </div>
+        <div class="col-lg-2">
+            <SwitchKt Title="گام‌ها" @bind-Value="@moduleApiCommand.ExecuteMode"></SwitchKt>
+        </div>
+        <div class="col-lg-2">
+            <SwitchKt Title="نمایش هدرهای خروجی سیستم" @bind-Value="@moduleApiCommand.ShowSystemResponseHeaders"></SwitchKt>
+        </div>
+        <div class="col-lg-2">
+            <SwitchKt Title="اعتبار سنجی درخواست" @bind-Value="@moduleApiCommand.ValidateRequestByInputType"></SwitchKt>
+        </div>
+        <div class="col-lg-2">
+            <SwitchKt Title="برگشت تراکنش بدون اولویت" @bind-Value="@moduleApiCommand.SkipFailedReverse"></SwitchKt>
+        </div>
+        <div class="col-lg-2">
+            <SwitchKt Title="ارسال کوکی" @bind-Value="@moduleApiCommand.IsIgnoreCookie"></SwitchKt>
+        </div>
+        <div class="col-lg-2">
+            <SwitchKt Title="الزام پس پردازش" @bind-Value="@moduleApiCommand.ForceExecPostOperations"></SwitchKt>
+        </div>
+        <div class="col-lg-2">
+            <SwitchKt Title="برگشت ناپذیر توسط کلاینت" @bind-Value="@moduleApiCommand.IrReversibleByClient"></SwitchKt>
+        </div>
+    </div>
+
+    <Collapsible Title="درخواست گروهی" Id="module_api_form_group_req" IsCollapsed="true">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                            Title="نحوه اجرا"
+                                        })"
+                          Items="@runningStrategies"
+                          TValue="int"
+                          @bind-Value="@moduleApiCommand.RunningStrategy"
+                          ValidationFor="@(()=>moduleApiCommand.RunningStrategy)" />
+            </div>
+            <div class="col-lg-3">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                                        Title="آخرین تکرار",
+                                                    })"
+                               @bind-Value="@moduleApiCommand.LastIterationMediatorIndex"
+                               ValidationFor="@(()=>moduleApiCommand.LastIterationMediatorIndex)" />
+            </div>
+            <div class="col-lg-3">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                                    Title="حداکثر تعداد",
+                                                })"
+                               @bind-Value="@moduleApiCommand.MaxCountInGroupServices"
+                               ValidationFor="@(()=>moduleApiCommand.MaxCountInGroupServices)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-2">
+                <SwitchKt Title="دسته بندی اجرا" @bind-Value="@moduleApiCommand.EnableTransactionGroup"></SwitchKt>
+            </div>
+            <div class="col-lg-4">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                                        Title="تعداد در هر دسته",
+                                                        Disabled=!moduleApiCommand.EnableTransactionGroup
+                                                    })"
+                               @bind-Value="@moduleApiCommand.CountTransactionGroup"
+                               ValidationFor="@(()=>moduleApiCommand.CountTransactionGroup)" />
+            </div>
+            <div class="col-lg-2">
+                <SwitchKt Title="فعالسازی ریورس" @bind-Value="@moduleApiCommand.EnableTransactionReverseGroup"></SwitchKt>
+            </div>
+            <div class="col-lg-4">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                                        Title="شرایط برگشت",
+                                                        Disabled=!moduleApiCommand.EnableTransactionReverseGroup
+                                                    })"
+                          Items="@reverseGroupConfigs"
+                          TValue="int"
+                          @bind-Value="@moduleApiCommand.ReverseGroupConfig"
+                          ValidationFor="@(()=>moduleApiCommand.ReverseGroupConfig)" />
+            </div>
+        </div>
+    </Collapsible>
+
+
+    <Collapsible Title="کشینگ سرویس" Id="module_api_form_caching" IsCollapsed="true">
+        <div class="form-group row mb-12">
+            <div class="col-lg-12">
+                <SwitchKt Title="فعال" @bind-Value="@moduleApiCommand.EnableCaching"></SwitchKt>
+            </div>
+            <div class="form-group row mb-12">
+                <div class="col-lg-12">
+                    <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                                        Title="کلید",
+                                                        Disabled=!moduleApiCommand.EnableCaching,
+                                                        ActionOnClick=(()=>{moduleApiCommand.CacheId=Guid.NewGuid().ToString();}),
+                                                        ActionIcon="bi bi-key fs-2x"
+                                                    })"
+                                 @bind-Value="@moduleApiCommand.CacheId"
+                                 ValidationFor="@(()=>moduleApiCommand.CacheId)" />
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                                        Title="زمان انقضا",
+                                                        Description="الگو: 1y 1M 1W 1d 1H 1m 1s 1ms",
+                                                        Disabled=!moduleApiCommand.EnableCaching
+                                                    })"
+                             @bind-Value="@moduleApiCommand.CacheExpireTime"
+                             ValidationFor="@(()=>moduleApiCommand.CacheExpireTime)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                                        Title="اعتبار سنجی پاسخ",
+                                                        Description="الگو: (\"IsSuccess\":true&&RsCode:0)",
+                                                        Disabled=!moduleApiCommand.EnableCaching
+                                                    })"
+                             @bind-Value="@moduleApiCommand.CacheValidResponse"
+                             ValidationFor="@(()=>moduleApiCommand.CacheValidResponse)" />
+            </div>
+        </div>
+
+    </Collapsible>
+
+
+    <Collapsible Title="CircuitBreaker" Id="module_api_form_circuit" IsCollapsed="true">
+        <div class="form-group row mb-4">
+            <div class="col-lg-2">
+                <SwitchKt Title="فعال" @bind-Value="@moduleApiCommand.IsCircuitBreakerActive"></SwitchKt>
+            </div>
+            <div class="col-lg-2">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                                        Title="تعداد تلاش برای اتصال",
+                                                        Disabled=!moduleApiCommand.IsCircuitBreakerActive
+                                                    })"
+                               TValue="int"
+                               @bind-Value="@moduleApiCommand.CircuitBreakerFailureTreshholdOnClosedState"
+                               ValidationFor="@(()=>moduleApiCommand.CircuitBreakerFailureTreshholdOnClosedState)" />
+            </div>
+            <div class="col-lg-2">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                                        Title="تایم جهت اتصال مجدد",
+                                                        Description="ثانیه",
+                                                        Disabled=!moduleApiCommand.IsCircuitBreakerActive
+                                                    })"
+                               TValue="int"
+                               @bind-Value="@moduleApiCommand.CircuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds"
+                               ValidationFor="@(()=>moduleApiCommand.CircuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                                        Title="الگو CircuitBreaker",
+                                                        Description=":الگو 503:507,405:407,515",
+                                                        Disabled=!moduleApiCommand.IsCircuitBreakerActive,
+                                                        IsLTR = true
+                                                    })"
+                             @bind-Value="@moduleApiCommand.CircuitBreakerFailingHttpStatusCodes"
+                             ValidationFor="@(()=>moduleApiCommand.CircuitBreakerFailingHttpStatusCodes)" />
+            </div>
+        </div>
+    </Collapsible>
+
+    <Collapsible Title="وضعیت ثبت لاگ" Id="module_api_form_LogState" IsCollapsed="true">
+        <div class="form-group row mb-4">
+
+        <div class="col-lg-4">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=false,
+                                    Title="نوع درج لاگ ",
+                                    IsLTR = true
+                                })"
+                      Items="@logState"
+                      TValue="ServiceBus.ApiGateway.Core.Infra.Log.LogState"
+                      @bind-Value="@moduleApiCommand.LogState"
+                      ValidationFor="@(()=>moduleApiCommand.LogState)" />
+        </div>
+
+        <div class="col-lg-4">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=false,
+                                    Title="نوع درج لاگ بدنه ی درخواست ",
+                                    IsLTR = true
+                                })"
+                      Items="@requestBodyLogState"
+                      TValue="ServiceBus.ApiGateway.Core.Infra.Log.LogState"
+                      @bind-Value="@moduleApiCommand.RequestBodyLogState"
+                      ValidationFor="@(()=>moduleApiCommand.RequestBodyLogState)" />
+        </div>
+
+        <div class="col-lg-4">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=false,
+                                    Title="نوع درج لاگ بدنه ی پاسخ ",
+                                    IsLTR = true
+                                })"
+                      Items="@responseBodyLogState"
+                      TValue="ServiceBus.ApiGateway.Core.Infra.Log.LogState"
+                      @bind-Value="@moduleApiCommand.ResponseBodyLogState"
+                      ValidationFor="@(()=>moduleApiCommand.ResponseBodyLogState)" />
+        </div>
+
+        <div class="col-lg-2">
+            <SwitchKt Title="غیرفعالسازی ریکویست لاگ" @bind-Value="@moduleApiCommand.DisableRequestLog"></SwitchKt>
+        </div>
+        <div class="col-lg-2" hidden="@moduleApiCommand.DisableRequestLog">
+            <SwitchKt Title="ثبت بدنه درخواست جهت لاگ" @bind-Value="@moduleApiCommand.InsertRequestBody"></SwitchKt>
+        </div>
+        <div class="col-lg-2" hidden="@moduleApiCommand.DisableRequestLog">
+            <SwitchKt Title="ثبت بدنه پاسخ جهت لاگ" @bind-Value="@moduleApiCommand.InsertResponseBody"></SwitchKt>
+        </div>
+
+        </div>
+    </Collapsible>
+
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+
+@code {
+    [Parameter] public int ModuleId { get; set; }
+    [Parameter] public ModuleTypeEunm ModuleType { get; set; }
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    private UpdateModuleApiCommand moduleApiCommand = new() { IsEnabled = true, EntityStatus = ApiGateway.Core.Business.DashboardModels.EntityStatus.Added };
+    private EditContext editContext;
+    private ModuleApiDTO? ModuleApiData { get; set; }
+    private List<KeyValuePair<string, string>> authTypes { get; set; } = new List<KeyValuePair<string, string>>();
+
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.HttpMethodType, string>> httpMethodTypes { get; set; } = new();
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>> logState { get; set; } = new();
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>> requestBodyLogState { get; set; } = new();
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>> responseBodyLogState { get; set; } = new();
+    private List<KeyValuePair<string, string>> zones { get; set; } = new();
+    private List<KeyValuePair<int?, string>> ackProcesses = new();
+    private List<KeyValuePair<int, string>> runningStrategies = new();
+    private List<KeyValuePair<int, string>> reverseGroupConfigs = new();
+    public List<KeyValuePair<int?, string>> BufferBigSizeReqList = new();
+    private List<KeyValuePair<string, string>> configList { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        ResetForm();
+
+        httpMethodTypes.AddRange(CommonTools.GetEnumLists<ServiceBus.ApiGateway.Core.Business.Enums.HttpMethodType>().Select(m => new KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.HttpMethodType, string>(m.Key, m.Value)).ToList());
+
+        logState.AddRange(CommonTools.GetEnumLists<ServiceBus.ApiGateway.Core.Infra.Log.LogState>().Select(m => new KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>(m.Key, m.Value)).ToList());
+        requestBodyLogState.AddRange(CommonTools.GetEnumLists<ServiceBus.ApiGateway.Core.Infra.Log.LogState>().Select(m => new KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>(m.Key, m.Value)).ToList());
+        responseBodyLogState.AddRange(CommonTools.GetEnumLists<ServiceBus.ApiGateway.Core.Infra.Log.LogState>().Select(m => new KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>(m.Key, m.Value)).ToList());
+
+        var zoneList = await apiInvoker.ExecuteAsync<List<QueueExecutorZoneDto>>(RestMethod.GET, "/api/QueueExecutorZone");
+        if (zoneList.IsSuccess)
+            zones.AddRange(zoneList.Data.Select(m => new KeyValuePair<string, string>(m.QueueName, m.QueueName)));
+
+        ackProcesses.AddRange(CommonTools.GetEnumLists<AckProcess>().Select(m => new KeyValuePair<int?, string>((int)m.Key, m.Value)).ToList());
+        runningStrategies.AddRange(CommonTools.GetEnumLists<RunningStrategy>().Select(m => new KeyValuePair<int, string>((int)m.Key, m.Value)).ToList());
+        reverseGroupConfigs.AddRange(CommonTools.GetEnumLists<ReverseGroupConfig>().Select(m => new KeyValuePair<int, string>((int)m.Key, m.Value)).ToList());
+
+        BufferBigSizeReqList.Add(new KeyValuePair<int?, string>(-1, "-"));
+        BufferBigSizeReqList.Add(new KeyValuePair<int?, string>(1, "فعال"));
+        BufferBigSizeReqList.Add(new KeyValuePair<int?, string>(0, "غیرفعال"));
+
+        var pathConfig = await apiInvoker.ExecuteAsync<List<string>>(RestMethod.GET, "/api/InfraAppSettings/GetChildsAppsettings?configName=/GlobalConfig/TransactionQueues");
+        configList.Add(new KeyValuePair<string, string>("", "" ));
+
+        if (pathConfig.IsSuccess)
+            configList.AddRange(pathConfig.Data.Select(m => new KeyValuePair<string, string>(m, m)));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var authService = await apiInvoker.ExecuteAsync<List<MediatorDTO>>(RestMethod.GET, $"/api/mediators/withMediatorType/{2}");
+            if (authService.IsSuccess)
+            {
+                authTypes.Add(new KeyValuePair<string, string>(string.Empty, "انتخاب نشده"));
+                foreach (var item in authService.Data)
+                    authTypes.Add(new KeyValuePair<string, string>(item.NameSpace, item.Name));
+            }
+        }
+    }
+
+    private void ResetForm()
+    {
+        editContext = new EditContext(moduleApiCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    public void SetModel(ModuleApiDTO ModuleApiData)
+    {
+        if (ModuleApiData is not null)
+        {
+            ModuleId = ModuleApiData.ModuleId;
+
+            moduleApiCommand.CacheExpireTime = ModuleApiData.CacheExpireTime;
+            moduleApiCommand.CacheId = ModuleApiData.CacheId;
+            moduleApiCommand.CacheValidResponse = ModuleApiData.CacheValidResponse;
+            moduleApiCommand.CircuitBreakerFailingHttpStatusCodes = ModuleApiData.CircuitBreakerFailingHttpStatusCodes;
+            moduleApiCommand.CircuitBreakerFailureTreshholdOnClosedState = ModuleApiData.CircuitBreakerFailureTreshholdOnClosedState;
+            moduleApiCommand.CircuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds = ModuleApiData.CircuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds;
+            moduleApiCommand.CountTransactionGroup = ModuleApiData.CountTransactionGroup;
+            moduleApiCommand.Description = ModuleApiData.Description;
+            moduleApiCommand.EnableCaching = ModuleApiData.EnableCaching.HasValue ? ModuleApiData.EnableCaching.Value : false;
+            moduleApiCommand.EnableTransactionGroup = ModuleApiData.EnableTransactionGroup;
+            moduleApiCommand.EnableTransactionReverseGroup = ModuleApiData.EnableTransactionGroup;
+            moduleApiCommand.EntityStatus = ApiGateway.Core.Business.DashboardModels.EntityStatus.Modified;
+            moduleApiCommand.ExecuteMode = ModuleApiData.ExecuteMode == 0 ? false : true;
+            moduleApiCommand.Id = ModuleApiData.Id;
+            moduleApiCommand.DisableRequestLog = ModuleApiData.DisableRequestLog;
+            moduleApiCommand.InsertRequestBody = ModuleApiData.InsertRequestBody;
+            moduleApiCommand.InsertResponseBody = ModuleApiData.InsertResponseBody;
+            moduleApiCommand.IrreversibleMediator = ModuleApiData.IrreversibleMediator;
+            moduleApiCommand.IrReversibleByClient = ModuleApiData.IrReversibleByClient;
+            moduleApiCommand.IsCircuitBreakerActive = ModuleApiData.IsCircuitBreakerActive;
+            moduleApiCommand.IsEnabled = ModuleApiData.IsEnabled;
+            moduleApiCommand.IsIgnoreCookie = ModuleApiData.IsIgnoreCookie;
+            moduleApiCommand.LastIterationMediatorIndex = ModuleApiData.LastIterationMediatorIndex;
+            moduleApiCommand.MaxCountInGroupServices = ModuleApiData.MaxCountInGroupServices;
+            moduleApiCommand.MediatorNameSpace = ModuleApiData.MediatorNamespace;
+            moduleApiCommand.MethodType = ModuleApiData.MethodType;
+            moduleApiCommand.Name = ModuleApiData.Name;
+            moduleApiCommand.NoLogItems = ModuleApiData.NoLogItems;
+            moduleApiCommand.OperationId = ModuleApiData.OperationId;
+            moduleApiCommand.Path = ModuleApiData.Path;
+            moduleApiCommand.RequestTimeout = ModuleApiData.RequestTimeout;
+            moduleApiCommand.ReverseGroupConfig = ModuleApiData.ReverseGroupConfig;
+            moduleApiCommand.RsCodePath = ModuleApiData.RsCodePath;
+            moduleApiCommand.RunningStrategy = ModuleApiData.RunningStrategy;
+            moduleApiCommand.SameSessionPattern = ModuleApiData.SameSessionPattern;
+            moduleApiCommand.SendAckBeforeProcess = ModuleApiData.SendAckBeforeProcess;
+            moduleApiCommand.SendAckBeforeProcessUI = !ModuleApiData.SendAckBeforeProcess.HasValue ? -1 : ModuleApiData.SendAckBeforeProcess.Value ? 1 : 0;
+            moduleApiCommand.SkipFailedReverse = ModuleApiData.SkipFailedReverse;
+            moduleApiCommand.SoapAction = ModuleApiData.SoapAction;
+            moduleApiCommand.SoapOutputTag = ModuleApiData.SoapOutputTag;
+            moduleApiCommand.ValidateRequestByInputType = ModuleApiData.ValidateRequestByInputType;
+            moduleApiCommand.Zone = ModuleApiData.Zone;
+            moduleApiCommand.ForceExecPostOperations = ModuleApiData.ForceExecPostOperations;
+            moduleApiCommand.BufferBigSizeReq = ModuleApiData.BufferBigSizeReq;
+            moduleApiCommand.BufferBigSizeReqUI = !ModuleApiData.BufferBigSizeReq.HasValue ? -1 : ModuleApiData.BufferBigSizeReq.Value ? 1 : 0;
+            moduleApiCommand.AuthenticationSchema = string.IsNullOrEmpty(ModuleApiData.AuthenticationSchema) ? string.Empty : ModuleApiData.AuthenticationSchema;
+            moduleApiCommand.TransactionQueue = string.IsNullOrEmpty(ModuleApiData.TransactionQueue) ? string.Empty : ModuleApiData.TransactionQueue;
+            moduleApiCommand.ShowSystemResponseHeaders = ModuleApiData.ShowSystemResponseHeaders;
+            moduleApiCommand.LogState = ModuleApiData.LogState;
+            moduleApiCommand.RequestBodyLogState = ModuleApiData.RequestBodyLogState;
+            moduleApiCommand.ResponseBodyLogState = ModuleApiData.ResponseBodyLogState;
+            ResetForm();
+            StateHasChanged();
+        }
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+
+            if (moduleApiCommand.AuthenticationSchema?.ToLower() == "mediator.authentication.noauth" && !(await accessManager.IsAccess(Permission.ModuleAuthentication_NoAuth.GetAccessKey(AccessMode.View))))
+            {
+                uiTools.Notification(UITools.MessageType.Warning, $"شما دسترسی جهت انتخاب احراز هویت به NoAuth ندارید");
+                return;
+            }
+            moduleApiCommand.AuthenticationSchema = string.IsNullOrEmpty(moduleApiCommand?.AuthenticationSchema) ? null : moduleApiCommand?.AuthenticationSchema;
+
+            var result = await apiInvoker.ExecuteAsync<List<ModuleApiDTO>>(RestMethod.PUT, $"/api/modules/{ModuleId}/apis", new List<UpdateModuleApiCommand> { moduleApiCommand }, htmlElement: "#module-api-form-control");
+            if (result.IsSuccess)
+            {
+                if (ModuleApiData is null)
+                    uiTools.Notification(UITools.MessageType.Success, $"سرویس {moduleApiCommand.Name} با موفقیت ایجاد شد");
+                else
+                    uiTools.Notification(UITools.MessageType.Success, $"سرویس {moduleApiCommand.Name} با موفقیت ویرایش شد");
+
+                if (OnSuccess is not null)
+                    OnSuccess();
+
+                moduleApiCommand = new();
+                ModuleApiData = null;
+                ResetForm();
+            }
+        }
+    }
+}

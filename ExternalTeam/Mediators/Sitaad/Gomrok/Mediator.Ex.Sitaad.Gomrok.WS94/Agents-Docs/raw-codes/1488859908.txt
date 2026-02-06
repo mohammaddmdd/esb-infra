@@ -1,0 +1,15 @@
+using Newtonsoft.Json;
+
+namespace Mediators.New.Sitaad.Models
+{
+    public class InputRequest
+    {
+        public string BankGuaranteeNo { get; set; }
+        public string ExpirationDate { get; set; }
+        public string PayeeAccountNumber { get; set; }
+        public string GuarantorNationalNo { get; set; }
+        public double GuaranteeAmount { get; set; }
+        public string UniqueSEPAMNumber { get; set; }
+        public string IssuingBankGuaranteeSerialNumber { get; set; }
+    }
+}

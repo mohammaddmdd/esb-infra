@@ -1,0 +1,159 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment.NCU.Analytics;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.InfraAppSettings;
+@using Telerik.Blazor.Components;
+@using Telerik.Blazor;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+
+
+<_Card Id="base_info_node_list">
+    <_CardHeader Title="لیست نودها">
+
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="@nodes"
+                     Pageable="true"
+                     Sortable="true"
+                     SelectionMode="@GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<NodeDetailDto> items)=>OnSelectedRow(items))"
+                     SelectedItems="@selectedItems"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridColumns>
+                <GridCheckboxColumn />
+                <GridColumn Field="NodeKey" Title="نود" />
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+<AV Policy="@(Permission.BaseInfo_Node.GetAccessKey(AccessMode.Edit))">
+    <div class="card-footer d-flex justify-content-end py-2">
+        <button class="btn btn-success" @onclick="OnOperationNode">انجام عملیات</button>
+    </div>
+</AV>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public Action OnAfterSend { get; set; }
+    private string AppName { get; set; }
+    private string Version { get; set; }
+    private List<NodeDetailDto> nodes { get; set; }
+    private OperationNodeType OperationNumber { get; set; }
+
+    private IEnumerable<NodeDetailDto> selectedItems = Enumerable.Empty<NodeDetailDto>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await GetNodes();
+    }
+
+    private async Task GetNodes()
+    {
+        var nodeList = await apiInvoker.ExecuteAsync<List<NodeDetailDto>>(RestMethod.GET, $"api/NodeControlManager/get-nodes-state");
+        if (nodeList.IsSuccess)
+        {
+            if (OperationNumber == OperationNodeType.SendQueue)
+                nodes = nodeList.Data.Where(s => !s.ProcessingLocked && (s.LastUpdateDateTime.AddMilliseconds(s.AnalyticsLogInterval * 3) >= DateTime.Now)).ToList();
+            else
+                nodes = nodeList.Data;
+
+            StateHasChanged();
+        }
+    }
+
+    public async Task Refresh(string appName, string version, OperationNodeType operationNumber)
+    {
+        AppName = appName;
+        Version = version;
+        OperationNumber = operationNumber;
+        var nodeList = await apiInvoker.ExecuteAsync<List<NodeDetailDto>>(RestMethod.GET, $"api/NodeControlManager/get-nodes-state");
+        if (nodeList.IsSuccess)
+        {
+            if (OperationNumber == OperationNodeType.SendQueue)
+                nodes = nodeList.Data.Where(s => !s.ProcessingLocked && (s.LastUpdateDateTime.AddMilliseconds(s.AnalyticsLogInterval * 3) >= DateTime.Now)).ToList();
+            else
+                nodes = nodeList.Data;
+
+            StateHasChanged();
+        }
+    }
+
+    private void OnSelectedRow(IEnumerable<NodeDetailDto> nodes)
+    {
+        selectedItems = nodes;
+    }
+
+    private async void OnOperationNode()
+    {
+        switch (OperationNumber)
+        {
+            case OperationNodeType.SendQueue:
+                if (selectedItems.Count() == 0)
+                {
+                    await uiTools.Alert(UITools.MessageType.Warning, $"حداقل یک نود باید انتخاب شود.");
+                    return;
+                }
+
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/InfraAppSettings/SendQueue",
+                selectedItems.Select(s => s.NodeKey).ToList(), htmlElement: "#base_info_node_list");
+                if (isOk && OnAfterSend != null)
+                    OnAfterSend();
+                break;
+            case OperationNodeType.Download:
+                if (selectedItems.Count() == 0 || selectedItems.Count() > 1)
+                {
+                    await uiTools.Alert(UITools.MessageType.Warning, $"حداکثر یک نود باید انتخاب شود.");
+                    return;
+                }
+
+                var textFile = await apiInvoker.DownloadStreamAsync(
+                                               RestMethod.GET,
+                                               $"/api/InfraAppSettings/{AppName}/{Version}/{selectedItems.Select(s => s.NodeKey).FirstOrDefault()}/downloadAppsettingFile",
+                                               htmlElement: "#base_info_node_list");
+                if (textFile.IsSuccess)
+                {
+                    uiTools.DownloadFile($"{AppName}-{Version}.json", textFile.Data);
+                    if (OnAfterSend != null)
+                        OnAfterSend();
+                }
+                break;
+            case OperationNodeType.DownloadAll:
+                if (selectedItems.Count() == 0 || selectedItems.Count() > 1)
+                {
+                    await uiTools.Alert(UITools.MessageType.Warning, $"حداکثر یک نود باید انتخاب شود.");
+                    return;
+                }
+
+                var file = await apiInvoker.DownloadStreamAsync(
+                                               RestMethod.GET,
+                                               $"/api/InfraAppSettings/{AppName}/{Version}/{selectedItems.Select(s => s.NodeKey).FirstOrDefault()}/downloadAppsettingZipFile",
+                                               selectedItems.Select(s => s.NodeKey).FirstOrDefault(),
+                                               htmlElement: "#base_info_node_list");
+                if (file.IsSuccess)
+                {
+                    uiTools.DownloadFile($"{AppName}-InfraAppsettingsBackup.zip", file.Data);
+                    if (OnAfterSend != null)
+                        OnAfterSend();
+                }
+                break;
+            default:
+                return;
+        }
+
+        selectedItems = Enumerable.Empty<NodeDetailDto>();
+    }
+}

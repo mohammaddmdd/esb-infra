@@ -1,0 +1,237 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Models;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components;
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+
+
+<_Modal Id="modal_create_appSetting" Title="@appSettingModalText" AV_Policy="@(Permission.BaseInfo_AppSetting.GetAccessKey(AccessMode.Create))">
+    <_AppSettingForm OnSuccess="OnCreated"></_AppSettingForm>
+</_Modal>
+
+<_Modal Id="modal_edit_appSetting" Title="@appSettingModalText" AV_Policy="@(Permission.BaseInfo_AppSetting.GetAccessKey(AccessMode.Edit))">
+    <_AppSettingForm OnSuccess="OnEdited" AppSettingData="AppSettingData" AppSettingId="AppSettingId"></_AppSettingForm>
+</_Modal>
+
+<_Modal Id="modal_upload_appsetting" Title="بارگذاری تنظیمات" AV_Policy="@(Permission.BaseInfo_AppSettingUpload.GetAccessKey(AccessMode.View))">
+    <_Upload @ref="uploadAppSettingComponent" ResultType="object" RestMethod="RestMethod.POST" AcceptableExtentions=".txt" FieldName="file" OnUploadedVoid="OnAppSettingsUploaded" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف تنظیمات"
+        OnConfirm="ConfirmRemoveAppsetting" />
+
+<_Card Id="card_app_setting_list">
+    <_CardHeader Title="لیست تنظیمات">
+        <div class="card-toolbar">
+            <AV Policy="@(Permission.BaseInfo_AppSettingUpload.GetAccessKey(AccessMode.View))">
+                <button type="button" class="btn btn-sm btn-warning text-black mx-2" @onclick="OnUploadAppSettings">بارگذاری تنظیمات</button>
+            </AV>
+            <AV Policy="@(Permission.BaseInfo_AppSettingDownload.GetAccessKey(AccessMode.View))">
+                <button type="button" class="btn btn-sm btn-info mx-2" @onclick="OnDownloadAppSettings">دانلود تنظیمات</button>
+            </AV>
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_appSetting" AV_Policy="@(Permission.BaseInfo_AppSetting.GetAccessKey(AccessMode.Create))">افزودن</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="appSettingList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <DetailTemplate>
+                @{
+                    AppSettingDTO currItem = context as AppSettingDTO;
+                    <AV Policy="@(Permission.BaseInfo_AppSettingModuleApi.GetAccessKey(AccessMode.View))">
+                        <ServiceBus.Dashboard.UI.Pages.BaseInfo.AppSetting.AppSettingModuleApiList AppSettingId="currItem.Guid"></ServiceBus.Dashboard.UI.Pages.BaseInfo.AppSetting.AppSettingModuleApiList>
+                    </AV>
+                }
+            </DetailTemplate>
+
+            <GridColumns>
+                <GridColumn Field="Key" Title="نام" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="Value" Title="مقدار" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="Group" Title="گروه" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="Description" Title="توضیحات" />
+                <GridColumn Field="IsEncrypted" Title="رمز شده">
+                    <Template>
+                        @{
+                            AppSettingDTO currItem = context as AppSettingDTO;
+                            if (currItem.IsEncrypted)
+                            {
+                                <div class="badge badge-light-success">بله</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">خیر</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="ConfigType" Title="نوع کانفیگ">
+                    <Template>
+                        @{
+                            AppSettingDTO currItem = context as AppSettingDTO;
+                            <span>@currItem.ConfigType.ToDescriptionString()</span>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            AppSettingDTO currItem = context as AppSettingDTO;
+
+                            <AV Policy="@(Permission.BaseInfo_AppSetting.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.BaseInfo_AppSetting.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<AppSettingDTO> appSettingList = new();
+    private CreateAppSettingCommand? AppSettingData { get; set; }
+    private Guid? AppSettingId { get; set; }
+    private string appSettingModalText => AppSettingId.HasValue ? "ویرایش تنظیمات" : "ثبت تنظیمات";
+    private _Alert? deleteAlert;
+
+    private ServiceBus.Dashboard.UI.Shared.Components.Upload._Upload<object>? uploadAppSettingComponent;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_AppSetting.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        AppSettingData = null;
+        AppSettingId = null;
+
+        var _appSettingList = await apiInvoker.ExecuteAsync<List<AppSettingDTO>>(RestMethod.GET, "/api/AppSettings", htmlElement: "#card_app_setting_list");
+        if (_appSettingList.IsSuccess)
+        {
+            appSettingList = new();
+            if (await accessManager.IsAccess(Permission.BaseInfo_AppSetting_Op.GetAccessKey(AccessMode.View)))
+            {
+                appSettingList.AddRange(_appSettingList.Data.Where(m => m.ConfigType == ApiGateway.Core.Business.Enums.ConfigType.Operation));
+            }
+            if (await accessManager.IsAccess(Permission.BaseInfo_AppSetting_Bu.GetAccessKey(AccessMode.View)))
+            {
+                appSettingList.AddRange(_appSettingList.Data.Where(m => m.ConfigType == ApiGateway.Core.Business.Enums.ConfigType.Business));
+            }
+            
+            StateHasChanged();
+        }
+    }
+
+    private void OnEdit(AppSettingDTO appSettingDto)
+    {
+        AppSettingData = new CreateAppSettingCommand()
+            {
+                Key = appSettingDto.Key,
+                Value = appSettingDto.Value,
+                Group = appSettingDto.Group,
+                Description = appSettingDto.Description,
+                IsEncrypted = appSettingDto.IsEncrypted,
+                ConfigType = appSettingDto.ConfigType
+            };
+        AppSettingId = appSettingDto.Guid;
+        uiTools.ModalHandler("#modal_edit_appSetting", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(AppSettingDTO appSettingDto)
+    {
+        AppSettingData = new CreateAppSettingCommand()
+            {
+                Key = appSettingDto.Key,
+                Value = appSettingDto.Value,
+                Group = appSettingDto.Group,
+                Description = appSettingDto.Description,
+                IsEncrypted = appSettingDto.IsEncrypted,
+                ConfigType = appSettingDto.ConfigType
+            };
+        AppSettingId = appSettingDto.Guid;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف تنظیمات {AppSettingData.Key} اطمینان دارید؟");
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_appSetting", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_appSetting", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private async void ConfirmRemoveAppsetting()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/AppSettings/{AppSettingId}", htmlElement: "#card_app_setting_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"تنظیمات با نام  {AppSettingData.Key} با موفقیت حذف شد");
+            await LoadData();
+        }
+        AppSettingData = null;
+        AppSettingId = null;
+    }
+
+    private async void OnDownloadAppSettings()
+    {
+        var url = $"/api/AppSettings/downloadAppSettingsFile";
+        var result = await apiInvoker.DownloadStreamAsync(RestMethod.GET, url);
+        if (result.IsSuccess)
+            uiTools.DownloadFile($"AppSettings-{DateTime.Now.ToString("yyyy-MM-dd")}.txt", result.Data);
+    }
+
+    private void OnUploadAppSettings()
+    {
+        var url = $"/api/AppSettings/importAppSettingsFile";
+        if (uploadAppSettingComponent is not null)
+        {
+            uiTools.ModalHandler("#modal_upload_appsetting", UITools.ModalState.Show);
+            uploadAppSettingComponent.FileServiceUrl = url;
+        }
+    }
+
+    private async void OnAppSettingsUploaded()
+    {
+        uiTools.ModalHandler("#modal_upload_appsetting", UITools.ModalState.Hide);
+        uiTools.Notification(UITools.MessageType.Success, "بروزرسانی تنظیمات با موفقیت انجام شد");
+        await LoadData();
+    }
+
+
+}

@@ -1,0 +1,148 @@
+```text
+# Project Documentation: Promissory Inquiry Mediator Service
+
+This document outlines the implementation of a mediator service for the Promissory Inquiry API, adhering to the specifications provided.
+
+## 1. Project Overview
+
+The project implements a mediator service to interact with the Promissory Inquiry API (OpenAPI 3.0.3). The service acts as an intermediary, handling request transformation, external API calls, response processing, and structured result generation. It follows a defined workflow to ensure data integrity and proper error handling.
+
+## 2. Project Structure
+
+The project is organized into the following directories, as specified:
+
+### 2.1. `Helpers`
+
+This directory contains utility classes for common operations:
+
+*   **`HeadersHelper.cs`**: Provides methods to manage and add HTTP headers to the outgoing requests.
+*   **`CommonHelper.cs`**:  Handles common logic, including configuration retrieval (using `IConfiguration`), and error creation.
+
+### 2.2. `Models`
+
+This directory defines the data models used throughout the application, reflecting the OpenAPI schema and the expected data flow.
+
+*   **`InputRequest.cs`**:  Represents the input request received by the mediator. Contains `IssuerNN` and `PromissoryId` properties, corresponding to the request parameters defined in the OpenAPI specification.
+*   **`OutputRequest.cs`**: Represents the transformed request sent to the external API. It's created from the `InputRequest`.  Includes a `Create` method for transformation.
+*   **`Result.cs`**:  Represents the final, structured response returned to the client.  It includes `RsCode` (result code), `IsSuccess`, `Message`, `ResultData`, and `ErrorList`. It has a `Create` method for instantiation.
+*   **`ResultData.cs`**: Represents the data portion of the successful response, mirroring the `info` structure from the external API's response.  It includes a `Create` method that takes an `Info` object for populating its properties.
+*   **`Info.cs`**: Represents the 'info' object from the external API's response `data` section. This class contains the detailed promissory note information.
+*   **`Data.cs`**: Represents the 'data' object within the `ResponseResult` from the external API. Contains `ResCode`, `ResMessage` and `Info` properties.
+*   **`ResponseResult.cs`**: Represents the 'result' object from the external API's response. Contains `Data` and `Status` properties.
+*   **`Status.cs`**: Represents the 'status' object from the external API's response. Contains `StatusCode` and `Message`.
+*   **`Response.cs`**: Represents the entire response from the external API, including `Result` and `Status` properties.
+
+### 2.3. `Shared`
+
+This directory contains shared definitions and constants:
+
+*   **`MediatorConst.cs`**: Defines constant strings for keys and values used throughout the mediator, such as header names (e.g., `ContentType`, `ApiKey`).
+*   **`RsCodeType.cs`**:  Defines an enum for result and error codes, providing a centralized definition for different response outcomes.
+
+### 2.4. `Mediator`
+
+This directory contains the core logic for the mediator:
+
+*   **`IMediator.cs`**: Defines the `IMediator` interface, which specifies the contract for the mediator's functionality. Includes `MediateInFlow` and `MediateOutFlow` methods.
+*   **`Mediator.cs`**: Implements the `IMediator` interface. This class orchestrates the request transformation, external API calls, and response handling according to the specified workflow.
+
+## 3. Workflow
+
+The `Mediator.cs` class implements the core workflow in the `MediateInFlow` and `MediateOutFlow` methods, which can be summarized as follows:
+
+### 3.1. `MediateInFlow` (Inbound Flow)
+
+1.  **Token Validation**: Checks for the presence of a token. If missing, it throws a `MediatorException`.
+2.  **Input Request Deserialization**: Deserializes the input request (`dispatcherMessage.BodyBytes`) into an `InputRequest` object. If deserialization fails, throws a `MediatorException`.
+3.  **Configuration Retrieval**: Retrieves configuration values (API Key, PackageId, TerminalId) from the `dispatcherMessage`.
+4.  **Output Request Creation**: Creates an `OutputRequest` object from the `InputRequest` using the `Create` method.
+5.  **Header Calculation**:  Calculates and adds necessary headers to the `dispatcherMessage` using `HeadersHelper.AddHeaders`. This includes setting the `Content-Type`.
+6.  **Secondary Body Set**: Serializes the `OutputRequest` to JSON and sets it as `dispatcherMessage.SecondaryBodyBytes`. Also sets the `ContentType` and `HttpMethod`.
+7.  **Exception Handling**: Includes try-catch blocks for error handling, logging exceptions, and re-throwing `MediatorException`.
+
+### 3.2. `MediateOutFlow` (Outbound Flow)
+
+1.  **Response Validation**: Checks if the `EndPointResponse` is empty. If it is, throws a `MediatorException`.
+2.  **Response Deserialization**: Deserializes the `EndPointResponse` into a `Response` object. If deserialization fails, throws a `MediatorException`.
+3.  **Status Check**: Evaluates the inner `Status` object (`response.Result?.Status`).
+4.  **Success Handling**:
+    *   Retrieves configured success codes from configuration (`MediatorConst.SuccessCodes`).
+    *   Checks if the response `StatusCode` matches a success code.
+    *   If successful, retrieves the `Data` from the response.
+    *   If `Data` or `ResCode` is missing or invalid, returns an error result.
+    *   If `ResCode` is "1", creates a success `Result` with the `ResultData` populated from the `Info` object.
+    *   If `ResCode` is not "1", uses `requestManager.GetThirdPartyResultMessagesOrSelectRsCode` to get the message by `ResCode` and creates a `Result` object.
+5.  **Error Handling**:
+    *   If the status code is not a success code, gets the message from the `requestManager`.
+    *   Uses `requestManager.GetThirdPartyResultMessagesOrSelectRsCode` to get the message by `StatusCode` and creates a `Result` object.
+6.  **Generic Error Handling**: If the `Result` object is not created from success or error conditions from the response, then it creates a generic error.
+7.  **Final Result**: Serializes the `Result` to JSON and sets it as the `dispatcherMessage.EndPointResponse`. Also sets the `ContentType`.
+8.  **Exception Handling**: Includes try-catch blocks for error handling, logging exceptions, and re-throwing `MediatorException`.
+
+## 4. Classes and Methods
+
+*   **`InputRequest`**: Model for incoming requests, containing `IssuerNN` and `PromissoryId`.
+*   **`OutputRequest`**: Model for outgoing requests, created from `InputRequest`, and has a `Create` method.
+*   **`Result`**: Model for the final result, including `RsCode`, `IsSuccess`, `Message`, `ResultData`, and `ErrorList`.  It has a `Create` method.
+*   **`ResultData`**: Model for successful response data (mirrors `Info`), with a `Create` method.
+*   **`Info`**: Model for the data section of the response.
+*   **`Data`**: Model for the data part of the response, containing resCode, resMessage and info.
+*   **`ResponseResult`**: Model for the result section of the response.
+*   **`Status`**: Model for the status object in both the `ResponseResult` and `Response`.
+*   **`Response`**: Model for the complete API response, containing a `Result` and a `Status`.
+*   **`MediatorConst`**:  Static class holding constant values.
+*   **`RsCodeType`**: Enum for result codes.
+*   **`HeadersHelper.AddHeaders()`**:  Adds headers to the HTTP request.
+*   **`CommonHelper.GetConfig()`**: Retrieves configuration values.
+*   **`Mediator.MediateInFlow()`**: Orchestrates the inbound request processing.
+*   **`Mediator.MediateOutFlow()`**: Orchestrates the outbound response processing.
+
+## 5. Key Components and Their Roles
+
+*   **`InputRequest`**: Represents the incoming request data.
+*   **`OutputRequest`**: Represents the transformed request data sent to the external API.
+*   **`Response`**: Represents the response received from the external API, containing `Status` and `Data`.
+*   **`Result`**: Represents the final, structured response to the client, encapsulating the outcome of the operation.
+*   **`ResultData`**: Contains the extracted data from a successful API response.
+*   **`Mediator`**: The central class that coordinates the workflow.
+*   **`HeadersHelper`**:  Manages HTTP headers.
+*   **`CommonHelper`**: Provides utility functions like configuration access and error handling.
+*   **`RsCodeType`**:  Provides an enum for handling different result/error codes.
+
+## 6. Error Handling
+
+The mediator service includes comprehensive error handling:
+
+*   **`MediatorException`**: A custom exception type for handling errors within the mediator workflow.
+*   **Validation Checks**:  Checks for missing or invalid data at various stages (e.g., missing token, invalid input, empty responses).
+*   **Status Code Validation**: Validates the HTTP status code against configured success codes.
+*   **Response Data Validation**: Checks for missing or invalid response data.
+*   **Error Mapping**: Maps API-specific response codes to predefined error messages.
+*   **Fallback Messages**: Uses the external service's error messages when a predefined mapping is unavailable.
+*   **Logging**: Logs exceptions for debugging and monitoring purposes (using ILogger).
+
+## 7. Configuration
+
+The service utilizes configuration to manage external dependencies and behavior. Configuration values are retrieved using `CommonHelper.GetConfig()`, which relies on an `IConfiguration` instance (set at application startup). Configuration settings include:
+
+*   `MediatorConst.ApiKey`: API key for the external service.
+*   `MediatorConst.PackageId`: Package identifier.
+*   `MediatorConst.TerminalId`: Broker identifier.
+*   `MediatorConst.Token`: Token received from the web service.
+*   `MediatorConst.ClientInfo`: Broker information string.
+*   `MediatorConst.ContentType`: Content type for requests.
+*   `MediatorConst.SuccessCodes`:  A comma-separated list of HTTP status codes considered successful.
+
+## 8. Dependencies
+
+*   `Newtonsoft.Json`: For JSON serialization and deserialization.
+*   `Microsoft.Extensions.Configuration`: For accessing configuration settings.
+*   `Microsoft.Extensions.Logging`: For logging.
+*   `System.Net.Http`: For making HTTP requests (implicitly used by the request manager).
+
+## 9. Future Considerations
+
+*   Implement detailed logging to capture request/response payloads for debugging.
+*   Add retry mechanisms for handling transient network issues.
+*   Implement caching to optimize performance and reduce calls to the external API.
+*   Implement monitoring and alerting.

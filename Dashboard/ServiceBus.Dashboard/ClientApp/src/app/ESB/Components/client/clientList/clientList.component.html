@@ -1,0 +1,186 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<h4 class="title-page">لیست کلاینت<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div>
+  <div class="filter-table clearfix" *ngIf="HasSearchAccess">
+    <form #clientForm="ngForm" data-toggle="validator" (ngSubmit)="onClientFilterSubmit(clientForm)">
+
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9"> نام کلاینت</label>
+        <div class="col-md-9 col-md-pull-3">
+          <input name="clientName" tabindex="2" class="form-control" type="text" style="max-width: 90%;" [(ngModel)]="searchClientModel.clientName" />
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9"> مشتری</label>
+        <div class="col-md-9 col-md-pull-3">
+          <kendo-combobox [data]="customerListFiltered" [textField]="'name'" [valueField]="'id'" [(ngModel)]="customerSelected"
+                          [suggest]="true"
+                          tabindex="1" name="customerId" #customerId="ngModel" [filterable]="true" (filterChange)="handleFilter($event)"
+                          class="form-control" style="width: 90% "></kendo-combobox>
+
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetail" [errorProperty]="'customerId'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6"></div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9"> شناسه</label>
+        <div class="col-md-9 col-md-pull-3">
+          <input type="text" tabindex="3" class="form-control" name="clientApiKey" style="max-width: 90%;" [(ngModel)]="searchClientModel.apiKey" />
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button type="submit" tabindex="4" class="btn btn-primary"><span class="glyphicon glyphicon-search"></span>جستجو</button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="row">
+    <div class="table-section col-md-12 clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  (edit)="editHandler($event)"
+                  (cancel)="cancelHandler($event)"
+                  (save)="saveHandler($event)"
+                  (remove)="removeHandler($event)"
+                  [data]="gridData"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="dataStateChange($event)"
+                  (filterChange)="filterChange($event)"
+                  (sortChange)="sortChange($event)"
+                  [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                  (pageChange)="pageChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="clientList.xlsx"></kendo-grid-excel>
+        <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="customerName" title="مشتری" [filterable]="false" [sortable]="false">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            {{dataItem.customerName}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="name" title="کلاینت">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.name" class="input-size small-input" type="text" name="clientName-{{dataItem.name}}"
+                   required #name="ngModel" [ngClass]="{'mandatory-input-style':(!name.valid && name.touched)}" />
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditClients" [rowIndex]="rowIndex" [errorProperty]="'Name'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="apiKey" title="شناسه">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <span [title]="dataItem.apiKey">{{dataItem.apiKey | textDiplay: '15'}}</span>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-rowIndex="rowIndex">
+            <input [(ngModel)]="dataItem.apiKey" class="input-size small-input" type="text" name="apiKey" required #apiKey="ngModel" placeholder="شناسه"
+                   [ngClass]="{'mandatory-input-style':(!apiKey.valid && apiKey.touched)}" />
+            <span class="refresh-button glyphicon glyphicon-refresh" title="API تولید" (click)="onGenerateGuid(dataItem)"></span>
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditClient" [errorProperty]="'apiKey'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="شماره مشتری" field="nickname">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            {{dataItem.nickname | textDiplay: '25'}}
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.nickname" kendoGridFocusable name="nickname" class="k-textbox" required #nickname="ngModel" [ngClass]="{'mandatory-input-style':(!nickname.valid && nickname.touched)}" />
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'nickname'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="cryptographyResponsePublicKey" title="کلیدعمومی رمزگذاری" [filterable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <span class="glyphicon glyphicon-duplicate" title="بارگذاری کلید عمومی رمزگذاری" (click)="copy(dataItem.cryptographyResponsePublicKey)"></span>
+            <span [title]="dataItem.cryptographyResponsePublicKey">{{dataItem.cryptographyResponsePublicKey | textDiplay: '15'}}</span>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.cryptographyResponsePublicKey" class="input-size small-input" type="text" name="editcryptographyResponsePublicKey"
+                   #editCryptographyResponsePublicKey="ngModel" placeholder="بارگذاری کلید عمومی رمزگذاری"
+                   [ngClass]="{'mandatory-input-style':(!editCryptographyResponsePublicKey.valid && editCryptographyResponsePublicKey.touched)}" />
+            <div class="fileUpload glyphicon glyphicon-open-file" title="بارگذاری کلید عمومی رمزگذاری">
+              <input type="file" class="upload" name="editCryptographyResponsePublicKey" ngFileSelect typeOutput="Txt, Xml" (outPutFile)=outUpdatePutFilecryptographyResponsePublicKey(dataItem,$event) />
+            </div>
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditClient" [errorProperty]="'cryptographyResponsePublicKey'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="publicKey" title="کلید عمومی امضای دیجیتال" [filterable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <span class="glyphicon glyphicon-duplicate" title="بارگذاری کلید عمومی" (click)="copy(dataItem.publicKey)"></span>
+            <span [title]="dataItem.publicKey">{{dataItem.publicKey | textDiplay: '15'}}</span>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.publicKey" class="input-size small-input" type="text" name="PublicKey"
+                    #publicKey="ngModel" placeholder="کلید عمومی امضای دیجیتال" [ngClass]="{'mandatory-input-style':(!publicKey.valid && publicKey.touched)}" />
+            <div class="fileUpload glyphicon glyphicon-open-file" title="بارگذاری کلید عمومی">
+              <input type="file" class="upload" name="publicKey" ngFileSelect typeOutput="Txt" (outPutFile)=outPutFile(dataItem,$event) />
+            </div>
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditClient" [errorProperty]="'publicKey'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="isEnabled" title="فعال" width="90" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isEnabled" name="isEnabled" class="input-size small-input" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isEnabled" kendoGridFocusable name="isEnabled" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="validAccounts" title="حساب های مجاز">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.validAccounts" class="input-size small-input" type="text" name="validAccounts" #name="ngModel" />
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="organizationCode" title="کد سازمان">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.organizationCode" class="input-size small-input" type="text" name="organizationCode" #name="ngModel" />
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="ssoClientId" title="کد SSO">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            {{dataItem.ssoClientId}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-command-column width="150">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+            <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+            <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+            <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+            <button kendoButton [icon]="'hyperlink-open-sm'" style="color: #3a6380;border: none;background: transparent;" title="SSO Client" (click)="redirectToSSO(dataItem)" *ngIf="HasSSOAccess && !grid.isEditing()"></button>
+            <button kendoButton [icon]="'hyperlink-open'" style="color: #3a6380;border: none;background: transparent;" title="کلاینتهای تابعه" (click)="redirectToClientBusinessRuleAccess(dataItem)" *ngIf="HasClientBusinessRuleAccess && !grid.isEditing()"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+      <grid-context-menu [for]="grid" [menuItems]="menuItems" (select)="onSelect($event)"></grid-context-menu>
+    </div>
+  </div>
+</div>
+
+
+

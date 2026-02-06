@@ -1,0 +1,78 @@
+﻿
+@font-face {
+    font-family: IRANSans_Bold;
+    font-style: normal;
+    font-weight: bold;
+    src: url("/LandingPage/IRANSans/IRANSansWeb(FaNum)_Bold.eot");
+    src: url("/LandingPage/IRANSans/IRANSansWeb(FaNum)_Bold.eot?#iefix") format("embedded-opentype"), url("/LandingPage/IRANSans/IRANSansWeb(FaNum)_Bold.woff2") format("woff2"), url("/LandingPage/IRANSans/IRANSansWeb(FaNum)_Bold.woff") format("woff"), url("/LandingPage/IRANSans/IRANSansWeb(FaNum)_Bold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: IRANSans_normal;
+    font-style: normal;
+    font-weight: normal;
+    src: url("/LandingPage/IRANSans/IRANSansWeb(FaNum).eot");
+    src: url("/LandingPage/IRANSans/IRANSansWeb(FaNum).eot?#iefix") format("embedded-opentype"), url("/LandingPage/IRANSans/IRANSansWeb(FaNum).woff2") format("woff2"), url("/LandingPage/IRANSans/IRANSansWeb(FaNum).woff") format("woff"), url("/LandingPage/IRANSans/IRANSansWeb(FaNum).ttf") format("truetype");
+}
+
+img[alt="Swagger UI"] {
+    display: block;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+    content: url('/LandingPage/Dotin.png');
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.swagger-ui {
+    font-size: 12px;
+    font-family: IRANSans_normal;
+    background-color: #f5f5f5;
+}
+
+.swagger-ui .topbar {
+    padding: 10px 0;
+    background-color: #f5e7cc;
+}
+
+.swagger-ui .opblock-tag {
+    font-size: 20px;
+    margin: 0 0 5px;
+    font-family: IRANSans_Bold;
+    color: #005030;
+    border-radius: 10px;
+    background-color: white;
+    box-shadow: 1px 2px #d3d3d3;
+}
+
+.swagger-ui .topbar 
+.download-url-wrapper
+input[type=text] {
+    border: 2px solid #005030;
+}
+
+.swagger-ui .topbar
+.download-url-wrapper
+.download-url-button {
+    background: #477759;
+    font-family: IRANSans_Bold;
+    color: #fff;
+}
+
+.swagger-ui .markdown p,
+.swagger-ui .markdown pre,
+.swagger-ui .renderedMarkdown p,
+.swagger-ui .renderedMarkdown pre {
+    margin: 1em auto;
+    word-break: break-all;
+    word-break: break-word;
+    font-family: IRANSans_Bold;
+}
+
+.swagger-ui .info a {
+    font-size: 14px;
+    transition: all .4s;
+    font-family: sans-serif;
+    color: #4990e2;
+    font-family: 'IRANSans_normal';
+}

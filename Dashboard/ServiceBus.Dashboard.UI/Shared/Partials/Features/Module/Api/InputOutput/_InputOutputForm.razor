@@ -1,0 +1,113 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using ServiceBus.Dashboard.Feature.Banks.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="modal_form_api_io">
+    <DataAnnotationsValidator />
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="بانک"
+                                })"
+                      Items="@banks"
+                      TValue="Guid"
+                      @bind-Value="@ioCommand.BankId"
+                      ValidationFor="@(()=>ioCommand.BankId)" />
+        </div>
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="ورودی/خروجی"
+                                })"
+                      Items="@ioOptions"
+                      TValue="bool"
+                      @bind-Value="@ioCommand.IsOutput"
+                      ValidationFor="@(()=>ioCommand.IsOutput)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="توضیحات",
+                                })"
+                         @bind-Value="@ioCommand.Description"
+                         ValidationFor="@(()=>ioCommand.Description)" />
+        </div>
+        <div class="col-lg-6">
+            <SwitchKt Title="فعال" @bind-Value="ioCommand.IsActive" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-12">
+            <InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="کد",
+                                    IsLTR=true
+                                })"
+                             Rows="10"
+                             @bind-Value="@ioCommand.Cs"
+                             ValidationFor="@(()=>ioCommand.Cs)" />
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public int ModuleApiId { get; set; }
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    private List<KeyValuePair<bool, string>> ioOptions { get; set; } = new() { new KeyValuePair<bool, string>(false, "ورودی"), new KeyValuePair<bool, string>(true, "خروجی") };
+    private List<KeyValuePair<Guid, string>> banks { get; set; } = new();
+    private UpdateApiInputTypeCommand ioCommand = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(ioCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        //moduleApiLogPorts.AddRange(CommonTools.GetEnumLists<ModuleApiLogPort>().Select(m => new KeyValuePair<ModuleApiLogPort, string>(m.Key, m.Value)).ToList());
+
+        var bankData = await apiInvoker.ExecuteAsync<List<BankDTO>>(RestMethod.GET, "/api/banks");
+        if (bankData.IsSuccess)
+            banks.AddRange(bankData.Data.Select(m => new KeyValuePair<Guid, string>(m.Id, $"{m.Name}")));
+    }
+
+    public void PassData(ApiInputOutputTypeDTO ioDto)
+    {
+        ioCommand.Guid = ioDto.Guid;
+        ioCommand.BankId = ioDto.BankId;
+        ioCommand.Cs = ioDto.Cs;
+        ioCommand.Description = ioDto.Description;
+        ioCommand.IsActive = ioDto.IsActive;
+        ioCommand.IsOutput = ioDto.IsOutput;
+
+        StateHasChanged();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+
+        if (editContext.Validate())
+        {
+            bool isEditMode = ioCommand.Guid != null && ioCommand.Guid != Guid.Empty;
+
+            var data = await apiInvoker.ExecuteAsync(isEditMode ? RestMethod.PUT : RestMethod.POST, $"/api/moduleApis/{ModuleApiId}/ApiInputOutputTypes", ioCommand, htmlElement: "#modal_form_api_io");
+            if (data)
+            {
+                if (isEditMode)
+                    await uiTools.Notification(UITools.MessageType.Success, "ورودی/خروجی با موفقیت ویرایش شد");
+                else
+                    await uiTools.Notification(UITools.MessageType.Success, "ورودی/خروجی جدید با موفقیت ثبت شد");
+
+                if (OnSuccess is not null)
+                    OnSuccess();
+
+                ioCommand = new();
+            }
+        }
+    }
+}

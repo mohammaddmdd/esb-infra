@@ -1,0 +1,76 @@
+﻿@using System.Linq
+@using System.Net.Http.Headers
+@using System.Text.Json
+@using Microsoft.Extensions.Logging
+@inject ApiInvoker apiInvoker
+@inject ILogger<_OfflineFile> Logger
+
+<div class="form-group row mb-4">
+    <div class="col-lg-12">
+        <div class="form-group">
+            <label class="form-control-label">
+               فایل مورد نظر را انتخاب نمایید
+            </label>
+            <div class="input-group">
+                <InputFile OnChange="@OnInputFileChange" accept="@AcceptableExtentions" />
+            </div>
+        </div>
+    </div>
+</div>
+@if (!IsHiddenContent)
+{
+    <div class="form-group row mb-4">
+        <div class="col-lg-12">
+            <div class="form-group">
+                <label class="form-control-label">
+                   محتوا
+                </label>
+                <div class="input-group">
+                    <InputTextArea class='@($"form-control ltr")'
+                                   disabled="@(!IsEditableContent)" rows="10"
+                                   @bind-Value="fileContentString" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div class="card-footer d-flex justify-content-end mt-4">
+    <button type="submit" class="btn btn-success fw-semibold" @onclick="OnSelect">انتخاب</button>
+</div>
+
+@code {
+    [Parameter] public string AcceptableExtentions { get; set; } = "*";//.cer,.cert,.png
+    [Parameter] public Action<string>? OnLoaded { get; set; }
+    [Parameter] public bool IsEditableContent { get; set; } = false;
+    [Parameter] public bool IsHiddenContent { get; set; } = false;
+
+    private string fileContentString;
+
+    private int maxAllowedFiles = 1;
+
+    private async Task OnInputFileChange(InputFileChangeEventArgs e)
+    {
+        using var content = new MultipartFormDataContent();
+
+        foreach (var file in e.GetMultipleFiles(maxAllowedFiles))
+        {
+            var fileContent = new StreamContent(file.OpenReadStream());
+
+            fileContent.Headers.ContentType =
+                new MediaTypeHeaderValue(file.ContentType);
+
+            content.Add(
+                content: fileContent,
+                name: "\"files\"",
+                fileName: file.Name);
+
+            fileContentString = (await fileContent.ReadAsStringAsync());
+        }
+    }
+
+    private void OnSelect()
+    {
+        if (OnLoaded is not null)
+            OnLoaded(fileContentString);
+    }
+}

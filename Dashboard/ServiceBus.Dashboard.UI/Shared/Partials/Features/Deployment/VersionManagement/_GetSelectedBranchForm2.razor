@@ -1,0 +1,93 @@
+﻿@using ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.VersionManagement.Models
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+
+<TelerikForm EditContext="editContext" @ref="@CurrentTelerikForm" OnSubmit="OnSave">
+    <FormValidation>
+        <DataAnnotationsValidator></DataAnnotationsValidator>
+    </FormValidation>
+    <FormItems>
+        <div class="col-lg-4">
+            @if (SelectedBranchData != null && SelectedBranchData.HasSource)
+            {
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                            Disabled= false,
+                            IsRequired=true,
+                            Title="Source Branch",
+                            IsLTR=true
+                            })"
+                      Searchable=true
+                      Items="@SelectedBranchData.BranchList"
+                      TValue="string"
+                      @bind-Value="@SelectedBranchData.Source"
+                      ValidationFor="@(()=>SelectedBranchData.Source)" />
+            }
+
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                            Disabled= false,
+                            IsRequired=true,
+                            Title= (SelectedBranchData != null && SelectedBranchData.HasSource) ? "Dest Branch" : "‌Branch" ,
+                            IsLTR=true
+                            })"
+                      Searchable=true
+                      Items="@SelectedBranchData.BranchList"
+                      TValue="string"
+                      @bind-Value="@SelectedBranchData.Dest"
+                      ValidationFor="@(()=>SelectedBranchData.Dest)" />
+
+        </div>
+    </FormItems>
+    <FormButtons></FormButtons>
+ </TelerikForm>
+
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public SelectedBranches? SelectedBranchData { get; set; }
+    [Parameter] public TelerikForm CurrentTelerikForm { get; set; }
+
+
+    private RequiredInput requiredInput = new(); 
+    private EditContext editContext;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(SelectedBranchData);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+        StateHasChanged();
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        return base.OnParametersSetAsync();
+    }
+
+    public async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (SelectedBranchData != null && SelectedBranchData.HasSource && string.IsNullOrEmpty(SelectedBranchData.Source))
+            {
+                uiTools.Notification(UITools.MessageType.Error, "Source Branch is Empty");
+                return; 
+            }
+            if (OnSuccess is not null)
+                OnSuccess();
+        }
+
+    }
+
+    public void SetForm()
+    {
+        StateHasChanged();
+    }
+
+}

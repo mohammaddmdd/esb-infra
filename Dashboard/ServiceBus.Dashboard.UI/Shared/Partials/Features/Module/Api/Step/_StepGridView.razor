@@ -1,0 +1,141 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+<div class="d-flex flex-wrap py-5">
+    <!--begin::Col-->
+    <div class="flex-equal me-5">
+        <table class="table table-flush fw-semibold gy-1 table-striped">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">ترتیب</td>
+                    <td class="text-gray-800">@ModuleApiStep.Step</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نام گام</td>
+                    @*<td class="text-gray-800"><a href="@PageUrl.Module_ModuleApiOverviewUrl(ModuleApi.ModuleId,ModuleApi.Id)">@ModuleApi.Name</a></td>*@
+                    <td class="text-gray-800">@ModuleApiStep.StepName</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نوع گام مدیاتور</td>
+                    <td class="text-gray-800">@ModuleApiStep.MediatorStepKind.ToDescriptionString()</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نحوه اجرای گام</td>
+                    <td class="text-gray-800">@ModuleApiStep.StepRunningKind.ToDescriptionString() (@ModuleApiStep.StepRunningKind.ToString())</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">روش پردازش</td>
+                    <td class="text-gray-800">@ModuleApiStep.OperationKind.ToDescriptionString()</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">ذخیره ی خروجی مدیاتور</td>
+                    <td class='text-gray-800'> @RenderRecordStepDataHtml(ModuleApiStep.RecordStepData)</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">فضای نام</td>
+                    <td class="text-gray-800">@ModuleApiStep.StepNameSpace</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">سرویس دهنده</td>
+                    <td class="text-gray-800">@(ModuleApiStep.StepEndpointAddressName?.Length > 0 ? $"{ModuleApiStep.StepEndpointAddressName} ({ModuleApiStep.EndpointAddressPath})" : "")</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">آدرس سرویس</td>
+                    <td class="text-gray-800">@ModuleApiStep.StepAttachPath</td>
+                </tr> 
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">صف درخواست </td>
+                    <td class="text-gray-800">@ModuleApiStep.RequestQueue</td>
+                </tr>  
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">صف پاسخ</td>
+                    <td class="text-gray-800">@ModuleApiStep.ResponseQueue</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">مدت زمان انقضا</td>
+                    <td class="text-gray-800">@ModuleApiStep.StepRequestTimeout</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">ورژن</td>
+                    <td class="text-gray-800">@ModuleApiStep.UsingVersion</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نوع دسترسی کلاینت</td>
+                    <td class="text-gray-800">@ModuleApiStep.ClientAccessKind.ToDescriptionString()</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">وضعیت لاگ بدنه ی درخواست</td>
+                    <td class="text-gray-800">@ModuleApiStep.RequestBodyLogState.ToDescriptionString()</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">وضعیت لاگ بدنه ی پاسخ</td>
+                    <td class="text-gray-800">@ModuleApiStep.ResponseBodyLogState.ToDescriptionString()</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+    <!--begin::Col-->
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1 table-striped">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">بستر ارتباطی</td>
+                    <td class="text-gray-800">@ModuleApiStep.StepZone</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">الگوریتم رمزنگاری</td>
+                    <td class="text-gray-800">@(ModuleApiStep.CryptographyAlgorithm.HasValue ? ModuleApiStep.CryptographyAlgorithm.Value.ToDescriptionString() : "ندارد")</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">استراتژی تایید صف</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApiStep.SendAckBeforeProcess" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">لاگ سرویس دهنده</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApiStep.PersistEndpointReq" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">عدم خطای سرویس دهنده</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApiStep.StepSkipProviderErrors" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">شبیه سازی</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApiStep.UseSimulator" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">تراکنش برگشت ناپذیر</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApiStep.StepReversible" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">عدم ارسال کوکی</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApiStep.IsIgnoreCookie" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">فعال</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApiStep.IsActive" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">الزام درخواست به پروکسی</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApiStep.UseHttpRequestQueue" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">مدیریت تراکنش در سطح سرویس</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApiStep.IsServiceLevelTransaction" /></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+</div>
+
+@code {
+    [Parameter] public ModuleApiStepDTO ModuleApiStep { get; set; }
+
+    private MarkupString RenderRecordStepDataHtml(List<int> stepData) 
+        => (MarkupString)(stepData?.Any() != true
+            ? "<div class='badge badge-light-danger'>عدم ذخیره</div>"
+            : string.Join("", stepData.Select(step =>
+                $"<div class='badge badge-light-success'>" +
+                $"{CommonTools.GetEnumFromValue<RecordStepData>(step).ToDescriptionString()}" +
+                "</div>")));
+}

@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<PackageReference Include="Confluent.Kafka" />
+		<PackageReference Include="Confluent.Kafka.Extensions" />
+		<PackageReference Include="MailKit" />
+		<PackageReference Include="Renci.SshNet.Async" />
+		<PackageReference Include="System.Net.Http" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Shared\ServiceBus.ORMProvider\ServiceBus.ORMProvider.csproj" />
+		<ProjectReference Include="..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+		<ProjectReference Include="..\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+		<ProjectReference Include="..\Infra\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Properties\" />
+	</ItemGroup>
+
+</Project>

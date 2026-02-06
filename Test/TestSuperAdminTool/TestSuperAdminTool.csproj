@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net7.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+    <ProjectReference Include="..\..\ApiGateway\Infra\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+    <ProjectReference Include="..\..\Dashboard\ServiceBus.Dashboard.Business\ServiceBus.Dashboard.Business.csproj" />
+  </ItemGroup>
+
+</Project>

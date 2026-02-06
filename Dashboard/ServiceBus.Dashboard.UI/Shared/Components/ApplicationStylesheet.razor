@@ -1,0 +1,9 @@
+﻿@inject IConfiguration Configuration
+
+@{
+    var appName = Configuration["ApplicationName"] ??
+                  "ServiceBus.Dashboard.UI";
+    var cssHref = $"{appName}.styles.css";
+}
+
+<link href="@cssHref" rel="stylesheet" />

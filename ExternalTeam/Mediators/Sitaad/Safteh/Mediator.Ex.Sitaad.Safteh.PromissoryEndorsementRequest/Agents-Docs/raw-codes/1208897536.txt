@@ -1,0 +1,13 @@
+using Newtonsoft.Json;
+using Mediator.Ex.Sitaad.Barat.EndorsementRequest.Models.SubModels;
+
+namespace Mediator.Ex.Sitaad.Barat.EndorsementRequest.Models
+{
+    public class ResponseResult
+    {
+        [JsonProperty("data")]
+        public Data Data { get; set; }
+        [JsonProperty("status")]
+        public Status Status { get; set; }
+    }
+}

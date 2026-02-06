@@ -1,0 +1,48 @@
+﻿@typeparam TValue
+
+<div class="form-group">
+    <label class="form-control-label">@SharedFiled.Title <span class="text-danger">*</span></label>
+    <InputText type="text" class='form-control' placeholder="@SharedFiled.Placeholder" disabled="@SharedFiled.Disabled" Value="@Value" ValueExpression="@ValueExpression" />
+
+    @*@foreach (var message in errorMessages)
+    {
+    <div class="invalid-feedback">@message</div>
+    }
+    *@
+
+    @*class="invalid-feedback"*@
+    <ValidationMessage For="@ValueExpression"></ValidationMessage>
+    @if (SharedFiled.Description.Length > 0)
+    {
+        <span class="form-text text-muted">@SharedFiled.Description</span>
+    }
+</div>
+
+
+
+
+
+@code {
+
+    [Parameter] public ElementSharedFiled SharedFiled { get; set; } = new();
+    [Parameter] public string Type { get; set; } = "text";
+    [Parameter] public Expression<Func<string>> ValueExpression { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [CascadingParameter] private EditContext EditContext { get; set; }
+
+    private string _value;
+    [Parameter]
+    public string Value //{ get; set; }
+    {
+        get => _value;
+        set
+        {
+            if (_value == value) return;
+            _value = value;
+            ValueChanged.InvokeAsync(value);
+            EditContext.NotifyValidationStateChanged();
+        }
+    }
+
+
+}

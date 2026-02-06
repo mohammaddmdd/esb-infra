@@ -1,0 +1,97 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<AV Policy="@(Permission.Mediator.GetAccessKey(AccessMode.View))">
+    <div class="form-group row mb-4">
+        <div class="col-lg-12">
+            <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="gridItems"
+                         Pageable="true"
+                         Sortable="true"
+                         OnStateChanged="(GridStateEventArgs<MediatorDTO> args) =>OnKendoChangeState(args)"
+                         
+                         SelectionMode="@GridSelectionMode.Single"
+                         SelectedItems="@selectedItems"
+                         SelectedItemsChanged="@((IEnumerable<MediatorDTO> items)=>OnSelectedRow(items))"
+                         FilterMode="@GridFilterMode.FilterRow">
+                <GridSettings>
+                    <GridPagerSettings InputType="PagerInputType.Buttons"
+                                       PageSizes="@PageSizes"
+                                       ButtonCount="5"
+                                       Adaptive="true"
+                                       Position="PagerPosition.Bottom">
+                    </GridPagerSettings>
+                </GridSettings>
+                <DetailTemplate>
+                    @{
+                        var currItem = context as MediatorDTO;
+                        <_MediatorGridView Mediator="currItem" />
+                    }
+                </DetailTemplate>
+                <GridColumns>
+                    <GridCheckboxColumn />
+                    <GridColumn Field="Name" Title="عنوان" />
+                    <GridColumn Field="NameSpace" Title="فضای نام" TextAlign="ColumnTextAlign.Left" />
+                    <GridColumn Field="EndpointAddressName" Title="سرویس دهنده" TextAlign="ColumnTextAlign.Left" />
+                    @*<GridColumn Field="UsingVersion" Title="ورژن" TextAlign="ColumnTextAlign.Left" />
+                    <GridColumn Field="Zone" Title="بستر ارتباطی" TextAlign="ColumnTextAlign.Left" />*@
+                </GridColumns>
+            </TelerikGrid>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-success fw-semibold" @onclick="@(()=>{OnSelected(selectedItems.ToList());})">انتخاب</button>
+    </div>
+</AV>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleApiId { get; set; }
+    [Parameter] public Action<List<MediatorDTO>> OnSelected { get; set; }
+
+    private List<MediatorDTO> gridItems = new();
+    private IEnumerable<MediatorDTO> selectedItems = Enumerable.Empty<MediatorDTO>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<MediatorDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnSelectedRow(IEnumerable<MediatorDTO> newSelected)
+    {
+        selectedItems = newSelected;
+    }
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<List<MediatorDTO>>(
+            RestMethod.GET,
+            $"/api/mediators/withMediatorType/0",
+            htmlElement: "#api_mediator_select_list_card");
+        if (data.IsSuccess)
+        {
+            gridItems = data.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+}

@@ -1,0 +1,161 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Modal Id="modal_create_api_prop" Title="ثبت متغیر" AV_Policy="@(Permission.ModuleApiProp.GetAccessKey(AccessMode.Create))">
+    <_PropForm ModuleApiId="ModuleApiId" OnSuccess="OnSuccess" />
+</_Modal>
+
+<_Modal Id="modal_create_prop_file" Title="ثبت دسته‌ای متغیرها" AV_Policy="@(Permission.ModuleApiProp.GetAccessKey(AccessMode.Create))">
+    <_OfflineFile OnLoaded="OnReadFile" IsEditableContent="true" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف متغیر"
+        OnConfirm="ConfirmRemoveItem" />
+
+<_Card AV_Policy="@(Permission.ModuleApiProp.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست متغیرهای سرویس">
+        <div class="card-toolbar">
+            <_SelectButton Title="ثبت متغیر" TItem="string" Class="btn btn-sm btn-primary">
+                <_SelectButtonItem TItem="string" Title="تکی" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler("#modal_create_api_prop",UITools.ModalState.Show);})" AV_Policy="@(Permission.ModuleApiProp.GetAccessKey(AccessMode.Create))" />
+                <_SelectButtonItem TItem="string" Title="دسته‌ای" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler("#modal_create_prop_file",UITools.ModalState.Show);})" AV_Policy="@(Permission.ModuleApiProp.GetAccessKey(AccessMode.Create))" />
+            </_SelectButton>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="api_prop_list_card">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="gridItems"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<ModuleApiPropDto> args) =>OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="Name" Title="نام متغیر">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiPropDto;
+                            <div class="ltr">@($"@({currItem.Name})")</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="DefaultValue" Title="پیش فرض" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="Description" Title="توضیحات" />
+                <GridColumn Width="120px">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiPropDto;
+                            <AV Policy="@(Permission.ModuleApiProp.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDeleteItem(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleApiId { get; set; }
+
+    private List<ModuleApiPropDto> gridItems = new();
+    private ModuleApiPropDto? selectedItem;
+    private _Alert deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ModuleApiPropDto> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<List<ModuleApiPropDto>>(
+            RestMethod.GET,
+            $"/api/moduleApis/{ModuleApiId}/GetModuleApiProps",
+            htmlElement: "#api_prop_list_card");
+        if (data.IsSuccess)
+        {
+            gridItems = data.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    public async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_api_cache", UITools.ModalState.Hide);
+
+        selectedItem = null;
+        await LoadData();
+    }
+
+    private void OnDeleteItem(ModuleApiPropDto item)
+    {
+        selectedItem = item;
+        deleteAlert.ShowAlert(description: $"آیا از حذف متغیر {selectedItem.Name} اطمینان دارید؟ (توجه کنید متغیر در صورتی که در سایر گام ها استفاده شده باشد، از آن گام ها حذف نمیگردد)");
+    }
+
+    private async void ConfirmRemoveItem()
+    {
+        var data = await apiInvoker.ExecuteAsync(
+            RestMethod.DELETE,
+            $"api/moduleapis/{ModuleApiId}/DeleteModuleApiProp/{selectedItem.Id}",
+            htmlElement: "#api_prop_list_card");
+        if (data)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"متغیر {selectedItem.Name} با موفقیت حذف شد");
+            selectedItem = null;
+            await LoadData();
+        }
+    }
+
+    private async void OnReadFile(string fileContent)
+    {
+        ModuleApiPropCreateDto command = new() { Name = fileContent };
+        var data = await apiInvoker.ExecuteAsync(
+               RestMethod.POST,
+               $"api/moduleApis/{ModuleApiId}/AddModuleApiProp",
+               command,
+               htmlElement: "#api_prop_list_card");
+        if (data)
+        {
+            await uiTools.Notification(UITools.MessageType.Success, "متغیر جدید با موفقیت ثبت شد");
+            uiTools.ModalHandler("#modal_create_prop_file", UITools.ModalState.Hide);
+            await LoadData();
+        }
+    }
+}

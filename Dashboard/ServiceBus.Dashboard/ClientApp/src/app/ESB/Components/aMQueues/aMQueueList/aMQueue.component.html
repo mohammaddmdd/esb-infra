@@ -1,0 +1,457 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">‌لیست صف‌ها<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="filter-table clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onAMQueueSubmit(form)">
+    <div class="form-horizontal">
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">صف خروجی</label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="2" [(ngModel)]="addAMQueueModel.outBondQueueName"
+                   class="form-control" type="text" name="aMQueueOutBondQueueName" [ngClass]="{'mandatory-input-style':(form.submitted && !aMQueueOutBondQueueName.valid && aMQueueOutBondQueueName.touched)}"
+                    #aMQueueOutBondQueueName="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'outBondQueueName'"></esb-serverMessageViewer>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">صف ورودی <span class="star-mandatory-field">*</span> </label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="1" [(ngModel)]="addAMQueueModel.inBondQueueName"
+                   class="form-control" type="text" name="aMQueueinBondQueueName" [ngClass]="{'mandatory-input-style':(form.submitted && !aMQueueinBondQueueName.valid && aMQueueinBondQueueName.touched)}"
+                   required #aMQueueinBondQueueName="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'inBondQueueName'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">آدرس خروجی </label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="4" [ngClass]="{'mandatory-input-style':(form.submitted && !aMQueueOutEndpointAddress.valid && aMQueueOutEndpointAddress.touched)}" [(ngModel)]="addAMQueueModel.outEndPointAddress"
+                    class="form-control" type="text" name="aMQueueOutEndpointAddress" #aMQueueOutEndpointAddress="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'outEndPointAddress'"></esb-serverMessageViewer>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">آدرس ورودی <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="3" [ngClass]="{'mandatory-input-style':(form.submitted && !aMQueueInEndpointAddress.valid && aMQueueInEndpointAddress.touched)}" [(ngModel)]="addAMQueueModel.inEndPointAddress"
+                   required class="form-control" type="text" name="aMQueueInEndpointAddress" #aMQueueInEndpointAddress="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'inEndPointAddress'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">کاربر خروجی </label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="4" [ngClass]="{'mandatory-input-style':(form.submitted && !aMQueueOutUserName.valid && aMQueueOutUserName.touched)}" [(ngModel)]="addAMQueueModel.outUserName"
+                    class="form-control" type="text" name="aMQueueOutUserName" #aMQueueOutUserName="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'outUserName'"></esb-serverMessageViewer>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">کاربر ورودی <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="3" [ngClass]="{'mandatory-input-style':(form.submitted && !aMQueueInUserName.valid && aMQueueInUserName.touched)}" [(ngModel)]="addAMQueueModel.inUserName"
+                   required class="form-control" type="text" name="aMQueueInUserName" #aMQueueInUserName="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'inUserName'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">رمز خروجی </label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="4" [ngClass]="{'mandatory-input-style':(form.submitted && !aMQueueOutPassword.valid && aMQueueOutPassword.touched)}" [(ngModel)]="addAMQueueModel.outPassword"
+                    class="form-control" type="text" name="aMQueueOutPassword" #aMQueueOutPassword="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'outPassword'"></esb-serverMessageViewer>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">رمز ورودی <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="3" [ngClass]="{'mandatory-input-style':(form.submitted && !aMQueueInPassword.valid && aMQueueInPassword.touched)}" [(ngModel)]="addAMQueueModel.inPassword"
+                   required class="form-control" type="text" name="aMQueueInPassword" #aMQueueInPassword="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'inPassword'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">تعداد کانسیومرهای صف<span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="10" [ngClass]="{'mandatory-input-style':(form.submitted && !aMQueueConcurrentConsumerCount.valid && aMQueueConcurrentConsumerCount.touched)}" [(ngModel)]="addAMQueueModel.concurrentConsumerCount"
+                   required class="form-control" type="number" name="aMQueueConcurrentConsumerCount" #aMQueueConcurrentConsumerCount="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'concurrentConsumerCount'"></esb-serverMessageViewer>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">ارتباط ورودی و خروجی</label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="9" [ngClass]="{'mandatory-input-style':(form.submitted && !aMQueueCorrellationName.valid && aMQueueCorrellationName.touched)}" [(ngModel)]="addAMQueueModel.correllationName"
+                    class="form-control" type="text" name="aMQueueCorrellationName" #aMQueueCorrellationName="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'correllationName'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">استراتژی تایید <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <select [ngClass]="{'mandatory-input-style':(form.submitted && !acknowledgementStrategy.valid && acknowledgementStrategy.touched)}"
+                    [(ngModel)]="addAMQueueModel.acknowledgementStrategy" class="form-control" name="acknowledgementStrategy"
+                    #acknowledgementStrategy="ngModel" required>
+              <option *ngFor="let item of acknowledgementStrategyList" [value]="item.id">{{item.name}}</option>
+            </select>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'acknowledgementStrategy'"></esb-serverMessageViewer>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">نوع تایید<span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <select [ngClass]="{'mandatory-input-style':(form.submitted && !acknowledgementMode.valid && acknowledgementMode.touched)}"
+                    [(ngModel)]="addAMQueueModel.acknowledgementMode" class="form-control" name="acknowledgementMode"
+                    #acknowledgementMode="ngModel" required>
+              <option *ngFor="let item of acknowledgementModeList" [value]="item.id">{{item.name}}</option>
+            </select>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'acknowledgementMode'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">(ms)بازه چک ورودی <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="10" [ngClass]="{'mandatory-input-style':(form.submitted && !maxIncomingRequestCheckingInterval.valid && maxIncomingRequestCheckingInterval.touched)}" [(ngModel)]="addAMQueueModel.maxIncomingRequestCheckingInterval"
+                   required class="form-control" type="number" name="maxIncomingRequestCheckingInterval" #maxIncomingRequestCheckingInterval="ngModel"
+                   title="مدت زمان انتظار برای چک کردن مجدد تعداد درخواستهای در حال پردازش همزمان"/>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'maxIncomingRequestCheckingInterval'"></esb-serverMessageViewer>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">نوع تحویل پیام <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <select [ngClass]="{'mandatory-input-style':(form.submitted && !msgDeliveryMode.valid && msgDeliveryMode.touched)}"
+                    [(ngModel)]="addAMQueueModel.msgDeliveryMode" class="form-control" name="msgDeliveryMode"
+                    #msgDeliveryMode="ngModel" required>
+              <option *ngFor="let item of messageDeliveryModeList" [value]="item.id">{{item.name}}</option>
+            </select>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'msgDeliveryMode'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">(ms) حداکثر مدت<span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="12" [ngClass]="{'mandatory-input-style':(form.submitted && !maxTime.valid && maxTime.touched)}" [(ngModel)]="addAMQueueModel.maxTime"
+                   required class="form-control" type="number" name="maxTime" #maxTime="ngModel"
+                   title="مدت زمانی انتظار برای تکمیل تعداد بچ گروهی" [disabled]="!addAMQueueModel.isBatch"/>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'maxTime'"></esb-serverMessageViewer>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> حداکثر تعداد<span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="12" [ngClass]="{'mandatory-input-style':(form.submitted && !maxCount.valid && maxCount.touched)}" [(ngModel)]="addAMQueueModel.maxCount"
+                   required class="form-control" type="number" name="maxCount" #maxCount="ngModel"
+                   title="حداکثر تعدادی که در یک درخواست بچ میتواند قرار بگیرد" [disabled]="!addAMQueueModel.isBatch"/>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'maxCount'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">فعال</label>
+          <div class="col-md-9 col-md-pull-3 form-direction-elm">
+            <label class="switch">
+              <input tabindex="11" [(ngModel)]="addAMQueueModel.enabled" class="table-input" type="checkbox" name="aMQueueEnabled" #aMQueueEnabled="ngModel" />
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> حداکثر درخواست ورودی<span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input tabindex="10" [ngClass]="{'mandatory-input-style':(form.submitted && !maxIncomingRequestCount.valid && maxIncomingRequestCount.touched)}" [(ngModel)]="addAMQueueModel.maxIncomingRequestCount"
+                   required class="form-control" type="number" name="maxIncomingRequestCount" #maxIncomingRequestCount="ngModel" title="حداکثر تعداد پیام (درخواست ) در حال پردازش در حالت پردازش غیر گروهی" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAMQueue" [errorProperty]="'maxIncomingRequestCount'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> ؟Dlq ایجاد کانسیومر</label>
+          <div class="col-md-9 col-md-pull-3 form-direction-elm">
+            <label class="switch">
+              <input tabindex="13" [(ngModel)]="addAMQueueModel.enableDlqConsumer" class="table-input" type="checkbox" name="aMQueueEnableDlqConsumer" #aMQueueEnableDlqConsumer="ngModel" />
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">گروهی ؟</label>
+          <div class="col-md-9 col-md-pull-3 form-direction-elm">
+            <label class="switch">
+              <input tabindex="13" [(ngModel)]="addAMQueueModel.isBatch" class="table-input" type="checkbox" name="aMQueueIsBatch" #aMQueueIsBatch="ngModel" />
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button tabindex="11" class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+</form>
+</div>
+
+<div class="row">
+
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="aMQueue.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="inBondQueueName" title="صف ورودی" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.inBondQueueName" class="input-size" type="text" name="inBondQueueName"
+                 required #inBondQueueName="ngModel" [ngClass]="{'mandatory-input-style':(!inBondQueueName.valid && inBondQueueName.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'inBondQueueName'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="outBondQueueName" title="صف خروجی" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.outBondQueueName" class="input-size" type="text" name="outBondQueueName"
+                 سف #outBondQueueName="ngModel" [ngClass]="{'mandatory-input-style':(!outBondQueueName.valid && outBondQueueName.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'outBondQueueName'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="inEndPointAddress" title="آدرس ورودی" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.inEndPointAddress" class="input-size" type="text" name="inEndPointAddress"
+                 required #inEndPointAddress="ngModel" [ngClass]="{'mandatory-input-style':(!inEndPointAddress.valid && inEndPointAddress.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'inEndPointAddress'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="outEndPointAddress" title="آدرس خروجی" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.outEndPointAddress" class="input-size" type="text" name="outEndPointAddress"
+                 #outEndPointAddress="ngModel" [ngClass]="{'mandatory-input-style':(!outEndPointAddress.valid && outEndPointAddress.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'outEndPointAddress'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="inUserName" title="کاربر ورودی" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.inUserName" class="input-size" type="text" name="inUserName"
+                 required #inUserName="ngModel" [ngClass]="{'mandatory-input-style':(!inUserName.valid && inUserName.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'inUserName'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column title="رمز ورودی" field="inPassword" width="170">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.inPassword | passwordDisplay}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.inPassword" type="text"
+                 required name="inPassword" class="k-textbox" #inPassword="ngModel" [ngClass]="{'mandatory-input-style':(!inPassword.valid && inPassword.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'inPassword'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="outUserName" title="کاربر خروجی" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.outUserName" class="input-size" type="text" name="outUserName"
+                 #outUserName="ngModel" [ngClass]="{'mandatory-input-style':(!outUserName.valid && outUserName.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'outUserName'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column title="رمز خروجی" field="outPassword" width="170">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.outPassword | passwordDisplay}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.outPassword" type="text"
+                 name="outPassword" class="k-textbox" #outPassword="ngModel" [ngClass]="{'mandatory-input-style':(!outPassword.valid && outPassword.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'outPassword'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="correllationName" title="ارتباط ورودی و خروجی" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.correllationName" class="input-size" type="text" name="correllationName"
+                 #correllationName="ngModel" [ngClass]="{'mandatory-input-style':(!correllationName.valid && correllationName.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'correllationName'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="concurrentConsumerCount" title="تعداد کانسیومرهای صف" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.concurrentConsumerCount" class="input-size" type="number" name="concurrentConsumerCount"
+                 required #concurrentConsumerCount="ngModel" [ngClass]="{'mandatory-input-style':(!concurrentConsumerCount.valid && concurrentConsumerCount.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'concurrentConsumerCount'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="acknowledgementModeText" title="نوع تایید" width="150" [filterable]="false">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.acknowledgementMode" class="input-size"
+                  name="acknowledgementMode" #acknowledgementMode="ngModel" required>
+            <option *ngFor="let item of acknowledgementModeList" [value]="item.id">{{item.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="acknowledgementStrategyText" title="استراتژی تایید" width="150" [filterable]="false">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.acknowledgementStrategy" class="input-size"
+                  name="acknowledgementStrategy" acknowledgementStrategy="ngModel" required>
+            <option *ngFor="let item of acknowledgementStrategyList" [value]="item.id">{{item.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="messageDeliveryModeText" title="نوع تحویل پیام" width="150" [filterable]="false">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.msgDeliveryMode" class="input-size"
+                  name="msgDeliveryMode" #msgDeliveryMode="ngModel" required>
+            <option *ngFor="let item of messageDeliveryModeList" [value]="item.id">{{item.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="maxIncomingRequestCheckingInterval" title="بازه چک ورودی (ms)" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.maxIncomingRequestCheckingInterval" class="input-size" type="number" name="maxIncomingRequestCheckingInterval"
+                 required #maxIncomingRequestCheckingInterval="ngModel" [ngClass]="{'mandatory-input-style':(!maxIncomingRequestCheckingInterval.valid && maxIncomingRequestCheckingInterval.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'maxIncomingRequestCheckingInterval'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="maxCount" title="حداکثر تعداد" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.maxCount" class="input-size" type="number" name="maxCount"
+                 required #maxCount="ngModel" [ngClass]="{'mandatory-input-style':(!maxCount.valid && maxCount.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'maxCount'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="maxTime" title="حداکثر مدت (ms)" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.maxTime" class="input-size" type="number" name="maxTime"
+                 required #maxTime="ngModel" [ngClass]="{'mandatory-input-style':(!maxTime.valid && maxTime.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'maxTime'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="maxIncomingRequestCount" title="حداکثر درخواست ورودی" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.maxIncomingRequestCount" class="input-size" type="number" name="maxIncomingRequestCount"
+                 required #maxIncomingRequestCount="ngModel" [ngClass]="{'mandatory-input-style':(!maxIncomingRequestCount.valid && maxIncomingRequestCount.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAMQueue" [errorProperty]="'maxIncomingRequestCount'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="enabled" title="فعال" width="120" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enabled" name="enabled" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enabled" kendoGridFocusable name="enabled" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="isBatch" title="گروهی ؟" width="120" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isBatch" name="isBatch" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isBatch" kendoGridFocusable name="isBatch" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="enableDlqConsumer" title=" ایجاد کانسیومر Dlq ؟" width="120" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enableDlqConsumer" name="enableDlqConsumer" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enableDlqConsumer" kendoGridFocusable name="enableDlqConsumer" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+    <grid-context-menu [for]="grid"></grid-context-menu>
+  </div>
+</div>

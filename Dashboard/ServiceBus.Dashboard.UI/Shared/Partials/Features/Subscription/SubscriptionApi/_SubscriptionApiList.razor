@@ -1,0 +1,293 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Model;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+
+<_Modal Id="modal_edit_subscription_api" Title="ویرایش سرویس ماژول" ModalSize="ModalSize.lg" AV_Policy="@(Permission.Subscriptions_SubscriptionApisList.GetAccessKey(AccessMode.Edit))">
+	<_SubscriptionApiForm @ref="subscriptionApiForm" OnSuccess="OnSuccess" SubscriptionId="SubscriptionId"></_SubscriptionApiForm>
+</_Modal>
+
+<_Card Id="@cardId" AV_Policy="@(Permission.Subscriptions_SubscriptionApisList.GetAccessKey(AccessMode.View))">
+	<_CardHeader Title="لیست سرویس های ماژول">
+		<div class="card-toolbar">
+		</div>
+	</_CardHeader>
+	<_CardBody>
+
+		<TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="subscriptionApiList"
+		Pageable="true"
+		OnStateChanged="(GridStateEventArgs<SubscriptionApiSelectDTO> args) =>OnKendoChangeState(args)"
+		SelectionMode="@GridSelectionMode.Multiple"
+		SelectedItemsChanged="@((IEnumerable<SubscriptionApiSelectDTO> items) => OnSelectedRowsChanged(items))"
+		SelectedItems="@selectedRows"
+		Sortable="true"
+		FilterMode="@GridFilterMode.FilterRow">
+			<GridSettings>
+				<GridPagerSettings InputType="PagerInputType.Buttons"
+				PageSizes="@PageSizes"
+				ButtonCount="5"
+				Adaptive="true"
+				Position="PagerPosition.Bottom">
+				</GridPagerSettings>
+			</GridSettings>
+			<GridToolBarTemplate>
+				<GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+				<TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+				/
+				<TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+				رکورد‌های انتخابی
+			</GridToolBarTemplate>
+			<GridExport>
+				<GridExcelExport FileName="export" AllPages="true" />
+			</GridExport>
+			<DetailTemplate>
+				@{
+					var currItem = context as SubscriptionApiSelectDTO;
+					<ServiceBus.Dashboard.UI.Shared.Partials.Features.Subscription.SubscriptionApi.Elements._SubscriptionApiGridView SubscriptionApiSelect="currItem" />
+				}
+			</DetailTemplate>
+			<GridColumns>
+				<GridCheckboxColumn Visible="@(subscriptionApiList.Count>0)" Width="50px" />
+				<GridColumn Field="ModuleApi.OperationId" Title="شناسه سرویس" TextAlign="ColumnTextAlign.Left"></GridColumn>
+				<GridColumn Field="ModuleApi.Name" Title="نام سرویس" TextAlign="ColumnTextAlign.Left"></GridColumn>
+				<GridColumn Field="ModuleApi.Path" Title="آدرس سرویس" TextAlign="ColumnTextAlign.Left"></GridColumn>
+				<GridColumn Title="متد سرویس" TextAlign="ColumnTextAlign.Left">
+					<Template>
+						@{
+							var currItem = context as SubscriptionApiSelectDTO;
+							<div>@(currItem.ModuleApi.MethodType.ToDescriptionString())</div>
+						}
+					</Template>
+				</GridColumn>
+
+				<GridColumn Field="SubscriptionApi.IsActive" Title="فعال">
+					<Template>
+						@{
+							SubscriptionApiSelectDTO currItem = context as SubscriptionApiSelectDTO;
+
+							var themeColor = currItem.SubscriptionApi.IsActive ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+							<TelerikToggleButton Selected="@currItem.SubscriptionApi.IsActive" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+							if (currItem.SubscriptionApi != null && currItem.SubscriptionApi.IsActive)
+							{
+								<span style="margin-right:5px" class="badge badge-light-success">فعال</span>
+							}
+							else
+							{
+								<span style="margin-right:5px" class="badge badge-light-danger">غیر فعال</span>
+							}
+						}
+					</Template>
+				</GridColumn>
+				<GridColumn Width="9rem">
+					<Template>
+						@{
+							SubscriptionApiSelectDTO currItem = context as SubscriptionApiSelectDTO;
+							<_SelectButton Title="عملیات" TItem="SubscriptionApiSelectDTO">
+								<_SelectButtonItem TItem="SubscriptionApiSelectDTO" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.Subscriptions_SubscriptionApisList.GetAccessKey(AccessMode.Edit))" />
+								<_SelectButtonItem TItem="SubscriptionApiSelectDTO" Title="محدودیتهای دسترسی" Data="currItem" OnClick="OnRedirectToLimitation" AV_Policy="@(Permission.Subscriptions_SubscriptionApiRuleList.GetAccessKey(AccessMode.View))" />
+								<_SelectButtonItem TItem="SubscriptionApiSelectDTO" Title="قوانین" Data="currItem" OnClick="OnRedirectToRule" AV_Policy="@(Permission.Subscriptions_SubscriptionApisList.GetAccessKey(AccessMode.Edit))" />
+							</_SelectButton>
+						}
+					</Template>
+				</GridColumn>
+
+			</GridColumns>
+		</TelerikGrid>
+
+	</_CardBody>
+</_Card>
+
+
+@code {
+	private string cardId = "subscription_api_list";
+	int PageSize { get; set; } = 10;
+	int CurrentPage { get; set; } = 1;
+	protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+	[Parameter] public int SubscriptionId { get; set; }
+
+	private List<SubscriptionApiSelectDTO> subscriptionApiList = new();
+
+	private _SubscriptionApiForm? subscriptionApiForm;
+	private IEnumerable<SubscriptionApiSelectDTO> selectedRows = Enumerable.Empty<SubscriptionApiSelectDTO>();
+	private bool isEnableSelectedRecordsButtonEnabled;
+	private bool isDisableSelectedRecordsButtonEnabled;
+	private UpdateSubscriptionApisCommand updateSubscriptionApisCommand = new();
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender && (await accessManager.IsAccess(Permission.Subscriptions_SubscriptionApisList.GetAccessKey(AccessMode.View))))
+			await LoadData();
+	}
+
+	private void OnKendoChangeState(GridStateEventArgs<SubscriptionApiSelectDTO> args)
+	{
+		uiTools.RefreshKT();
+	}
+
+	private void OnKendoChangeRow()
+	{
+		uiTools.RefreshKT();
+	}
+
+	private async Task LoadData()
+	{
+		selectedRows = new List<SubscriptionApiSelectDTO>();
+
+		var data = await apiInvoker.ExecuteAsync<List<SubscriptionApiSelectDTO>>(RestMethod.GET, $"api/subscriptions/{SubscriptionId}/apisv2", htmlElement: $"#{cardId}");
+
+		if (data.IsSuccess)
+		{
+			subscriptionApiList = new();
+			subscriptionApiList = data.Data;
+			StateHasChanged();
+			uiTools.RefreshKT();
+		}
+	}
+
+	private void OnEdit(SubscriptionApiSelectDTO subscriptionApi)
+	{
+		if (subscriptionApi is not null)
+		{
+			subscriptionApiForm.SetModel(subscriptionApi);
+			uiTools.ModalHandler("#modal_edit_subscription_api", UITools.ModalState.Show);
+			StateHasChanged();
+		}
+	}
+
+	private async void OnSuccess()
+	{
+		uiTools.ModalHandler("#modal_edit_subscription_api", UITools.ModalState.Hide);
+		await LoadData();
+	}
+
+	private void OnRedirectToLimitation(SubscriptionApiSelectDTO subscriptionApi)
+	{
+		if (subscriptionApi is not null)
+		{
+			if (subscriptionApi.SubscriptionApi is null)
+			{
+				uiTools.Notification(UITools.MessageType.Warning, "سرویس مورد نظر فعال نیست");
+				return;
+			}
+
+			uiTools.RedirectTo(PageUrl.SubscriptionsApiRule_OverviewUrl(subscriptionApi.SubscriptionApi.SubscriptionApiId));
+		}
+	}
+
+	private void OnRedirectToRule(SubscriptionApiSelectDTO subscriptionApi)
+	{
+		if (subscriptionApi is not null)
+		{
+			if (subscriptionApi.SubscriptionApi is null)
+			{
+				uiTools.Notification(UITools.MessageType.Warning, "سرویس مورد نظر فعال نیست");
+				return;
+			}
+
+			uiTools.RedirectTo(PageUrl.SubscriptionsApiRule_OverviewUrl(subscriptionApi.SubscriptionApi.SubscriptionApiId) + "/rule");
+		}
+	}
+
+	private void OnSelectedRowsChanged(IEnumerable<SubscriptionApiSelectDTO> items)
+	{
+		selectedRows = items;
+
+		if (items == null)
+			return;
+
+		AdaptToolbarEnableDisableButtonsStates();
+	}
+
+	private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+	{
+		var itemsToBeToggled = selectedRows.Where(x => x.SubscriptionApi.IsActive == !enabled).ToList();
+
+		foreach (var item in itemsToBeToggled)
+			item.SubscriptionApi.IsActive = enabled;
+
+		var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Subscriptions/{SubscriptionId}/apis", CreateUpdateModel(itemsToBeToggled), htmlElement: $"#{cardId}");
+		if (result.IsSuccess)
+		{
+			foreach (var item in itemsToBeToggled)
+				item.SubscriptionApi.IsActive = enabled;
+
+			await LoadData();
+
+			RefreshStates();
+		}
+		else
+		{
+			foreach (var item in itemsToBeToggled)
+				item.SubscriptionApi.IsActive = !enabled;
+		}
+	}
+
+	private async Task EnableToggleChanged(bool selected, SubscriptionApiSelectDTO item)
+	{
+		item.SubscriptionApi.IsActive = selected;
+
+		var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Subscriptions/{SubscriptionId}/apis", CreateUpdateModel(new() { item }), htmlElement: $"#{cardId}");
+		if (result.IsSuccess)
+		{
+			await LoadData();
+
+			RefreshStates();
+		}
+		else
+		{
+			item.SubscriptionApi.IsActive = !selected;
+		}
+	}
+
+	private void AdaptToolbarEnableDisableButtonsStates()
+	{
+		isDisableSelectedRecordsButtonEnabled = selectedRows.Any(x => x.SubscriptionApi.IsActive);
+		isEnableSelectedRecordsButtonEnabled = selectedRows.Any(x => !x.SubscriptionApi.IsActive);
+	}
+
+	private void RefreshStates()
+	{
+		AdaptToolbarEnableDisableButtonsStates();
+
+		uiTools.RefreshKT();
+		StateHasChanged();
+	}
+
+	private UpdateSubscriptionApisCommand CreateUpdateModel(List<SubscriptionApiSelectDTO> items)
+	{
+		updateSubscriptionApisCommand = new();
+
+		foreach (var item in items)
+		{
+			if (item.SubscriptionApi.SubscriptionApiId == 0)
+			{
+				updateSubscriptionApisCommand.AddSubscriptionApis.Add(new SubscriptionApiAddDTO
+					{
+						ModuleApiId = item.ModuleApi.Id,
+					});
+			}
+			else
+			{
+				updateSubscriptionApisCommand.UpdateSubscriptionApis.Add(new SubscriptionApiUpdateDTO
+					{
+						IsRequestEncryptionMandatory = item.SubscriptionApi.IsRequestEncryptionMandatory,
+						IsResponseEncryptionMandatory = item.SubscriptionApi.IsResponseEncryptionMandatory,
+						IsResponseSignMandatory = item.SubscriptionApi.IsResponseSignMandatory,
+						Port = item.SubscriptionApi.Port,
+						SubscriptionApiId = item.SubscriptionApi.SubscriptionApiId,
+						IsActive = item.SubscriptionApi.IsActive
+					});
+			}
+		}
+
+		return updateSubscriptionApisCommand;
+	}
+}

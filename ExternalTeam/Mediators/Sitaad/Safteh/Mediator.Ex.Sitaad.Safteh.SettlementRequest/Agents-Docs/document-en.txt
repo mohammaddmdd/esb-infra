@@ -1,0 +1,97 @@
+## Analysis of the Promissory Full Settlement Mediator Implementation
+
+This document details the implementation of a mediator for the Promissory Full Settlement Request API, based on the provided code and project structure. The mediator handles the entire lifecycle of a full settlement request, from receiving the initial request to returning a structured response.
+
+### 1. Project Structure and Key Components
+
+The project adheres to the specified structure, with components for Helpers, Models, Shared, and Mediator.
+
+#### 1.1. `Helpers`
+
+*   `HeadersHelper.cs`: Provides the `AddHeaders` method for adding or updating HTTP headers in the `DispatcherMessage`.
+*   `CommonHelper.cs`: Includes `GetConfig` for retrieving configuration values from `DispatcherMessage.StaticValues` or `ApiOptions`, and `MapErrorCode` for mapping error codes to messages.
+
+#### 1.2. `Models`
+
+*   `InputRequest`: Defines the structure of the incoming request with properties: `OwnerNN`, `SettlementAmount`, and `PromissoryId`.
+*   `OutputRequest`: Represents the transformed request sent to the external API, mirroring the properties of `InputRequest`.  Includes a `Create` method for transforming an `InputRequest` to `OutputRequest`.
+*   `Result`:  The final response structure returned to the client. Contains:
+    *   `RsCode`: Numeric result code.
+    *   `IsSuccess`: Boolean indicating success.
+    *   `Message`:  Human-readable message.
+    *   `ResultData`:  Contains the data to return to the client
+    *   `ErrorList`: A list of errors.
+    *   `Create` method for creating a `Result` object, including instantiation of `ResultData`.
+*   `ResultData`:  Represents the structured data returned in a successful response, includes `Create` method. Contains:
+    *   `RequestId`
+    *   `UnSignedPdf`
+    *   `ClientName`
+    *   `RequestType`
+*   `Response`: The structure of the response received from the external API. Contains:
+    *   `Result`: Contains `Data` and `Status`.
+    *   `Status`: Contains `StatusCode` and `Message`.
+    *   `Info`: Contains additional response information.
+*   `ResponseResult`:  Nested structure within `Response`, containing `Data` and `Status`.
+*   `Data`:  Contains the API's response data:
+    *   `ResCode`: Response status code.
+    *   `ResMessage`: Response status message.
+*   `Info`: Contains additional information from the API, same structure as `ResultData`
+    *   `RequestId`
+    *   `UnSignedPdf`
+    *   `ClientName`
+    *   `RequestType`
+
+#### 1.3. `Shared`
+
+*   `MediatorConst`:  Defines constants used throughout the mediator, such as header keys and content types.
+*   `RsCodeType`:  An enum defining result codes (e.g., `UnknownError`, `SuccessResult`, `WrongInputParameters`, `InvalidServerResponse`).
+
+#### 1.4. `Mediator`
+
+*   `Mediator.cs`: Implements the `IMediator` interface, orchestrating the request and response flow.  It contains two key methods:
+    *   `MediateInFlow`: Handles the inbound request, transformation, and preparation for the external API call.
+    *   `MediateOutFlow`: Handles the response from the external API, validation, error handling, and result finalization.
+
+### 2. Workflow Implementation
+
+The mediator implements the workflow as described in the technical document.
+
+#### 2.1. `MediateInFlow`
+
+1.  **Retrieve Token:** Extracts the token from the `DispatcherMessage`'s extra values.
+2.  **Deserialize Input Request:** Deserializes the request body into an `InputRequest` object.
+3.  **Retrieve Configuration Values:** Uses `CommonHelper.GetConfig` to retrieve API key, package ID, terminal ID, and client information from the `DispatcherMessage`.
+4.  **Transform Input:** Transforms the `InputRequest` into an `OutputRequest` using `OutputRequest.Create()`.
+5.  **Prepare Headers:** Calls `CalculateHeader` to construct the necessary headers for the external API call.
+6.  **Prepare for External API Call:** Sets the `SecondaryBodyBytes`, `ContentType`, and `HttpMethod` of the `DispatcherMessage` to prepare the message for the external API.
+
+#### 2.2. `MediateOutFlow`
+
+1.  **Check for Response:** Checks if the `EndPointResponse` is empty.
+2.  **Deserialize Response:** Deserializes the `EndPointResponse` into a `Response` object.
+3.  **Status Check:** Checks if the inner `Status` object exists.
+4.  **Success Handling:**
+    *   Retrieves success codes from configuration.
+    *   If the status code is a success code:
+        *   Checks if `Data` or `ResCode` are missing. If missing, sets the result to `InvalidServerResponse`.
+        *   If `ResCode` is "1", sets the result to success with the message from `data.ResMessage` and the `Info` object.
+        *   If `ResCode` is not "1", maps the error code using `CommonHelper.MapErrorCode` and sets the result to `InvalidServerResponse`.
+5.  **Error Handling:**
+    *   If the status code is not a success code, maps the status code using `CommonHelper.MapErrorCode` and sets the result to `InvalidServerResponse`.
+6.  **Handle Missing Status:** If the status is missing, sets the result to `InvalidServerResponse`.
+7.  **Finalize Result:** Serializes the final `Result` to JSON and sets it as the `EndPointResponse` and `ContentType` of the `DispatcherMessage`.
+
+#### 2.3. Helper Methods
+
+*   `CalculateHeader`: Constructs the header key-value pairs and uses `HeadersHelper.AddHeaders` to add them to the `DispatcherMessage`.
+
+### 3. Error Handling and Validation
+
+*   The mediator includes checks for null or empty values at various stages.
+*   It validates the presence of required data (e.g., token, input request, response) and handles missing data with appropriate error codes.
+*   It uses `CommonHelper.MapErrorCode` for mapping API response codes to predefined error messages, providing a fallback mechanism.
+*   The `RsCodeType` enum defines a set of error codes used throughout the workflow.
+
+### 4. Conclusion
+
+The provided code represents a complete implementation of a mediator for the Promissory Full Settlement Request API. It adheres to the specified project structure, implements the required workflow steps, and includes robust error handling and validation. The use of helper classes and clear separation of concerns enhances maintainability and readability.

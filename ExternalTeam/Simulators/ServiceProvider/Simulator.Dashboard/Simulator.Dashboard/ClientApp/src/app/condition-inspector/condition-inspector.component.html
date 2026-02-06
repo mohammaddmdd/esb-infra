@@ -1,0 +1,120 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<div>-->
+<!--  <form (ngSubmit)="onCommitForm()">-->
+<!--    <div style="border:1px solid #ccc!important;padding-top: 30px;padding-bottom: 30px;border-radius: 5px;">-->
+<!--      <div class="col-md-12">-->
+<!--        <div class="row partDis">-->
+<!--          <div class="col-md-6">-->
+<!--            <kendo-label for="name" text="Name" class="col-md-6 insp-input"></kendo-label>-->
+<!--            <input [(ngModel)]="data.description" [ngModelOptions]="{standalone: true}"-->
+<!--                   kendoTextBox-->
+<!--                   #name-->
+<!--                   required-->
+<!--                   class="col-md-5"-->
+<!--            />-->
+<!--          </div>-->
+<!--          <div class="col-md-6">-->
+<!--            <kendo-label for="parentId" text="Parent Id" class="col-md-6" style="padding-left: 0px"></kendo-label>-->
+<!--            <input style="margin-left: 5px;"-->
+<!--                   [(ngModel)]="data.parentId"-->
+<!--                   [ngModelOptions]="{standalone: true}"-->
+<!--                   kendoTextBox-->
+<!--                   #parentId-->
+<!--                   required-->
+<!--                   class="col-md-5"-->
+<!--            />-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--      <div class="col-md-12">-->
+<!--        <div class="row partDis">-->
+<!--          <div class="col-md-6">-->
+<!--            <kendo-label for="keyCell" text="keyCell" class="col-md-6 pp"></kendo-label>-->
+<!--            <kendo-dropdownlist-->
+<!--              [(ngModel)]="data.keyCell"-->
+<!--              [ngModelOptions]="{standalone: true}"-->
+<!--              [data]="keyCells"-->
+<!--              #operator-->
+<!--              kendoDropDownFilter-->
+<!--              class="col-md-6">-->
+<!--            </kendo-dropdownlist>-->
+<!--          </div>-->
+<!--          <div class="col-md-6">-->
+<!--            <kendo-label for="keyValue" text="Key Value" class="col-md-6" style="padding-left: 0px"></kendo-label>-->
+<!--            <input-->
+
+<!--              kendoTextBox-->
+<!--              #keyValue-->
+<!--              required-->
+<!--              class="col-md-5"-->
+<!--            />-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--      <div class="col-md-12">-->
+<!--        <div class="row partDis">-->
+<!--          <div class="col-md-6" style="margin-top: 5px;">-->
+<!--            <kendo-label for="operator" text="Operator" class="col-md-6"></kendo-label>-->
+<!--            <kendo-dropdownlist-->
+<!--              [(ngModel)]="data.operator" [ngModelOptions]="{standalone: true}"-->
+<!--              [data]="operators"-->
+<!--              #operator kendoDropDownFilter-->
+<!--              class="col-md-6">-->
+<!--            </kendo-dropdownlist>-->
+
+<!--          </div>-->
+<!--          <div class="col-md-6" style="margin-top: 5px;">-->
+<!--            <div class="row">-->
+<!--              <div class="col-md-3" style="margin-top: 5px;">-->
+<!--                <kendo-label class="" style="padding-top: 43px">Ignore Case</kendo-label>-->
+<!--              </div>-->
+<!--              <div class="col-md-3">-->
+<!--                <img *ngIf="data.ignoreCase==false"-->
+<!--                     src="assets/images/switch-off-icon.png"-->
+<!--                     (click)="changeIgnore()"-->
+<!--                     #ignoreCase-->
+<!--                     alt="switch-off-icon">-->
+<!--                <img *ngIf="data.ignoreCase==true"-->
+<!--                     src="assets/images/switch-on-icon.png"-->
+<!--                     (click)="changeIgnore()"-->
+<!--                     #ignoreCase-->
+<!--                     alt="switch-on-icon">-->
+<!--              </div>-->
+<!--            </div>-->
+
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--      <div class="col-md-12">-->
+<!--        <div class="row">-->
+<!--          <div class="col-md-3 offset-1">-->
+<!--            <button class="k-button k-primary" type="submit">Commit</button>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </div>-->
+<!--  </form>-->
+<!--</div>-->

@@ -1,0 +1,57 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Extensions.Configuration;
+
+namespace Mediators.Fava.Save.Helpers
+{
+    /// <summary>
+    /// Common helper for configuration and shared logic.
+    /// </summary>
+    public static class CommonHelper
+    {
+        private static IConfiguration _configuration;
+
+        /// <summary>
+        /// Initializes the helper with configuration (call at startup).
+        /// </summary>
+        public static void Initialize(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        /// <summary>
+        /// Gets a configuration value by key.
+        /// </summary>
+        public static string GetConfig(string key)
+        {
+            return _configuration?[key];
+        }
+
+        /// <summary>
+        /// Gets a list of success status codes from configuration or defaults.
+        /// </summary>
+        public static List<string> GetSuccessStatusCodes()
+        {
+            // Example: read from config, fallback to default
+            var codes = _configuration?["Mediator:SuccessStatusCodes"];
+            if (!string.IsNullOrEmpty(codes))
+                return new List<string>(codes.Split(",", StringSplitOptions.RemoveEmptyEntries));
+            return new List<string> { "1", "200", "201" };
+        }
+
+        /// <summary>
+        /// Maps a status code to a predefined error message.
+        /// </summary>
+        public static string MapErrorMessage(string statusCode)
+        {
+            // Example mapping, extend as needed
+            return statusCode switch
+            {
+                "400" => "Invalid input.",
+                "500" => "Internal server error.",
+                "9999" => "Unknown error occurred.",
+                _ => null
+            };
+        }
+    }
+}

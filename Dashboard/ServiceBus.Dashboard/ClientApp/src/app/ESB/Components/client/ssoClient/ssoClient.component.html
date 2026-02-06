@@ -1,0 +1,52 @@
+<h4 class="title-page">کلاینت SSO<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="col-md-12 clearfix">
+  <div class="info-container">
+    <h5 class="title-info">SSO,ESB اطلاعات کلاینت<span class="glyphicon glyphicon-info-sign"></span></h5>
+    <div class="form-horizontal read-only-style">
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:Id SSO </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{ssoClientId}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:نام SSO</label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          <span id="registerDateLabel">{{ssoClientName}}</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:Id </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{clientId}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:نام </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          <span id="registerDateLabel">{{clientName}}</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="filter-table clearfix">
+    <div class="form-horizontal">
+
+      <div class="form-group col-md-6">
+        <div class="col-md-12 col-md-pull-3 form-direction-elm">
+          <button (click)="onCancel()" class="btn btn-group"><span class="glyphicon glyphicon-remove"></span>انصراف</button>
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <div class="col-md-12 col-md-pull-3 form-direction-elm">
+          <button (click)="onAddClient()" class="btn btn-success"><span class="glyphicon glyphicon-plus"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

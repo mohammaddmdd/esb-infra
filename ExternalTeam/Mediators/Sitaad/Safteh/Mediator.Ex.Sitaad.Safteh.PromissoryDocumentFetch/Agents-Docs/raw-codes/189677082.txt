@@ -1,0 +1,20 @@
+using System.ComponentModel;
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.PromissoryDocumentFetch.Models
+{
+    public class InputRequest
+    {
+        [JsonProperty("nationalNumber")]
+        public string NationalNumber { get; set; }
+
+        [JsonProperty("docType")]
+        public string DocType { get; set; }
+
+        [JsonProperty("promissoryId")]
+        public string PromissoryId { get; set; }
+
+        [JsonProperty("number")]
+        public int? Number { get; set; }
+    }
+}

@@ -1,0 +1,124 @@
+﻿@using ServiceBus.Dashboard.UI.Infra;
+@using ServiceBus.Dashboard.UI.Shared.Components.Elements;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BankBins.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BankBins.Commands;
+
+
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+
+
+<EditForm EditContext="@editContext" OnSubmit="HandleSubmit" class="form">
+    <DataAnnotationsValidator />
+
+    <!--begin::Card body-->
+    <div class="card-body p-9">
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="مثال: پاسارگاد",
+                                    Description="نام فارسی برای پیشوند بانکی(BIN) را وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام فارسی"
+                                })"
+                             @bind-Value="@updateBankBinCommand.FaName"
+                             ValidationFor="@(()=>updateBankBinCommand.FaName)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="ex: Pasargad",
+                                    Description="نام لاتین برای پیشوند بانکی(BIN) را وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    IsLTR=true,
+                                    Title="نام لاتین"
+                                })"
+                             @bind-Value="@updateBankBinCommand.EnName"
+                             ValidationFor="@(()=>updateBankBinCommand.EnName)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="مثال: 502229",
+                                    Description="پیشوند بانکی(BIN) را وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    IsLTR=true,
+                                    Title="پیشوند بانکی(BIN)"
+                                 })"
+                               @bind-Value="@updateBankBinCommand.Bin"
+                               ValidationFor="@(()=>updateBankBinCommand.Bin)" />
+            </div>
+        </div>
+
+
+    </div>
+
+    <!--end::Card body-->
+    <!--begin::Card footer-->
+    <div class="card-footer d-flex justify-content-end py-6 px-9">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+    <!--end::Card footer-->
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSave { get; set; }
+    [Parameter] public UpdateBankBinCommand updateBankBinCommand { get; set; }
+
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        updateBankBinCommand = new UpdateBankBinCommand();
+        editContext = new EditContext(updateBankBinCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    public void SetModel(BankBinDTO bankBinData)
+    {
+        if (bankBinData is not null)
+        {
+            updateBankBinCommand.Id = bankBinData.Id;
+            updateBankBinCommand.Bin = bankBinData.Bin;
+            updateBankBinCommand.FaName = bankBinData.FaName;
+            updateBankBinCommand.EnName = bankBinData.EnName;
+            StateHasChanged();
+        }
+    }
+
+    private async void HandleSubmit()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (updateBankBinCommand.Id == Guid.Empty)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/bankBin", updateBankBinCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, $"پیشوند بانکی (BIN) {updateBankBinCommand.Bin} با موفقیت ایجاد شد");
+                    if (OnSave is not null)
+                        OnSave();
+                }
+                updateBankBinCommand = new();
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/bankBin", updateBankBinCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, $"پیشوند بانکی (BIN) {updateBankBinCommand.Bin} با موفقیت ویرایش شد");
+                    if (OnSave is not null)
+                        OnSave();
+
+                    updateBankBinCommand = new();
+                }
+            }
+
+        }
+    }
+}

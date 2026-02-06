@@ -1,0 +1,146 @@
+JobId: 5 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Develop a component to handle requests to the Promissory Gradual Settlement Request API, focusing on processing the API's POST request, including handling headers, validating responses, and constructing a structured output. The component must incorporate the defined project structure and workflow, including the `Result`, `Response`, `Status`, and `Data` models, and utilize the `HeadersHelper` and `CommonHelper` classes. It should also handle success and error scenarios, including mapping response codes and messages.
+
+**Technical Requirements:**
+- Use a code search tool to explore implementation details as needed.
+- Implement the POST request to the `/PromissoryGradualRequest` endpoint, including all required headers (`Content-Type`, `API_KEY`, `pid`, `terminalId`, `token`, `clientInfo`) and request body fields (`ownerNN`, `settlementAmount`, `promissoryId`).
+- Implement the `Result` and `ResultData` class with create method to generate output.
+- Validate the API response, checking for the existence of status and data.
+- Handle success (status code 200) and error responses, mapping response codes to predefined error messages or using custom messages.
+- Construct the `Result` object with `RsCode`, `IsSuccess`, `Message`, and `ResultData` based on the API response.
+- Utilize the defined `Response` structure from the external service.
+- Adhere to the workflow summary for request processing and response handling.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Gradual Settlement Request API
+  description: Submits a request to gradually settle a promissory note. The request is valid only until midnight of the current day.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissoryGradualRequest:
+    post:
+      summary: Submit Gradual Settlement Request
+      operationId: submitGradualSettlement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ownerNN
+                - settlementAmount
+                - promissoryId
+              properties:
+                ownerNN:
+                  type: string
+                  description: National ID of the promissory note holder
+                settlementAmount:
+                  type: number
+                  description: Settlement amount in rials (between 1 and the total promissory amount)
+                promissoryId:
+                  type: string
+                  description: 16-digit unique identifier of the promissory note
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code
+                          resMessage:
+                            type: string
+                            description: Response status message
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        example: 200
+                      message:
+                        type: string
+                        example: OK
+                  info:
+                    type: array
+                    description: Additional response info related to promissory issuance
+                    items:
+                      type: object
+                      properties:
+                        requestId:
+                          type: string
+                          description: Request identifier
+                        unSignedPdf:
+                          type: string
+                          format: byte
+                          description: Base64-encoded unsigned PDF of the initial request
+                        clientName:
+                          type: string
+                          description: Name of the requesting broker
+                        requestType:
+                          type: string
+                          description: Type of request

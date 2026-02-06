@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+	<PackageReference Include="IBMXMSDotnetClient"  />
+    <PackageReference Include="Newtonsoft.Json"  />
+    <PackageReference Include="Serilog"  />
+  </ItemGroup>
+ 
+</Project>

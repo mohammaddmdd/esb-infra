@@ -1,0 +1,71 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Model;
+<div class="d-flex flex-wrap py-5">
+    <!--begin::Col-->
+    <div class="flex-equal me-5">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">درگاه</td>
+                    <td class="text-gray-800">@SubscriptionApiSelect?.SubscriptionApi?.Port</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">امضای پاسخ</td>
+                    <td class="text-gray-800">
+                        <StateView IsTrue="@(SubscriptionApiSelect?.SubscriptionApi?.IsResponseSignMandatory)"
+                                   FalseSring="ندارد"
+                                   TrueSring="دارد" />
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">رمزگذاری پاسخ</td>
+                    <td class="text-gray-800">
+                        <StateView IsTrue="@(SubscriptionApiSelect?.SubscriptionApi?.IsResponseEncryptionMandatory)"
+                                   FalseSring="ندارد"
+                                   TrueSring="دارد" />
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">رمزگشایی درخواست</td>
+                    <td class="text-gray-800">
+                        <StateView IsTrue="@(SubscriptionApiSelect?.SubscriptionApi?.IsRequestEncryptionMandatory)"
+                                   FalseSring="ندارد"
+                                   TrueSring="دارد" />
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+    <!--begin::Col-->
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px"></td>
+                    <td class="text-gray-800"></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px"></td>
+                    <td class="text-gray-800"></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px"></td>
+                    <td class="text-gray-800"></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px"></td>
+                    <td class="text-gray-800"></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px"></td>
+                    <td class="text-gray-800"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+</div>
+@code {
+    [Parameter] public SubscriptionApiSelectDTO SubscriptionApiSelect { get; set; }
+}

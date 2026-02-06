@@ -1,0 +1,45 @@
+﻿{
+  "Serilog": {
+    "Using": [ "Serilog.Sinks.Async" ],
+    "MinimumLevel": "Verbose",
+    "WriteTo": [
+      {
+        "Name": "Async",
+        "Args": {
+          "configure": [
+            {
+              "Name": "File",
+              "Args": {
+                "path": "D:\\Logs\\EndVersion\\DashboardApi\\Commons\\Common.log",
+                "rollingInterval": "Hour",
+                "outputTemplate": "---- {Level:u3} ---- {Timestamp:yyyy-MM-dd HH:mm:ss.fff} - RId {RequestId} ---- {SourceContext} ==> {Message:lj}{NewLine}",
+                "fileSizeLimitBytes": 524288000,
+                "buffered": false,
+                "retainedFileCountLimit": null,
+                "rollOnFileSizeLimit": true,
+                "flushToDiskInterval": null,
+                "restrictedToMinimumLevel": "Verbose"
+              }
+            },
+            {
+              "Name": "File",
+              "Args": {
+                "path": "D:\\Logs\\EndVersion\\DashboardApi\\Errors\\Error.log",
+                "rollingInterval": "Hour",
+                "outputTemplate": "---- {Level:u3} ---- {Timestamp:yyyy-MM-dd HH:mm:ss.fff} - RId {RequestId} ---- {SourceContext} ==> {Message:lj}{NewLine}{Exception:lj}",
+                "fileSizeLimitBytes": 524288000,
+                "buffered": false,
+                "retainedFileCountLimit": null,
+                "rollOnFileSizeLimit": true,
+                "flushToDiskInterval": null,
+                "restrictedToMinimumLevel": "Error"
+              }
+            }
+          ],
+          "bufferSize": 10000,
+          "blockWhenFull": true
+        }
+      }
+    ]
+  }
+}

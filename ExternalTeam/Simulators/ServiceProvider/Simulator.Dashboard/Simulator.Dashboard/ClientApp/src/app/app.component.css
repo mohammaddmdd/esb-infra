@@ -1,0 +1,56 @@
+kendo-grid-group-panel{
+  display: block;
+}
+
+body {
+  font-family: "IRANSansWeb,Arial,sans-serif";
+  background-color: #fef3d5;
+  padding: 2rem;
+}
+
+.form-simulator {
+  max-width: 100%;
+  /*background: rgba(29, 116, 83, 0.47);*/
+  background: rgb(116 161 144 / 47%);;
+  padding: 25px 15px 20px;
+  width: 790px;
+  margin: auto;
+  border-radius: 15px;
+
+}
+
+h1, h3, label {
+  color: #ffff;
+}
+
+label {
+  padding-bottom: 10px;
+}
+
+.logo h1, h3 {
+  text-align: center;
+}
+
+.logo h1 a {
+  background-image: url('src\app\_images\logo-fa.png');
+  background-size: 84px;
+  background-repeat: no-repeat;
+  background-position: top center;
+  height: 84px;
+  width: 84px;
+  text-indent: -9999px;
+  display: block;
+  margin: 0 auto 25px;
+}
+
+form {
+  padding-top: 20px;
+}
+
+.form-btn {
+  padding-top: 30px;
+}
+
+.form-group {
+  padding-bottom: 1.25rem;
+}

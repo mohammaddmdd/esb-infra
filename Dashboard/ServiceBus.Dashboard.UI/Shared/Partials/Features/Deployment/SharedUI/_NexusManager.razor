@@ -1,0 +1,178 @@
+﻿@using ServiceBus.ApiGateway.Infra.NodeControlUnit.Analytics
+@using ServiceBus.Dashboard.UI.Handlers.SharedUIServices
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject ExternalApiInvoker exApiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager
+@inject IConfiguration configuration
+@inject ILogger<NexusServiceManager> logger
+
+<_Card Id="nexus_container">
+    <_CardHeader Title="مدیریت نکسوس"></_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="data"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<NexusComponent> args) =>OnKendoChangeState(args)"
+                     OnRowRender="OnRowRenderHandler"
+                     FilterMode="@GridFilterMode.FilterRow"
+                     SelectionMode="@GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<NexusComponent> items)=>OnSelectedRow(items))"
+                     SelectedItems="@selecteds">
+            <GridToolBarTemplate>
+                <div>
+                    <div>
+                        @* <InputText @bind-Value="@txtRepoPath"
+                        AdditionalAttributes="@(new Dictionary<string,object>(){{"placeholder","مسیر ذخیره در ریپو"},{"class","form-control form-control-sm"}})" /> *@
+                        <select class="form-control" @onchange="OnChangeSelectedDashboard">
+                            @foreach (var item in banks)
+                            {
+                                <option value="@item.Value">@item.Key</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        @if (selecteds.Count > 0)
+                        {
+                            <button type="button" class="btn btn-sm btn-primary mx-1" @onclick="UploadToBank">ارسال به بانک</button>
+                        }
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-sm btn-danger mx-1" @onclick="@OnClean">پاکسازی</button>
+                    </div>
+                </div>
+
+                @* <button type="button" class="btn btn-sm btn-primary mx-1" @onclick="DownloadZip">دانلود در قالب زیپ</button> *@
+            </GridToolBarTemplate>
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridColumns>
+                <GridCheckboxColumn />
+                <GridColumn Field="Repository" Title="ریپازیتوری" />
+                <GridColumn Title="سایز">
+                    <Template>
+                        @{
+                            var item = context as NexusComponent;
+                            <div style="text-align:left;direction:ltr">@item.Assets.FirstOrDefault().FileSize bytes</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="Name" Title="نام">
+                    <Template>
+                        @{
+                            var item = context as NexusComponent;
+                            <div style="text-align:left;direction:ltr">@item.Name</div>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 100;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<NexusComponent> data = new();
+    private List<NexusComponent> selecteds = new();
+    private NexusServiceManager nexusService;
+    private Dictionary<string, string> banks = new();
+    KeyValuePair<string, string> selectedBank;
+    string selectedBankKey;
+
+
+    protected override Task OnInitializedAsync()
+    {
+        nexusService = new(configuration, logger);
+        return base.OnInitializedAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await OnLoad();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<NexusComponent> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnRowRenderHandler(GridRowRenderEventArgs args)
+    {
+        var item = args.Item as NexusComponent;
+        //args.Class = item.ProcessingLocked ? "bg-danger text-white" : (item.LastUpdateDateTime.AddMilliseconds(item.AnalyticsLogInterval * 18) < DateTime.Now ? "bg-warning text-gray" : "bg-success text-gray");
+    }
+
+    private void OnSelectedRow(IEnumerable<NexusComponent> items)
+    {
+        selecteds = items.ToList();
+    }
+
+    private async Task OnLoad()
+    {
+        banks = configuration.GetSection("BanksDashboardApis").Get<Dictionary<string, string>>();
+        banks.Remove("Global_Username");
+        banks.Remove("Global_Password");
+        selectedBank = banks.FirstOrDefault();
+        uiTools.SetDashboardApiBaseAddress(selectedBank.Value);
+
+        data = await nexusService.SearchFiles("/versioning-repo", true);
+        StateHasChanged();
+    }
+
+    private async Task OnClean()
+    {
+        await nexusService.Clean("/versioning-repo");
+    }
+
+    private void OnChangeSelectedDashboard(ChangeEventArgs e)
+    {
+        //selectedBank = banks.FirstOrDefault(m => m.Key == selectedBankKey);
+
+        uiTools.SetDashboardApiBaseAddress(e.Value.ToString());
+    }
+
+    private async void UploadToBank()
+    {
+        //uiTools.SetDashboardApiBaseAddress(selectedBankKey);
+
+        foreach (var item in selecteds)
+        {
+            var asset = item.Assets.FirstOrDefault();
+            string filename = asset.Path.Split('/').LastOrDefault();
+            string path = asset.Path.Replace(filename, "").TrimEnd('/');
+            var component = await nexusService.Download(asset);
+            using (MemoryStream ms = new MemoryStream())
+            {
+                component.CopyTo(ms);
+                var file = ms.ToArray();
+                var sendedFile = await exApiInvoker.UploadVoidAsync(RestMethod.POST, $"/api/ObjectStorage/upload?path={path}", "file", filename, file, htmlElement: "#nexus_container");
+                if (sendedFile)
+                    await uiTools.Notification(UITools.MessageType.Success, $"فایل {filename} با موفقیت به {selectedBankKey} ارسال شد");
+                else
+                    await uiTools.Notification(UITools.MessageType.Error, $"خطا در ارسال {filename} به {selectedBankKey}");
+            }
+        }
+
+        //var nodes = await exApiInvoker.ExecuteAsync<List<NodeDetailDto>>(RestMethod.GET, $"/api/NodeControlManager/get-nodes-state");
+
+    }
+}

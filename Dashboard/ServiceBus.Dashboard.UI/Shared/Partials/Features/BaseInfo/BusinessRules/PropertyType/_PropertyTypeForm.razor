@@ -1,0 +1,96 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Commands;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body p-9">
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام",
+                                    Description="یک نام یکتا برای نوع داده وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام",
+                                    IsLTR=true})"
+                @bind-Value="@createPropertyType.Name"
+                             ValidationFor="@(()=>createPropertyType.Name)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="عنوان",
+                                    Description="یک عنوان برای نوع داده وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="عنوان"})"
+                @bind-Value="createPropertyType.Title"
+                             ValidationFor="@(()=>createPropertyType.Title)" />
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end py-6 px-9">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public BrtPropTypeCommand? PropertyTypeData { get; set; }
+    [Parameter] public Guid? PropertyTypeId { get; set; }
+
+    private BrtPropTypeCommand createPropertyType = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createPropertyType);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (PropertyTypeData != null && PropertyTypeId.HasValue)
+        {
+            createPropertyType.Id = PropertyTypeData.Id;
+            createPropertyType.Name = PropertyTypeData.Name;
+            createPropertyType.Title = PropertyTypeData.Title;
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (PropertyTypeData != null && PropertyTypeId.HasValue)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/BusinessRules/PropTypes", createPropertyType);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "نوع داده با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/BusinessRules/PropTypes", createPropertyType);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "نوع داده با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+
+            createPropertyType = new();
+            PropertyTypeData = null;
+            PropertyTypeId = null;
+        }
+    }
+}

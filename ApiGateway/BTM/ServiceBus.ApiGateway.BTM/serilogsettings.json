@@ -1,0 +1,70 @@
+{
+  "Serilog": {
+    "Using": [ "Serilog.Sinks.Elasticsearch", "Serilog.Sinks.Async", "Serilog.Sinks.File", "Serilog.Sinks.Debug" ],
+    "MinimumLevel": {
+
+      "Override": {
+        "OpenTelemetry.Diagnostics": "Debug",
+        "Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager": "Warning",
+        "Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker": "Warning",
+        "Microsoft.AspNetCore.Mvc.ViewFeatures.ViewResultExecutor": "Warning",
+        "Microsoft.AspNetCore.Mvc.Infrastructure.FileContentResultExecutor": "Warning",
+        "Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware": "Warning",
+        "System": "Warning"
+      }
+    },
+    "WriteTo": [
+      "Debug",
+      //{
+      //  "Name": "Elasticsearch",
+      //  "Args": {
+      //    "autoRegisterTemplate": true,
+      //    "autoRegisterTemplateVersion": "ESv6",
+      //    "indexFormat": "BTM-newindex-{0:yyyy.MM.dd}",
+      //    "inlineFields": true,
+      //    "nodeUris": "http://10.100.8.22:12300",
+      //    //"bufferBaseFilename": "./Logs/Elastic/Buffer",
+      //    "restrictedToMinimumLevel": "Information"
+      //  }
+      //},
+      {
+        "Name": "Async",
+        "Args": {
+          "configure": [
+            {
+              "Name": "File",
+              "Args": {
+                "buffered": false,
+                "bufferSize": 100000,
+                "fileSizeLimitBytes": 324288000,
+                "flushToDiskInterval": null,
+                "outputTemplate": "{Level:u3} - {Timestamp:yyyy-MM-dd HH:mm:ss.fff} - RId {JobId}{RequestId} {RequestMessageId} - UId > {Message:lj}{Properties}{SourceContext} - TraceId={TraceId} SpanId={SpanId}{NewLine}",
+                "path": "D:\\Logs\\EndVersion\\BTM\\Commons\\Common.log",
+                "restrictedToMinimumLevel": "Verbose",
+                "retainedFileCountLimit": null,
+                "rollingInterval": "Hour",
+                "rollOnFileSizeLimit": true
+              }
+            },
+            {
+              "Name": "File",
+              "Args": {
+                "buffered": false,
+                "bufferSize": 100000,
+                "fileSizeLimitBytes": 324288000,
+                "flushToDiskInterval": null,
+                "outputTemplate": "{Level:u3} - {Timestamp:yyyy-MM-dd HH:mm:ss.fff} - RId {JobId}{RequestId} - {SourceContext} > {Message:lj}{SourceContext}{NewLine}{Exception:lj} - TraceId={TraceId} SpanId={SpanId}{NewLine}",
+                "path": "D:\\Logs\\EndVersion\\BTM\\Errors\\Error.log",
+                "restrictedToMinimumLevel": "Error",
+                "retainedFileCountLimit": null,
+                "rollingInterval": "Hour",
+                "rollOnFileSizeLimit": true
+              }
+            }
+          ],
+          "blockWhenFull": true
+        }
+      }
+    ]
+  }
+}

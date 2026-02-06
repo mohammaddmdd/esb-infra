@@ -1,0 +1,109 @@
+
+#run first
+#podman network create esb-network
+networks:
+  esb-network:
+    external: true
+
+services:
+  esb-zookeeper:
+    image: zookeeper
+    container_name: esb-zookeeper
+    hostname: esb-zookeeper
+    ports:
+      - "2181"
+    networks:
+      - esb-network
+    environment:
+      TZ: "Asia/Tehran"
+
+  esb-zoonavigator:
+    image: elkozmon/zoonavigator
+    container_name: esb-zoonavigator
+    hostname: esb-zoonavigator
+    ports:
+      - "12010:9000"
+    networks:
+      - esb-network
+    environment:
+      HTTP_PORT: 9000
+      TZ: "Asia/Tehran"
+    depends_on:
+      - esb-zookeeper
+
+  esb-redis:
+    image: redis:alpine
+    container_name: esb-redis
+    hostname: esb-redis
+    restart: unless-stopped
+    ports:
+      - "6379"
+    networks:
+      - esb-network
+    environment:
+      TZ: "Asia/Tehran"
+    healthcheck:
+      test:
+        - CMD
+        - redis-clis
+        - ping
+      retries: 3
+      timeout: 5s
+      
+  esb-redis-insight:
+    image: redis/redisinsight:latest
+    container_name: esb-redis-insight
+    hostname: esb-redis-insight
+    restart: unless-stopped
+    ports:
+      - "12011:5540"
+    networks:
+      - esb-network
+    environment:
+      TZ: "Asia/Tehran"
+    depends_on:
+      - esb-redis
+
+  esb-activemq:
+    image: apache/activemq-classic
+    container_name: esb-activemq
+    hostname: esb-activemq
+    ports:
+      - "61616"
+      - "12012:8161"
+    networks:
+      - esb-network
+    environment:
+      TZ: "Asia/Tehran"
+
+  esb-postgres:
+    container_name: esb-postgres
+    hostname: esb-postgres
+    image: postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-567tyuGHJbnm}
+      PGDATA: /data/postgres
+      TZ: "Asia/Tehran"
+    ports:
+      - "5432"
+    networks:
+      - esb-network
+    restart: unless-stopped
+  
+  esb-pgadmin:
+    container_name: esb-pgadmin
+    hostname: esb-pgadmin
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@pgadmin.org}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-567tyuGHJbnm}
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      TZ: "Asia/Tehran"
+    ports:
+      - "${PGADMIN_PORT:-12013}:80"
+    networks:
+      - esb-network
+    restart: unless-stopped
+    depends_on:
+      - esb-postgres

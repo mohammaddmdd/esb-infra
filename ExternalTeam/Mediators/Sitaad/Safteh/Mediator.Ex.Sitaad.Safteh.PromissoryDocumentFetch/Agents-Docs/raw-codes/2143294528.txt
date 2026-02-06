@@ -1,0 +1,14 @@
+namespace Mediator.Ex.Sitaad.Safteh.PromissoryDocumentFetch.Shared
+{
+    public static class MediatorConst
+    {
+        public const string ContentType = "Content-Type";
+        public const string ApiKey = "API_KEY";
+        public const string PackageId = "pid";
+        public const string TerminalId = "terminalId";
+        public const string Token = "token";
+        public const string ClientInfo = "clientInfo";
+        public const string JsonContentType = "application/json";
+        public const string SuccessCodes = "PromissoryDocumentFetch-SuccessCodes";
+    }
+}

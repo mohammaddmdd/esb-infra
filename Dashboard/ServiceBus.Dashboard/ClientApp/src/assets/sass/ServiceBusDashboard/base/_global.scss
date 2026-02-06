@@ -1,0 +1,97 @@
+$font-family-base: "IRANSans_normal";
+$font-size-base: 13px;
+$body-bg: #fff;
+$text-color: #333;
+$gray-light: #eee;
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "IRANSans_Medium", Tahoma;
+}
+
+html {
+  overflow-y: auto !important;
+}
+
+body {
+  font-family: $font-family-base;
+  background-color: $body-bg;
+  font-size: $font-size-base;
+  color: $text-color;
+  position: relative;
+
+  &:lang(en) {
+    overflow-x: hidden;
+  }
+}
+
+.wrapper {
+  min-height: calc(100vh - 50px);
+  height: auto;
+
+  @media (max-width: 991px) {
+    min-height: calc(100vh - 107px);
+  }
+}
+
+.main-panel {
+  overflow: inherit;
+  width: calc(100% - 270px);
+
+  &:lang(fa) {
+    float: left;
+  }
+
+  &:lang(en) {
+    float: right;
+  }
+
+  .panel-box {
+    margin: 10px 0;
+
+    .main-content {
+      min-height: 400px;
+      margin: 0px 5px;
+      padding: 0;
+    }
+  }
+
+  @media (max-width: 991px) {
+    width: 100%;
+  }
+}
+
+input, select, textarea {
+  max-width: 280px;
+}
+
+.transparent-element {
+  background-color: transparent;
+  border: 0;
+}
+
+.direction {
+  direction: initial;
+  display: inline-block;
+}
+
+.left-sided {
+  direction: ltr;
+}
+
+.right-sided {
+  direction: rtl;
+}
+
+.label-money {
+  padding: 0px 6px;
+  vertical-align: sub;
+}
+
+.printContainer {
+  padding: 1px 30px;
+}
+
+.separated-part {
+  border: 3px solid #f7f7f7;
+  padding: 20px 40px;
+}

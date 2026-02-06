@@ -1,0 +1,18 @@
+﻿using System.Xml.Serialization;
+
+namespace Mediator.Cms.BonCardCharge
+{
+    [XmlRoot(ElementName = "com.fanap.cms.service.valueobjects.ResponseVO")]
+    public class ResponseVO
+    {
+        [XmlElement(ElementName = "rsCode")]
+        public string RsCode { get; set; }
+        [XmlElement(ElementName = "message")]
+        public string Message { get; set; }
+        [XmlElement(ElementName = "inputData")]
+        public string InputData { get; set; }
+        [XmlElement(ElementName = "coreRSCode")]
+        public string CoreRsCode { get; set; }
+
+    }
+}

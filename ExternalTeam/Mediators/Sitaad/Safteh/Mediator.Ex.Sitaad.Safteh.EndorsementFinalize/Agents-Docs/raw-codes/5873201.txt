@@ -1,0 +1,16 @@
+using System.ComponentModel;
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.EndorsementFinalize.Models
+{
+    public class InputRequest
+    {
+        [JsonProperty(Required = Required.Always)]
+        public long RequestId { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public string SignedPdf { get; set; }
+    }
+}
+
+// Note: The code search result for InputRequest is for a different API (Safteh EndorsementRequest), not Promissory Endorsement Finalize. The above is adapted to match the OpenAPI spec for Promissory Endorsement Finalize.

@@ -1,0 +1,13 @@
+// Shared/MediatorConst.cs
+namespace Mediators.New.Sitaad.Shared
+{
+    public static class MediatorConst
+    {
+        public const string ContentType = "Content-Type";
+        public const string JsonContentType = "application/json";
+        public const string ApiKey = "API_KEY";
+        public const string XAuthorization = "X_Authorization";
+        public const string PackageId = "pid";
+        public const string SuccessCodes = "Sitaad-SuccessCodes";
+    }
+}

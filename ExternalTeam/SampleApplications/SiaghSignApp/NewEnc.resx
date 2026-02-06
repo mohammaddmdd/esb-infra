@@ -1,0 +1,66 @@
+﻿<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="txt_privateKey.Text" xml:space="preserve">
+    <value>&lt;RSAKeyValue&gt;&lt;Modulus&gt;p30iOSVrIDIxKWEG9MQsxoXOGJcU+/FEjyYbRX2o/7+IEfV/b7rQjDMheR4aDrXqsjvlkdLSo44vDD13akYjwLXpzg+nED0nIKs06oPhBKneZIfT3FnTNiTNLvFY03LrP5RSkoWXQ8Uf+mntWKu2oWLEk4wVGTZ6IzepEPqk9r+n9RHg93hk5m/sQJnLzOKvSJv21j6BsAEoa3r8lTvQOWyFmuUydhp0+cOdTORfunvZAK2kvY9JanIjDM8tWr0wkMIXecqW+2q58pbaI9SoUjf3/JbUOCWKSO+9GYp4ukzpcUitPwKZHtAVdXpnDOZSBhrNeRnN1J8mS8sEXWiQtQ==&lt;/Modulus&gt;&lt;Exponent&gt;AQAB&lt;/Exponent&gt;&lt;P&gt;1zobzoXeKscpH4FlmQid8MokhSNbXhHSQrdgy6Y+qNUj8aYAKcfCJlmqp4JNk0gqKCD48T+Xfr7gCLbqNwkba/x5eU+09QBCoq5MxFKTQDQgaBDmtjaKELDfJqq1IhXoTvp5Y7uvmkW23FdqlGdoL67wFCeaHQktcwwnefZf39M=&lt;/P&gt;&lt;Q&gt;xzfcMZg18/P0OWouepp9zqlcdf1XYpbIzh+Ex2HXNb+qbW+AJDDEykF3c5xl+qVNPvkaw4S2BEkYcZ1CpxDhDJVsspFwSddx+MrapzHKec0TIVVKRQtaejtcu33FDzdfOsHvwi4057FVjA/fVFbp+mHYhq6XBT7mAx4R+LkugFc=&lt;/Q&gt;&lt;DP&gt;D8orkBMyIWFLGwybL4b6T1gFJd9aLKSSEGLzrv0bS7eXU3siN+53x+h8JJ3ioxOAREFnAgvwSVQni3wf4rnAUUPMhaHbXL4QJW80IpMMSoGIfxn+Uw/dQSw4stWDRGTnDiRCE5cJYwAKUk/3ebu8YQMsic39+HNb6jzSCJiSoBE=&lt;/DP&gt;&lt;DQ&gt;dY9/Pz0FSarCikcgmnUknJnQ2EfiE2nLoedzoX0ZVLyARAgyZCjrWDd92BmJDHoTtX+mzY45IxpHdHRK6u/I/nYHKPEuhETBGwIKOfPl+i6MhXUhWNE0WUFCndnAOhSA+9mKNNqzma5KP1b2gXywonKvJftNX2kYrupFzLLqwA0=&lt;/DQ&gt;&lt;InverseQ&gt;B4SOk0iicAU4DBCJOUSHYEcEAbDZp4tYrpBhtd/YdeGOx8u/0sa7ZsfLPn9Xs1bIDYrAHt0j/mBchDqfYH/U7zHZqp3vjK4NPO13UfISUVUOQ0/7RRr5ykjF6LpnSah76FZJK+rz00fpvn+wWDqFLR7Z/T0n5gWf0lRWkIogWtg=&lt;/InverseQ&gt;&lt;D&gt;fkjFcx0Zhq8RjkeQPSFlOVJOMRBJTCWAMgbjbSPwNtUtPY1DRvUupWcwB+iAcTMNANJUp/yzwYpFQw9daI32CymeXjZDGuVhCSrNvT0ufpuuCVK4lV5M+HgLFSf4d4YghlHJaJy9juWk1OTlhoQCMfEMkst+ZQJEWSVwnlK96yUieu0aMg9/MM8UM3kagLV0w9OSkjILmw6JHQkDCt/fMOXl2ZJXDbAakFdqlnVM2y5MyziqTeAgOsPMSVpoM0Sb9tfO7ctNh6+bjqhMWoQL8J5M261zR0l+wWEC5dwGXtc8cF5R5gXII71QUHCT65+d+US+1UJlhpUUelsN4m2vSQ==&lt;/D&gt;&lt;/RSAKeyValue&gt;</value>
+  </data>
+  <data name="txt_publicKey.Text" xml:space="preserve">
+    <value>&lt;RSAKeyValue&gt;&lt;Modulus&gt;p30iOSVrIDIxKWEG9MQsxoXOGJcU+/FEjyYbRX2o/7+IEfV/b7rQjDMheR4aDrXqsjvlkdLSo44vDD13akYjwLXpzg+nED0nIKs06oPhBKneZIfT3FnTNiTNLvFY03LrP5RSkoWXQ8Uf+mntWKu2oWLEk4wVGTZ6IzepEPqk9r+n9RHg93hk5m/sQJnLzOKvSJv21j6BsAEoa3r8lTvQOWyFmuUydhp0+cOdTORfunvZAK2kvY9JanIjDM8tWr0wkMIXecqW+2q58pbaI9SoUjf3/JbUOCWKSO+9GYp4ukzpcUitPwKZHtAVdXpnDOZSBhrNeRnN1J8mS8sEXWiQtQ==&lt;/Modulus&gt;&lt;Exponent&gt;AQAB&lt;/Exponent&gt;&lt;/RSAKeyValue&gt;</value>
+  </data>
+</root>

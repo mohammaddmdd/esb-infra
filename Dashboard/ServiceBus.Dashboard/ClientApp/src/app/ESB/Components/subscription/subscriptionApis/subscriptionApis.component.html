@@ -1,0 +1,187 @@
+<h4 class="title-page">لیست  سرویس های ماژول <span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<esb-SubscriptionViewer [subscriptionId]="subscriptionIdFromUrl" [notifier]="notifier"></esb-SubscriptionViewer>
+
+<div class="row">
+  <div class="col-md-12">
+
+    <div class="col-md-12 form-group">
+      <div class="clearfix">
+        <kendo-grid #grid class="k-rtl"
+                    (edit)="editHandler($event)"
+                    (cancel)="cancelHandler($event)"
+                    (save)="saveHandler($event)"
+                    [data]="gridData"
+                    [pageSize]="state.take"
+                    [skip]="state.skip"
+                    [sort]="state.sort"
+                    [filter]="state.filter"
+                    [sortable]="true"
+                    [filterable]="true"
+                    [resizable]="true"
+                    (dataStateChange)="dataStateChange($event)"
+                    [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                    (pageChange)="pageChange($event)">
+          <ng-template kendoGridToolbarTemplate>
+            <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+          </ng-template>
+          <kendo-grid-excel fileName="subscriptionApis.xlsx"></kendo-grid-excel>
+
+          <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+            <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+              {{rowIndex + 1}}
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column title="شناسه سرویس" field="moduleApi.operationId"  width="200">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{dataItem.moduleApi.operationId | textDiplay: '25'}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column title="نام سرویس" field="moduleApi.name" width="250">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{dataItem.moduleApi.name | textDiplay: '25'}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column title="آدرس سرویس" field="moduleApi.path" width="200">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{dataItem.moduleApi.path | textDiplay: '25'}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column title="متد سرویس" field="moduleApi.methodTypeText" width="100" [filterable]="false">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{getHttpMethodTypeName(dataItem.moduleApi.methodType)}}
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column field="subscriptionApi.isActive" width="100" [filterable]="false" [sortable]="false">
+            <ng-template kendoGridHeaderTemplate>
+              <span class="is-active-lable">فعال</span>
+              <label class="containerCheckBox editable-entry">
+                <input type="checkbox" [checked]="isEnableAllChecked" (change)="enableAll()" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+            <ng-template kendoGridCellTemplate let-dataItem>
+              <label class="switch">
+                <input [(ngModel)]="dataItem.subscriptionApi.isActive" name="subscriptionApi.isActive{{rowIndex}}" class="table-input" type="checkbox"
+                       [disabled]="true" />
+                <span class="slider round"></span>
+              </label>
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+              <label class="switch">
+                <input [(ngModel)]="dataItem.subscriptionApi.isActive" (change)="onCheckedChange(dataItem)"
+                       name="subscriptionApi.isActive{{rowIndex}}" class="form-control" type="checkbox" #editEnabled="ngModel" />
+                <span class="slider round"></span>
+              </label>
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column title="درگاه" field="subscriptionApi.port">
+            <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+              {{dataItem.subscriptionApi.port| textDiplay: '25'}}
+              <esb-serverMessageViewer [problemDetail]="problemDetailEdit" rowIndex={{rowIndex}} [listName]="'updateSubscriptionApis'" [errorProperty]="'port'"></esb-serverMessageViewer>
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              <input [(ngModel)]="dataItem.subscriptionApi.port" kendoGridFocusable name="editPort{{rowIndex}}" class="table-input" type="text"
+                     [ngClass]="{'mandatory-input-style':(!editPort.valid && editPort.touched)}"
+                     pattern="(6553[0-5]|655[0-2][0-9]\d|65[0-4](\d){2}|6[0-4](\d){3}|[1-5](\d){4}|[1-9](\d){0,3})"
+                     #editPort="ngModel" (change)="onCheckedChange(dataItem)" />
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="subscriptionApi.isResponseSignMandatory" width="130" [filterable]="false" [sortable]="false">
+            <ng-template kendoGridHeaderTemplate>
+              <span class="is-active-lable">امضای پاسخ</span>
+              <label class="containerCheckBox editable-entry">
+                <input type="checkbox" [checked]="isSignAllToggle" (change)="signAllToggle()" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+            <ng-template kendoGridCellTemplate let-dataItem>
+              <label class="containerCheckBox editable-entry">
+                <input [(ngModel)]="dataItem.subscriptionApi.isResponseSignMandatory" name="subscriptionApi.isResponseSignMandatory{{rowIndex}}" class="table-input" type="checkbox"
+                       [disabled]="true" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+              <label class="containerCheckBox editable-entry">
+                <input [(ngModel)]="dataItem.subscriptionApi.isResponseSignMandatory" kendoGridFocusable name="subscriptionApi.isResponseSignMandatory{{rowIndex}}" class="table-input" type="checkbox"
+                       (change)="onCheckedChange(dataItem)" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="subscriptionApi.isResponseEncryptionMandatory" width="130" [filterable]="false" [sortable]="false">
+            <ng-template kendoGridHeaderTemplate>
+              <span class="is-active-lable">رمزگذاری پاسخ</span>
+              <label class="containerCheckBox editable-entry">
+                <input type="checkbox" [checked]="isEncryptResponseAllToggle" (change)="encryptResponseAllToggle()" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+            <ng-template kendoGridCellTemplate let-dataItem>
+              <label class="containerCheckBox editable-entry">
+                <input [(ngModel)]="dataItem.subscriptionApi.isResponseEncryptionMandatory" name="subscriptionApi.isResponseEncryptionMandatory{{rowIndex}}" class="table-input" type="checkbox"
+                       [disabled]="true" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+              <label class="containerCheckBox editable-entry">
+                <input [(ngModel)]="dataItem.subscriptionApi.isResponseEncryptionMandatory" kendoGridFocusable name="subscriptionApi.isResponseEncryptionMandatory{{rowIndex}}" class="table-input" type="checkbox"
+                       (change)="onCheckedChange(dataItem)" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="subscriptionApi.isRequestEncryptionMandatory" width="130" [filterable]="false" [sortable]="false">
+            <ng-template kendoGridHeaderTemplate>
+              <span class="is-active-lable">رمزگشایی درخواست</span>
+              <label class="containerCheckBox editable-entry">
+                <input type="checkbox" [checked]="isencryptRequestAllToggle" (change)="encryptRequestAllToggle()" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+            <ng-template kendoGridCellTemplate let-dataItem>
+              <label class="containerCheckBox editable-entry">
+                <input [(ngModel)]="dataItem.subscriptionApi.isRequestEncryptionMandatory" name="subscriptionApi.isRequestEncryptionMandatory{{rowIndex}}" class="table-input" type="checkbox"
+                       [disabled]="true" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+              <label class="containerCheckBox editable-entry">
+                <input [(ngModel)]="dataItem.subscriptionApi.isRequestEncryptionMandatory" kendoGridFocusable name="subscriptionApi.isRequestEncryptionMandatory{{rowIndex}}" class="table-input" type="checkbox"
+                       (change)="onCheckedChange(dataItem)" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-command-column width="150">
+            <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+              <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+              <button  kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+              <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+              <button kendoButton [icon]="'hyperlink-open-sm'" style="color: #3a6380;border: none;background: transparent;" title="محدودیت های دسترسی" (click)="gotoApiLimitationRule(dataItem)" *ngIf="!grid.isEditing()"></button>
+              <button *ngIf="HasBrDetailAccess && !grid.isEditing()" kendoButton [icon]="'style-builder'" style="color: #3a6380;border: none;background: transparent;"
+                                    title="قانون" (click)="redirectToBrItem(dataItem)"></button>
+            </ng-template>
+          </kendo-grid-command-column>
+        </kendo-grid>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="col-md-10 form-direction-elm">
+        <button class="btn btn-success" (click)="saveAll()"><span class="glyphicon glyphicon-floppy-disk"></span>ثبت</button>
+      </div>
+    </div>
+  </div>
+</div>

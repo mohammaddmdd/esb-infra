@@ -1,0 +1,2843 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsd:schema xmlns:ns0="http://ws/" targetNamespace="http://ws/" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:complexType name="sendLcGroupResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="customerBouncedCheque">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="birthCityCode" type="xsd:int" />
+      <xsd:element minOccurs="0" name="birthDate" type="xsd:int" />
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="chequeBackList" nillable="true" type="ns0:bouncedCheque" />
+      <xsd:element minOccurs="0" name="customerType" type="ns0:customerType" />
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="errorMessageList" nillable="true" type="ns0:errorMessage" />
+      <xsd:element minOccurs="0" name="identificationNumber" type="xsd:long" />
+      <xsd:element minOccurs="0" name="name" type="xsd:string" />
+      <xsd:element minOccurs="0" name="nationalCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="registerNumber" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendBailBondGroup">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="groupLoanFacilityType" type="ns0:groupLoanFacilityType" />
+      <xsd:element name="memberCustomerId" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLoanBailsmanInfoResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="contractInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="accountNumberAvailableAmount" type="xsd:long" />
+      <xsd:element name="amountOfDeferredInstallments" type="xsd:long" />
+      <xsd:element name="amountOfProfitDiscounts" type="xsd:long" />
+      <xsd:element name="balanceDebtOfPenalty" type="xsd:long" />
+      <xsd:element name="balanceDebtOfPrincipal" type="xsd:long" />
+      <xsd:element name="balanceDebtOfProfit" type="xsd:long" />
+      <xsd:element name="branchCodeRecipientInstallment" type="xsd:int" />
+      <xsd:element name="contractAccountNumber" type="xsd:long" />
+      <xsd:element name="contractNumber" type="xsd:long" />
+      <xsd:element minOccurs="0" name="contractType" type="ns0:contractType" />
+      <xsd:element minOccurs="0" name="customerName" type="xsd:string" />
+      <xsd:element name="delayPenaltyAmount" type="xsd:long" />
+      <xsd:element name="ducumentNumber" type="xsd:long" />
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="errorMessageList" nillable="true" type="ns0:errorMessage" />
+      <xsd:element name="governmentShareProfit" type="xsd:long" />
+      <xsd:element name="installmentNotFullGetTo" type="xsd:int" />
+      <xsd:element name="installmentNumberFrom" type="xsd:int" />
+      <xsd:element name="installmentNumberTo" type="xsd:int" />
+      <xsd:element name="loanAmount" type="xsd:long" />
+      <xsd:element name="loanType" type="xsd:int" />
+      <xsd:element name="maturityDateOfFirstUnpaidInstallment" type="xsd:long" />
+      <xsd:element name="minimumDelayPenaltyAmount" type="xsd:long" />
+      <xsd:element name="numberOfDeferredInstallments" type="xsd:int" />
+      <xsd:element name="numberOfPaymentInstallments" type="xsd:int" />
+      <xsd:element minOccurs="0" name="numberOfPaymentInstallmentsPaid" type="xsd:int" />
+      <xsd:element minOccurs="0" name="numberOfTotalInstallments" type="xsd:int" />
+      <xsd:element name="principalAmount" type="xsd:long" />
+      <xsd:element name="profitAmount" type="xsd:long" />
+      <xsd:element name="totalAmountReceived" type="xsd:long" />
+      <xsd:element name="totalPayments" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="bouncedCheque">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="accountNumber" type="xsd:string" />
+      <xsd:element minOccurs="0" name="bankCode" type="xsd:int" />
+      <xsd:element minOccurs="0" name="bouncedChequeDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="branchCode" type="xsd:int" />
+      <xsd:element minOccurs="0" name="branchName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="chequeAmount" type="xsd:long" />
+      <xsd:element minOccurs="0" name="chequeDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="chequeNumber" type="xsd:string" />
+      <xsd:element minOccurs="0" name="chequeSpecialNumber" type="xsd:string" />
+      <xsd:element minOccurs="0" name="currencyRate" type="xsd:double" />
+      <xsd:element minOccurs="0" name="currencyType" type="ns0:currencyType" />
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="errorMessageList" nillable="true" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getDeinPeymentChequesResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="return" type="ns0:chequeDetailPayment" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="estelamStatusGoodPayerBadPayerLoanFacilityResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:customerStatusGoodPayerBadPayer" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfLoanResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLcBailResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLoanFacilitySupplementary">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="loanFacilitySupplementary" type="ns0:loanFacilitySupplementary" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLcGroup">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="groupLoanFacilityType" type="ns0:groupLoanFacilityType" />
+      <xsd:element name="memberCustomerId" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getBailInquiryResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:inquiryBailInfo" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="inquiryBouncedChequeResponse">
+    <xsd:sequence>
+      <xsd:element name="return" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLcBailsmanInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="CustomerIdBailsman" type="xsd:long" />
+      <xsd:element name="bailPercent" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteBailBondBailsmanInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="customerId" type="xsd:long" />
+      <xsd:element name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendBailBondBail">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="bail" type="ns0:bail" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="withdrawMoneyInstallmentPaymentCard">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="branchCode" type="xsd:int" />
+      <xsd:element name="contractNum" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="inquiryBailInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="bailInquiryRowList" nillable="true" type="ns0:bail" />
+      <xsd:element minOccurs="0" name="bankID" type="ns0:bankID" />
+      <xsd:element minOccurs="0" name="branchCode" type="xsd:int" />
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="errorMessageList" nillable="true" type="ns0:errorMessage" />
+      <xsd:element minOccurs="0" name="inquiryDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="inquiryId" type="xsd:int" />
+      <xsd:element minOccurs="0" name="inquiryResponseId" type="xsd:long" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="bailBondInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="bailBondAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="bailBondDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="bailBondType" type="ns0:bailBondType" />
+      <xsd:element minOccurs="0" name="currencyRate" type="xsd:double" />
+      <xsd:element minOccurs="0" name="currencyType" type="ns0:currencyType" />
+      <xsd:element minOccurs="0" name="economicPart" type="ns0:economicPart" />
+      <xsd:element minOccurs="0" name="finalMaturityDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="isBailBondWithOutMat" type="ns0:status" />
+      <xsd:element minOccurs="0" name="loanFacilityResourceType" type="ns0:loanFacilityResourceType" />
+      <xsd:element minOccurs="0" name="ownerType" type="ns0:ownerType" />
+      <xsd:element minOccurs="0" name="personnelCountType" type="ns0:personnelCountType" />
+      <xsd:element minOccurs="0" name="subEconomicPart" type="xsd:int" />
+      <xsd:element minOccurs="0" name="taxInquiryNumber" type="xsd:string" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="replaceLcGroupResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLoanFacilitySupplementaryResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getInfoContractByAccountNoResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:contractInfo" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLoanFacilityBailResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getTraceCodeResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:response" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="inquiryBouncedChequeDetailResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:customerBouncedCheque" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLcBailsmanInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="customerId" type="xsd:long" />
+      <xsd:element name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteTraceCode">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="contractDetailInfo">
+    <xsd:sequence>
+      <xsd:element name="branchCodeRecipientInstallment" type="xsd:int" />
+      <xsd:element name="contractNumber" type="xsd:long" />
+      <xsd:element minOccurs="0" name="describtionStatus" type="xsd:string" />
+      <xsd:element minOccurs="0" name="detailInfoContract" type="xsd:string" />
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="errorMessageList" nillable="true" type="ns0:errorMessage" />
+      <xsd:element name="status" type="xsd:int" />
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="zamenList" nillable="true" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="bail">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="bailAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="bailType" type="ns0:bailType" />
+      <xsd:element minOccurs="0" name="order" type="xsd:long" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendBailsmanInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="CustomerIdBailsman" type="xsd:long" />
+      <xsd:element name="bailPercent" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteTraceCodeResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLoanFacility">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="loanFacility" type="ns0:loanFacility" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getInfoDetailContractResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:contractDetailInfo" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteBailBondTasviehResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfLc">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="lcSettlement" type="ns0:lcSettlement" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteBailBondTasvieh">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfBailBondCbiResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLcBailsmanInfoResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getDeinPeymentCheques">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="branchCode" type="xsd:int" />
+      <xsd:element name="contractNum" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="userCredentials">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="userName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="userPassword" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getMainInquiryResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:inquiryInfo" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getTraceCode">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="customerId" type="xsd:long" />
+      <xsd:element minOccurs="0" name="requestType" type="ns0:requestType" />
+      <xsd:element minOccurs="0" name="contractNum" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendBailsmanInfoResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="chequeDetailPayment">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="amount" type="xsd:long" />
+      <xsd:element minOccurs="0" name="describtionStatus" type="xsd:string" />
+      <xsd:element name="seri" type="xsd:int" />
+      <xsd:element minOccurs="0" name="serial" type="xsd:long" />
+      <xsd:element name="status" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getBailInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="branchCode" type="xsd:int" />
+      <xsd:element name="zemanatNo" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendBailBondInfoResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getBailInquiry">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="inquiryId" type="xsd:int" />
+      <xsd:element name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfLoan">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="loanSettlement" type="ns0:loanSettlement" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="lcSettlement">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="actionCode" type="ns0:actionCode" />
+      <xsd:element minOccurs="0" name="commitmentRemaining" type="xsd:double" />
+      <xsd:element minOccurs="0" name="considerationAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="debitPenaltyAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="doubtfulAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="settlementDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="totalDebitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="unpaidAmount" type="xsd:double" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLoanFacilityTasviehResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLcBailsmanInfoResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="bailBondSettlement">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="actionCode" type="ns0:actionCode" />
+      <xsd:element minOccurs="0" name="commitmentRemaining" type="xsd:double" />
+      <xsd:element minOccurs="0" name="considerationAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="debitPenaltyAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="doubtfulAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="settlementDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="totalDebitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="unpaidAmount" type="xsd:double" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getMainInquiry">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="inquiryId" type="xsd:int" />
+      <xsd:element minOccurs="0" name="customerType" type="ns0:customerType" />
+      <xsd:element name="nationalCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="firstName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="lastName" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getStatemantInstallmentsContractResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="return" type="ns0:statementLoan" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="lcInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="creditType" type="ns0:creditType" />
+      <xsd:element minOccurs="0" name="currencyRate" type="xsd:double" />
+      <xsd:element minOccurs="0" name="currencyType" type="ns0:currencyType" />
+      <xsd:element minOccurs="0" name="economicPart" type="ns0:economicPart" />
+      <xsd:element minOccurs="0" name="finalMaturityDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="lcAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="lcDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="loanFacilityResourceType" type="ns0:loanFacilityResourceType" />
+      <xsd:element minOccurs="0" name="ownerType" type="ns0:ownerType" />
+      <xsd:element minOccurs="0" name="personnelCountType" type="ns0:personnelCountType" />
+      <xsd:element minOccurs="0" name="subEconomicPart" type="xsd:int" />
+      <xsd:element minOccurs="0" name="taxInquiryNumber" type="xsd:string" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLoanFacilityBail">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="bail" type="ns0:bail" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="replaceLoanFacilityGroupResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="replaceBailBondGroupResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="estelamStatusGoodPayerBadPayerLoanFacility">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="customerType" type="ns0:customerType" />
+      <xsd:element name="nationalCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfLoanCbiResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getInfoContractByContractNo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="branchCode" type="xsd:int" />
+      <xsd:element name="contractNum" type="xsd:long" />
+      <xsd:element name="numberOfInstallmentPaid" type="xsd:int" />
+      <xsd:element name="totalAmountPaid" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="inquiryBailsmanLoanInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="bailsmanInquiryRowList" nillable="true" type="ns0:bailsmanInquiryRow" />
+      <xsd:element minOccurs="0" name="customerType" type="ns0:customerType" />
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="errorMessageList" nillable="true" type="ns0:errorMessage" />
+      <xsd:element minOccurs="0" name="firstName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="inquiryDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="inquiryId" type="xsd:int" />
+      <xsd:element minOccurs="0" name="inquiryResponseId" type="xsd:long" />
+      <xsd:element minOccurs="0" name="lastName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="nationalCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="nationalId" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="bailInfo">
+    <xsd:sequence>
+      <xsd:element name="activityField" type="xsd:int" />
+      <xsd:element name="beneficiaryAccount" type="xsd:long" />
+      <xsd:element minOccurs="0" name="beneficiaryFamily" type="xsd:string" />
+      <xsd:element minOccurs="0" name="beneficiaryName" type="xsd:string" />
+      <xsd:element name="cashDepositAmount" type="xsd:long" />
+      <xsd:element name="cifId" type="xsd:long" />
+      <xsd:element name="codeEconomicSector" type="xsd:int" />
+      <xsd:element name="commissionAmaount" type="xsd:long" />
+      <xsd:element name="commissionRate" type="xsd:int" />
+      <xsd:element name="customerCreditNumber" type="xsd:long" />
+      <xsd:element name="dayDate" type="xsd:long" />
+      <xsd:element minOccurs="0" name="describtion" type="xsd:string" />
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="errorMessageList" nillable="true" type="ns0:errorMessage" />
+      <xsd:element name="exportationDate" type="xsd:int" />
+      <xsd:element name="extensionDate" type="xsd:long" />
+      <xsd:element name="haghighihoghoghi" type="xsd:int" />
+      <xsd:element name="messageType" type="xsd:int" />
+      <xsd:element minOccurs="0" name="refId" type="xsd:string" />
+      <xsd:element name="sepamDate" type="xsd:long" />
+      <xsd:element name="sepamErrorCode" type="xsd:int" />
+      <xsd:element name="sepamMessageType" type="xsd:int" />
+      <xsd:element name="sepamNo" type="xsd:long" />
+      <xsd:element name="sepamOperationCode" type="xsd:int" />
+      <xsd:element minOccurs="0" name="stat" type="xsd:string" />
+      <xsd:element minOccurs="0" name="thirdPartyFamily" type="xsd:string" />
+      <xsd:element minOccurs="0" name="thirdPartyName" type="xsd:string" />
+      <xsd:element name="thirdPartyNatonalId" type="xsd:long" />
+      <xsd:element name="thirdPartyZemanat" type="xsd:int" />
+      <xsd:element name="usanceDate" type="xsd:int" />
+      <xsd:element name="zemanatAmount" type="xsd:long" />
+      <xsd:element name="zemanatNo" type="xsd:int" />
+      <xsd:element name="zemanatStatus" type="xsd:int" />
+      <xsd:element name="zemanatType" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="inquiryBouncedCheque">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="customerType" type="ns0:customerType" />
+      <xsd:element name="nationalCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteBailBondBailResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="insertTraceCodeNumResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="loanSettlement">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="actionCode" type="ns0:actionCode" />
+      <xsd:element minOccurs="0" name="considerationAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="debitPenaltyAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="delayedBenefitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="delayedOriginalAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="doubtfulBenefitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="doubtfulOriginalAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="pastMaturityBenefitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="pastMaturityOriginalAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="settlementDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="totalDebitBenefitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="totalDebitOriginalAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="unpaidBenefitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="unpaidOriginalAmount" type="xsd:double" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="insertTraceCodeNum">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="bankId" type="ns0:bankID" />
+      <xsd:element name="customerId" type="xsd:long" />
+      <xsd:element minOccurs="0" name="requestType" type="ns0:requestType" />
+      <xsd:element minOccurs="0" name="contractNum" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getBailsmanLoanInquiryResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:inquiryBailsmanLoanInfo" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="inquiryInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="countryID" type="ns0:countryID" />
+      <xsd:element minOccurs="0" name="customerType" type="ns0:customerType" />
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="errorMessageList" nillable="true" type="ns0:errorMessage" />
+      <xsd:element minOccurs="0" name="firstName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="inquiryDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="inquiryId" type="xsd:int" />
+      <xsd:element minOccurs="0" name="inquiryResponseId" type="xsd:string" />
+      <xsd:element minOccurs="0" name="lastName" type="xsd:string" />
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="mainInquiryRowList" nillable="true" type="ns0:mainInquiryRow" />
+      <xsd:element minOccurs="0" name="nationalCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="nationalId" type="xsd:long" />
+      <xsd:element minOccurs="0" name="nonCreditworthinessDate" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getBailInfoResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:bailInfo" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getInfoContractByContractNoResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:contractInfo" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getInfoDetailContract">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="branchCode" type="xsd:int" />
+      <xsd:element name="contractNum" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfLcCbiResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="mainInquiryRow">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="adamSabtSanadEntezami" type="xsd:string" />
+      <xsd:element minOccurs="0" name="bailBondType" type="ns0:bailBondType" />
+      <xsd:element minOccurs="0" name="bankID" type="ns0:bankID" />
+      <xsd:element minOccurs="0" name="benefitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="branchCode" type="xsd:int" />
+      <xsd:element minOccurs="0" name="branchName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="commitmentRemaining" type="xsd:double" />
+      <xsd:element minOccurs="0" name="considerationAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="consumptionCode" type="xsd:int" />
+      <xsd:element minOccurs="0" name="creditType" type="ns0:creditType" />
+      <xsd:element minOccurs="0" name="currencyType" type="ns0:currencyType" />
+      <xsd:element minOccurs="0" name="debitPenaltyAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="delayedAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="doubtfulAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="estemhalDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="estemhalType" type="ns0:estemhalType" />
+      <xsd:element minOccurs="0" name="facilityContractType" type="ns0:facilityContractType" />
+      <xsd:element minOccurs="0" name="finalMaturityDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="firstName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="groupingType" type="ns0:groupingType" />
+      <xsd:element minOccurs="0" name="inquiryDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="lastName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="loanFacilityPurposeType" type="ns0:loanFacilityPurposeType" />
+      <xsd:element minOccurs="0" name="loanFacilityResourceType" type="ns0:loanFacilityResourceType" />
+      <xsd:element minOccurs="0" name="nationalCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="nationalId" type="xsd:long" />
+      <xsd:element minOccurs="0" name="originalAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="pastMaturityAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="requestType" type="ns0:requestType" />
+      <xsd:element minOccurs="0" name="totalDebitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLcBail">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element name="priority" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLcTasvieh">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfLoanCbi">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="loanSettlement" type="ns0:loanSettlement" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendBailBondBailResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfLcCbi">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="lcSettlement" type="ns0:lcSettlement" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLoanFacilityGroupResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="loanFacility">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="bankAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="benefitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="benefitRate" type="xsd:double" />
+      <xsd:element minOccurs="0" name="contractDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="currencyRate" type="xsd:double" />
+      <xsd:element minOccurs="0" name="currencyType" type="ns0:currencyType" />
+      <xsd:element minOccurs="0" name="estemhalDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="estemhalType" type="ns0:estemhalType" />
+      <xsd:element minOccurs="0" name="facilityContractType" type="ns0:facilityContractType" />
+      <xsd:element minOccurs="0" name="finalMaturityDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="firstMaturityDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="governmentAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="loanFacilityType" type="ns0:loanFacilityType" />
+      <xsd:element minOccurs="0" name="originalAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="taxInquiryNumber" type="xsd:string" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLoanFacilityBail">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element name="priority" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfBailBond">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="bailBondSettlement" type="ns0:bailBondSettlement" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="replaceBailBondGroup">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="customerIdNew" type="xsd:long" />
+      <xsd:element name="customerIdOld" type="xsd:long" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="groupLoanFacilityType" type="ns0:groupLoanFacilityType" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getBailsmanLoanInquiry">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="inquiryId" type="xsd:int" />
+      <xsd:element minOccurs="0" name="customerTypeBailsman" type="ns0:customerType" />
+      <xsd:element name="shenaseBailsman" type="xsd:long" />
+      <xsd:element minOccurs="0" name="bailsmanFirstName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="bailsmanLastName" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="replaceLoanFacilityGroup">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="customerIdNew" type="xsd:long" />
+      <xsd:element name="customerIdOld" type="xsd:long" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="groupLoanFacilityType" type="ns0:groupLoanFacilityType" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="loanFacilitySupplementary">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="bankPercent" type="xsd:int" />
+      <xsd:element minOccurs="0" name="budgetClause" type="xsd:int" />
+      <xsd:element minOccurs="0" name="budgetRemark" type="xsd:int" />
+      <xsd:element minOccurs="0" name="budgetYear" type="xsd:int" />
+      <xsd:element minOccurs="0" name="consumptionCode" type="xsd:int" />
+      <xsd:element minOccurs="0" name="economicPart" type="ns0:economicPart" />
+      <xsd:element minOccurs="0" name="installmentCount" type="xsd:int" />
+      <xsd:element minOccurs="0" name="loanFacilityPlanType" type="ns0:loanFacilityPlanType" />
+      <xsd:element minOccurs="0" name="loanFacilityPurposeType" type="ns0:loanFacilityPurposeType" />
+      <xsd:element minOccurs="0" name="loanFacilityResourceType" type="ns0:loanFacilityResourceType" />
+      <xsd:element minOccurs="0" name="loanFacilitySeparationType" type="ns0:loanFacilitySeparationType" />
+      <xsd:element minOccurs="0" name="ownerType" type="ns0:ownerType" />
+      <xsd:element minOccurs="0" name="personnelCountType" type="ns0:personnelCountType" />
+      <xsd:element minOccurs="0" name="planClause" type="xsd:int" />
+      <xsd:element minOccurs="0" name="planNumber" type="xsd:int" />
+      <xsd:element minOccurs="0" name="subEconomicPart" type="xsd:int" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="useType" type="ns0:useType" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="bailsmanInquiryRow">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="bailBoundPercent" type="xsd:int" />
+      <xsd:element minOccurs="0" name="bankID" type="ns0:bankID" />
+      <xsd:element minOccurs="0" name="benefitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="branchCode" type="xsd:int" />
+      <xsd:element minOccurs="0" name="branchName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="commitmentRemaining" type="xsd:double" />
+      <xsd:element minOccurs="0" name="considerationAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="currencyType" type="ns0:currencyType" />
+      <xsd:element minOccurs="0" name="debitPenaltyAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="delayedAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="doubtfulAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="finalMaturityDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="firstName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="inquiryDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="lastName" type="xsd:string" />
+      <xsd:element minOccurs="0" name="nationalCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="nationalId" type="xsd:long" />
+      <xsd:element minOccurs="0" name="originalAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="pastMaturityAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="requestType" type="ns0:requestType" />
+      <xsd:element minOccurs="0" name="totalDebitAmount" type="xsd:double" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="withdrawMoneyInstallmentPaymentCardResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:contractInfo" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLoanFacilityTasvieh">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLoanFacilityGroup">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="groupLoanFacilityType" type="ns0:groupLoanFacilityType" />
+      <xsd:element name="memberCustomerId" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="errorMessage">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="dbSchemaType" type="ns0:dbSchemaType" />
+      <xsd:element minOccurs="0" name="description" type="xsd:string" />
+      <xsd:element minOccurs="0" name="errorCode" type="ns0:errorCode" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendBailBondInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="bailBondInfo" type="ns0:bailBondInfo" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLcInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="lcInfo" type="ns0:lcInfo" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteBailBondBailsmanInfoResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfBailBondResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="response">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" maxOccurs="unbounded" name="errorMessageList" nillable="true" type="ns0:errorMessage" />
+      <xsd:element minOccurs="0" name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendBailBondGroupResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLoanBailsmanInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element name="CustomerIdBailsman" type="xsd:long" />
+      <xsd:element name="bailPercent" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getStatemantInstallmentsContract">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="branchCode" type="xsd:int" />
+      <xsd:element name="contractNum" type="xsd:long" />
+      <xsd:element minOccurs="0" name="accountNumber" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLcBail">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="bail" type="ns0:bail" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLcBailResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="getInfoContractByAccountNo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="branchCode" type="xsd:int" />
+      <xsd:element minOccurs="0" name="iban" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="replaceLcGroup">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="customerIdNew" type="xsd:long" />
+      <xsd:element name="customerIdOld" type="xsd:long" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element minOccurs="0" name="groupLoanFacilityType" type="ns0:groupLoanFacilityType" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="statementLoan">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="amountOfInstallment" type="xsd:long" />
+      <xsd:element minOccurs="0" name="gateIndex" type="xsd:int" />
+      <xsd:element minOccurs="0" name="gateType" type="ns0:gateType" />
+      <xsd:element minOccurs="0" name="installmentPaymentDate" type="xsd:int" />
+      <xsd:element minOccurs="0" name="installmentPaymentStatus" type="ns0:istallmentStatus" />
+      <xsd:element minOccurs="0" name="maturityDate" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="inquiryBouncedChequeDetail">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="customerType" type="ns0:customerType" />
+      <xsd:element name="nationalCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLoanFacilityBailResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLoanFacilityBailsmanInfo">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="customerId" type="xsd:long" />
+      <xsd:element name="traceCode" type="xsd:long" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLcInfoResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="clientInfo">
+    <xsd:sequence>
+      <xsd:element name="gateIndex" type="xsd:int" />
+      <xsd:element minOccurs="0" name="gateType" type="ns0:gateType" />
+      <xsd:element name="sequence" type="xsd:int" />
+      <xsd:element minOccurs="0" name="userCredentials" type="ns0:userCredentials" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteBailBondBail">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element name="traceCode" type="xsd:long" />
+      <xsd:element name="priority" type="xsd:int" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfBailBondCbi">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="clientInfo" type="ns0:clientInfo" />
+      <xsd:element minOccurs="0" name="bailBondSettlement" type="ns0:bailBondSettlement" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLoanFacilityBailsmanInfoResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="sendLoanFacilityResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="settlementOfLcResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="deleteLcTasviehResponse">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="return" type="ns0:errorMessage" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="GateException">
+    <xsd:sequence>
+      <xsd:element minOccurs="0" name="description" type="xsd:string" />
+      <xsd:element name="errorCode" type="xsd:int" />
+      <xsd:element minOccurs="0" name="errorMessage" type="xsd:string" />
+      <xsd:element name="exceptionDate" type="xsd:int" />
+      <xsd:element name="exceptionTime" type="xsd:int" />
+      <xsd:element minOccurs="0" name="message" type="xsd:string" />
+      <xsd:element minOccurs="0" name="refId" type="xsd:string" />
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="sendLcGroupResponse" type="ns0:sendLcGroupResponse" />
+  <xsd:element name="insertTraceCodeNum" type="ns0:insertTraceCodeNum" />
+  <xsd:element name="sendBailBondGroup" type="ns0:sendBailBondGroup" />
+  <xsd:element name="getBailsmanLoanInquiryResponse" type="ns0:getBailsmanLoanInquiryResponse" />
+  <xsd:element name="sendLoanBailsmanInfoResponse" type="ns0:sendLoanBailsmanInfoResponse" />
+  <xsd:element name="settlementOfLoanResponse" type="ns0:settlementOfLoanResponse" />
+  <xsd:element name="estelamStatusGoodPayerBadPayerLoanFacilityResponse" type="ns0:estelamStatusGoodPayerBadPayerLoanFacilityResponse" />
+  <xsd:element name="getDeinPeymentChequesResponse" type="ns0:getDeinPeymentChequesResponse" />
+  <xsd:element name="getBailInfoResponse" type="ns0:getBailInfoResponse" />
+  <xsd:element name="sendLcBailResponse" type="ns0:sendLcBailResponse" />
+  <xsd:element name="getInfoContractByContractNoResponse" type="ns0:getInfoContractByContractNoResponse" />
+  <xsd:element name="settlementOfLcCbiResponse" type="ns0:settlementOfLcCbiResponse" />
+  <xsd:element name="sendLoanFacilitySupplementary" type="ns0:sendLoanFacilitySupplementary" />
+  <xsd:element name="getInfoDetailContract" type="ns0:getInfoDetailContract" />
+  <xsd:element name="sendLcGroup" type="ns0:sendLcGroup" />
+  <xsd:element name="getBailInquiryResponse" type="ns0:getBailInquiryResponse" />
+  <xsd:element name="sendLcBailsmanInfo" type="ns0:sendLcBailsmanInfo" />
+  <xsd:element name="inquiryBouncedChequeResponse" type="ns0:inquiryBouncedChequeResponse" />
+  <xsd:element name="deleteLcBail" type="ns0:deleteLcBail" />
+  <xsd:element name="withdrawMoneyInstallmentPaymentCard" type="ns0:withdrawMoneyInstallmentPaymentCard" />
+  <xsd:element name="sendBailBondBail" type="ns0:sendBailBondBail" />
+  <xsd:element name="deleteBailBondBailsmanInfo" type="ns0:deleteBailBondBailsmanInfo" />
+  <xsd:element name="deleteLcTasvieh" type="ns0:deleteLcTasvieh" />
+  <xsd:element name="settlementOfLoanCbi" type="ns0:settlementOfLoanCbi" />
+  <xsd:element name="settlementOfLcCbi" type="ns0:settlementOfLcCbi" />
+  <xsd:element name="sendBailBondBailResponse" type="ns0:sendBailBondBailResponse" />
+  <xsd:element name="replaceLcGroupResponse" type="ns0:replaceLcGroupResponse" />
+  <xsd:element name="sendLoanFacilitySupplementaryResponse" type="ns0:sendLoanFacilitySupplementaryResponse" />
+  <xsd:element name="sendLoanFacilityGroupResponse" type="ns0:sendLoanFacilityGroupResponse" />
+  <xsd:element name="getInfoContractByAccountNoResponse" type="ns0:getInfoContractByAccountNoResponse" />
+  <xsd:element name="deleteLoanFacilityBailResponse" type="ns0:deleteLoanFacilityBailResponse" />
+  <xsd:element name="getTraceCodeResponse" type="ns0:getTraceCodeResponse" />
+  <xsd:element name="deleteLcBailsmanInfo" type="ns0:deleteLcBailsmanInfo" />
+  <xsd:element name="inquiryBouncedChequeDetailResponse" type="ns0:inquiryBouncedChequeDetailResponse" />
+  <xsd:element name="settlementOfBailBond" type="ns0:settlementOfBailBond" />
+  <xsd:element name="deleteLoanFacilityBail" type="ns0:deleteLoanFacilityBail" />
+  <xsd:element name="replaceBailBondGroup" type="ns0:replaceBailBondGroup" />
+  <xsd:element name="getBailsmanLoanInquiry" type="ns0:getBailsmanLoanInquiry" />
+  <xsd:element name="replaceLoanFacilityGroup" type="ns0:replaceLoanFacilityGroup" />
+  <xsd:element name="deleteTraceCode" type="ns0:deleteTraceCode" />
+  <xsd:element name="withdrawMoneyInstallmentPaymentCardResponse" type="ns0:withdrawMoneyInstallmentPaymentCardResponse" />
+  <xsd:element name="sendBailsmanInfo" type="ns0:sendBailsmanInfo" />
+  <xsd:element name="deleteLoanFacilityTasvieh" type="ns0:deleteLoanFacilityTasvieh" />
+  <xsd:element name="sendLoanFacilityGroup" type="ns0:sendLoanFacilityGroup" />
+  <xsd:element name="deleteTraceCodeResponse" type="ns0:deleteTraceCodeResponse" />
+  <xsd:element name="sendBailBondInfo" type="ns0:sendBailBondInfo" />
+  <xsd:element name="sendLcInfo" type="ns0:sendLcInfo" />
+  <xsd:element name="sendLoanFacility" type="ns0:sendLoanFacility" />
+  <xsd:element name="getInfoDetailContractResponse" type="ns0:getInfoDetailContractResponse" />
+  <xsd:element name="settlementOfLc" type="ns0:settlementOfLc" />
+  <xsd:element name="deleteBailBondTasviehResponse" type="ns0:deleteBailBondTasviehResponse" />
+  <xsd:element name="settlementOfBailBondCbiResponse" type="ns0:settlementOfBailBondCbiResponse" />
+  <xsd:element name="deleteBailBondBailsmanInfoResponse" type="ns0:deleteBailBondBailsmanInfoResponse" />
+  <xsd:element name="deleteBailBondTasvieh" type="ns0:deleteBailBondTasvieh" />
+  <xsd:element name="settlementOfBailBondResponse" type="ns0:settlementOfBailBondResponse" />
+  <xsd:element name="deleteLcBailsmanInfoResponse" type="ns0:deleteLcBailsmanInfoResponse" />
+  <xsd:element name="getDeinPeymentCheques" type="ns0:getDeinPeymentCheques" />
+  <xsd:element name="sendBailBondGroupResponse" type="ns0:sendBailBondGroupResponse" />
+  <xsd:element name="sendLoanBailsmanInfo" type="ns0:sendLoanBailsmanInfo" />
+  <xsd:element name="getMainInquiryResponse" type="ns0:getMainInquiryResponse" />
+  <xsd:element name="getStatemantInstallmentsContract" type="ns0:getStatemantInstallmentsContract" />
+  <xsd:element name="sendLcBail" type="ns0:sendLcBail" />
+  <xsd:element name="deleteLcBailResponse" type="ns0:deleteLcBailResponse" />
+  <xsd:element name="sendBailsmanInfoResponse" type="ns0:sendBailsmanInfoResponse" />
+  <xsd:element name="getTraceCode" type="ns0:getTraceCode" />
+  <xsd:element name="getInfoContractByAccountNo" type="ns0:getInfoContractByAccountNo" />
+  <xsd:element name="sendBailBondInfoResponse" type="ns0:sendBailBondInfoResponse" />
+  <xsd:element name="getBailInfo" type="ns0:getBailInfo" />
+  <xsd:element name="getBailInquiry" type="ns0:getBailInquiry" />
+  <xsd:element name="replaceLcGroup" type="ns0:replaceLcGroup" />
+  <xsd:element name="inquiryBouncedChequeDetail" type="ns0:inquiryBouncedChequeDetail" />
+  <xsd:element name="sendLoanFacilityBailResponse" type="ns0:sendLoanFacilityBailResponse" />
+  <xsd:element name="settlementOfLoan" type="ns0:settlementOfLoan" />
+  <xsd:element name="deleteLoanFacilityBailsmanInfo" type="ns0:deleteLoanFacilityBailsmanInfo" />
+  <xsd:element name="sendLcInfoResponse" type="ns0:sendLcInfoResponse" />
+  <xsd:element name="deleteLoanFacilityTasviehResponse" type="ns0:deleteLoanFacilityTasviehResponse" />
+  <xsd:element name="sendLcBailsmanInfoResponse" type="ns0:sendLcBailsmanInfoResponse" />
+  <xsd:element name="getMainInquiry" type="ns0:getMainInquiry" />
+  <xsd:element name="getStatemantInstallmentsContractResponse" type="ns0:getStatemantInstallmentsContractResponse" />
+  <xsd:element name="settlementOfBailBondCbi" type="ns0:settlementOfBailBondCbi" />
+  <xsd:element name="sendLoanFacilityBail" type="ns0:sendLoanFacilityBail" />
+  <xsd:element name="deleteBailBondBail" type="ns0:deleteBailBondBail" />
+  <xsd:element name="deleteLoanFacilityBailsmanInfoResponse" type="ns0:deleteLoanFacilityBailsmanInfoResponse" />
+  <xsd:element name="settlementOfLcResponse" type="ns0:settlementOfLcResponse" />
+  <xsd:element name="sendLoanFacilityResponse" type="ns0:sendLoanFacilityResponse" />
+  <xsd:element name="replaceLoanFacilityGroupResponse" type="ns0:replaceLoanFacilityGroupResponse" />
+  <xsd:element name="replaceBailBondGroupResponse" type="ns0:replaceBailBondGroupResponse" />
+  <xsd:element name="estelamStatusGoodPayerBadPayerLoanFacility" type="ns0:estelamStatusGoodPayerBadPayerLoanFacility" />
+  <xsd:element name="deleteLcTasviehResponse" type="ns0:deleteLcTasviehResponse" />
+  <xsd:element name="settlementOfLoanCbiResponse" type="ns0:settlementOfLoanCbiResponse" />
+  <xsd:element name="getInfoContractByContractNo" type="ns0:getInfoContractByContractNo" />
+  <xsd:element name="inquiryBouncedCheque" type="ns0:inquiryBouncedCheque" />
+  <xsd:element name="GateException" type="ns0:GateException" />
+  <xsd:element name="insertTraceCodeNumResponse" type="ns0:insertTraceCodeNumResponse" />
+  <xsd:element name="deleteBailBondBailResponse" type="ns0:deleteBailBondBailResponse" />
+  <xsd:simpleType name="countryID">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="UNKNOWN" />
+      <xsd:enumeration value="AZERBAIJAN" />
+      <xsd:enumeration value="ARGENTINE" />
+      <xsd:enumeration value="CENTRAL_AFRICAN" />
+      <xsd:enumeration value="SOUTH_AFRICA" />
+      <xsd:enumeration value="ALBANIA" />
+      <xsd:enumeration value="GERMANY" />
+      <xsd:enumeration value="ANTARCTICA" />
+      <xsd:enumeration value="NETHERLANDS_ANTILLES" />
+      <xsd:enumeration value="ANTIGUA_AND_BARBUDA" />
+      <xsd:enumeration value="ANDORRA" />
+      <xsd:enumeration value="ANGUILLA" />
+      <xsd:enumeration value="ANGOLA" />
+      <xsd:enumeration value="EUROPEAN_UNION" />
+      <xsd:enumeration value="AUSTRIA" />
+      <xsd:enumeration value="ETHIOPIA" />
+      <xsd:enumeration value="JORDAN" />
+      <xsd:enumeration value="ARMENIA" />
+      <xsd:enumeration value="URUGUAY" />
+      <xsd:enumeration value="ERITREA" />
+      <xsd:enumeration value="UZBEKISTAN" />
+      <xsd:enumeration value="ASUNCION" />
+      <xsd:enumeration value="AUSTRALIA" />
+      <xsd:enumeration value="ESTONIA" />
+      <xsd:enumeration value="SLOVAK" />
+      <xsd:enumeration value="SLOVENIA" />
+      <xsd:enumeration value="SPAIN" />
+      <xsd:enumeration value="SCOTLAND" />
+      <xsd:enumeration value="AFGHANISTAN" />
+      <xsd:enumeration value="ALGERIA" />
+      <xsd:enumeration value="SALVADOR" />
+      <xsd:enumeration value="UNITED_ARAB_EMIRATES" />
+      <xsd:enumeration value="INDONESIA" />
+      <xsd:enumeration value="ENGLAND" />
+      <xsd:enumeration value="UGANDA" />
+      <xsd:enumeration value="UKRAINE" />
+      <xsd:enumeration value="ECUADOR" />
+      <xsd:enumeration value="AMERICA" />
+      <xsd:enumeration value="ITALIAN" />
+      <xsd:enumeration value="IRAN" />
+      <xsd:enumeration value="IRELAND" />
+      <xsd:enumeration value="ICELAND" />
+      <xsd:enumeration value="BARBADOS" />
+      <xsd:enumeration value="BAHAMAS" />
+      <xsd:enumeration value="BAHRAIN" />
+      <xsd:enumeration value="BRAZIL" />
+      <xsd:enumeration value="BERMUDA" />
+      <xsd:enumeration value="BRUNEI" />
+      <xsd:enumeration value="BELARUS" />
+      <xsd:enumeration value="BULGARIA" />
+      <xsd:enumeration value="BELGIUM" />
+      <xsd:enumeration value="BELIZE" />
+      <xsd:enumeration value="BANGLADESH" />
+      <xsd:enumeration value="BENIN" />
+      <xsd:enumeration value="BHUTAN" />
+      <xsd:enumeration value="BOTSWANA" />
+      <xsd:enumeration value="BURUNDI" />
+      <xsd:enumeration value="BURKINA_FASO" />
+      <xsd:enumeration value="BOSNIA_AND_HERZEGOVINA" />
+      <xsd:enumeration value="BOLIVIA" />
+      <xsd:enumeration value="BOGOTA" />
+      <xsd:enumeration value="BILVERSIA" />
+      <xsd:enumeration value="INTERNATIONAL" />
+      <xsd:enumeration value="TAJIKISTAN" />
+      <xsd:enumeration value="TANZANIA" />
+      <xsd:enumeration value="TAHITI" />
+      <xsd:enumeration value="THAILAND" />
+      <xsd:enumeration value="TAIWAN" />
+      <xsd:enumeration value="TURKMENISTAN" />
+      <xsd:enumeration value="TURKEY" />
+      <xsd:enumeration value="TRINIDAD_AND_TOBAGO" />
+      <xsd:enumeration value="TOBAGO" />
+      <xsd:enumeration value="TUNISIA" />
+      <xsd:enumeration value="TONGA" />
+      <xsd:enumeration value="TUVALU" />
+      <xsd:enumeration value="TOGOLESE" />
+      <xsd:enumeration value="JAMAICA" />
+      <xsd:enumeration value="GIBRALTAR" />
+      <xsd:enumeration value="COCOS_KEELING_ISLANDS" />
+      <xsd:enumeration value="NETHERLANDS_ANTILLES_ISLANDS" />
+      <xsd:enumeration value="FAEROE_ESLAND" />
+      <xsd:enumeration value="FALKLAND__ISLANDS_MALVINAS" />
+      <xsd:enumeration value="COOK_ISLANDS" />
+      <xsd:enumeration value="CAYMAN_ISLANDS" />
+      <xsd:enumeration value="MARSHALL_ISLANDS" />
+      <xsd:enumeration value="MARINA_ISLANDS" />
+      <xsd:enumeration value="SOLOMON_ISLANDS_2" />
+      <xsd:enumeration value="VIRGIN_ISLANDS" />
+      <xsd:enumeration value="BOUVET_ISLAND" />
+      <xsd:enumeration value="CHRISTMAS_ISLAND" />
+      <xsd:enumeration value="DJIBOUTI" />
+      <xsd:enumeration value="DAGESTAN" />
+      <xsd:enumeration value="DENMARK" />
+      <xsd:enumeration value="INTERNATIONAL_OFFICES" />
+      <xsd:enumeration value="DOMINICA" />
+      <xsd:enumeration value="DOMINICAN" />
+      <xsd:enumeration value="RWANDA" />
+      <xsd:enumeration value="RUSSIAN_FEDERATION" />
+      <xsd:enumeration value="ROMANIA" />
+      <xsd:enumeration value="REUNION" />
+      <xsd:enumeration value="ZAMBIA" />
+      <xsd:enumeration value="ZELAND_NEW" />
+      <xsd:enumeration value="ZIMBABWE" />
+      <xsd:enumeration value="SAO_TOME_AND_PRINCIPE" />
+      <xsd:enumeration value="IVORY_COAST" />
+      <xsd:enumeration value="UNITED_NATIONS" />
+      <xsd:enumeration value="SAMOA" />
+      <xsd:enumeration value="AMERICAN_SAMOA" />
+      <xsd:enumeration value="SRI_LANKA" />
+      <xsd:enumeration value="SINGAPORE" />
+      <xsd:enumeration value="SENEGAL" />
+      <xsd:enumeration value="SWEDEN" />
+      <xsd:enumeration value="SWISS" />
+      <xsd:enumeration value="SWAZILAND" />
+      <xsd:enumeration value="SUDAN" />
+      <xsd:enumeration value="SURINAME" />
+      <xsd:enumeration value="SYRIAN_ARAB" />
+      <xsd:enumeration value="SOLOMON_ISLANDS" />
+      <xsd:enumeration value="SOMALIA" />
+      <xsd:enumeration value="SIERRA_LEONE" />
+      <xsd:enumeration value="SEYCHELLES" />
+      <xsd:enumeration value="CHILE" />
+      <xsd:enumeration value="WESTERN_SAHARA" />
+      <xsd:enumeration value="SERBIA" />
+      <xsd:enumeration value="IRAQ" />
+      <xsd:enumeration value="SAUDI_ARABIA" />
+      <xsd:enumeration value="OMAN" />
+      <xsd:enumeration value="GHANA" />
+      <xsd:enumeration value="FRANCE" />
+      <xsd:enumeration value="PALESTINE" />
+      <xsd:enumeration value="FINLAND" />
+      <xsd:enumeration value="FIJI" />
+      <xsd:enumeration value="PHILIPPINES" />
+      <xsd:enumeration value="CYPRUS" />
+      <xsd:enumeration value="KYRGYZ" />
+      <xsd:enumeration value="KAZAKHSTAN" />
+      <xsd:enumeration value="QATAR" />
+      <xsd:enumeration value="PALAU" />
+      <xsd:enumeration value="LATVIA" />
+      <xsd:enumeration value="LEBANESE" />
+      <xsd:enumeration value="LETONI" />
+      <xsd:enumeration value="LESOTHO" />
+      <xsd:enumeration value="POLAND" />
+      <xsd:enumeration value="LUXEMBOURG" />
+      <xsd:enumeration value="LIBERIA" />
+      <xsd:enumeration value="LIBYA" />
+      <xsd:enumeration value="LITHUANIA" />
+      <xsd:enumeration value="LIECHTENSTEIN" />
+      <xsd:enumeration value="MADAGASCAR" />
+      <xsd:enumeration value="MARSHALL_ISLANDS_2" />
+      <xsd:enumeration value="MACAU" />
+      <xsd:enumeration value="MALAWI" />
+      <xsd:enumeration value="MALTA" />
+      <xsd:enumeration value="MALDAVA" />
+      <xsd:enumeration value="MALDIVES" />
+      <xsd:enumeration value="MALAYSIA" />
+      <xsd:enumeration value="MALI" />
+      <xsd:enumeration value="HUNGARY" />
+      <xsd:enumeration value="EGYPT" />
+      <xsd:enumeration value="MOROCCO" />
+      <xsd:enumeration value="MONGOLIA" />
+      <xsd:enumeration value="MACEDONIA" />
+      <xsd:enumeration value="MAURITANIA" />
+      <xsd:enumeration value="MAURITIUS" />
+      <xsd:enumeration value="MOZAMBIQUE" />
+      <xsd:enumeration value="MOLDOVA" />
+      <xsd:enumeration value="MONACO" />
+      <xsd:enumeration value="MONTENEGRO" />
+      <xsd:enumeration value="MEXICAN" />
+      <xsd:enumeration value="MYANMAR" />
+      <xsd:enumeration value="MICRONESIA" />
+      <xsd:enumeration value="NAURU" />
+      <xsd:enumeration value="NAMIBIA" />
+      <xsd:enumeration value="NORWAY" />
+      <xsd:enumeration value="NEW_ZEALAND" />
+      <xsd:enumeration value="NEPAL" />
+      <xsd:enumeration value="NIGER" />
+      <xsd:enumeration value="NIGERIA" />
+      <xsd:enumeration value="NEW_ZEALAND_2" />
+      <xsd:enumeration value="NICARAGUA" />
+      <xsd:enumeration value="HAITI" />
+      <xsd:enumeration value="HAWAII" />
+      <xsd:enumeration value="NETHERLANDS" />
+      <xsd:enumeration value="INDIA" />
+      <xsd:enumeration value="HONDURAS" />
+      <xsd:enumeration value="HONG_KONG" />
+      <xsd:enumeration value="VATICAN" />
+      <xsd:enumeration value="VANUATU" />
+      <xsd:enumeration value="VENEZUELA" />
+      <xsd:enumeration value="VIETNAM" />
+      <xsd:enumeration value="YEMEN_SANAA" />
+      <xsd:enumeration value="YEMEN_ADAN" />
+      <xsd:enumeration value="PARAGUAY" />
+      <xsd:enumeration value="PANAMA" />
+      <xsd:enumeration value="PAPUA_NEW_GUINEA" />
+      <xsd:enumeration value="PAKISTAN" />
+      <xsd:enumeration value="PORTUGUESE" />
+      <xsd:enumeration value="PERU" />
+      <xsd:enumeration value="POLYNESIA" />
+      <xsd:enumeration value="PUERTO_RICO" />
+      <xsd:enumeration value="CHAD" />
+      <xsd:enumeration value="CHECHNYA" />
+      <xsd:enumeration value="MULTINATIONAL_CORPORATION" />
+      <xsd:enumeration value="CZECH" />
+      <xsd:enumeration value="CHINA" />
+      <xsd:enumeration value="JAPAN" />
+      <xsd:enumeration value="COSTA_RICA" />
+      <xsd:enumeration value="CAMBODIA" />
+      <xsd:enumeration value="CAMEROON" />
+      <xsd:enumeration value="CANADA" />
+      <xsd:enumeration value="CAPE_VERDE" />
+      <xsd:enumeration value="KOREA" />
+      <xsd:enumeration value="DEMOCRATIC_KOREA" />
+      <xsd:enumeration value="CROATIA" />
+      <xsd:enumeration value="COLOMBIA" />
+      <xsd:enumeration value="CONGO" />
+      <xsd:enumeration value="CONGO_ZAIRE" />
+      <xsd:enumeration value="KENYA" />
+      <xsd:enumeration value="CUBA" />
+      <xsd:enumeration value="KOSOVO" />
+      <xsd:enumeration value="COMOROS" />
+      <xsd:enumeration value="KUWAIT" />
+      <xsd:enumeration value="KIRIBATI" />
+      <xsd:enumeration value="GABONESE" />
+      <xsd:enumeration value="GAMBIA" />
+      <xsd:enumeration value="GEORGIA" />
+      <xsd:enumeration value="GRENADA" />
+      <xsd:enumeration value="GREENLAND" />
+      <xsd:enumeration value="GUAM" />
+      <xsd:enumeration value="GUATEMALA" />
+      <xsd:enumeration value="FRENCH_GUIANA" />
+      <xsd:enumeration value="GUYANA" />
+      <xsd:enumeration value="GUINEA" />
+      <xsd:enumeration value="EQUATORIAL_GUINEA" />
+      <xsd:enumeration value="GUINEA_BISSAU" />
+      <xsd:enumeration value="YEMEN" />
+      <xsd:enumeration value="HELLENIC" />
+      <xsd:enumeration value="YUGOSLAVIA" />
+      <xsd:enumeration value="GUADELOUPE" />
+      <xsd:enumeration value="MARTINIQUE" />
+      <xsd:enumeration value="MONTSERRAT" />
+      <xsd:enumeration value="NEW_CALEDONIA" />
+      <xsd:enumeration value="PITCAIRN_ISLANDS" />
+      <xsd:enumeration value="SAN_MARINO" />
+      <xsd:enumeration value="SAINT_HELENA" />
+      <xsd:enumeration value="SAINT_KITTS_AND_NEVIS" />
+      <xsd:enumeration value="SAINT_LUCIA" />
+      <xsd:enumeration value="SAINT_PIERRE_AND_MIQUELON" />
+      <xsd:enumeration value="SAINT_VINCENT_AND_THE_GRENADINES" />
+      <xsd:enumeration value="TURKS_AND_CAICOS_ISLANDS" />
+      <xsd:enumeration value="VIRGIN_ISLANDS_USA" />
+      <xsd:enumeration value="VIRGIN_ISLANDS_ENGLAND" />
+      <xsd:enumeration value="TOKELAU" />
+      <xsd:enumeration value="BRITISH_INDIAN_OCEAN_TERRITORY" />
+      <xsd:enumeration value="CONGO_BRAZZAVILLE" />
+      <xsd:enumeration value="EAST_TIMOR" />
+      <xsd:enumeration value="FRENCH_SOUTHERN_AND_ANTARCTIC_LANDS" />
+      <xsd:enumeration value="GUERNSEY" />
+      <xsd:enumeration value="HEARD_ISLAND_AND_MCDONALD_ISLANDS" />
+      <xsd:enumeration value="JERSEY" />
+      <xsd:enumeration value="ARUBA" />
+      <xsd:enumeration value="MAN_ISLANDS" />
+      <xsd:enumeration value="Mayotte" />
+      <xsd:enumeration value="NIUE" />
+      <xsd:enumeration value="NORFOLK_ISLAND" />
+      <xsd:enumeration value="SOUTH_GEORGIA_AND_THE_SOUTH_SANDWICH_ISLANDS" />
+      <xsd:enumeration value="SVALBARD_AND_JAN_MAYEN" />
+      <xsd:enumeration value="U_S_MINOR_OUTLYING_ISLANDS" />
+      <xsd:enumeration value="WALLIS_AND_FUTUNA" />
+      <xsd:enumeration value="ALAND_ISLANDS" />
+      <xsd:enumeration value="ASIAN_COUNTRIES" />
+      <xsd:enumeration value="AZORES" />
+      <xsd:enumeration value="BALEARIC_ISLANDS" />
+      <xsd:enumeration value="CANARIAS_ISLANDS" />
+      <xsd:enumeration value="CZECHOSLOVAKIA" />
+      <xsd:enumeration value="EAST_SAMOA" />
+      <xsd:enumeration value="EEC_AND_OTHER_WESTERN_EUROPEAN_COUNTRIES" />
+      <xsd:enumeration value="EMIRATES_ABUDHABI" />
+      <xsd:enumeration value="EMIRATES_DUBAI" />
+      <xsd:enumeration value="EMIRATES_SHARJAH" />
+      <xsd:enumeration value="FRENCH_AFRICAN_COMMUNITY" />
+      <xsd:enumeration value="FRENCH_Pacific_Islands" />
+      <xsd:enumeration value="HONDURAS_ENGLAND" />
+      <xsd:enumeration value="IRAN_ANZALI" />
+      <xsd:enumeration value="IRAN_ARG_JADID_FZ" />
+      <xsd:enumeration value="IRAN_ARVAND" />
+      <xsd:enumeration value="IRAN_BANDAR_AMIRABAD_BEHSHAHR_FZ" />
+      <xsd:enumeration value="IRAN_BANDAR_BOOSHEHR_FZ" />
+      <xsd:enumeration value="IRAN_BANDAR_RAJAEI_FZ" />
+      <xsd:enumeration value="IRAN_BOOSHEHR_FZ" />
+      <xsd:enumeration value="IRAN_CHABAHAR" />
+      <xsd:enumeration value="IRAN_ENERGY_PARS_FZ" />
+      <xsd:enumeration value="IRAN_GHESHM" />
+      <xsd:enumeration value="IRAN_JOLFA" />
+      <xsd:enumeration value="IRAN_KESHTISAZI_KHALIJFARS_FZ" />
+      <xsd:enumeration value="IRAN_KISH" />
+      <xsd:enumeration value="IRAN_LORESTAN_FZ" />
+      <xsd:enumeration value="IRAN_PAYAM_FZ" />
+      <xsd:enumeration value="IRAN_PETROSHIMI_FZ" />
+      <xsd:enumeration value="IRAN_SALAFCHEGAN_FZ" />
+      <xsd:enumeration value="IRAN_SANAYE_MAADANI_FELEZI_KHALIJFARS_FZ" />
+      <xsd:enumeration value="IRAN_SARAKHS_FZ" />
+      <xsd:enumeration value="IRAN_SHIRAZ_FZ" />
+      <xsd:enumeration value="IRAN_SIRJAN" />
+      <xsd:enumeration value="IRAN_SIRJAN_FZ" />
+      <xsd:enumeration value="IRAN_YAZD_FZ" />
+      <xsd:enumeration value="JUAN_FERNANDEZ" />
+      <xsd:enumeration value="MACEDONIA_2" />
+      <xsd:enumeration value="MADEIRA" />
+      <xsd:enumeration value="MIDWAY" />
+      <xsd:enumeration value="NAKHCHIVAN" />
+      <xsd:enumeration value="NEW_HERBAYDES" />
+      <xsd:enumeration value="NORTH_IRELAND" />
+      <xsd:enumeration value="NORTH_AFRICA_SPANISH_ISLANDS" />
+      <xsd:enumeration value="PACIFIC_COUNTRIES" />
+      <xsd:enumeration value="REUNION_ISLANDS" />
+      <xsd:enumeration value="SAINT_CHRISTOPHER_AND_NEVIS" />
+      <xsd:enumeration value="SAINT_PIERRE" />
+      <xsd:enumeration value="SAINT_VINCENT" />
+      <xsd:enumeration value="SCANDINAVIA_COUNTRIES" />
+      <xsd:enumeration value="WEST_AFRICA" />
+      <xsd:enumeration value="CHRYSES" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="loanFacilityPlanType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="KESHAVARZI" />
+      <xsd:enumeration value="SANATI" />
+      <xsd:enumeration value="SANAYEE_TABDILI_BAKHSH_KESHAVARZI" />
+      <xsd:enumeration value="MADAN" />
+      <xsd:enumeration value="MASKAN_VA_SAKHTEMAN" />
+      <xsd:enumeration value="KHADAMATI" />
+      <xsd:enumeration value="BAZARGANI" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="customerStatusGoodPayerBadPayer">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="GOOD_PAYER" />
+      <xsd:enumeration value="BAD_PAYER" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="bankID">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="MARKAZI" />
+      <xsd:enumeration value="SOROUSH" />
+      <xsd:enumeration value="SEPAH" />
+      <xsd:enumeration value="EGHTESAD_E_NOVIN" />
+      <xsd:enumeration value="PARSIAN" />
+      <xsd:enumeration value="PASARGAD" />
+      <xsd:enumeration value="POST_BANK" />
+      <xsd:enumeration value="TEJARAT" />
+      <xsd:enumeration value="ETEBARI_TOSEE" />
+      <xsd:enumeration value="TOSEE_SADERAT" />
+      <xsd:enumeration value="REFAH" />
+      <xsd:enumeration value="SAMAN" />
+      <xsd:enumeration value="SARMAYEH" />
+      <xsd:enumeration value="SADERAT" />
+      <xsd:enumeration value="SANAT_O_MADAN" />
+      <xsd:enumeration value="KARAFARIN" />
+      <xsd:enumeration value="KESHAVARZI" />
+      <xsd:enumeration value="MASKAN" />
+      <xsd:enumeration value="MELLAT" />
+      <xsd:enumeration value="MELLI" />
+      <xsd:enumeration value="SINA" />
+      <xsd:enumeration value="SHAHR" />
+      <xsd:enumeration value="MEHR" />
+      <xsd:enumeration value="TOSEE_TAAVON" />
+      <xsd:enumeration value="DAY" />
+      <xsd:enumeration value="ANSAR" />
+      <xsd:enumeration value="AYANDEH" />
+      <xsd:enumeration value="GARDESHGARI" />
+      <xsd:enumeration value="IRAN_ZAMIN" />
+      <xsd:enumeration value="HEKMAT_E_IRANIAN" />
+      <xsd:enumeration value="RESALAT" />
+      <xsd:enumeration value="KHAVARMIYANEH" />
+      <xsd:enumeration value="GHAVAMIN" />
+      <xsd:enumeration value="KOUSAR" />
+      <xsd:enumeration value="ASKARIYEH" />
+      <xsd:enumeration value="NOOR" />
+      <xsd:enumeration value="IRAN_VENEZOOELA" />
+      <xsd:enumeration value="SHAPARAK" />
+      <xsd:enumeration value="ASAN_PARDAKHT_E_PERSIAN" />
+      <xsd:enumeration value="ELECTRONIC_CARD_E_DAMAVAND" />
+      <xsd:enumeration value="BEH_PARDAKHT" />
+      <xsd:enumeration value="PARDAKHT_ELECTRONIC_E_SAMAN" />
+      <xsd:enumeration value="PARDAKHT_NOVIN_E_ARIAN" />
+      <xsd:enumeration value="TEJARAT_ELECTRONIC_E_PARSIAN" />
+      <xsd:enumeration value="TEJARAT_ELECTRONIC_E_PASARGAD" />
+      <xsd:enumeration value="SAYAN_CARD" />
+      <xsd:enumeration value="FANAVA_CARD" />
+      <xsd:enumeration value="ENYAK_RAYANEH" />
+      <xsd:enumeration value="IRAN_KISH" />
+      <xsd:enumeration value="MABNA_CARD_E_ARYA" />
+      <xsd:enumeration value="DADEHVARZI_E_SADAD" />
+      <xsd:enumeration value="PARDAKHT_ELECTRONIC_E_PASARGAD" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="personnelCountType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="OTHERS" />
+      <xsd:enumeration value="LESS_THAN_10" />
+      <xsd:enumeration value="FROM_10_TO_49" />
+      <xsd:enumeration value="FROM_50_TO_99" />
+      <xsd:enumeration value="FROM_100_AND_MORE" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="groupingType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="ASLI" />
+      <xsd:enumeration value="GOROOHI" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="contractType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="OTHER" />
+      <xsd:enumeration value="GHARZOLHASANEH" />
+      <xsd:enumeration value="MOSHAREKAT_MADANI" />
+      <xsd:enumeration value="MOZAREBEH" />
+      <xsd:enumeration value="SALAF" />
+      <xsd:enumeration value="FOROUSH_AGHSATI_MAVAD_AVALIAH" />
+      <xsd:enumeration value="FOROUSH_AGHSATI_MASHIN_ALAAT" />
+      <xsd:enumeration value="FOROUSH_AGHSATI_MASKAN" />
+      <xsd:enumeration value="EJAREH_BE_SHART_TAMLIK" />
+      <xsd:enumeration value="JAALEH" />
+      <xsd:enumeration value="Buy_Dean" />
+      <xsd:enumeration value="MURABAHA" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="bailType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="KALA" />
+      <xsd:enumeration value="CHEQUE" />
+      <xsd:enumeration value="CONTRACT_IS_BINDING" />
+      <xsd:enumeration value="PRECIOUS_METALS" />
+      <xsd:enumeration value="FARM" />
+      <xsd:enumeration value="FUND_INSURER" />
+      <xsd:enumeration value="AIRPLANE" />
+      <xsd:enumeration value="SHIP" />
+      <xsd:enumeration value="ZEMANAT_NAMEH" />
+      <xsd:enumeration value="ORAGH_BAHADAR" />
+      <xsd:enumeration value="MELKI" />
+      <xsd:enumeration value="MAHAL_TARH" />
+      <xsd:enumeration value="KARKHANEH" />
+      <xsd:enumeration value="MASHIN_ALAT_VA_TAJHIZAT" />
+      <xsd:enumeration value="SAFTEH_VA_BARAAT" />
+      <xsd:enumeration value="SEPORDEHAYEH_GHARZOLHASANEH_PASANDAZ_VA_SARMAYEHGHOZARY_MODDATDAR" />
+      <xsd:enumeration value="NAGHDY" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="loanFacilityPurposeType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="OTHERS" />
+      <xsd:enumeration value="EEJAD" />
+      <xsd:enumeration value="TOSEE" />
+      <xsd:enumeration value="TAMIN_SARMAYEH_DAR_GARDESH" />
+      <xsd:enumeration value="KHARID_MASKAN_NOSAZ" />
+      <xsd:enumeration value="KHARID_MASKAN_GHEYIR_NOSAZ" />
+      <xsd:enumeration value="VADIEE_MASKAN" />
+      <xsd:enumeration value="JOALEH_TAMIR_MASKAN" />
+      <xsd:enumeration value="TAMIRAT" />
+      <xsd:enumeration value="KHARID_KHODRO_SHAKHSI" />
+      <xsd:enumeration value="KHARID_KALA_MASRAF_SHAKHSI" />
+      <xsd:enumeration value="GHARZOLHASANE_EZDEVAJ" />
+      <xsd:enumeration value="GHARZOLHASANE_EHTIYAJAT_ZAROORI" />
+      <xsd:enumeration value="GHARZOLHASANE_ESHTEGHAL" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="istallmentStatus">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="OTHERS" />
+      <xsd:enumeration value="ADDI" />
+      <xsd:enumeration value="SETTLEMENT" />
+      <xsd:enumeration value="PARTITE" />
+      <xsd:enumeration value="DOUBTFUL" />
+      <xsd:enumeration value="PAST_TIME" />
+      <xsd:enumeration value="DELAYED" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="bailBondType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="HOSN_ANJAM_KAR" />
+      <xsd:enumeration value="PISH_PARDAKHT" />
+      <xsd:enumeration value="SHERKAT_DAR_MOZAYEDEH_MONAGHESEH" />
+      <xsd:enumeration value="HOGHOOGH_VA_AVAREZ_GOMROKI" />
+      <xsd:enumeration value="ESTERDAD_KOSOOR_VAJHOZZEMAN" />
+      <xsd:enumeration value="TAAHHOD_PARDAKHT" />
+      <xsd:enumeration value="HOSN_ANJAM_TAAHHODAT" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="facilityContractType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="GHARZOLHASANEH" />
+      <xsd:enumeration value="MOSHAREKAT_MADANI" />
+      <xsd:enumeration value="MOSHAREKAT_HOGHOOGHI" />
+      <xsd:enumeration value="SARMAYEGOZARI_MOSTAGHIM" />
+      <xsd:enumeration value="MOZAREBEH" />
+      <xsd:enumeration value="MOAMELAT_SALAF" />
+      <xsd:enumeration value="FOROOSH_AGHSATI_MAVAD_AVVALIYEH" />
+      <xsd:enumeration value="FOROOSH_AGHSATI_VASAYEL" />
+      <xsd:enumeration value="FOROOSH_AGHSATI_MASKAN" />
+      <xsd:enumeration value="EJAREH_BE_SHARET_TAMLIK" />
+      <xsd:enumeration value="JOALEH" />
+      <xsd:enumeration value="MOZAREE" />
+      <xsd:enumeration value="MOSAGHAT" />
+      <xsd:enumeration value="KHARID_DEYN" />
+      <xsd:enumeration value="MOAMELAT_GHADIM" />
+      <xsd:enumeration value="ESTESNA" />
+      <xsd:enumeration value="MORABEHEH" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="loanFacilityType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="OTHERS" />
+      <xsd:enumeration value="KOOTAH_MODDAT" />
+      <xsd:enumeration value="MIYAN_MODDAT" />
+      <xsd:enumeration value="BOLAND_MODDAT" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="dbSchemaType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="HOST" />
+      <xsd:enumeration value="GL" />
+      <xsd:enumeration value="CIF" />
+      <xsd:enumeration value="AS" />
+      <xsd:enumeration value="GATE_INTERNET" />
+      <xsd:enumeration value="LOG_AP" />
+      <xsd:enumeration value="LOGIN" />
+      <xsd:enumeration value="ONLINE_SMS" />
+      <xsd:enumeration value="STM" />
+      <xsd:enumeration value="SCB" />
+      <xsd:enumeration value="YARANEH" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="customerType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="NULL" />
+      <xsd:enumeration value="RealCustomer" />
+      <xsd:enumeration value="LegalCustomer" />
+      <xsd:enumeration value="ForeignLegalCustomer" />
+      <xsd:enumeration value="ForeignRealCustomer" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="useType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="VAREDAT_KALAYE_SARMAYEE" />
+      <xsd:enumeration value="VAREDAT_MAVAD_AVVALIYEH_KALAYE_MASRAFI" />
+      <xsd:enumeration value="VAREDAT_KALAYE_MASRAFI" />
+      <xsd:enumeration value="VAREDAT_KHADAMAT_FANNI_MAHANDESI" />
+      <xsd:enumeration value="SADERAT_KALAYE_SARMAYEE" />
+      <xsd:enumeration value="SADERAT_MAVAD_AVVALIYEH_KALAYE_MASRAFI" />
+      <xsd:enumeration value="SADERAT_KALAYE_MASRAFI" />
+      <xsd:enumeration value="SADERAT_KHADAMAT_FANNI_MAHANDESI" />
+      <xsd:enumeration value="ESTEFADEH_DAR_DAKHEL_KESHVAR" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="estemhalType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="OTHERS" />
+      <xsd:enumeration value="GHANOON_BOODJEH" />
+      <xsd:enumeration value="AYEEN_NAMEH_VOSOOL_MOTALEBAT_JARI" />
+      <xsd:enumeration value="SAYER_GHAVANIN_VA_MOSAVVABAT_MARBOOTEH" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="gateType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="ATM" />
+      <xsd:enumeration value="BRANCH" />
+      <xsd:enumeration value="INTRANET" />
+      <xsd:enumeration value="MOBILE" />
+      <xsd:enumeration value="TELEPHONE" />
+      <xsd:enumeration value="KIOSK" />
+      <xsd:enumeration value="POS" />
+      <xsd:enumeration value="INTERNET" />
+      <xsd:enumeration value="SOROUSH" />
+      <xsd:enumeration value="PINPAD" />
+      <xsd:enumeration value="ABERBANK" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="status">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="ENABLE" />
+      <xsd:enumeration value="DISABLE" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ownerType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="OTHERS" />
+      <xsd:enumeration value="KHOSOOSI" />
+      <xsd:enumeration value="TAAVONICOOPERATIVE" />
+      <xsd:enumeration value="DOLATI" />
+      <xsd:enumeration value="MARAKEZ_MAZHABI" />
+      <xsd:enumeration value="BONYAD_MOSTAZAFAN_VA_JANBAZAN_VA_SHERKATHAYE_TAHT_POOSHESH" />
+      <xsd:enumeration value="ASTAN_GHODS_RAZAVI_VA_SHERKATHAYE_TAHT_POOSHESH" />
+      <xsd:enumeration value="DIGAR_NAHADHA_VA_MOASSESAT_OMOOMI_GHEYR_DOLATI" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="loanFacilitySeparationType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="MASRAF_KONANDEH_NAHAYEE_KHANEVAR" />
+      <xsd:enumeration value="FAAL_EGHTESADI_SAHEB_KASB_O_KAR" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="requestType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="ZEMANAT_NAMEH" />
+      <xsd:enumeration value="ETEBAR_ASNADI" />
+      <xsd:enumeration value="TASHILAT" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="currencyType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="OTHERS" />
+      <xsd:enumeration value="DOLAR_AMRIKA" />
+      <xsd:enumeration value="POND_ENGLIS" />
+      <xsd:enumeration value="FRANK_BELZHIK" />
+      <xsd:enumeration value="FRANK_SWIS" />
+      <xsd:enumeration value="FRANK_FARANCE" />
+      <xsd:enumeration value="LIR_ITALIA" />
+      <xsd:enumeration value="FLORN_HOLAND" />
+      <xsd:enumeration value="MARK_ALMAN" />
+      <xsd:enumeration value="KRON_SOED" />
+      <xsd:enumeration value="KRON_NORVEZH" />
+      <xsd:enumeration value="KRON_DANMARK" />
+      <xsd:enumeration value="SHILING_OTRISH" />
+      <xsd:enumeration value="ROOPIEH_HEND" />
+      <xsd:enumeration value="DERHAM_EMARAT" />
+      <xsd:enumeration value="POND_GHEBRES" />
+      <xsd:enumeration value="KORONA_JOMHOORI_CHECK" />
+      <xsd:enumeration value="DINAR_KOWEIT" />
+      <xsd:enumeration value="POND_IRLAND" />
+      <xsd:enumeration value="ROOBL_SHORAVI" />
+      <xsd:enumeration value="DOLAR_ACU" />
+      <xsd:enumeration value="DOLAR_TAHATOR" />
+      <xsd:enumeration value="ROOPIEH_PAKESTAN" />
+      <xsd:enumeration value="YEN_ZHAPON" />
+      <xsd:enumeration value="DOLAR_HONG_KONG" />
+      <xsd:enumeration value="POND_MESR" />
+      <xsd:enumeration value="RIAL_OMMAN" />
+      <xsd:enumeration value="SDR_HAGH_BARDASHT_VIZHEH" />
+      <xsd:enumeration value="DOLAR_CANADA" />
+      <xsd:enumeration value="DOLAR_NEW_ZEALAND" />
+      <xsd:enumeration value="FORINT_MAJAR" />
+      <xsd:enumeration value="KORONA_ESLOVAKI" />
+      <xsd:enumeration value="LIR_MALTA" />
+      <xsd:enumeration value="IDI" />
+      <xsd:enumeration value="RAND_AFRIGHA_JONOOBI" />
+      <xsd:enumeration value="LIR_JADID_TURKEY" />
+      <xsd:enumeration value="ROOBL_JADID_ROOSIEH" />
+      <xsd:enumeration value="RIAL_GHATAR" />
+      <xsd:enumeration value="AFGHANI" />
+      <xsd:enumeration value="DINAR_ARAGH" />
+      <xsd:enumeration value="LIREH_SOORIEH" />
+      <xsd:enumeration value="TOOLAR_ESLONI" />
+      <xsd:enumeration value="ESKOODA_PORTEGHAL" />
+      <xsd:enumeration value="DOLAR_AUSTRALIA" />
+      <xsd:enumeration value="PEZOTA_ESPANIA" />
+      <xsd:enumeration value="MARK_FANALND" />
+      <xsd:enumeration value="RIAL_ARABESTAN" />
+      <xsd:enumeration value="RIAL_IRAN" />
+      <xsd:enumeration value="DRAKHMA_YOUNAN" />
+      <xsd:enumeration value="DINAR_BAHRAIN" />
+      <xsd:enumeration value="DOLAR_SANGAPOOR" />
+      <xsd:enumeration value="TAKA_BANGELADESH" />
+      <xsd:enumeration value="ROOPIEH_SERILANKA" />
+      <xsd:enumeration value="KIAT_BERMEH" />
+      <xsd:enumeration value="ROOPIEH_NEPAL" />
+      <xsd:enumeration value="DOLAR_EKO" />
+      <xsd:enumeration value="POND_LOBNAN" />
+      <xsd:enumeration value="DINAR_ALJAZAYER" />
+      <xsd:enumeration value="DRAM_ARMANESTAN" />
+      <xsd:enumeration value="LIREH_TURKEY" />
+      <xsd:enumeration value="FRANK_LOGZAMBORG" />
+      <xsd:enumeration value="DOLAR_BTC" />
+      <xsd:enumeration value="DOLAR_HESAB_MASKHSOOS" />
+      <xsd:enumeration value="DOLAR_YUZANCE" />
+      <xsd:enumeration value="DOLAR_YAMAN_JONOOBI" />
+      <xsd:enumeration value="LOVAY_BOLGHARESTAN" />
+      <xsd:enumeration value="DINAR_YOUGOSLAVI" />
+      <xsd:enumeration value="DOLAR_TAUWAN" />
+      <xsd:enumeration value="ZELOTI_LAHESTAN" />
+      <xsd:enumeration value="ECU" />
+      <xsd:enumeration value="AMU" />
+      <xsd:enumeration value="DINAR_LIBI" />
+      <xsd:enumeration value="YOUWAN_CHIN" />
+      <xsd:enumeration value="LEO_ROMANI" />
+      <xsd:enumeration value="PEZOI_KOOBA" />
+      <xsd:enumeration value="BAT_TAYLAND" />
+      <xsd:enumeration value="RINGIT_MALEZI" />
+      <xsd:enumeration value="WOON_KORE_JONOOBI" />
+      <xsd:enumeration value="DINAR_ORDON" />
+      <xsd:enumeration value="TALA" />
+      <xsd:enumeration value="EURO" />
+      <xsd:enumeration value="EURO_ECU" />
+      <xsd:enumeration value="TANGE_GHAZZAGHESTAN" />
+      <xsd:enumeration value="MOADEL_DOLAR_AMRICA" />
+      <xsd:enumeration value="KROWN_ESTONI" />
+      <xsd:enumeration value="ROOBL_BLAROOS" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="actionCode">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="TAGHYEER" />
+      <xsd:enumeration value="TASVIEH" />
+      <xsd:enumeration value="ESTEMHAL" />
+      <xsd:enumeration value="NOT_LAW_ENFORCEMENT" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="creditType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="DIDARI" />
+      <xsd:enumeration value="USANCE" />
+      <xsd:enumeration value="FINANCE" />
+      <xsd:enumeration value="REFINANCE" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="errorCode">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="SUCCESSFUL" />
+      <xsd:enumeration value="NOT_EXIST_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_DESTINATION_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_GATE" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_CONFIRM" />
+      <xsd:enumeration value="NOT_EXIST_ACCOUNT_WITH_TYPE" />
+      <xsd:enumeration value="NOT_EXIST_DESTINATION_ACCOUNT_WITH_TYPE" />
+      <xsd:enumeration value="NOT_EXIST_ORIGIN_TRANSACTION_HOST" />
+      <xsd:enumeration value="NOT_EXIST_ORIGIN_TRANSACTION_GL" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_INFORMATION" />
+      <xsd:enumeration value="NOT_EXIST_CONTRACT_WITH_COMPANY" />
+      <xsd:enumeration value="NOT_EXIST_SERVICE" />
+      <xsd:enumeration value="NOT_EXIST_SERVICE_FOR_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_CHARGE_INFORMATION" />
+      <xsd:enumeration value="NOT_EXIST_HEAD_INFORMATION" />
+      <xsd:enumeration value="NOT_EXIST_MEMBER_INFORMATION" />
+      <xsd:enumeration value="NOT_EXIST_MEMBER_RECORD" />
+      <xsd:enumeration value="NOT_EXIST_ACCOUNT_SERIAL" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_MEMBERS" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_HEADS" />
+      <xsd:enumeration value="NOT_EXIST_HEAD_FOR_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_CARDEX_FOR_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_CIFID_FOR_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_CARD_PAN" />
+      <xsd:enumeration value="NOT_EXIST_DESTINATION_ACCOUNT_NUMBER" />
+      <xsd:enumeration value="NOT_EXIST_DESTINATION_CARD_NUMBER" />
+      <xsd:enumeration value="NOT_EXIST_PERSONNEL_CODE_FOR_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_LATIN_FIRST_NAME" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_LATIN_LAST_NAME" />
+      <xsd:enumeration value="NOT_EXIST_INSTITUTE_CODE" />
+      <xsd:enumeration value="NOT_EXIST_ORGAN_CODE" />
+      <xsd:enumeration value="NOT_EXIST_CIFID_FOR_CARD" />
+      <xsd:enumeration value="NOT_EXIST_RRN_CODE" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_ID" />
+      <xsd:enumeration value="NOT_EXIST_GROUP_ISSUE_CARD_REQUEST" />
+      <xsd:enumeration value="NOT_EXIST_SINGLE_ISSUE_CARD_REQUEST" />
+      <xsd:enumeration value="NOT_EXIST_GROUP_EXTENSION_CARD_REQUEST" />
+      <xsd:enumeration value="NOT_EXIST_ACCOUNT_NUMBER" />
+      <xsd:enumeration value="NOT_EXIST_WEBSERVICE_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST_RECORD" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_IDENTITY_IN_HOST" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_IDENTITY_IN_CIF" />
+      <xsd:enumeration value="NOT_EXIST_CURRENT_SMS_SUBSCRIBE" />
+      <xsd:enumeration value="NOT_EXIST_ONLINE_SMS_PROFILE" />
+      <xsd:enumeration value="NOT_EXIST_ONLINE_SMS_SUBSCRIBE_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_SMS_CONFIRM_MOBILE" />
+      <xsd:enumeration value="NOT_EXIST_SMS_SUBSCRIPTION" />
+      <xsd:enumeration value="NOT_EXIST_FOREIGN_REAL_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST_SMS_CONFIRM_PASSWORD" />
+      <xsd:enumeration value="NOT_EXIST_FOREIGN_LEGAL_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST_CIF_INFORMATION" />
+      <xsd:enumeration value="NOT_EXIST_BAIL_INFORMATION_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST__BILL" />
+      <xsd:enumeration value="NOT_EXIST_CONTRACT_INFORMATION_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST_TRACE_CODE_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST_LC_INFORMATION_CUSTOMER" />
+      <xsd:enumeration value="NOT_DECLARATION_LOAN_FACILITY" />
+      <xsd:enumeration value="NOT_SEND_LOAN_FACILITY" />
+      <xsd:enumeration value="NOT_EXIST_LOAN_FACILITY" />
+      <xsd:enumeration value="NOT_EXIST_PAYMENT_ID" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_MOBILE" />
+      <xsd:enumeration value="NOT_EXIST_OTP_SERIAL" />
+      <xsd:enumeration value="NOT_EXIST_NICKNAME" />
+      <xsd:enumeration value="NOT_EXIST_ACCOUNT_FOR_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_LIMITATION" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_OTP" />
+      <xsd:enumeration value="NOT_EXIST_ACTIVATION_FOR_TOTP" />
+      <xsd:enumeration value="NOT_EXIST_POLICY_IN_BANK_LIMITATION_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST_USE_TYPE" />
+      <xsd:enumeration value="NOT_EXIST_SUBSCRIBE_PROFILE" />
+      <xsd:enumeration value="NOT_EXIST_REAL_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST_LEGAL_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_IN_AS" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_EMAIL" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_TELEPHONE" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_ADDRESS" />
+      <xsd:enumeration value="NOT_EXIST_MOBILE_SUBSCRIBER" />
+      <xsd:enumeration value="NOT_EXIST_REQUEST_CODE" />
+      <xsd:enumeration value="NOT_EXIST_NATIONAL_CODE" />
+      <xsd:enumeration value="NOT_EXIST_NATIONAL_ID" />
+      <xsd:enumeration value="NOT_EXIST_FOREIGN_REAL_CUSTOMER_UNIVERSAL_ID" />
+      <xsd:enumeration value="NOT_EXIST_FOREIGN_LEGAL_CUSTOMER_UNIVERSAL_ID" />
+      <xsd:enumeration value="NOT_EXIST_BRANCH_CODE" />
+      <xsd:enumeration value="NOT_EXIST_BANK_CODE" />
+      <xsd:enumeration value="NOT_EXIST_USER" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMS_GUARANTEE_NUMBER" />
+      <xsd:enumeration value="NOT_EXIST_APPLICANT_NATIONAL_ID" />
+      <xsd:enumeration value="NOT_EXIST_MOBILE_NUMBER" />
+      <xsd:enumeration value="NOT_EXIST_ACCOUNT_TYPE" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_APPLICATION" />
+      <xsd:enumeration value="NOT_EXIST_SUPPORT_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_SUPPORT_ACCOUNT_WITH_TYPE" />
+      <xsd:enumeration value="NOT_EXIST_YARANEH_INFORMATION" />
+      <xsd:enumeration value="NOT_EXIST_CARD_FOR_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_INFORMATION" />
+      <xsd:enumeration value="NOT_EXIST_CHARGE_AMOUNT_IS_NOT_ALLOWED" />
+      <xsd:enumeration value="NOT_EXIST_SOURCE_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_SIGN" />
+      <xsd:enumeration value="NOT_EXIST_PERIOD" />
+      <xsd:enumeration value="NOT_EXIST_LEGAL_CUSTOMER_NATIONAL_ID" />
+      <xsd:enumeration value="NOT_EXIST_DIGITAL_SIGNATURE_DOESNOT_MATCHFILE_CONTENT" />
+      <xsd:enumeration value="NOT_EXIST_CHEQUE" />
+      <xsd:enumeration value="NOT_EXIST_LAST_SMS_SUBSCRIPTION" />
+      <xsd:enumeration value="NOT_EXIST_HISTORY_IN_DATABASE" />
+      <xsd:enumeration value="NOT_EXIST_CREDIT_ASSIGN" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_FOR_GROUP" />
+      <xsd:enumeration value="NOT_EXIST_BAILSMAN" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_IN_BAILSMANS" />
+      <xsd:enumeration value="NOT_EXIST_CARD_PIN2" />
+      <xsd:enumeration value="NOT_EXIST_RECORD_TRANSACTION" />
+      <xsd:enumeration value="NOT_EXIST_ACCOUNT_NUMBER_SERIAL_FOR_BRANCH" />
+      <xsd:enumeration value="NOT_EXIST_ACCOUNT_NUMBER_SERIAL_TYPE" />
+      <xsd:enumeration value="NOT_EXIST_LIMITATION_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_NAHAB_DETAIL" />
+      <xsd:enumeration value="NOT_EXIST_CUSTOMER_PROFILE_SMS" />
+      <xsd:enumeration value="NOT_EXIST_LOAN_LC_BAIL_BOND" />
+      <xsd:enumeration value="NOT_EXIST_BAIL" />
+      <xsd:enumeration value="NOT_EXIST_ACCOUNT_SHARER" />
+      <xsd:enumeration value="NOT_EXIST_CIFID_LINK_FOR_ACCOUNT" />
+      <xsd:enumeration value="NOT_EXIST_CITY_CODE_BY_NATIONAL_CODE" />
+      <xsd:enumeration value="NOT_EXIST_REQUEST" />
+      <xsd:enumeration value="NOT_ZERO_DEBIT_AMOUNT_IS_DEBIT_ORIGINAL_AMOUNT_NOT_ZERO" />
+      <xsd:enumeration value="NOT_ZERO_PAST_MATURITY_AMOUNT_IS_PAST_MATURITY_ORIGINAL_AMOUNT_NOT_ZERO" />
+      <xsd:enumeration value="NOT_ZERO_DELAYED_BENEFIT_AMOUNT_IS_DELAYED_ORIGINAL_AMOUNT_NOT_ZERO" />
+      <xsd:enumeration value="NOT_ZERO_DOUBTFUL_BENEFIT_AMOUNT_IS_DOUBTFUL_ORIGINAL_AMOUNT_NOT_ZERO" />
+      <xsd:enumeration value="NOT_ZERO_AMOUNT_FOR_REQUEST_TYPE_1_OR_2_IS_ACTION_TYPE_1_OR_2" />
+      <xsd:enumeration value="NOT_ZERO_TOTAL_DEBIT_AMOUNT_FOR_REQUEST_TYPE_3_IS_ACTION_TYPE_1_OR_3" />
+      <xsd:enumeration value="ZERO_AMOUNT_IS_ACTION_TYPE_2" />
+      <xsd:enumeration value="INVALID_MATURITY_AMOUNT_WITH_DOUBTFUL_AMOUNT_CONCERTED_VALUE" />
+      <xsd:enumeration value="INVALID_MATURITY_AMOUNT_WITH_DELAYED_AMOUNT_CONCERTED_VALUE" />
+      <xsd:enumeration value="INVALID_MATURITY_AMOUNT_WITH_UNPAID_AMOUNT_CONCERTED_VALUE" />
+      <xsd:enumeration value="INVALID_DELAYED_AMOUNT_WITH_DOUBTFUL_AMOUNT_CONCERTED_VALUE" />
+      <xsd:enumeration value="INVALID_DELAYED_AMOUNT_WITH_UNPAID_AMOUNT_CONCERTED_VALUE" />
+      <xsd:enumeration value="INVALID_DOUBTFUL_AMOUNT_WITH_UNPAID_AMOUNT_CONCERTED_VALUE" />
+      <xsd:enumeration value="NOT_ZERO_TOTAL_DEBIT_AMOUNT_AND_LESS_100000_AND_ZERO_UNPAID_AMOUNT_ZERO_NOT_RUNNING_AMOUNT_IS_ACTION_TYPE_4" />
+      <xsd:enumeration value="INVALID_CONDITION" />
+      <xsd:enumeration value="NOT_DECLARED_SEND_RECORD" />
+      <xsd:enumeration value="DUPLICATION_SEND_SETTLEMENT" />
+      <xsd:enumeration value="TASVIEH_SEND_RECORD" />
+      <xsd:enumeration value="INVALID_DATE_SETTLEMENT_AS_FINAL_DATE_SETTLEMENT" />
+      <xsd:enumeration value="DOUBTFUL_AMOUNT_AND_UNPAID_AMOUNT_BIGGER_DEBIT_AMOUNT" />
+      <xsd:enumeration value="INVALID_CONDITION_IF_NOT_ZERO__DOUBTFUL" />
+      <xsd:enumeration value="INVALID_CONDITION_IF_NOT_ZERO_UNPAID" />
+      <xsd:enumeration value="NOT_EXIST_CONTRACT_NUM_BRANCH" />
+      <xsd:enumeration value="BAD_PAYER_CUSTOMER" />
+      <xsd:enumeration value="NOT_EXIST_FOREIGN_REAL_CUSTOMER_CHANGE_REQUEST" />
+      <xsd:enumeration value="GATE_NOT_ALLOWED_DISABLE_CUSTOMER" />
+      <xsd:enumeration value="GATE_NOT_ALLOWED_LOCK_CUSTOMER" />
+      <xsd:enumeration value="GATE_NOT_ALLOWED_LOCK_TIME_PERMISSION" />
+      <xsd:enumeration value="GATE_NOT_ALLOWED_DISABLE_CUSTOMER_IN_GATE" />
+      <xsd:enumeration value="GATE_NOT_ALLOWED_LOCK_CUSTOMER_IN_GATE" />
+      <xsd:enumeration value="GATE_NOT_ALLOWED_LOCK_TIME_PERMISSION_15_MINUTES" />
+      <xsd:enumeration value="GATE_NOT_ALLOWED_LOCK_TIME_PERMISSION_1_HOUR" />
+      <xsd:enumeration value="GATE_NOT_ALLOWED_LOCK_TIME_PERMISSION_1_DAY" />
+      <xsd:enumeration value="INVALID_PASSWORD" />
+      <xsd:enumeration value="INVALID_TOTP_ACTIVATION_PASSWORD" />
+      <xsd:enumeration value="INVALID_PASSWORD_CARD" />
+      <xsd:enumeration value="INACTIVE_CARD_PIN2" />
+      <xsd:enumeration value="INVALID_CARD_PIN2" />
+      <xsd:enumeration value="AUTHENTICATION_FAILED" />
+      <xsd:enumeration value="CRYPTOGRAPHY_ERROR" />
+      <xsd:enumeration value="ACCOUNT_STATUS_BLOCK" />
+      <xsd:enumeration value="ACCOUNT_STATUS_DESTINATION_BLOCK" />
+      <xsd:enumeration value="ACCOUNT_STATUS_DELETED" />
+      <xsd:enumeration value="ACCOUNT_STATUS_DESTINATION_DELETED" />
+      <xsd:enumeration value="ACCOUNT_STATUS_IDLE" />
+      <xsd:enumeration value="ACCOUNT_STATUS_DESTINATION_IDLE" />
+      <xsd:enumeration value="ACCOUNT_STATUS_INVALID" />
+      <xsd:enumeration value="ACCOUNT_STATUS_DESTINATION_INVALID" />
+      <xsd:enumeration value="ACCOUNT_STATUS_NOT_PROFIT" />
+      <xsd:enumeration value="ACCOUNT_STATUS_DESTINATION_NOT_PROFIT" />
+      <xsd:enumeration value="ACCOUNT_STATUS_SUBSCRIPTION_DELETED_BLOCKED" />
+      <xsd:enumeration value="ACCOUNT_STATUS_SUPPORT_DELETED" />
+      <xsd:enumeration value="ACCOUNT_STATUS_SUPPORT_BLOCK" />
+      <xsd:enumeration value="ACCOUNT_STATUS_SUPPORT_INVALID" />
+      <xsd:enumeration value="ACCOUNT_STATUS_SUPPORT_IDLE" />
+      <xsd:enumeration value="ACCOUNT_OR_CARD_SOURCE_STATUS_INACTIVE" />
+      <xsd:enumeration value="ACCOUNT_OR_CARD_DESTINATION_STATUS_INACTIVE" />
+      <xsd:enumeration value="DUPLICATION_HOST_TRANSACTION" />
+      <xsd:enumeration value="DUPLICATION_DESTINATION_HOST_TRANSACTION" />
+      <xsd:enumeration value="DUPLICATION_GL_TRANSACTION" />
+      <xsd:enumeration value="DUPLICATION_AS_CUSTOMER" />
+      <xsd:enumeration value="DUPLICATION_AS_CUSTOMER_GATE" />
+      <xsd:enumeration value="DUPLICATION_AS_ACCOUNT_LIMITATION" />
+      <xsd:enumeration value="DUPLICATION_AS_CUSTOMER_NICKNAME" />
+      <xsd:enumeration value="DUPLICATION_BILL" />
+      <xsd:enumeration value="DUPLICATION_CIF_MEMBER" />
+      <xsd:enumeration value="DUPLICATION_CIF_MEMBER_TITLE" />
+      <xsd:enumeration value="DUPLICATION_ACCOUNT_SERIAL" />
+      <xsd:enumeration value="DUPLICATION_ACCOUNT_HEAD" />
+      <xsd:enumeration value="DUPLICATION_ACCOUNT_SHARER" />
+      <xsd:enumeration value="DUPLICATION_ACCOUNT_CAEDEX" />
+      <xsd:enumeration value="DUPLICATION_CARD_PAN" />
+      <xsd:enumeration value="DUPLICATION_ACCOUNT_NUMBER" />
+      <xsd:enumeration value="DUPLICATION_DEFAULT_ACCOUNT_NUMBER" />
+      <xsd:enumeration value="DUPLICATION_DESTINATION_ACCOUNT_NUMBER" />
+      <xsd:enumeration value="DUPLICATION_DESTINATION_CARD_NUMBER" />
+      <xsd:enumeration value="DUPLICATION_CUSTOMER_PERSONNEL_ORGAN" />
+      <xsd:enumeration value="DUPLICATION_PERSONNEL_ORGAN" />
+      <xsd:enumeration value="DUPLICATION_REVERSE_SET_STATUS_TADBIR_LOAN" />
+      <xsd:enumeration value="DUPLICATION_DOCUMENT_NUMBER" />
+      <xsd:enumeration value="DUPLICATION_ACCOUNT_CARDEX_NUMBER" />
+      <xsd:enumeration value="DUPLICATION_CUSTOMER_ECONOMIC_COMPILITY" />
+      <xsd:enumeration value="DUPLICATION_CUSTOMER_LOAN" />
+      <xsd:enumeration value="DUPLICATION_ACCOUNT_LINK_CUSTOMER" />
+      <xsd:enumeration value="DUPLICATION_TRANSACTION" />
+      <xsd:enumeration value="DUPLICATION_CUSTOMER_ID" />
+      <xsd:enumeration value="DUPLICATION_CUSTOMER_IP" />
+      <xsd:enumeration value="DUPLICATION_ORGAN_INFO" />
+      <xsd:enumeration value="DUPLICATION_ORGAN_TYPE" />
+      <xsd:enumeration value="DUPLICATION_ORGAN_CIF_INFORMATION" />
+      <xsd:enumeration value="DUPLICATION_ONLINE_SMS_PROFILE" />
+      <xsd:enumeration value="DUPLICATION_ONLINE_SMS_PROFILE_EXTENSION" />
+      <xsd:enumeration value="DUPLICATION_SMS_CONFIRM_PASSWORD" />
+      <xsd:enumeration value="DUPLICATION_FOREIGN_REAL_CUSTOMER" />
+      <xsd:enumeration value="DUPLICATION_FOREIGN_LEGAL_CUSTOMER" />
+      <xsd:enumeration value="DUPLICATION_LOAN_FACILITY" />
+      <xsd:enumeration value="DUPLICATION_LOAN_FACILITY_BAILSMAN" />
+      <xsd:enumeration value="DUPLICATION_LOAN_FACILITY_SUPPLEMENTARY" />
+      <xsd:enumeration value="DUPLICATION_BAIL_BOND" />
+      <xsd:enumeration value="DUPLICATION_BAIL_BOND_BAILSMAN" />
+      <xsd:enumeration value="DUPLICATION_LC" />
+      <xsd:enumeration value="DUPLICATION_LC_BAILSMAN" />
+      <xsd:enumeration value="DUPLICATION_TRACE_NUMBER" />
+      <xsd:enumeration value="DUPLICATION_AS_CUSTOMER_CONFIRM" />
+      <xsd:enumeration value="DUPLICATION_PROCESS" />
+      <xsd:enumeration value="DUPLICATION_AS_ADD_ACCOUNT_CUSTOMER" />
+      <xsd:enumeration value="DUPLICATION_BAILSMAN_LOAN_FACILITY_RECEIVER" />
+      <xsd:enumeration value="DUPLICATION_CUSTOMER_LOAN_FACILITY_RECEIVER" />
+      <xsd:enumeration value="DUPLICATION_BAILSMAN_BAIL_BOND_RECEIVER" />
+      <xsd:enumeration value="DUPLICATION_CUSTOMER_BAIL_BOND_RECEIVER" />
+      <xsd:enumeration value="DUPLICATION_BAILSMAN_LC_RECEIVER" />
+      <xsd:enumeration value="DUPLICATION_CUSTOMER_LC_RECEIVER" />
+      <xsd:enumeration value="DUPLICATION_CONTRACTNUM_BRANCH" />
+      <xsd:enumeration value="DUPLICATE_REQUEST_CODE" />
+      <xsd:enumeration value="DUPLICATE_SHAHAB_CODE" />
+      <xsd:enumeration value="DUPLICATE_DUPLICATE_INSERT_STATUS_CHEQUE_INFORMATION" />
+      <xsd:enumeration value="DUPLICATE_INSERT_CHEQUE_BOOK_INFORMATION" />
+      <xsd:enumeration value="DUPLICATE_INSERT_CHEQUE_TRANSACTION_INFORMATION" />
+      <xsd:enumeration value="DUPLICATION_CIF_MEMBER_IN_TITLE" />
+      <xsd:enumeration value="DUPLICATION_SEPAM_UNIQUE_NUMBER" />
+      <xsd:enumeration value="DUPLICATE_CHEQUE_BOOK_LABEL" />
+      <xsd:enumeration value="DUPLICATE_MOBILE_NUMBER" />
+      <xsd:enumeration value="DUPLICATE_AUTOCHARGE_PROFILE" />
+      <xsd:enumeration value="DUPLICATE__FOREIGN_REAL_CUSTOMER_UNIVERSAL_ID" />
+      <xsd:enumeration value="DUPLICATION_HOST_SUPPORT_TRANSACTION" />
+      <xsd:enumeration value="DUPLICATION_ACOUNT_OWNER" />
+      <xsd:enumeration value="DUPLICATION_LEGAL_CUSTOMER" />
+      <xsd:enumeration value="DUPLICATION_CHEQUE_SERI_SERIAL" />
+      <xsd:enumeration value="DUPLICATION_IP_ADDRESS" />
+      <xsd:enumeration value="DUPLICATION_REPLACE_CUSTOMER_ALREADY_SEND_GROUP" />
+      <xsd:enumeration value="DUPLICATION_UPDATE_INFORMATION_GROUP" />
+      <xsd:enumeration value="DUPLICATION_SEND_BAIL" />
+      <xsd:enumeration value="DUPLICATION_PAYMENT_ID" />
+      <xsd:enumeration value="DUPLICATION_NATIONAL_CODE" />
+      <xsd:enumeration value="BALANCE_NOT_ENOUGH" />
+      <xsd:enumeration value="BALANCE_NOT_ENOUGH_FOR_ACCEPTOR" />
+      <xsd:enumeration value="BALANCE_NOT_ENOUGH_SUPPORT_ACCOUNT" />
+      <xsd:enumeration value="BALANCE_BLOCKED_AMOUNT_WILL_BE_NEGATIVE" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_MINIMUM_DEPOSIT" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_DESTINATION_MINIMUM_DEPOSIT" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_MAX_DAILY_WITHDRAW" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_MAX_MONTHLY_WITHDRAW" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_DAILY_RISK" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_MONTHLY_RISK" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_MIN_SATNA" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_MAX_PAYA" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_MAX_WITHDRAW" />
+      <xsd:enumeration value="LIMITATION_COUNT_OF_WITHDRAW" />
+      <xsd:enumeration value="LIMITATION_INVALID_PASSWORD_COUNT" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_MAX_BANK" />
+      <xsd:enumeration value="LIMITATION_MAXIMUM_REQUET_NUMBER" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_INCREASE_IS_VALID" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_DECREASE_IS_VALID" />
+      <xsd:enumeration value="LIMITATION_MAX_DAILY_INQUIRY" />
+      <xsd:enumeration value="LIMITATION_AMOUNT_MAX" />
+      <xsd:enumeration value="LIMITATION_COUNT_OF_TRANSACTION" />
+      <xsd:enumeration value="INVALID_PARAMETER_DATE_FORMAT" />
+      <xsd:enumeration value="INVALID_PARAMETER_IBAN_FORMAT" />
+      <xsd:enumeration value="INVALID_PARAMETER_AMOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_TIME_FORMAT" />
+      <xsd:enumeration value="INVALID_PARAMETER_NICKNAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_GATE_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_GATE_INDEX" />
+      <xsd:enumeration value="INVALID_PARAMETER_CONFIRM_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_GATE_SEQUENCE" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_SERVICE_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_SERVICE_GROUP" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_EQUAL_SOURCE_DESTINATION_ACCOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_IBAN_SEPAH_FORMAT" />
+      <xsd:enumeration value="INVALID_PARAMETER_DOCUMENT_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_TRANSACTION_COUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_GATE_TYPE_AND_INDEX" />
+      <xsd:enumeration value="INVALID_PARAMETER_DAILY_AMOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_MONTHLY_AMOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_BILL_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_PAY_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_BILL_ID_PAY_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_CONFIRM_PASSWORD" />
+      <xsd:enumeration value="INVALID_PARAMETER_MOBILE_NUMBER" />
+      <xsd:enumeration value="INVALID_TRANSACTION_ID" />
+      <xsd:enumeration value="INVALID_CHARGE_AMOUNT" />
+      <xsd:enumeration value="INVALID_CHARGE_OPERATOR" />
+      <xsd:enumeration value="INVALID_BRANCH_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_BANK_ID_FOR_IBAN" />
+      <xsd:enumeration value="INVALID_PARAMETER_SOURCE_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_BANK_DOC_SIGN" />
+      <xsd:enumeration value="INVALID_PARAMETER_CREDIT_SIGN_PERMIT" />
+      <xsd:enumeration value="INVALID_PARAMETER_MEMBER_RATIO" />
+      <xsd:enumeration value="INVALID_PARAMETER_TITLE_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_EQUAL_CID_HEAD_MEMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_OWNERSHIP_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_RIGHT_WITHDRAWAL_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_HAVE_CHECK_BOOKTYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_QUERY_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_QUERY_RESULT_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_TRUSTEE_BRANCH_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_REQUEST_WITH_ACCOUNT_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_NOT_EQUAL_SUM_OF_AMOUNTS_WITH_TOTAL_AMOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_CHARGE_COUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_SPECIAL_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_OWNERSHIP_FOR_CUSTOMER_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CARD_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_SEPAH_CARD_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_CARDEX_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_CARDEX_ROW_COUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_PUNCH_BRANCH_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_HOST_CUSTOMER_TABLE_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_CREATE_BRANCH_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_MAKNA_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CARD_EXPIRE_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CARD_PRODUCT_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_OLD_PAN" />
+      <xsd:enumeration value="INVALID_PARAMETER_CARD_STATUS" />
+      <xsd:enumeration value="INVALID_PARAMETER_PERSONNEL_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_ORGAN_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_ORGAN_NAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_BANK_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_ORGAN_ID_AND_PERSONNEL_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_GROUP_WITH_ACCOUNT_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_ESTIMATE_DATE_MINOR_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_FIRST_NAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_LAST_NAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_IBAN_NOT_BELONGS_TO_OTHER_BANS" />
+      <xsd:enumeration value="INVALID_PARAMETER_MEMBER_RATIO_SUM" />
+      <xsd:enumeration value="INVALID_PARAMETER_ECONOMIC_PART" />
+      <xsd:enumeration value="INVALID_PARAMETER_WORKER_NO" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_NUM" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_AMOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_ECONOMIC_COMPILITY" />
+      <xsd:enumeration value="INVALID_PARAMETER_ECONOMIC_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_COMMERCE_CARD_NUM" />
+      <xsd:enumeration value="INVALID_PARAMETER_PROFIT_SPECIAL_AMOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_CAPITAL_AMOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_PROPERTY_AMOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_SEPRATION_LOAN_PRIVATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_SOURCE_NAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_DESTINATION_NAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_ESTIMAT_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_EQUAL_SOURCE_DESTINATION_CARD" />
+      <xsd:enumeration value="INVALID_PARAMETER_PAYMENT_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_EXTENSION_CARD_REASON" />
+      <xsd:enumeration value="INVALID_PARAMETER_ORGAN_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_LATIN_FIRST_NAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_LATIN_LAST_NAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_RRN_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_REPORT_CARD_TYPE" />
+      <xsd:enumeration value="INVALID_RESPONSE_CODE" />
+      <xsd:enumeration value="INVALID_BUSINESS_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_TRANSACTION_DESCRIPTION" />
+      <xsd:enumeration value="INVALID_PARAMETER_IP" />
+      <xsd:enumeration value="INVALID_PARAMETER_SUBSCRIBE_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_AUTOMATIC_EXTENSION" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_MOBILE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_STATUS" />
+      <xsd:enumeration value="INVALID_PARAMETER_SUBSCRIPTION_ACCOUNT_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_SUBSCRIPTION_IBAN_FORMAT" />
+      <xsd:enumeration value="INVALID_PARAMETER_SUBSCRIPTION_EXPIRE_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_BASESERVICE_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_UNIVERSAL_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_FOREIGN_REAL" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_IDENTIFICATION_DOCUMENT_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_IDENTIFICATION_DOCUMENT_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_FOREIGN_REAL_CUSTOMER_NATIONALITY" />
+      <xsd:enumeration value="INVALID_PARAMETER_FOREIGN_CUSTOMER_ATTACHMENT_LENGTH" />
+      <xsd:enumeration value="INVALID_TRACE_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_TYPE_GROUP" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_FOREIGN_LEGAL" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_FOREIGN_LEGAL_COMPANY_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_REGISTER_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_REGISTER_COUNTRY" />
+      <xsd:enumeration value="INVALID_PARAMETER_REGISTER_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_COMPANY_ACTIVITY" />
+      <xsd:enumeration value="INVALID_PARAMETER_COUNTRY" />
+      <xsd:enumeration value="INVALID_PARAMETER_CITY" />
+      <xsd:enumeration value="INVALID_PARAMETER_ADDRESS" />
+      <xsd:enumeration value="INVALID_PARAMETER_TELEPHONE" />
+      <xsd:enumeration value="INVALID_PARAMETER_OWNER_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_CVV2_CARD" />
+      <xsd:enumeration value="INVALID_PARAMETER_EXPIRE_DATE_CARD" />
+      <xsd:enumeration value="INVALID_BAIL_NUM" />
+      <xsd:enumeration value="INVALID_INPUT_PARAMETER" />
+      <xsd:enumeration value="INVALID_PARAMETER_REQUEST_NUM" />
+      <xsd:enumeration value="INVALID_PARAMETER_BAIL_PERCENT" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_SETTLEMENT" />
+      <xsd:enumeration value="INVALID_PARAMETER_LC_SETTLEMENT" />
+      <xsd:enumeration value="INVALID_PARAMETER_BAILBOND_SETTLEMENT" />
+      <xsd:enumeration value="INVALID_PARAMETER_GROUP_LOAN_FACILITY_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_FACILITY_AMOUNTS" />
+      <xsd:enumeration value="INVALID_NULL_PARAMETER" />
+      <xsd:enumeration value="INVALID_PARAMETER_IRANCELL_MOBILE_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_CONTRACT_NUM" />
+      <xsd:enumeration value="INVALID_PARAMETER_REQUEST_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACTION_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CURRENCY_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CREDIT_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_TAX_INQUIRY_NUMBE" />
+      <xsd:enumeration value="INVALID_PARAMETER_LC_INFO" />
+      <xsd:enumeration value="INVALID_PARAMETER_OWNER_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_SUB_ECONOMIC_PART" />
+      <xsd:enumeration value="INVALID_PARAMETER_BAILBOND_INFO" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_FACILITY_RESOURCE_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_IS_BAILBOND_WITHOUT_MAT" />
+      <xsd:enumeration value="INVALID_PARAMETER_BAILBOND_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_BAIL" />
+      <xsd:enumeration value="INVALID_PARAMETER_BAIL_SEQUENCE" />
+      <xsd:enumeration value="INVALID_PARAMETER_BAIL_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_FACILITY_SUPPLEMENTARY" />
+      <xsd:enumeration value="INVALID_PARAMETER_CONSUMPTION_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_FACILITY_SEPARATION_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_FACILITY_PURPOSE_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_INSTALLMENT_COUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_BANK_PERCENT" />
+      <xsd:enumeration value="INVALID_PARAMETER_PLAN_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_PLAN_CLAUSE" />
+      <xsd:enumeration value="INVALID_PARAMETER_BUDGET_YEAR" />
+      <xsd:enumeration value="INVALID_PARAMETER_BUDGET_REMARK" />
+      <xsd:enumeration value="INVALID_PARAMETER_BUDGET_CLAUSE" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_FACILITY_PLAN_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_FACILITY" />
+      <xsd:enumeration value="INVALID_PARAMETER_FACILITY_CONTRACT_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_FACILITY_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_ESTEMHAL_TYPE" />
+      <xsd:enumeration value="CHARGE_AMOUNT_IS_NOT_ALLOWED" />
+      <xsd:enumeration value="INVALID_PARAMETER_OTP_SERIAL_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_FOREIGN_REAL_CUSTOMER_NAME_LENGTH" />
+      <xsd:enumeration value="INVALID_PARAMETER_FOREIGN_LEGAL_CUSTOMER_NAME_LENGTH" />
+      <xsd:enumeration value="INVALID_PARAMETER_REAL_CUSTOMER_NAME_LENGTH" />
+      <xsd:enumeration value="INVALID_PARAMETER_LEGAL_CUSTOMER_NAME_LENGTH" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOGIN_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_GATE_REQUEST" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_POLICY_LIST" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_VISIBILITY_LIST" />
+      <xsd:enumeration value="INVALID_CUSTOMER_BANK_LIMITATION" />
+      <xsd:enumeration value="INVALID_PARAMETER_NATIONAL_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_NATIONAL_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_FATHER_NAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_IDENTIFICATION_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_GENDER_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_DEATH_STATUS" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER" />
+      <xsd:enumeration value="INVALID_PARAMETER_EMAIL" />
+      <xsd:enumeration value="INVALID_PARAMETER_SPECIAL_NUMBER_TO_RANGE" />
+      <xsd:enumeration value="INVALID_PARAMETER_ADDRESS_LENGTH" />
+      <xsd:enumeration value="INVALID_PARAMETER_BRANCH_NAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_OWNER" />
+      <xsd:enumeration value="INVALID_PARAMETER_REQUEST_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMS_GUARANTEE_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_SEPAM_UNIQUE_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_GUARANTEE_SERIAL_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_OTP_SERIAL_NOT_BELONGS_TO_CUSTOMER" />
+      <xsd:enumeration value="INVALID_PARAMETER_WEB_SERVICE_NUM" />
+      <xsd:enumeration value="INVALID_PARAMETER_SIGNATURE_OWNER" />
+      <xsd:enumeration value="INVALID_PARAMETER_POST_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CREATE_BRANCH_NAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_CITY_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_IDENTIFIER_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_BIRTH_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_NOT_MATCH_IBAN" />
+      <xsd:enumeration value="INVALID_PARAMETER_PROVINCE_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_USER_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_TYPE_FOR_REAL_CUSTOMER" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_TYPE_FOR_LEGAL_CUSTOMER" />
+      <xsd:enumeration value="INVALID_PARAMETER_EMPTY_REQUEST_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_EMPTY_IBAN" />
+      <xsd:enumeration value="INVALID_PARAMETER_EMPTY_BRANCH_NAME" />
+      <xsd:enumeration value="INVALID_USER" />
+      <xsd:enumeration value="INVALID_PARAMETER_REQUEST_BNK_GATE_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_GUARANTEE_AMOUNT" />
+      <xsd:enumeration value="INVALID_GUARANTEE_EXPIRATION_DATE" />
+      <xsd:enumeration value="INVALID_BENEFICIARY_ACCOUNT_NUMBER" />
+      <xsd:enumeration value="INVALID_GUARANTEE_SERIAL_NUMBER" />
+      <xsd:enumeration value="INVALID_CHEQUE_BOOK" />
+      <xsd:enumeration value="INVALID_PARAMETER_CHEQUE_BOOK_LABEL" />
+      <xsd:enumeration value="INVALID_PARAMETER_INACTIVATE_OR_UNREGISTERED_MOBILE" />
+      <xsd:enumeration value="INVALID_PARAMETER_DESCRIPTION_LENGTH" />
+      <xsd:enumeration value="INVALID_PARAMETER_TRANSACTION_IDENTIFIER" />
+      <xsd:enumeration value="INVALID_PARAMETER_LOAN_FACILITY_SEPARATION_TYPE_WITH_PURPOSE_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CHARGE_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_FOREIGN_REAL_CUSTOMER" />
+      <xsd:enumeration value="INVALID_PARAMETER_FOREIGN_LEGAL_CUSTOMER_ATTACHMENTS" />
+      <xsd:enumeration value="INVALID_PARAMETER_FOREIGN_LEGAL_CUSTOMER_NATIONALITY" />
+      <xsd:enumeration value="INVALID_PARAMETER_FOREIGN_REAL_ISSUE_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_FOREIGN_REAL_EXPIRATION_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_FOREIGN_REAL_EXPIRATION_ISSUE_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_FOREIGN_REAL_CUSTOMER_ATTACHMENTS" />
+      <xsd:enumeration value="INVALID_PARAMETER_REGISTER_CITY_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CHEQUE_PAYABLE_AMOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_CHEQUE_ِDATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_BLOCKING" />
+      <xsd:enumeration value="INVALID_PARAMETER_LETTER_NUM" />
+      <xsd:enumeration value="INVALID_PARAMETER_OPERATOR_BRANCH" />
+      <xsd:enumeration value="INVALID_PARAMETER_REQUEST_ORGAN_ACCOUNT_BLOCKING" />
+      <xsd:enumeration value="INVALID_PARAMETER_REASION_BLOCK_ACCOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_TERMINAL_NUMBER" />
+      <xsd:enumeration value="INVALID_PARAMETER_DAILY_BALANCE_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_IBAN_NOT_BELONGS_TO_SEPAH_BANK" />
+      <xsd:enumeration value="INVALID_PARAMETER_WITHDRAWAL_TOOL_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_SERIAL_INQUIRY_CHEQUE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CHEQUE_RETURN_AMOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACTION_REASON_TYPE" />
+      <xsd:enumeration value="INVALID_BENEFICIARY_CUSTOMER_CHEQU" />
+      <xsd:enumeration value="INVALID_NULL_BENEFICIARY_CUSTOMER_CHEQU" />
+      <xsd:enumeration value="INVALID_PARAMETER_MESSAGE_HASH" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACTION_REASON_TYPE_CARCASS" />
+      <xsd:enumeration value="INVALID_PARAMETER_MESSAGE_SMS" />
+      <xsd:enumeration value="INVALID_PARAMETER_OPERATOR_TO_OPERAND" />
+      <xsd:enumeration value="INVALID_PARAMETER_CONFIRM_PASSWORD_CARD" />
+      <xsd:enumeration value="INVALID_PARAMETER_CHEQUE_BOOK_VALIDITY" />
+      <xsd:enumeration value="INVALID_PARAMETER_CONTRACT_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_REGISTER_YEARS_DATE" />
+      <xsd:enumeration value="AMOUNT_BILL_ZERO" />
+      <xsd:enumeration value="INVALID_PARAMETER_AVANEGAR_ALARM_CONFIG_VALUE" />
+      <xsd:enumeration value="INVALID_BIC_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_BIRTH_PLACE" />
+      <xsd:enumeration value="INVALID_PARAMETER_REGISTER_PLACE" />
+      <xsd:enumeration value="INVALID_PARAMETER_SHAHAB_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_SHAHAB_REFERENCE_ID" />
+      <xsd:enumeration value="INVALID_PROCESS" />
+      <xsd:enumeration value="INVALID_PARAMETER_BENEFIT_RATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_USE_TYPE" />
+      <xsd:enumeration value="INVALID_IMAGE" />
+      <xsd:enumeration value="INVALID_NATIONAL_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_LETTER_DATE" />
+      <xsd:enumeration value="INVALID_PARAMETER_LEGAL_LETTER_DATE" />
+      <xsd:enumeration value="INVALID_CODEPAGE" />
+      <xsd:enumeration value="INVALID_PARAMETER_IS_NUMBER_AMOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_DESCRIPTION" />
+      <xsd:enumeration value="INVALID_PARAMETER_PERSONAL_IDENTIFIER_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CARD_NUMBER_DOMAIN" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_HAVE_SUPPORT_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_REASION_CHANGE_STATUS_ACCOUNT" />
+      <xsd:enumeration value="INVALID_PARAMETER_REQUEST_ORGAN_ACCOUNT_CHANGE_STATUS" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCOUNT_CHANGE_STATUS" />
+      <xsd:enumeration value="INVALID_PARAMETER_DATE_TO" />
+      <xsd:enumeration value="INVALID_ID_DESCRIPTION_NEWSPAPER" />
+      <xsd:enumeration value="INVALID_LEGAL_CUSTOMER_ID_LIST" />
+      <xsd:enumeration value="INVALID_PARAMETER_NEWS_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_DEPOSIT_ID" />
+      <xsd:enumeration value="INVALID_PARAMETER_CURRENCY" />
+      <xsd:enumeration value="INVALID_PARAMETER_MERCHANT_CATEGORY_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CARD_ACCEPTOR_IDENTIFICATION_CODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACCEPTOR_NAME" />
+      <xsd:enumeration value="INVALID_PARAMETER_CONTACT_INFORMATION" />
+      <xsd:enumeration value="INVALID_PARAMETER_TERMINAL_IDENTIFICATION" />
+      <xsd:enumeration value="INVALID_PARAMETER_LANGUAGE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CARD_ENTRY_MODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_PIN_ENTRY_MODE" />
+      <xsd:enumeration value="INVALID_PARAMETER_POINT_OF_SERVICE_PIN_CAPTURE_LENGTH" />
+      <xsd:enumeration value="INVALID_PARAMETER_NETWORK_COMMUNICATION_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_MESSAGE_AUTHENTICATION_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CRYPTOGRAPHY_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CRYPTOGRAPHY_METHOD" />
+      <xsd:enumeration value="INVALID_PARAMETER_NET_TYPE" />
+      <xsd:enumeration value="INVALID_PARAMETER_FORMAT_CONFIRM_PASSWORD_CARD" />
+      <xsd:enumeration value="INVALID_PARAMETER_IN" />
+      <xsd:enumeration value="INVALID_PARAMETER_POINT_OF_SERVICE_CONDITION" />
+      <xsd:enumeration value="INVALID_PARAMETER_CUSTOMER_INQUIRY_CHEQUE" />
+      <xsd:enumeration value="INVALID_KARMOZD_ACQUIRE" />
+      <xsd:enumeration value="INVALID_PARAMETER_CREATE_TOTP_CONFIRM_FOR_CARD" />
+      <xsd:enumeration value="INVALID_PARAMETER_GET_TOTP_PIN_FOR_CARD" />
+      <xsd:enumeration value="INVALID_PARAMETER_REMOVE_TOTP_CONFIRM_FOR_CARD" />
+      <xsd:enumeration value="INVALID_PARAMETER_GET_CUSTOMER_TOTP_CARD_LIST" />
+      <xsd:enumeration value="INVALID_PARAMETER_UNLCOK_TOTP_CONFIRM_FOR_CARD" />
+      <xsd:enumeration value="INVALID_PARAMETER_ACTION_TYPE_INQUIRY_CHEQUE" />
+      <xsd:enumeration value="DATABASE_ERROR_HOST" />
+      <xsd:enumeration value="DATABASE_ERROR_DESTINATION_HOST" />
+      <xsd:enumeration value="DATABASE_ERROR_AS" />
+      <xsd:enumeration value="DATABASE_ERROR_GL" />
+      <xsd:enumeration value="DATABASE_ERROR_CIF" />
+      <xsd:enumeration value="DATABASE_ERROR_STATEMENT" />
+      <xsd:enumeration value="DATABASE_ERROR_SERVICE_LOG" />
+      <xsd:enumeration value="DATABASE_ERROR_SMS" />
+      <xsd:enumeration value="DATABASE_ERROR_CORE" />
+      <xsd:enumeration value="DATABASE_ERROR_BCMS" />
+      <xsd:enumeration value="DATABASE_ERROR_PAYMENT" />
+      <xsd:enumeration value="DATABASE_ERROR_STC" />
+      <xsd:enumeration value="DATABASE_ERROR_SATNA_PAYA" />
+      <xsd:enumeration value="DATABASE_ERROR_WEB_SERVICE" />
+      <xsd:enumeration value="DATABASE_ERROR_CREDITSHOST" />
+      <xsd:enumeration value="ERROR_CONNECTING_CBI_CREDITS_SYSTEM" />
+      <xsd:enumeration value="ERROR_CONNECTING_SABT_AHVAL" />
+      <xsd:enumeration value="ERROR_CONNECTING_SABT_SHERKAT" />
+      <xsd:enumeration value="ERROR_CONNECTING_FIDA" />
+      <xsd:enumeration value="ERROR_CONNECTING_WEB_SERVICE" />
+      <xsd:enumeration value="ERROR_CONNECTING_ETEBARAT" />
+      <xsd:enumeration value="ERROR_CONNECTING_CBI_SAYAD_SYSTEM" />
+      <xsd:enumeration value="ERROR_CONNECTING_CBI_SEPAD_SYSTEM" />
+      <xsd:enumeration value="DATABASE_ERROR_CHEQUE" />
+      <xsd:enumeration value="DATABASE_ERROR_SCB" />
+      <xsd:enumeration value="ERROR_CONNECTING_CBI_SAYAH_SYSTEM" />
+      <xsd:enumeration value="ERROR_CONNECTING_CBI_CHEQUE_BACK" />
+      <xsd:enumeration value="ERROR_CONNECTING_POST_SYSTEM" />
+      <xsd:enumeration value="DATABASE_ERROR_YARANEH" />
+      <xsd:enumeration value="ERROR_CONNECTING_AVA_CREDITS_SYSTEM" />
+      <xsd:enumeration value="ERROR_CONNECTING_SABT_ASNAD" />
+      <xsd:enumeration value="ERROR_CONNECTING_NAHAB_SYSTEM" />
+      <xsd:enumeration value="ERROR_CONNECTING_NEWSPAPER" />
+      <xsd:enumeration value="ERROR_RESPONSE_CBI_SAYAD_SYSTEM" />
+      <xsd:enumeration value="ERROR_CONNECTING_BRANCH" />
+      <xsd:enumeration value="ERROR_CONNECTING_MACNA" />
+      <xsd:enumeration value="ERROR_CONNECTING_CREDIT_TAJAN" />
+      <xsd:enumeration value="ERROR_WEB_SERVICE_SOOD" />
+      <xsd:enumeration value="ERROR_CONNECTING_PASARGAD_API" />
+      <xsd:enumeration value="ERROR_CONNECTING_DATIN_SYSTEM" />
+      <xsd:enumeration value="ERROR_CONNECTING_CBI_RETURNED_CHEQUE_SYSTEM" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_BANK_LIMITATION" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_ACCOUNT_LIMITATION" />
+      <xsd:enumeration value="SERVICE_NOT_AVAILABLE_FOR_CUSTOMER" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_DELETE_CUSTOMER_FROM_HEAD" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_CUSTOMER_ACCOUNTS_INTERNAL_TRANSFER" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_UPDATE_CUSTOMER_WITH_HEAD" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_LINK_CUSTOMER_TO_ACCOUNT" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_BRANCH_ACCOUNTS" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_BANK_LIMITATION_DESTINATION" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_GATE_INDEX" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_CENTRALIZED_ACCOUNTS" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_FOREIGN_CUSTOMER" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_CUSTOMER_DESTINATION_ACCOUNTS_INTERNAL" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_DELETED_ACCOUNT" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_CUSTOMER_TYPE_WITH_LEGAL_ACCOUNT" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_CUSTOMER_TYPE_WITH_REAL_JOINT_ACCOUNT_COLLECTIVELY" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_REAL_JOINT_HEAD_CUSTOMER_TYPE" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_LEGAL_ACCOUNT_WITHOUT_LEGAL_CUSTOMER" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_TRANSFER_TO_SATNA" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_TRANSFER_TO_PAYA" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_TRANSFER_TO_SEPAH_ACCOUNT_BY_PAYA" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_TRANSFER_TO_SEPAH_ACCOUNT_BY_SATNA" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_CARDEX_FOR_ACCOUNT_TYPE" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_ISSUE_CARD_FOR_ACCOUNT_TYPE" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_ISSUE_CARD_OFFLINE_FOR_CUSTOMER_TYPE" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_UNLESS_FOR_LEGAL_CUSTOMER" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_OPERATOR" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_VIRTUAL_CUSTOMER_FOR_REAL_JOINT_ACCOUNT" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_UPDATE_AUTO_CHARGE" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_ONLINE_SMS_PROFILE_EXTENSION" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_TRANSACTION_WITH_CARD" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_REAL_JOINT_ACCOUNT" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_IN_HOLIDAYS" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_USER" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_IN_THIS_TIME" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_NON_REAL_CUSTOMER" />
+      <xsd:enumeration value="SERVICE_DUPLICATION_CARD_ACTIVATION" />
+      <xsd:enumeration value="SERVICE_DUPLICATION_CARD_INACTIVATION" />
+      <xsd:enumeration value="SERVICE_NOT_ALLOWED_FOR_LEGAL_CUSTOMER" />
+      <xsd:enumeration value="SERVICE_DUPLICATION_CARD_ACTIVATION_BY_OTHER_CUSTOMER" />
+      <xsd:enumeration value="UNKNOWN_ERROR" />
+      <xsd:enumeration value="TRANSACTION_TIME_OUT" />
+      <xsd:enumeration value="TRANSACTION_CANCELLED" />
+      <xsd:enumeration value="UNKNOWN_ERROR_SATNA" />
+      <xsd:enumeration value="UNKNOWN_ERROR_PAYA" />
+      <xsd:enumeration value="PAYA_SATNA_INQUIRY_ERROR" />
+      <xsd:enumeration value="UNKNOWN_ERROR_IBAN_INQUIRY" />
+      <xsd:enumeration value="DESTINATION_BANK_TIME_OUT" />
+      <xsd:enumeration value="DESTINATION_NOT_FOUND" />
+      <xsd:enumeration value="SERVICE_IS_NOT_AVAILABLE" />
+      <xsd:enumeration value="UNKNOWN_ERROR_FIDA" />
+      <xsd:enumeration value="UNSUCCESSFUL" />
+      <xsd:enumeration value="UNKNOWN_ERROR_TRACE_CODE" />
+      <xsd:enumeration value="UNKNOWN_ERROR_REGISTER_CUSTOMER_INFO" />
+      <xsd:enumeration value="UNKNOWN_ERROR_REGISTER_LOAN_FACILITY" />
+      <xsd:enumeration value="UNKNOWN_ERROR_REGISTER_LOAN_FACILITY_SUPPLEMENTARY" />
+      <xsd:enumeration value="UNKNOWN_ERROR_REGISTER_BAIL_BOND" />
+      <xsd:enumeration value="UNKNOWN_ERROR_REGISTER_LC" />
+      <xsd:enumeration value="OVERFLOW_TRACE_CODE" />
+      <xsd:enumeration value="SPEND_TRACE_CODE" />
+      <xsd:enumeration value="ERROR_INQUIRY_LEGAL_CUSTOMER" />
+      <xsd:enumeration value="UNKNOWN_ERROR_ETEBARAT" />
+      <xsd:enumeration value="OVERLOAD_METHOD" />
+      <xsd:enumeration value="INTERNAL_ERROR" />
+      <xsd:enumeration value="UNKNOWN_ERROR_SETAD" />
+      <xsd:enumeration value="DESTINATION_ORGAN_TIME_OUT" />
+      <xsd:enumeration value="UNKNOWN_ERROR_SABT_ASNAD" />
+      <xsd:enumeration value="SYNCHRONIZATION_ERROR" />
+      <xsd:enumeration value="UNKNOWN_ERROR_CUSTOMS_GUARANTEE" />
+      <xsd:enumeration value="UNKNOWN_ERROR_BRANCH" />
+      <xsd:enumeration value="UNKNOWN_ERROR_AUTOCHARGE" />
+      <xsd:enumeration value="SEPAM_NUMBER_NOT_ALLOWED" />
+      <xsd:enumeration value="UNKNOWN_ERROR_INSERT_CARD" />
+      <xsd:enumeration value="UNKNOWN_ERROR_LINK_CARD_TO_ACCOUNT" />
+      <xsd:enumeration value="UNKNOWN_ERROR_UPDATE_LINK_CARD_TO_ACCOUNT" />
+      <xsd:enumeration value="UNKNOWN_ERROR_SAYAH" />
+      <xsd:enumeration value="UNKNOWN_ERROR_POST" />
+      <xsd:enumeration value="UNKNOWN_ERROR_IN_GENERATING_ACCOUNT_NUMBER_SERIAL" />
+      <xsd:enumeration value="UNKNOWN_ERROR_NEWSPAPER" />
+      <xsd:enumeration value="ERROR_USERNAME_OR_PASSWORD_WEBSERVICE" />
+      <xsd:enumeration value="UNKNOWN_ERROR_DELETE_TRACE_CODE_SAMAT" />
+      <xsd:enumeration value="UNKNOWN_ERROR_PLEASE_TRY_LATER" />
+      <xsd:enumeration value="CUSTOMER_TYPE_NOT_VALLD_FOR_HEAD" />
+      <xsd:enumeration value="CUSTOMER_HEAD_TYPE_WITH_OWNERSHIP_IS_NOT_MATCH" />
+      <xsd:enumeration value="CUSTOMER_REQUESTED_INFO_HAS_DEPENDENCY" />
+      <xsd:enumeration value="CUSTOMER_NOT_ECONOMIC_COMPILITY" />
+      <xsd:enumeration value="CUSTOMER_NOT_LOAN" />
+      <xsd:enumeration value="CUSTOMER_NOT_VALID" />
+      <xsd:enumeration value="CUSTOMER_TYPE_WITH_OWNERSHIP_IS_NOT_MATCH" />
+      <xsd:enumeration value="CUSTOMER_OLD_WITH_CUSTOMER_NEW_IS_NOT_MATCH" />
+      <xsd:enumeration value="CUSTOMER_ID_IS_NOT_MATCH_SUBSCRIPTION_ACCOUNT_WITH_PROFILE" />
+      <xsd:enumeration value="CUSTOMER_HEAD_OF_ACCOUNT_NOT_LEGAL" />
+      <xsd:enumeration value="CUSTOMER_BY_NICKNAME_GATE" />
+      <xsd:enumeration value="CUSTOMER_SMS_PROFILE" />
+      <xsd:enumeration value="CUSTOMER_NOT_APPROPRIATE_VALIDATE_TYPE_FOR_SEND_INFO" />
+      <xsd:enumeration value="CUSTOMER_CONFIRM_PASS_IS_EXPIRED" />
+      <xsd:enumeration value="CUSTOMER_SMS_CONFIRM_PASS_IS_ERROR" />
+      <xsd:enumeration value="CUSTOMER_NOT_APPROPRIATE_VALIDATE_TYPE_FOR_UPDATE_INFO" />
+      <xsd:enumeration value="CUSTOMER_NOT_VERIFIED_SAMAT" />
+      <xsd:enumeration value="CUSTOMER_NOT_VERIFIED_SABT_AHVAL" />
+      <xsd:enumeration value="CUSTOMER_NOT_VERIFIED_SABT_SHERKAT" />
+      <xsd:enumeration value="CUSTOMER_NOT_VERIFIED_FIDA" />
+      <xsd:enumeration value="CUSTOMER_MUST_HAVE_AT_LEAST_ONE_LOGIN_TYPE" />
+      <xsd:enumeration value="CUSTOMER_DELETE_NOT_ALLOWED" />
+      <xsd:enumeration value="CUSTOMER_IS_DEAD" />
+      <xsd:enumeration value="CUSTOMER_LEGAL_IS_BROKEN_UP" />
+      <xsd:enumeration value="CUSTOMER_SHAHAB_CODE_IS_EXPIRED" />
+      <xsd:enumeration value="CUSTOMER_HAS_NOT_SHAHAB_CODE" />
+      <xsd:enumeration value="CUSTOMER_IS_NOT_SIGNATORY" />
+      <xsd:enumeration value="CUSTOMER_INACTIVE_USER" />
+      <xsd:enumeration value="CUSTOMER_MUST_REFER_TO_SABT_AHVAL" />
+      <xsd:enumeration value="CUSTOMER_ERROR_READING_INFORMATION" />
+      <xsd:enumeration value="CUSTOMER_IS_MARTYR" />
+      <xsd:enumeration value="CUSTOMER_IS_SUSPENDED" />
+      <xsd:enumeration value="CUSTOMER_IS_MARKED" />
+      <xsd:enumeration value="CUSTOMER_NOT_EQUAL_SHAHAB_SYSTEM_CUSTOMER" />
+      <xsd:enumeration value="CUSTOMER_NOT_EQUAL_SHAHAB_SYSTEM_NAHAB" />
+      <xsd:enumeration value="CUSTOMER_STATUS_INVALID" />
+      <xsd:enumeration value="CUSTOMER_NOT_VERIFIED_DISHONOR_CHEQUE" />
+      <xsd:enumeration value="ACCOUNT_SERIAL_FOR_BRANCH_COMPLETED" />
+      <xsd:enumeration value="ACCOUNT_HEAD_CUSTOMER_NOT_ALLOWED_TO_DELETE" />
+      <xsd:enumeration value="ACCOUNT_STATUS_CARDEX_NOT_ALLOWED_TO_ENABLE" />
+      <xsd:enumeration value="ACCOUNT_STATUS_CARDEX_NOT_ENABLE" />
+      <xsd:enumeration value="ACCOUNT_LINK_REAL_CUSROMER_NOT_ALLOWED" />
+      <xsd:enumeration value="ACCOUNT_CREATE_CARDEX_NOT_ALLOWED" />
+      <xsd:enumeration value="ACCOUNT_NUMBER_FOR_OPENINIG_MUST_BE_INPUT" />
+      <xsd:enumeration value="ACCOUNT_HAS_NOT_CIF_ID" />
+      <xsd:enumeration value="ACCOUNT_CREATE_NOT_EXIST_BANKID" />
+      <xsd:enumeration value="ACCOUNT_CREATE_NOT_EXIST_INSTITUTE_CODE" />
+      <xsd:enumeration value="ACCOUNT_HAS_LOAN_BEFORE" />
+      <xsd:enumeration value="ACCOUNT_NOT_ACHIEVED_MIN_AMOUNT" />
+      <xsd:enumeration value="ACCOUNT_NOT_BELONGS_TO_CUSTOMER" />
+      <xsd:enumeration value="ACCOUNT_CLOSED" />
+      <xsd:enumeration value="ACCOUNT_LINK_MORE_THAN_ONE_CARD" />
+      <xsd:enumeration value="ACCOUNT_NUMBER_IS_EXIST" />
+      <xsd:enumeration value="ACCOUNT_NUMBER_IS_INACTIVE" />
+      <xsd:enumeration value="ACCOUNT_WITHOUT_BALANCE_NOT_ABLE_TO_DEPOSIT" />
+      <xsd:enumeration value="ACCOUNT_IS_NOT_ALLOWED_FOR_INTEREST" />
+      <xsd:enumeration value="ACCOUNT_WITHOUT_BALANCE_NOT_ABLE_TO_FREE" />
+      <xsd:enumeration value="ACCOUNT_WITHOUT_BALANCE_NOT_ABLE_TO_CHANG_CUSTOMER" />
+      <xsd:enumeration value="ACCOUNT_NOT_EXIST_INTEREST" />
+      <xsd:enumeration value="ACCOUNT_CUSTOMER_NOT_EQUAL_CIF_CUSTOMER" />
+      <xsd:enumeration value="ACCOUNT_WITHOUT_CUSTOMER" />
+      <xsd:enumeration value="ACCOUNT_NUMBER_ONLINE_SMS_SUBSCRIBE_IS_INACTIVE" />
+      <xsd:enumeration value="ACCOUNT_TYPE_NOT_ALLOWED_WITHDRAW" />
+      <xsd:enumeration value="ACCOUNT_IS_ALREADY_LINKED_TO_ONE_CARD" />
+      <xsd:enumeration value="ACCOUNT_SPECIAL_ACCOUNT_IS_EXIST" />
+      <xsd:enumeration value="ACCOUNT_JARI_ACCOUNT_IS_EXIST" />
+      <xsd:enumeration value="ACCOUNT_TRACE_CODE_DELETE_NOT_ALLOWED" />
+      <xsd:enumeration value="ACCOUNT_REGISTER_NOT_ALLOWED_BY_CUSTOMER_TYPE" />
+      <xsd:enumeration value="ACCOUNT_REGISTER_NOT_ALLOWED_BY_BOUNCED_CHEQUE" />
+      <xsd:enumeration value="ACCOUNT_REGISTER_NOT_ALLOWED_BY_BAD_PAID_CUSTOMER" />
+      <xsd:enumeration value="ACCOUNT_TYPE_CATEGORY_IS_INVALID" />
+      <xsd:enumeration value="ACCOUNT_NOT_ALLOWED_UPDATING_RIGHT_OF_WITHDRAWAL" />
+      <xsd:enumeration value="CARD_ERROR_FROM_BCMS" />
+      <xsd:enumeration value="CARD_REQUEST_FOR_CARD_PRODUCT_INVALID" />
+      <xsd:enumeration value="CARD_AND_ACCOUNT_NOT_CONNECTED" />
+      <xsd:enumeration value="CARD_OLD_PAN_HAS_NOT_PASSWORD" />
+      <xsd:enumeration value="CARD_PAN_IS_REVOKED" />
+      <xsd:enumeration value="CARD_OLD_PAN_IS_REVOKED" />
+      <xsd:enumeration value="CARD_PAN_IS_EXPIRED" />
+      <xsd:enumeration value="CARD_NOT_ALLOWED_TO_DELETE_DEFAULT_ACCOUNT" />
+      <xsd:enumeration value="CARD_HAS_NOT_DEFAULT_ACCOUNT" />
+      <xsd:enumeration value="CARD_DESTINATION_HAS_NOT_DEFAULT_ACCOUNT" />
+      <xsd:enumeration value="CARD_STATUS_IS_NOT_ENABLED" />
+      <xsd:enumeration value="CARD_LINK_TO_ACCOUNT_INVALID" />
+      <xsd:enumeration value="CARD_CUSTOMER_ID_INVALID" />
+      <xsd:enumeration value="CARD_INVALID_ACQUIRE" />
+      <xsd:enumeration value="CARD_INVALID_ISSUER" />
+      <xsd:enumeration value="CARD_INACTIVE_ISSUER" />
+      <xsd:enumeration value="CARD_UNKNOWN_CARD_NUMBER" />
+      <xsd:enumeration value="CARD_STATUS_BLOCKED" />
+      <xsd:enumeration value="CARD_ACCOUNT_NOT_SPECIFIED" />
+      <xsd:enumeration value="CARD_EXPIRED" />
+      <xsd:enumeration value="CARD_IS_INACTIVE" />
+      <xsd:enumeration value="CARD_INACTIVE_JOINT_CARD_ACCOUNT" />
+      <xsd:enumeration value="CARD_SWITCH_INTERNAL_ERROR" />
+      <xsd:enumeration value="CARD_CAPTURED" />
+      <xsd:enumeration value="CARD_INVALID_REQUEST" />
+      <xsd:enumeration value="CARD_NUMBER_IS_EXIST" />
+      <xsd:enumeration value="CARD_STATUS_PERMANENTLY_BLOCKED" />
+      <xsd:enumeration value="CARD_INVALID_CARD_INFO" />
+      <xsd:enumeration value="CARD_INVALID_SEQUENCE" />
+      <xsd:enumeration value="CARD_UNDEFINED_CARD_SERIAL_DOMAIN" />
+      <xsd:enumeration value="CARD_STATUS_BLOCKED_SUPPORT_ACCOUNT" />
+      <xsd:enumeration value="CARD_NOT_ALLOWED_EXTENSION_FOR_WITHOUT_CARD_ACCOUNT" />
+      <xsd:enumeration value="CARD_NOT_ALLOWED_UNLINK_FOR_WITHOUT_CARD_ACCOUNT" />
+      <xsd:enumeration value="CARD_BRANCH_NOT_ALLOWED_TO_ISSUE_GIFT_CARD" />
+      <xsd:enumeration value="CARD_TYPE_DOMAIN_HAS_REACHED_THE_END" />
+      <xsd:enumeration value="CARD_INVALID_CARD_PRODUCT_FOR_ACCOUNT_TYPE" />
+      <xsd:enumeration value="CARD_INACTIVE_ISSUER_DESTINATION" />
+      <xsd:enumeration value="CARD_NOT_BELONGS_TO_CUSTOMER" />
+      <xsd:enumeration value="SHETAB_SIGN_OFF" />
+      <xsd:enumeration value="CARD_NOT_EXIST_IN_CNP" />
+      <xsd:enumeration value="CARD_NOT_EXIST_FOR_CUSTOMER" />
+      <xsd:enumeration value="TRANSACTION_IS_REVERSED_BEFORE" />
+      <xsd:enumeration value="TRANSACTION_REVERSED" />
+      <xsd:enumeration value="TRANSACTION_INCOMPLETE" />
+      <xsd:enumeration value="TRANSACTION_INVALID" />
+      <xsd:enumeration value="TRANSACTION_REVERSAL_NOT_FOUND" />
+      <xsd:enumeration value="TRANSACTION_NOT_APPROVAL" />
+      <xsd:enumeration value="TRANSACTION_NOT_ALLOWED_FOR_CARD" />
+      <xsd:enumeration value="TRANSACTION_NOT_ALLOWED_FOR_ACQUIRE" />
+      <xsd:enumeration value="TRANSACTION_NOT_VALID_PRIMARY_AMOUNT" />
+      <xsd:enumeration value="TRANSACTION_NOT_PROCESSED" />
+      <xsd:enumeration value="TRANSACTION_IS_PROCESSING" />
+      <xsd:enumeration value="TRANSACTION_MUST_BE_REPEATED" />
+      <xsd:enumeration value="TRANSACTION_NOT_FOUND" />
+      <xsd:enumeration value="REFRESH_TRANSACTION" />
+      <xsd:enumeration value="TRANSACTION_UNSUCESSFUL" />
+      <xsd:enumeration value="ORGAN_NOT_EXIST_LINK_FOR_ORGAN_TYPE" />
+      <xsd:enumeration value="ORGAN_NOT_DELETE_EXIST_SUB_ORGAN" />
+      <xsd:enumeration value="ORGAN_INFORMATION_NOT_UPDATE_GET_SABT_ASNAD" />
+      <xsd:enumeration value="ORGAN_CATEGORY_NOT_MATCH_HEAD" />
+      <xsd:enumeration value="ORGAN_NAME_NOT_IN_CATEGORY" />
+      <xsd:enumeration value="ORGAN_SUB_ORGAN_NOT_EXIST_FOR_HEAD" />
+      <xsd:enumeration value="ORGAN_SUB_ORGAN_NOT_EXIST_FOR_ORGAN_CODE_AND_HEAD" />
+      <xsd:enumeration value="ORGAN_NOT_EXIST_FOR_CUSTOMER" />
+      <xsd:enumeration value="CHEQUE_NOT_ALLOWED_STATUS" />
+      <xsd:enumeration value="CHEQUE_IS_RETURNED" />
+      <xsd:enumeration value="CHEQUE_INVALID_INQUIRY_TYPE_CODE" />
+      <xsd:enumeration value="CHEQUE_NOT_EXIST_REQUEST_FOR_IBAN" />
+      <xsd:enumeration value="CHEQUE_INVALID_ACCOUNT_OR_SIGNATURE_OWNER" />
+      <xsd:enumeration value="CHEQUE_INVALID_SHEET_COUNT" />
+      <xsd:enumeration value="CHEQUE_NOT_EXIST_SERIAL" />
+      <xsd:enumeration value="CHEQUE_INVALID_SERIES" />
+      <xsd:enumeration value="CHEQUE_INVALID_SERIAL" />
+      <xsd:enumeration value="CHEQUE_INVALID_STATUS" />
+      <xsd:enumeration value="CHEQUE_INVALID_REASON" />
+      <xsd:enumeration value="CHEQUE_INVALID_SERIES_NUM" />
+      <xsd:enumeration value="CHEQUE_INVALID_CHECK_TYPE" />
+      <xsd:enumeration value="CHEQUE_INVALID_BEARER_IDENTIFIER" />
+      <xsd:enumeration value="CHEQUE_INVALID_PAYMENT_FLAG" />
+      <xsd:enumeration value="CHEQUE_INVALID_CREDITOR_ISSUE_TOWN" />
+      <xsd:enumeration value="CHEQUE_INVALID_CHEQUE_SERIAL_LIST" />
+      <xsd:enumeration value="CHEQUE_NOT_EXIST_CHEQUE_BOOK_INFORMATION" />
+      <xsd:enumeration value="CHEQUE_NOT_EXIST_CHEQUE_BOOK_EVENT" />
+      <xsd:enumeration value="CHEQUE_NOT_EXIST_CHEQUE_SHEET" />
+      <xsd:enumeration value="CHEQUE_DUPLICATE_CHEQUE_SHEET" />
+      <xsd:enumeration value="CHEQUE_DUPLICATE_CHEQUE_BOOK_EVENT" />
+      <xsd:enumeration value="CHEQUE_BOOK_NOT_READY_TO_DELIVER" />
+      <xsd:enumeration value="CHEQUE_DUPLICATE_CHEQUE_SHEET_EVENT" />
+      <xsd:enumeration value="CHEQUE_INVALID_CHEQUE_BRANCH_LIST" />
+      <xsd:enumeration value="CHEQUE_BOOK_DELIVER" />
+      <xsd:enumeration value="CHEQUE_SHEET_STATUS_INVALID_FOR_PAYMENT" />
+      <xsd:enumeration value="CHEQUE_SHEET_BLOCK_INVALID_FOR_PAYMENT" />
+      <xsd:enumeration value="CHEQUE_SHEET_PAYABLE_AMOUNT_GREATER_TOTAL_PAIED" />
+      <xsd:enumeration value="CHEQUE_SHEET_VALIDITY_NOT_EXIST" />
+      <xsd:enumeration value="CHEQUE_SHEET_INFO_DIFFERENT_FROM_VALIDITY_INFO" />
+      <xsd:enumeration value="CHEQUE_SHEET_STATUS_INVALID_FOR_RETURN" />
+      <xsd:enumeration value="CHEQUE_SHEET_ِDUPPLICATION_RETURN" />
+      <xsd:enumeration value="CHEQUE_SHEET_RETURN_AMOUNT_AND_TOTAL_PAIED_GREATER_CHEQUE_AMOUNT" />
+      <xsd:enumeration value="CHEQUE_SHEET_RETURN_INVALID_ACCOUNT_HAS_BALANCE" />
+      <xsd:enumeration value="CHEQUE_SHEET_INVALID_CHEQUE_AMOUNT" />
+      <xsd:enumeration value="CHEQUE_SHEET_IS_BLOCK_INVALID_ACTION_REASON_TYPE" />
+      <xsd:enumeration value="CHEQUE_SHEET_NOT_PAID" />
+      <xsd:enumeration value="CHEQUE_SHEET_NOT_CARCASS" />
+      <xsd:enumeration value="CHEQUE_SHEET_NOT_RETURNED" />
+      <xsd:enumeration value="CHEQUE_INVALID_INQUIRY" />
+      <xsd:enumeration value="CHEQUE_BOOK_REVOKE" />
+      <xsd:enumeration value="CHEQUE_SHEET_REVOKE" />
+      <xsd:enumeration value="CHEQUE_NOT_FOUND_MISSING" />
+      <xsd:enumeration value="CHEQUE_NOT_FOUND_RETURNED" />
+      <xsd:enumeration value="CHEQUE_MISSING" />
+      <xsd:enumeration value="CHEQUE_NOT_MISSING" />
+      <xsd:enumeration value="CHEQUE_PAID" />
+      <xsd:enumeration value="CHEQUE_RETURNED" />
+      <xsd:enumeration value="CHEQUE_NORMALIZED" />
+      <xsd:enumeration value="CHEQUE_NO_REQUSET_FOR_OWNER" />
+      <xsd:enumeration value="CHEQUE_NO_REQUSET_FOR_ACCOUNT" />
+      <xsd:enumeration value="CHEQUE_SHEET_PATIAL_PAID_INVALID_FOR_PAYMENT" />
+      <xsd:enumeration value="CHEQUE_SHEET_DUPLICATE" />
+      <xsd:enumeration value="CHEQUE_WITH_SAYAD_CODE" />
+      <xsd:enumeration value="CHEQUE_NOT_EXIST_INQUIRY_FOR_ACCOUNT" />
+      <xsd:enumeration value="CHEQUE_NOT_EXIST_INQUIRY_FOR_CHEQUE_SHEET" />
+      <xsd:enumeration value="CHEQUE_REQUEST_INQUIRY_NOT_ALLOWED_FOR_JARI_ACCOUNT" />
+      <xsd:enumeration value="CHEQUE_REQUEST_INQUIRY_NOT_ALLOWED_FOR_DOLATI_ACCOUNT" />
+      <xsd:enumeration value="CHEQUE_INQUIRY_NOT_ALLOWED_FOR_DOLATI_ACCOUNT" />
+      <xsd:enumeration value="CHEQUE_REQUEST_INQUIRY_NOT_ACTIVE_FOR_ACCOUNT" />
+      <xsd:enumeration value="CHEQUE_AMOUNT_LESS_THAN_THRESHOLD" />
+      <xsd:enumeration value="CHEQUE_INQUIRY_NOT_ALLOWED_FOR_ACCOUNT" />
+      <xsd:enumeration value="CHEQUE_NOT_EXIST_ORIGIN_TRANSACTION" />
+      <xsd:enumeration value="CHEQUE_SEND_NORMALIZED_TO_CENTRAL_BANK" />
+      <xsd:enumeration value="CHEQUE_NOT_FOUND_PAID" />
+      <xsd:enumeration value="CHEQUE_NOT_VALID_OPERATION_CODE" />
+      <xsd:enumeration value="CHEQUE_NOT_VALID_BRANCH_FOR_RETURN_TRANSACTION" />
+      <xsd:enumeration value="CHEQUE_RETURN_WITHOUT_REASON_MISSING" />
+      <xsd:enumeration value="CHEQUE_MISSING_INVALD_AMOUNT_DATE" />
+      <xsd:enumeration value="CHEQUE_SHEET_DUPLICATE_NORMALIZED" />
+      <xsd:enumeration value="CHEQUE_SHEET_INVALID_CHEQUE_DATE" />
+      <xsd:enumeration value="CHEQUE_SHEET_DUPLICATE_MISSING" />
+      <xsd:enumeration value="CHEQUE_SHEET_DUPLICATE_RETURN" />
+      <xsd:enumeration value="CHEQUE_SHEET_PAYMENT_DATE_NOT_EQUAL_TODAY" />
+      <xsd:enumeration value="CHEQUE_REVOKE_INVALD_AMOUNT_DATE" />
+      <xsd:enumeration value="CHEQUE_SHEET_NORMALIZED_NOT_ALLOWED" />
+      <xsd:enumeration value="CHEQUE_RETURNED_DATE_LESS_THAN_3_YEARS" />
+      <xsd:enumeration value="CHEQUE_UNABLE_TO_UNBLOCK_BECAUSE_OF_HISTORY" />
+      <xsd:enumeration value="CHEQUE_INVALID_CHEQUE_NUMBER" />
+      <xsd:enumeration value="NOT_BALANCE_BAIL_BAILAN" />
+      <xsd:enumeration value="CREDITS_CONTRACTS_CLEARED" />
+      <xsd:enumeration value="CARD_ERROR_FROM_ETEBARI_AVA" />
+      <xsd:enumeration value="CREDITS_BAIL_BOND_UNCLEARED" />
+      <xsd:enumeration value="CREDITS_LC_UNCLEARED" />
+      <xsd:enumeration value="CREDITS_LOAN_UNCLEARED" />
+      <xsd:enumeration value="NOT_SENT_LOAN_FACILITY_SUPPLEMENTARY" />
+      <xsd:enumeration value="NOT_SENT_BAILSMAN" />
+      <xsd:enumeration value="CREDITS_LOAN_LC_BAIL_BOND_UNDELETE" />
+      <xsd:enumeration value="CREDITS_CONTRACT_NOT_FOUND" />
+      <xsd:enumeration value="CREDITS_CONTRACT_NOT_KARID_DEIN" />
+      <xsd:enumeration value="CONTRACT_NOT_HAVE_INSTALLMENTS_CARD" />
+      <xsd:enumeration value="CONTRACT_NOT_HAVE_BACKUP_ACCOUNT" />
+      <xsd:enumeration value="CONTRACT_EXPIRED" />
+      <xsd:enumeration value="INVALID_OPERATION_CODE" />
+      <xsd:enumeration value="PROFIT_NOT_CALCULATED" />
+      <xsd:enumeration value="CONTRACT_REVIVAL" />
+      <xsd:enumeration value="AMOUNT_GREATER_MAX_CONTRACT" />
+      <xsd:enumeration value="ACCOUNT_INFO_NOT_FOUND_IN_DEPOSITE" />
+      <xsd:enumeration value="ERROR_DEPOSITE_ACCOUNT" />
+      <xsd:enumeration value="CONTRACTS_NOT_HAVE_JARI_ACCOUNT" />
+      <xsd:enumeration value="LIMITATION_CREDIT_AMOUNT" />
+      <xsd:enumeration value="BLACK_LIST_CUSTOMER" />
+      <xsd:enumeration value="BAD_PAID_CUSTOMER" />
+      <xsd:enumeration value="DEBIT_POSTPONED" />
+      <xsd:enumeration value="INVALID_PARAMETER_MACNA_CODE" />
+      <xsd:enumeration value="INACTIVE_MACNA_CODE" />
+      <xsd:enumeration value="ISSUIED_MACNA_CODE_FOR_OTHER_BANK" />
+      <xsd:enumeration value="NOT_EXIST_MACNA_CODE_WITH_PAN" />
+      <xsd:enumeration value="INVALID_STATUS_CHANGE" />
+      <xsd:enumeration value="NOT_EXIST_MACNA_CODE_WITH_CARD_TYPE" />
+      <xsd:enumeration value="LIMITATION_CREDIT_AMOUNT_WITH_CARD_TYPE" />
+      <xsd:enumeration value="DUPLICATION_MACNA_CODE_STATUS" />
+      <xsd:enumeration value="DUPLICATION_CREDIT_STATEMENT" />
+      <xsd:enumeration value="NOT_MATCH_STATEMENT_DATE_WITH_PREVIOUS_STATEMENT" />
+      <xsd:enumeration value="NOT_MATCH_PAYMENT_DUE_WITH_STATEMENT_DATE" />
+      <xsd:enumeration value="NOT_MATCH_CREDIT_AMOUNT_WITH_LINE_OF_CREDIT" />
+      <xsd:enumeration value="BANK_CONN_TIME_OUT" />
+      <xsd:enumeration value="BANK_HTTP_ERROR" />
+      <xsd:enumeration value="AUTORECHARGE_UPDATION_FAILED" />
+      <xsd:enumeration value="POSTPAID_NUM_UPDATE_FAILED" />
+      <xsd:enumeration value="URL_READ_TIME_OUT" />
+      <xsd:enumeration value="AUTO_RECHARGE_BANNED_MSISDN_SERIES" />
+      <xsd:enumeration value="NUMBER_ALREADY_REGISTERED_WITH_SAME_BANK" />
+      <xsd:enumeration value="PREPAID_REG_FAIL_ALREADY_REG_IN_SAME_BANK" />
+      <xsd:enumeration value="PREPAID_REG_FAIL_ALREADY_REG_IN_OTHER_BANK" />
+      <xsd:enumeration value="PREPAID_UPDATION_FAIL_REG_IN_OTHER_BANK" />
+      <xsd:enumeration value="MOBILE_NUMBER_IS_INACTIVE_OR_NOT_REGISTERED" />
+      <xsd:enumeration value="EMPTY_DAILY_SITUATION_DETAILS" />
+      <xsd:enumeration value="EMPTY_MONEY_UNIT_IN_SITUATION_DETAILS" />
+      <xsd:enumeration value="EMPTY_MONEY_STATUS_IN_SITUATION_DETAILS" />
+      <xsd:enumeration value="EMPTY_PACKET_PIECE_AMOUNT" />
+      <xsd:enumeration value="EMPTY_AMOUNT_FOR_INCOMPLETE_STATUS" />
+      <xsd:enumeration value="NOT_EMPTY_PACKET_PIECE" />
+      <xsd:enumeration value="DUPLICATE_MONEY_UNIT_IN_SITUATION_DETAILS" />
+      <xsd:enumeration value="DUPLICATE_MONEY_UNIT_IN_ATM_BACKUP" />
+      <xsd:enumeration value="DUPLICATE_MONEY_UNIT_IN_DISPATCHER_PAY" />
+      <xsd:enumeration value="DUPLICATE_MONEY_UNIT_IN_DISPATCHER_RECEIVE" />
+      <xsd:enumeration value="INVALID_PARAMETER_PACKET_PIECE" />
+      <xsd:enumeration value="EMPTY_PIECE_IN_ATM_BACKUP" />
+      <xsd:enumeration value="EMPTY_PIECE_IN_DISPATCHER_PAY" />
+      <xsd:enumeration value="EMPTY_PIECE_IN_DISPATCHER_RECEIVE" />
+      <xsd:enumeration value="EMPTY_MONEY_UNIT_IN_ATM_BACKUP" />
+      <xsd:enumeration value="EMPTY_MONEY_UNIT_IN_DISPATCHER_PAY" />
+      <xsd:enumeration value="EMPTY_MONEY_UNIT_IN_DISPATCHER_RECEIVE" />
+      <xsd:enumeration value="INVALID_PIECE_IN_SITUATION_DETAILS" />
+      <xsd:enumeration value="INVALID_PIECE_IN_ATM_BACKUP" />
+      <xsd:enumeration value="INVALID_PIECE_IN_DISPATCHER_PAY" />
+      <xsd:enumeration value="INVALID_PIECE_IN_DISPATCHER_RECEIVE" />
+      <xsd:enumeration value="INVALID_PARAMETER_TAHDAST" />
+      <xsd:enumeration value="INVALID_PARAMETER_PACKET" />
+      <xsd:enumeration value="INVALID_PARAMETER_CASH_PAYMENT" />
+      <xsd:enumeration value="INVALID_PARAMETER_COIN_TAHDAST" />
+      <xsd:enumeration value="INVALID_PARAMETER_FIRST_SITUATION" />
+      <xsd:enumeration value="INVALID_PARAMETER_END_SITUATION" />
+      <xsd:enumeration value="INVALID_PARAMETER_CACH_RECEPTION" />
+      <xsd:enumeration value="DUPLICATE_DAILY_SITUATION" />
+      <xsd:enumeration value="NOT_MATCH_FIRST_SITUATION_WITH_END_SITUATION" />
+      <xsd:enumeration value="NOT_MATCH_END_SITUATION_WITH_TOTAL_AMOUNT" />
+      <xsd:enumeration value="NOT_MATCH_TURNOVER_WITH_TOTAL_AMOUNT" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="economicPart">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="OTHERS" />
+      <xsd:enumeration value="KESHAVARZI_VA_SHEKAR_VA_JANGALDARI" />
+      <xsd:enumeration value="SHILAT" />
+      <xsd:enumeration value="ESTEKHRAJ_MADAN" />
+      <xsd:enumeration value="SANAT" />
+      <xsd:enumeration value="TAMIN_BARGH_VA_GAZ_VA_AB" />
+      <xsd:enumeration value="SAKHTEMAN" />
+      <xsd:enumeration value="OMDEHFOROUSHI_VA_KHORDEHFOROUSHI_VA_TAMIRE_VASAYELE_NAGHLIYE_MOTORI_VA_KALAHAYE_SHAKHSI_VA_KHANEGI" />
+      <xsd:enumeration value="HOTEL_VA_RESTOURAN" />
+      <xsd:enumeration value="HAMLONAGHL_VA_ANBARDARI_VA_ERTEBATAT" />
+      <xsd:enumeration value="VASETEGARIHAYE_MALI" />
+      <xsd:enumeration value="MOSTAGHELATE_EJAREH_VA_FAALIYATHAYE_KASB_VA_KAR" />
+      <xsd:enumeration value="EDARE_OMOURE_OMOUMI_VA_DEFA_VA_TAMINE_EJTEMAEIYE_EJBARI" />
+      <xsd:enumeration value="AMOUZESH" />
+      <xsd:enumeration value="BEHDASHT_VA_MADADKARIYE_EJTEMAEI" />
+      <xsd:enumeration value="SAYERE_FAALIYATHAYE_KHADAMATE_OMOUMI_VA_EJTEMAEI_VA_SHAKHSI" />
+      <xsd:enumeration value="FAALIYATHAYE_KHANEVARHAYE_DARAYE_MOSTAKHDEM_VA_FAALIYATHAYE_GHEYRE_GHABELE_TAFKIKE_KHANEVARHA" />
+      <xsd:enumeration value="DAFATERE_MARKAZI" />
+      <xsd:enumeration value="SAZMANHA_VA_HEYATHAYE_BOROUN_MARZI" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="loanFacilityResourceType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="MANABE_BANK" />
+      <xsd:enumeration value="MANABE_BANK_MARKAZI" />
+      <xsd:enumeration value="HESAB_ZAKHIREH_ARZI" />
+      <xsd:enumeration value="SANDOGH_TOSEE_MELLI" />
+      <xsd:enumeration value="MANABEE_BANK_JAHANI" />
+      <xsd:enumeration value="MANABEE_BANK_TOSEE_ESLAMI" />
+      <xsd:enumeration value="BEDOON_TAAHHOD_BANK" />
+      <xsd:enumeration value="ARZ_MOTAGHAZI" />
+      <xsd:enumeration value="MANABEE_MOSHTARAK_BANKHA" />
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="groupLoanFacilityType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="SHERAKATI" />
+      <xsd:enumeration value="ENFERADI" />
+    </xsd:restriction>
+  </xsd:simpleType>
+</xsd:schema>

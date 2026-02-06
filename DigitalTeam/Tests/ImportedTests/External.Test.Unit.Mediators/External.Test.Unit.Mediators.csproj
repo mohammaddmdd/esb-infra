@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netcoreapp3.1</TargetFramework>
+		<Configurations>Debug;Release;MediatorPublish</Configurations>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <Compile Remove="Pod\**" />
+	  <EmbeddedResource Remove="Pod\**" />
+	  <None Remove="Pod\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Remove="netcoreapp3.1appsettings.json" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Faker.Net" Version="1.5.138" />
+		<PackageReference Include="FluentAssertions" Version="5.10.3" />
+		<PackageReference Include="FluentAssertions.Json" Version="5.5.0" />
+		<PackageReference Include="Microsoft.CodeAnalysis.Common" Version="3.11.0" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.11.0" />
+		<PackageReference Include="NETStandard.Library" Version="2.0.3" />
+		<PackageReference Include="xunit" Version="2.4.1" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="2.4.3">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Polly" Version="7.2.2" />
+		<PackageReference Include="coverlet.collector" Version="3.1.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\External.Test.Unit.Infrastructure\Test.Unit.Infrastructure.csproj" />
+		<ProjectReference Include="..\External.Test.Unit.Shared\Test.Unit.Shared.csproj" />
+		<PackageReference Include="Polly" Version="7.2.2" />
+	</ItemGroup>
+</Project>

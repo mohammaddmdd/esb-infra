@@ -1,0 +1,29 @@
+using System;
+
+namespace Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Models
+{
+    public class Response
+    {
+        public ResponseResult Result { get; set; }
+        public Status Status { get; set; }
+    }
+
+    public class ResponseResult
+    {
+        public Data Data { get; set; }
+        public Status Status { get; set; }
+    }
+
+    public class Data
+    {
+        public string ResCode { get; set; }
+        public string ResMessage { get; set; }
+        public Info Info { get; set; }
+    }
+
+    public class Status
+    {
+        public int StatusCode { get; set; }
+        public string Message { get; set; }
+    }
+}

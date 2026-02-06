@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+		<ProjectReference Include="..\..\BTS\SharedLibrary_Temp\SharedLibrary_Temp.csproj" />
+		<ProjectReference Include="..\..\Infra\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+	</ItemGroup>
+</Project>

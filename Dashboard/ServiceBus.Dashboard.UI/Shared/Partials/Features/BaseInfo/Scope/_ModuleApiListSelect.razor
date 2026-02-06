@@ -1,0 +1,106 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Entities;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Scopes.Commands;
+@using ServiceBus.Dashboard.Feature.Scopes.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+
+@inject ApiInvoker apiInvoker;
+@inject IJSRuntime jsRuntime;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+
+ <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="@ModuleApiList"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<ModuleApiDTO> args) =>OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow"
+                     SelectionMode="@GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<ModuleApiDTO> items)=>OnSelectedRow(items))"
+                     SelectedItems="@selectedModuleApis">
+    <GridSettings>
+        <GridPagerSettings InputType="PagerInputType.Buttons"
+                           PageSizes="@PageSizes"
+                           ButtonCount="5"
+                           Adaptive="true"
+                           Position="PagerPosition.Bottom">
+        </GridPagerSettings>
+    </GridSettings>
+            <GridColumns>
+                <GridCheckboxColumn />
+                <GridColumn Field="ModuleName" Title="نام ماژول" />
+                <GridColumn Field="Id" Title="شناسه سرویس" />
+                <GridColumn Field="Name" Title="نام سرویس" />
+            </GridColumns>
+        </TelerikGrid>
+
+<div class="card-footer d-flex justify-content-end py-2">
+    <button class="btn btn-success" @onclick="OnAddScopeModuleApi">افزودن</button>
+</div>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int? ScopeId { get; set; }
+    [Parameter] public List<ScopeModuleApiDTO>? ScopeModuleApiList { get; set; }
+    [Parameter] public Action OnScopeModuleApiAdded { get; set; }
+    private List<ModuleApiDTO>? ModuleApiList = new();
+    private List<ModuleApiDTO> selectedModuleApis = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.ModuleApi.GetAccessKey(AccessMode.View))))
+            LoadModuleApi();
+    }
+
+
+    private async Task LoadModuleApi()
+    {
+        var _ModuleApiList = await apiInvoker.ExecuteAsync<List<ModuleApiDTO>>(RestMethod.GET, $"/api/modules/moduleApis");
+
+        if (_ModuleApiList.IsSuccess && _ModuleApiList.Data is not null)
+        {
+            ModuleApiList = _ModuleApiList.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private void OnSelectedRow(IEnumerable<ModuleApiDTO> selectedModuleApiList)
+    {
+        selectedModuleApis = selectedModuleApiList.ToList();
+    }
+
+    private async Task OnAddScopeModuleApi()
+    {
+        selectedModuleApis = selectedModuleApis.Where(x => !ScopeModuleApiList.Any(s => s.ModuleApiId.Equals(x.Id))).ToList();
+
+        if (!selectedModuleApis.Any())
+            return;
+
+        foreach (var ModuleApi in selectedModuleApis)
+        {
+            CreateScopeModuleApiCommand scopeModuleApiCommand = new CreateScopeModuleApiCommand() { ScopeId = ScopeId.Value, ModuleApiId = ModuleApi.Id };
+            var scopemoduleApi = await apiInvoker.ExecuteAsync<ScopeModuleApiDTO>(RestMethod.POST, $"/api/Scopes/ScopeModuleApi", scopeModuleApiCommand);
+        }
+
+        selectedModuleApis = new();
+
+        if (OnScopeModuleApiAdded is not null)
+            OnScopeModuleApiAdded();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ModuleApiDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+}

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="ClientApp\src\app\shared\models\client\text.model.ts" />
+    <None Remove="ClientApp\src\app\shared\models\module\header\HeaderId.model.ts" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <TypeScriptCompile Include="ClientApp\src\app\shared\models\client\text.model.ts" />
+    <TypeScriptCompile Include="ClientApp\src\app\shared\models\module\header\HeaderId.model.ts" />
+  </ItemGroup>
+
+</Project>

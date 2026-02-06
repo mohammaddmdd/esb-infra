@@ -1,0 +1,166 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Dashboard;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ClientInfoAccesses.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Models;
+@using ServiceBus.Dashboard.Feature.ClientInfoAccesses.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Alert @ref="deleteAlert"
+		AlertType="AlertType.RemoveConfirm"
+		Title="حذف"
+		OnConfirm="ConfirmRemove" />
+
+<_Modal Id="modal_create_client_info_access_details" Title="ثبت" ModalSize="ModalSize.sm" AV_Policy="@(Permission.Access_ClientInfoAccessDetails.GetAccessKey(AccessMode.Create))">
+	<_ClientInfoAccessDetailsForm OnSubmit="OnCreated" dto="@dto"></_ClientInfoAccessDetailsForm>
+</_Modal>
+<_Modal Id="modal_edit_client_info_access_details" Title="ویرایش" ModalSize="ModalSize.sm" AV_Policy="@(Permission.Access_ClientInfoAccessDetails.GetAccessKey(AccessMode.Edit))">
+	<_ClientInfoAccessDetailsForm OnSubmit="OnEdited" dto="@dto" selectedItem="selectedItem"></_ClientInfoAccessDetailsForm>
+</_Modal>
+
+
+	<_Card Id="access_client_info_access_details_list" AV_Policy="@(Permission.Access_ClientInfoAccessDetails.GetAccessKey(AccessMode.View))">
+		<_CardHeader Title="جزییات دسترسیهای کلاینت اینفو">
+
+		<div class="card-toolbar">
+			<AV Policy="@(Permission.Access_ClientInfoAccessDetails.GetAccessKey(AccessMode.Create))">
+				<_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_client_info_access_details"> ثبت </_ModalButton>
+			</AV>
+		</div>
+		</_CardHeader>
+		<_CardBody>
+			<div class="card-body p-9">
+			<div class="col-lg-4">نام مشتری : @(UserName)</div>
+			<div class="col-lg-4" style="direction:ltr;text-align:right">@(IP) : IP </div>
+			<div class="col-lg-4">نوع درگاه : @(GateType)</div>
+		</div>
+
+			<TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="gridData"
+						 Pageable="true"
+						 Sortable="true"
+						 FilterMode="@GridFilterMode.FilterRow">
+			<GridSettings>
+				<GridPagerSettings InputType="PagerInputType.Buttons"
+								   PageSizes="@PageSizes"
+								   ButtonCount="5"
+								   Adaptive="true"
+								   Position="PagerPosition.Bottom">
+				</GridPagerSettings>
+			</GridSettings>
+				<GridColumns>
+					<GridColumn Field="Value" Title="کد سرویس" />
+
+					<GridColumn Width="300px">
+						<Template>
+							@{
+								var currItem = context as StringPlaceHolder;
+
+								<AV Policy="@(Permission.Access_ClientInfoAccessDetails.GetAccessKey(AccessMode.Edit))">
+									<button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+								</AV>
+								<AV Policy="@(Permission.Access_ClientInfoAccessDetails.GetAccessKey(AccessMode.Delete))">
+									<button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+								</AV>
+							}
+						</Template>
+					</GridColumn>
+				</GridColumns>
+			</TelerikGrid>
+
+		</_CardBody>
+	</_Card>
+
+@code {
+	int PageSize { get; set; } = 10;
+	int CurrentPage { get; set; } = 1;
+	protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+	[Parameter] public int? Id { get; set; }
+	[Parameter] public string? UserName { get; set; }
+	[Parameter] public string? IP { get; set; }
+	[Parameter] public string? GateType { get; set; }
+
+	[Parameter] public StringPlaceHolder selectedItem { get; set; } = new();
+
+	private ClientInfoAccessDTOV2 dto { get; set; } = new();
+	private List<StringPlaceHolder> gridData = new();
+	private _Alert? deleteAlert;
+
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender && (await accessManager.IsAccess(Permission.Access_ClientInfoAccessDetails.GetAccessKey(AccessMode.View))))
+			await LoadData();
+	}
+
+	private async Task LoadData()
+	{
+		var clientInfoAccess = await apiInvoker.ExecuteAsync<ClientInfoAccessDTOV2>(RestMethod.GET, $"/api/ClientInfoAccesses/V2/{Id}", htmlElement: "#access_client_info_access_details_list");
+		if (clientInfoAccess.IsSuccess)
+		{
+			dto = clientInfoAccess.Data;
+			gridData = clientInfoAccess.Data.Accesses;
+			StateHasChanged();
+		}
+	}
+
+	private void OnDelete(StringPlaceHolder placeHolder)
+	{
+		selectedItem.Value = placeHolder.Value;
+		deleteAlert.ShowAlert(description: $"آیا از حذف {placeHolder.Value} اطمینان دارید؟");
+	}
+
+
+	private async void ConfirmRemove()
+	{
+		dto.Accesses.RemoveAll(a => a.Value == selectedItem.Value);
+		await Update();
+		selectedItem = new();
+		await LoadData();
+	}
+
+	public async void OnEdited()
+	{
+		uiTools.ModalHandler("#modal_edit_client_info_access_details", UITools.ModalState.Hide);
+		await LoadData();
+		selectedItem = new();
+	}
+
+	private void OnEdit(StringPlaceHolder placeHolder)
+	{
+		selectedItem.Value = placeHolder.Value;
+		uiTools.ModalHandler("#modal_edit_client_info_access_details", UITools.ModalState.Show);
+	}
+	
+	public async void OnCreated()
+	{
+		uiTools.ModalHandler("#modal_create_client_info_access_details", UITools.ModalState.Hide);
+		await LoadData();
+		selectedItem = new();
+	}
+
+	private async Task Update()
+	{
+		
+		var command = new UpdateClientInfoAccessV2Command()
+		{
+			Id = dto.Id,
+			Ip = dto.Ip,
+			Access = string.Join(",", dto.Accesses.Select(a => a.Value)),
+			GateType = dto.GateType,
+			UserName = dto.UserName
+		};
+
+		var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/ClientInfoAccesses/V2", command, htmlElement: "#access_client_info_access_details_list");
+		if (isOk)
+		{
+			uiTools.Notification(UITools.MessageType.Success, "ویرایش با موفقیت انجام شد");
+			await LoadData();
+		}	
+	}
+}

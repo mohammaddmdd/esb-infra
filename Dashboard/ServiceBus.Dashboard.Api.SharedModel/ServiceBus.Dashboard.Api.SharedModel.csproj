@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<Folder Include="Feature\Contradictions\" />
+		<Folder Include="Feature\History\Commands\" />
+		<Folder Include="Feature\History\Models\" />
+		<Folder Include="Feature\OAuth\" />
+		<Folder Include="Feature\ObjectStorage\" />
+		<Folder Include="Properties\" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.DataAnnotations" />
+		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
+		<PackageReference Include="System.ComponentModel.Annotations" />
+		<PackageReference Include="AutoFixture" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+		<ProjectReference Include="..\..\ApiGateway\ServiceBus.ApiGateway.Business\ServiceBus.ApiGateway.Business.csproj" />
+		<ProjectReference Include="..\..\Shared\ServiceBus.Exceptions\ServiceBus.Exceptions.csproj" />
+		<ProjectReference Include="..\ServiceBus.Dashboard.Core.Business\ServiceBus.Dashboard.Core.Business.csproj" />
+	</ItemGroup>
+
+</Project>

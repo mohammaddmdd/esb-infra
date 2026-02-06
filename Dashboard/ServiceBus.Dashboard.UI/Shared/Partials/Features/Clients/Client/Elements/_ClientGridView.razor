@@ -1,0 +1,102 @@
+﻿@using ServiceBus.Dashboard.Feature.Clients.Models;
+
+<div class="d-flex flex-wrap py-5">
+    <!--begin::Col-->
+    <div class="flex-equal me-5">
+        <table class="table table-flush fw-semibold gy-1">
+            <tr>
+                <td class="text-muted min-w-135px w-135px">نام مشتری</td>
+                <td class="text-gray-800">@Client.CustomerName</td>
+            </tr>
+            <tr>
+                <td class="text-muted min-w-135px w-135px">شناسه</td>
+                <td class="text-gray-800">@Client.ApiKey</td>
+            </tr>
+            <tr>
+                <td class="text-muted min-w-135px w-135px">CIF رمز لاگین</td>
+                <td class="text-gray-800">@Client.Password</td>
+            </tr>
+            <tr>
+                <td class="text-muted min-w-135px w-135px">CInfo نام کاربری</td>
+                <td class="text-gray-800">@Client.BasicAuthUsername</td>
+            </tr>
+            <tr>
+                <td class="text-muted min-w-135px w-135px">نوع درگاه</td>
+                <td class="text-gray-800">@Client.BasicAuthGateType</td>
+            </tr>
+            <tr>
+                <td class="text-muted min-w-135px w-135px">شماره موبایل</td>
+                <td class="text-gray-800">@Client.MobileNumber</td>
+            </tr>
+            <tr>
+                <td class="text-muted min-w-135px w-135px">کد SSO</td>
+                <td class="text-gray-800">@Client.SSOClientId</td>
+            </tr>
+
+
+        </table>
+    </div>
+    <!--end::Col-->
+    <!--begin::Col-->
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نام</td>
+                    <td class="text-gray-800">@Client.Name</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">شماره مشتری</td>
+                    <td class="text-gray-800">@Client.Nickname</td>
+                </tr>
+
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">کد سازمان</td>
+                    <td class="text-gray-800">@Client.OrganizationCode</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">CIF رمز استاتیک</td>
+                    <td class="text-gray-800">@Client.CIFStaticPassword</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">CInfo رمز عبور</td>
+                    <td class="text-gray-800">@Client.BasicAuthPassword</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">شاخص درگاه</td>
+                    <td class="text-gray-800">@Client.BasicAuthGateIndex</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">وضعیت</td>
+                    <td class="text-gray-800">@(Client.IsEnabled ? "فعال" : "غیر فعال")</td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">کلید عمومی رمزگذاری</td>
+                    <td class="text-gray-800">@Client.CryptographyResponsePublicKey</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">کلید عمومی امضای دیجیتال</td>
+                    <td class="text-gray-800">@Client.PublicKey</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">حساب های مجاز</td>
+                    <td class="text-gray-800">@Client.ValidAccounts</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!--end::Col-->
+</div>
+
+
+@code {
+    [Parameter] public ClientDTO Client { get; set; }
+}

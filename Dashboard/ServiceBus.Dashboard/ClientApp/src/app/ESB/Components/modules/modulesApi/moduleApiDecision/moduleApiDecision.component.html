@@ -1,0 +1,179 @@
+<div id="testetestetstetes" style="width:100%; height:100%;z-index:1050; top:0px; left:0; position:absolute; background-color: rgba(113,113,113,0.7);"  *ngIf="displayDeleteConfirmationBox">
+    <div class="modal" role="dialog" style="opacity:1;z-index:1040;">
+      <div class="modal-dialog">
+        <div class="modal-content" style="background-color:#fff;">
+          <div class="modal-header">
+            <button type="button" (click)="onNoConfirmClicked()" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            <h4 class="modal-title" style="text-align:center;color:#9c9c9c;" id="myModalLabel">توجه</h4>
+          </div>
+          <div class="modal-body" style="direction:rtl;">آیا از حذف مطمئن هستید؟</div>
+          <div class="modal-footer">
+            <button type="button" (click)="onYesConfirmClicked()" data-dismiss="modal" class="btn btn-default btn-danger" value="تایید" style="width:50%; float:right;border-radius: 0 !important;padding: 10px;">تایید</button>
+            <button type="button" (click)="onNoConfirmClicked()" class="ladda-button btn" data-dismiss="modal" style="width:50%;float:left;border-radius:0 !important;padding: 10px; background-color:#fafafa; border: 1px solid #eee; color:#6f6f6f;">لغو</button>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+  
+
+<div class="row" style="margin-top: 5vh;">
+    <div class="col-md-8">
+      <table class="table">
+        <thead>
+            <tr>
+              <table class="table" style="margin-bottom:0">
+                <thead>
+                  <tr>
+                    <th style="width: 5%;">ایندکس</th>
+                    <th style="width: 55%;">شرط</th>
+                    <th style="width: 30%;">نتیجه</th>
+                    <th style="width: 10%;"></th>
+                  </tr>
+                </thead>
+              </table>                
+            </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of ModuleApiDecisionMappingList;">
+            <table class="table " style="margin-bottom:0">
+              <tbody>
+                <tr>
+                  <td style="width: 5%;border-top: 0;">{{item.index}}</td>
+                  <td style="width: 55%;border-top: 0;">@{{item.parameter}}[{{item.paramType}}] {{item.condition}} {{item.value}}</td>
+                  <td style="width: 30%;border-top: 0;" *ngIf="item.kind=='Goto'">GoTo mediator step [{{item.gotoIndex}}]</td>
+                  <td style="width: 30%;border-top: 0;" *ngIf="item.kind=='Return'">Return StatusCode {{item.httpStatusCode}} ({{item.contentType}})</td>
+                  <td style="width: 10%;border-top: 0;">
+                    <button *ngIf="!isEditModeState" class="k-button-icon k-button k-grid-edit-command" style="color: #535353;border: none;background: transparent;" title="ویرایش" dir="ltr" (click)="onShowItemModuleApiDecisionMappings(item)">
+                      <span class="k-icon k-i-pencil" role="presentation"></span>
+                    </button>
+                  
+                    <button *ngIf="isEditModeState" style="color: #cc2219; border: none; background: transparent;" class="k-button-icon k-button k-grid-cancel-command" title="انصراف" dir="ltr" (click)="onCancelEditModuleApiDecisionMappings()">
+                        <span class="k-icon k-i-close" role="presentation"></span>
+                    </button>
+
+                    <button *ngIf="!isEditModeState" class="k-button-icon k-button k-grid-remove-command" style="color: #cc2219;border: none;background: transparent;" title="حذف" dir="ltr" (click)="onDeleteModuleApiDecisionMappings(item.id)">
+                        <span class="k-icon k-i-delete" role="presentation"></span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <table class="table" style="margin-bottom:0" *ngIf="item.kind=='Return'">
+              <tbody>
+                <tr>
+                  <td style="width: 100%;">{{item.response}}</td>
+                </tr>
+              </tbody>
+            </table>
+            <hr style="border-top:1px dashed #577c96;"/>           
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col-md-4">
+    <input class="form-control" [(ngModel)]="ModuleApiDecisionMappingOperation.id" type="hidden"/>
+    <input class="form-control" [(ngModel)]="ModuleApiDecisionMappingOperation.moduleApiStepId" type="hidden"/>
+
+    <div class="form-group col-md-12" *ngIf="IsInsertStepState">
+      <label class="control-label col-md-3 col-md-push-9">نام گام</label>
+      <div class="col-md-9 col-md-pull-3">
+        <input type="text" tabindex="1" class="form-control" [disabled]="!IsInsertStepState" [(ngModel)]="ModuleApiDecisionMappingOperation.moduleApiStepName"/>
+      </div>
+    </div>
+    <div class="form-group col-md-12">
+        <label class="control-label col-md-3 col-md-push-9">ایندکس <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input tabindex="2" class="form-control" [(ngModel)]="ModuleApiDecisionMappingOperation.index" type="text" style="text-align: left;">
+        </div>
+      </div>
+    <div class="form-group col-md-12">
+      <label class="control-label col-md-3 col-md-push-9">متغیر <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3">
+        <select tabindex="3" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiDecisionMappingOperation.parameter">
+          <option *ngFor="let enumIt of ModuleApiParamList" [value]="enumIt.name">@({{enumIt.name}})</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group col-md-12">
+        <label class="control-label col-md-3 col-md-push-9">نوع متغیر <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+        <select tabindex="4" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiDecisionMappingOperation.paramType">
+            <option *ngFor="let enumIt of ModuleApiParamDataTypeList" [value]="enumIt.name">{{enumIt.name}}</option>
+        </select>
+        </div>
+    </div>
+    <div class="form-group col-md-12">
+      <label class="control-label col-md-3 col-md-push-9">عملگر <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3">
+        <select tabindex="5" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiDecisionMappingOperation.condition">
+          <option *ngFor="let enumItem of ModuleApiDecisionConditionType" [value]="enumItem.name">{{enumItem.name}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group col-md-12" 
+    *ngIf="ModuleApiDecisionMappingOperation.condition!='IsNull' 
+      && ModuleApiDecisionMappingOperation.condition!='NotNull'
+      && ModuleApiDecisionMappingOperation.condition!='IsNullOrWhiteSpace'
+      && ModuleApiDecisionMappingOperation.condition!='IsNotNullOrWhiteSpace'"
+          >
+        <label class="control-label col-md-3 col-md-push-9">مقدار مقایسه <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <div class="col-md-2">
+            <!-- <input type="button" class="form-control btn btn-info btn-block" value="+" style="text-align: center; color: aliceblue; font-weight: bold;" onclick="insertAtCursorById('txt_dec_op_value','slc_prp_mdl_val')"/> -->
+            <input type="button" class="form-control btn btn-info btn-block" value="+" style="text-align: center; color: aliceblue; font-weight: bold;" (click)="addSelectedParamToInput()"/>
+          </div>
+          <div class="col-md-10">
+            <select id="slc_prp_mdl_val" tabindex="3" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiDecisionMappingOperation.tempParam">
+              <option *ngFor="let enumIt of ModuleApiParamList" [value]="'@('+enumIt.name+')'">@({{enumIt.name}})</option>
+            </select>
+          </div>
+          <div class="col-md-12">
+            <input id="txt_dec_op_value" tabindex="6" class="form-control" [(ngModel)]="ModuleApiDecisionMappingOperation.value" type="text" style="text-align: left;">
+          </div>
+        </div>
+      </div>
+    <div class="form-group col-md-12" >
+        <!-- *ngIf="ModuleApiPropMappingOperation.valuePlace=='RequestBody' || ModuleApiPropMappingOperation.valuePlace=='ResponseBody' " -->
+      <label class="control-label col-md-3 col-md-push-9">نوع صحت مقایسه <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3">
+        <select tabindex="7" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiDecisionMappingOperation.kind">
+          <option *ngFor="let enumItem of ModuleApiDataDecisionKindList" [value]="enumItem.name">{{enumItem.name}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group col-md-12" *ngIf="ModuleApiDecisionMappingOperation.kind=='Goto'">
+      <label class="control-label col-md-3 col-md-push-9">انتقال به ایندکس مدیاتور <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3">
+        <input tabindex="8" class="form-control" [(ngModel)]="ModuleApiDecisionMappingOperation.gotoIndex" type="text" style="text-align: left;">
+      </div>
+    </div>
+    <div class="form-group col-md-12" *ngIf="ModuleApiDecisionMappingOperation.kind=='Return'">
+        <label class="control-label col-md-3 col-md-push-9">کد وضعیت پاسخ Http <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+            <input tabindex="9" class="form-control" [(ngModel)]="ModuleApiDecisionMappingOperation.httpStatusCode" type="text" style="text-align: left;">
+        </div>
+    </div>
+    <div class="form-group col-md-12" *ngIf="ModuleApiDecisionMappingOperation.kind=='Return'">
+        <label class="control-label col-md-3 col-md-push-9">نوع محتوا پاسخ <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+            <select tabindex="10" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiDecisionMappingOperation.contentType">
+                <option *ngFor="let enumItem of ModuleApiBodyContentTypeList" [value]="enumItem.name">{{enumItem.name}}</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-group col-md-12" *ngIf="ModuleApiDecisionMappingOperation.kind=='Return'">
+        <label class="control-label col-md-3 col-md-push-9">محتوا پاسخ <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+            <textarea tabindex="11" class="form-control" rows="10" [(ngModel)]="ModuleApiDecisionMappingOperation.response" style="text-align: left;"></textarea>
+        </div>
+    </div>
+    <div class="form-group col-md-12">
+      <label class="control-label col-md-3 col-md-push-9"></label>
+      <div class="col-md-9 col-md-pull-3">
+          <input class="form-control btn btn-success btn-block" tabindex="12" style="text-align: center; color: aliceblue;" type="button" value="{{IsInsertStepState?'ثبت' : isEditModeState?'ویرایش':'افزودن'}}" 
+          (click)="onSaveModuleApiDecisionMapping()" />
+      </div>
+    </div>
+  </div>

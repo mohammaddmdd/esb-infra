@@ -1,0 +1,113 @@
+<kendo-dialog class="grid-font" [width]="1000" [height]="isAdmin||isSuperAdmin?600:400" (close)="activeModal.dismiss('Cross click')">
+  <kendo-dialog-titlebar>
+    <div [class.col-md-11]="active">
+      {{ isNew ? 'Add new user' : 'Edit user' }}
+    </div>
+  </kendo-dialog-titlebar>
+
+  <form novalidate class="k-form" [formGroup]="editForm">
+    <div [class.row]="active">
+
+      <kendo-formfield [class.col-md-6]="active">
+        <kendo-label [for]="firstName" text="First Name">
+          <span style="color: red">*</span>
+        </kendo-label>
+
+        <input formControlName="firstName" kendoTextBox #firstName required/>
+
+        <kendo-formerror>Error: FirstName is required</kendo-formerror>
+      </kendo-formfield>
+
+      <kendo-formfield [class.col-md-6]="active">
+        <kendo-label [for]="lastName" text="Last Name">
+          <span style="color: red">*</span>
+        </kendo-label>
+
+        <input formControlName="lastName" kendoTextBox #lastName required/>
+
+        <kendo-formerror>Error: LastName is required</kendo-formerror>
+      </kendo-formfield>
+    </div>
+    <div [class.row]="active">
+      <kendo-formfield [class.col-md-6]="active">
+        <kendo-label [for]="mobileNumber" text="Mobile number">
+
+        </kendo-label>
+        <input formControlName="mobileNumber" kendoTextBox #mobileNumber type="number"/>
+      </kendo-formfield>
+
+      <kendo-formfield class="col-md-6" *ngIf="isSuperAdmin">
+        <kendo-label [for]="areaId" text="Area">
+          <span style="color: red">*</span>
+        </kendo-label>
+        <kendo-dropdownlist
+          [data]="areas"
+          #areaId
+          required
+          formControlName="areaId"
+        ></kendo-dropdownlist>
+        <kendo-formerror>Error: Area is required</kendo-formerror>
+      </kendo-formfield>
+    </div>
+    <div [class.row]="active" *ngIf="isAdmin||isSuperAdmin">
+      <kendo-formfield [class.col-md-6]="active">
+        <kendo-label [for]="role" text="Role">
+          <span style="color: red">*</span>
+        </kendo-label>
+        <kendo-dropdownlist
+          [data]="roles"
+          #role
+          required
+          formControlName="role"
+        ></kendo-dropdownlist>
+        <kendo-formerror>Error: Role is required</kendo-formerror>
+      </kendo-formfield>
+
+      <kendo-formfield [class.col-md-6]="active">
+        <kendo-label [for]="state" text="State">
+          <span style="color: red">*</span>
+        </kendo-label>
+        <kendo-dropdownlist
+          [data]="states"
+          #state
+          required
+          formControlName="state"
+        ></kendo-dropdownlist>
+        <kendo-formerror>Error: state is required</kendo-formerror>
+      </kendo-formfield>
+    </div>
+    <div class="row" *ngIf= 'isAdmin||isSuperAdmin'>
+      <kendo-formfield class="col-md-6">
+        <kendo-label [for]="userName" text="User Name">
+          <span style="color: red">*</span>
+        </kendo-label>
+
+        <input formControlName="userName" kendoTextBox #userName required/>
+
+        <kendo-formerror>Error: UserName is required</kendo-formerror>
+      </kendo-formfield>
+
+      <kendo-formfield class="col-md-6" *ngIf='isNew'>
+        <kendo-label [for]="password" text="Password">
+          <span style="color: red">*</span>
+        </kendo-label>
+
+        <input formControlName="password" kendoTextBox #password required type="password"/>
+
+        <kendo-formerror>Error: password is required</kendo-formerror>
+      </kendo-formfield>
+    </div>
+    <div [class.row]="active">
+      <kendo-formfield class="col-md-12">
+        <kendo-label [for]="description" text="Description"></kendo-label>
+        <kendo-textarea formControlName="description" #description [rows]="5"></kendo-textarea>
+      </kendo-formfield>
+    </div>
+
+  </form>
+
+  <kendo-dialog-actions>
+    <button class="k-button" (click)="activeModal.dismiss('Cross click')">Cancel</button>
+    <button class="k-button k-primary" [disabled]="!editForm.valid" (click)="onSave($event)">Save</button>
+  </kendo-dialog-actions>
+</kendo-dialog>

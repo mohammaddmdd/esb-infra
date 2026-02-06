@@ -1,0 +1,79 @@
+﻿@using ServiceBus.Dashboard.UI.Handlers.SharedUIServices
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+@inject IConfiguration configuration
+@inject ILogger<NexusServiceManager> logger
+
+<_Card>
+    <_CardHeader Title="لیست بانک‌ها"></_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="data"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<NexusComponent> args) =>OnKendoChangeState(args)"
+                     OnRowRender="OnRowRenderHandler"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridColumns>
+                <GridColumn Field="Repository" Title="ریپازیتوری" />
+                <GridColumn Field="Name" Title="نام" />
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 100;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<NexusComponent> data = new();
+    private NexusServiceManager nexusService;
+
+    protected override Task OnInitializedAsync()
+    {
+        nexusService = new(configuration, logger);
+        return base.OnInitializedAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await OnLoad();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<NexusComponent> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnRowRenderHandler(GridRowRenderEventArgs args)
+    {
+        var item = args.Item as NexusComponent;
+        //args.Class = item.ProcessingLocked ? "bg-danger text-white" : (item.LastUpdateDateTime.AddMilliseconds(item.AnalyticsLogInterval * 18) < DateTime.Now ? "bg-warning text-gray" : "bg-success text-gray");
+    }
+
+    private async Task OnLoad()
+    {
+        var banks = configuration.GetSection("BanksDashboardApis").Get<Dictionary<string, string>>();
+        //data = await nexusService.SearchFiles("");
+        StateHasChanged();
+    }
+}

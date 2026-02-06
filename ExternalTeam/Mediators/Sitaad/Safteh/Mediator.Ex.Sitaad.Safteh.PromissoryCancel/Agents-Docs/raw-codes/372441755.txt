@@ -1,0 +1,12 @@
+using System.ComponentModel;
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.PromissoryCancel.Models
+{
+    public class InputRequest
+    {
+        [JsonProperty("requestId")]
+        [Description("Unique identifier of the promissory issuance request to be canceled")]
+        public string RequestId { get; set; }
+    }
+}

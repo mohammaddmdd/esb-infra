@@ -1,0 +1,124 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.EventBusTopics.Commands;
+@using ServiceBus.Dashboard.Feature.EventBusTopics.Models;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body p-9">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام تاپیک",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    IsLTR=true,
+                                    Title="نام تاپیک"})"
+                             @bind-Value="@updateEventBusTopicCommand.Name"
+                             ValidationFor="@(()=>updateEventBusTopicCommand.Name)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="آدرس ",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    IsLTR=true,
+                                    Title="آدرس"})"
+                             @bind-Value="@updateEventBusTopicCommand.Address"
+                             ValidationFor="@(()=>updateEventBusTopicCommand.Address)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام کاربر",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    IsLTR=true,
+                                    Title="نام کاربر"})"
+                             @bind-Value="@updateEventBusTopicCommand.UserName"
+                             ValidationFor="@(()=>updateEventBusTopicCommand.UserName)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="رمز",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    IsLTR=true,
+                                    Title="رمز"})"
+                             @bind-Value="@updateEventBusTopicCommand.Password"
+                             ValidationFor="@(()=>updateEventBusTopicCommand.Password)" />
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end py-6 px-9">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+
+@code {
+
+    [Parameter] public Action OnSuccess { get; set; }
+
+    UpdateEventBusTopicCommand updateEventBusTopicCommand = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ResetForm();
+    }
+
+    private void ResetForm()
+    {
+        updateEventBusTopicCommand = new();
+        editContext = new EditContext(updateEventBusTopicCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    public void SetModel(EventBusTopicDTO eventBusTopic)
+    {
+        if (eventBusTopic is not null)
+        {
+            updateEventBusTopicCommand.Id = eventBusTopic.Id;
+            updateEventBusTopicCommand.Name = eventBusTopic.Name;
+            updateEventBusTopicCommand.Address = eventBusTopic.Address;
+            updateEventBusTopicCommand.UserName = eventBusTopic.UserName;
+            updateEventBusTopicCommand.Password = eventBusTopic.Password;
+            StateHasChanged();
+        }
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+
+            if (updateEventBusTopicCommand.Id != Guid.Empty)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/EventBusTopics", updateEventBusTopicCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, $"رویداد{updateEventBusTopicCommand.Name} با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+
+                ResetForm();
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/EventBusTopics", updateEventBusTopicCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, $"رویداد{updateEventBusTopicCommand.Name}  با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+                
+                ResetForm();
+            }
+        }
+    }
+}

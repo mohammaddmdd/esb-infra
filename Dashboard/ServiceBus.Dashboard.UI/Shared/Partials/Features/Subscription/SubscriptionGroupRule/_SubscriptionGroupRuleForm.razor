@@ -1,0 +1,107 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.SubscriptionApis.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.SubscriptionApis.Model;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Command;
+
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+
+<_Card Id="subscription_api_rule_list" AV_Policy="@(Permission.Subscriptions_SubscriptionGroupRuleList.GetAccessKey(AccessMode.Create))">
+    <_CardHeader Title="ثبت گروهی محدودیت دسترسی سرویس">
+
+    </_CardHeader>
+    <_CardBody>
+
+        <EditForm EditContext="editContext" OnSubmit="OnSave" Id="edit_subscription_api_group_rule">
+            <DataAnnotationsValidator />
+
+            <div class="card-body">
+
+                <div class="form-group row mb-4">
+                    <div class="col-lg-6">
+                        <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="تعداد فراخوانی",
+                                    Disabled= Unlimited
+                                })"
+                                       @bind-Value="@updateSubscriptionApiRuleCommand.CallsCount"
+                                       ValidationFor="@(()=> updateSubscriptionApiRuleCommand.CallsCount)" />
+
+                    </div>
+                    <div class="col-lg-6">
+                        <SwitchKt Title="نامحدود" @bind-Value="@Unlimited"></SwitchKt>
+                    </div>
+                </div>
+
+                <div class="form-group row mb-4">
+                    <div class="col-lg-6">
+                        <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=true,
+                                    Title="نوع فراخوانی سرویس"
+                                })"
+                                  Items="@RulePeriodTypes"
+                                  TValue="ServiceBus.ApiGateway.Core.Business.Enums.RulePeriodType"
+                                  @bind-Value="@updateSubscriptionApiRuleCommand.PeriodType"
+                                  ValidationFor="@(()=>updateSubscriptionApiRuleCommand.PeriodType)" />
+                    </div>
+                    <div class="col-lg-6">
+                        <SwitchKt Title="بازنویسی" @bind-Value="@IsOverride"></SwitchKt>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card-footer d-flex justify-content-end">
+                <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+            </div>
+        </EditForm>
+
+    </_CardBody>
+</_Card>
+
+@code {
+
+    [Parameter] public int? SubscriptionId { get; set; }
+    private UpdateSubscriptionApiRuleCommand updateSubscriptionApiRuleCommand = new();
+    private bool Unlimited { get; set; }
+    private bool IsOverride { get; set; }
+    private EditContext editContext;
+
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.RulePeriodType, string>> RulePeriodTypes { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(updateSubscriptionApiRuleCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        RulePeriodTypes.AddRange(CommonTools.GetEnumLists<ServiceBus.ApiGateway.Core.Business.Enums.RulePeriodType>().Select(m => new KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.RulePeriodType, string>(m.Key, m.Value)).ToList());
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            var model = new UpdateSubscriptionGroupRulesCommand();
+
+            model.UpdateSubscriptionApiRule.Add(new UpdateSubscriptionApiRuleCommand
+                {
+                    CallsCount = updateSubscriptionApiRuleCommand.CallsCount,
+                    PeriodType = updateSubscriptionApiRuleCommand.PeriodType
+                });
+
+            model.IsOverride = IsOverride;
+
+            var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"api/subscriptions/{SubscriptionId.Value}/SubscriptionGroupRules", model);
+            if (isOk)
+            {
+                uiTools.Notification(UITools.MessageType.Success, "محدودیت دسترسی با موفقیت ویرایش شد");
+
+            }
+
+            model = new();
+            updateSubscriptionApiRuleCommand = new();
+        }
+    }
+}
+

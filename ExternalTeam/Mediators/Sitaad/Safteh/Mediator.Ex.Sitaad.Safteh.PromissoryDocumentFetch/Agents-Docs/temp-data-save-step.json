@@ -1,0 +1,15 @@
+{
+  "Paths": [
+    "C:\\codes\\1922842759\\Models\\InputRequest.cs",
+    "C:\\codes\\1922842759\\Models\\OutputRequest.cs",
+    "C:\\codes\\1922842759\\Models\\Result.cs",
+    "C:\\codes\\1922842759\\Models\\ResultData.cs",
+    "C:\\codes\\1922842759\\Models\\Response.cs",
+    "C:\\codes\\1922842759\\Shared\\MediatorConst.cs",
+    "C:\\codes\\1922842759\\Shared\\RsCodeType.cs",
+    "C:\\codes\\1922842759\\Helpers\\HeadersHelper.cs",
+    "C:\\codes\\1922842759\\Helpers\\CommonHelper.cs",
+    "C:\\codes\\1922842759\\Mediator\\Mediator.cs",
+    "C:\\codes\\1922842759\\Mediator\\Mediator.cs"
+  ]
+}

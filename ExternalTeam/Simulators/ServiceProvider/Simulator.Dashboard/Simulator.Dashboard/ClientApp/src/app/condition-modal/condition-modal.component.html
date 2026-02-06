@@ -1,0 +1,165 @@
+<kendo-dialog [width]="1000" [height]="650" (close)="activeModal.dismiss('Cross click')">
+  <kendo-dialog-titlebar>
+    <div [class.col-md-11]="active" *ngIf="!isTemplate">
+      {{ isNew ? 'Add new condition' : 'Edit condition' }}
+    </div>
+  </kendo-dialog-titlebar>
+
+  <form novalidate class="k-form" [formGroup]="conditionForm">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-check">
+          <input class="condition-radio-btn"
+                 name="isBraces"
+                 type="radio"
+                 [value]="isBraces"
+                 [checked]="isBraces"
+                 (click)="changeBraceState()"
+          />
+          <label class="form-check-label condition-radio-label">
+            Braces
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-check">
+          <input class="col-md-1 condition-radio-btn"
+                 name="isBraces"
+                 type="radio"
+                 [value]="!isBraces"
+                 [checked]="!isBraces"
+                 (click)="changeBraceState()"
+                 (change)="changeItem(conditionForm)"
+          />
+
+          <label class="form-check-label condition-radio-label ">
+            Statement
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div [class.row]="true" *ngIf="isBraces">
+      <kendo-formfield [class.col-md-6]="true">
+        <kendo-label [for]="operator" text="Operator" class="label-padding">
+          <span style="color: red"> *</span>
+        </kendo-label>
+        <kendo-dropdownlist
+          [data]="operators"
+          #operator
+          required
+          (valueChange)="changeOperator(operator)"
+          formControlName="operator"
+        ></kendo-dropdownlist>
+        <kendo-formerror>Error: operator is required</kendo-formerror>
+      </kendo-formfield>
+    </div>
+    <div class="row activeBtnRow" *ngIf="!isBraces">
+      <div class="col-md-6">
+        <div class="row">
+          <div class="col-md-7" style="margin-top: 5px;">
+            <label style="padding-top: 23px">Inclusive</label>
+          </div>
+          <div class="col-md-3" style="padding-top: 20px">
+            <img *ngIf="!isInclusive"
+                 src="assets/images/switch-off-icon.png"
+                 (click)="changeInclusive()"
+                 #isInclusive
+                 alt="switch-off-icon">
+            <img *ngIf="isInclusive"
+                 src="assets/images/switch-on-icon.png"
+                 (click)="changeInclusive()"
+                 #isInclusive
+                 alt="switch-on-icon">
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="row">
+          <div class="col-md-7" style="margin-top: 5px;">
+            <label style="padding-top: 23px">Ignore Case</label>
+          </div>
+          <div class="col-md-3" style="padding-top: 20px">
+            <img *ngIf="!ignoreCase"
+                 src="assets/images/switch-off-icon.png"
+                 (click)="changeIgnore()"
+                 #ignoreCase
+                 alt="switch-off-icon">
+            <img *ngIf="ignoreCase"
+                 src="assets/images/switch-on-icon.png"
+                 (click)="changeIgnore()"
+                 #ignoreCase
+                 alt="switch-on-icon">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row" *ngIf="!isBraces">
+      <kendo-formfield [class.col-md-6]="active">
+        <kendo-label [for]="keyCell" text="Key cell" class="label-padding">
+          <span style="color: red"> *</span>
+        </kendo-label>
+        <kendo-dropdownlist
+          (valueChange)="onValueChange($event)"
+          [data]="keyCells"
+          #keyCell
+          required
+          formControlName="keyCell"
+        ></kendo-dropdownlist>
+        <kendo-formerror>Error: keyCell is required</kendo-formerror>
+      </kendo-formfield>
+    </div>
+    <div class="row" *ngIf="isBraces===false">
+      <kendo-formfield class="col-md-12">
+        <kendo-label text="Key value">
+          <span style="color: red"> *</span>
+          <span
+            kendoButton
+            icon="information"
+            title="{{keyValueTitle}}"
+            class="information-span">
+          </span>
+          <button class="beautify-btn" (click)="onBeautify()" *ngIf="isTemplate">Beautify</button>
+        </kendo-label>
+        <p class="outset" *ngIf="isShowBeautify" style="padding-top: 25px;">
+          <ngx-json-viewer [json]="data" [depth]="2"></ngx-json-viewer>
+        </p>
+        <kendo-textarea formControlName="keyValue" #keyValue [rows]="4" required [(ngModel)]="templateAreaValue"
+                        *ngIf="!isShowBeautify"
+        ></kendo-textarea>
+        <kendo-formerror>Error: keyValue is required</kendo-formerror>
+      </kendo-formfield>
+    </div>
+    <div [class.row]="active">
+      <kendo-formfield [class.col-md-12]="true">
+        <kendo-label [for]="description" text="Description"></kendo-label>
+        <kendo-textarea formControlName="description" #description [rows]="4"
+        ></kendo-textarea>
+      </kendo-formfield>
+    </div>
+
+  </form>
+
+  <kendo-dialog-actions *ngIf="currentUserRole=='0'||currentUserRole!='0'&& dataRole != 0">
+    <button
+      (click)="onSaveStatement($event)"
+      type="button"
+      class="k-button k-primary"
+      [disabled]="checkStatementFormValidate() || isTemplate"
+      *ngIf="!isBraces">{{isNew ? 'Add Statement' : 'Edit Statement'}}
+    </button>
+    <button
+      (click)="onSaveBrace($event)"
+      type="button"
+      class="k-button k-primary"
+      [disabled]="checkBraceFormValidate()"
+      *ngIf="isBraces">{{isNew ? 'Add brace' : 'Edit brace'}}
+    </button>
+    <!--    "invalidBraceForm"-->
+    <!--    <button class="k-button k-primary" [disabled]="!conditionForm.valid" (click)="onSave($event)">Save</button>-->
+    <button class="k-button" (click)="activeModal.dismiss('Cross click')">Cancel</button>
+  </kendo-dialog-actions>
+</kendo-dialog>
+
+

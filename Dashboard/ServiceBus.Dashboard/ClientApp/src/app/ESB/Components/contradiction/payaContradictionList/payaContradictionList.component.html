@@ -1,0 +1,108 @@
+
+<h4 class="title-page">لیست مغایرت های پایا (نامشخص)<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div>
+    <div>
+        <form #form1="ngForm" data-toggle="validator" (ngSubmit)="onPreviewSubmit(form1)">
+        
+            <div class="form-group col-md-6">
+                <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">تا تاریخ</label>
+                <div class="col-md-9 col-md-pull-3 form-direction-elm">
+                  <dp-date-picker id="toDateTxt" name="toDateTxt" dir="rtl" [(ngModel)]="toDateTxt" mode="day" placeholder="تا تاریخ"
+                    style="width: 90%;" theme="dp-material" [config]="datePickerConfig" #toDateTxt1="ngModel">
+                  </dp-date-picker>
+                </div>
+            </div>
+        
+            <div class="form-group col-md-6">
+                <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">از تاریخ </label>
+                <div class="col-md-9 col-md-pull-3 form-direction-elm">
+                  <dp-date-picker id="fromDateTxt" name="fromDateTxt" dir="rtl" [(ngModel)]="fromDateTxt" mode="day" placeholder="از تاریخ"
+                                  theme="dp-material" [config]="datePickerConfig" #fromDateTxt1="ngModel">
+                  </dp-date-picker>
+                </div>
+            </div>
+        
+            <div class="form-group">
+                <div class="col-md-10 form-direction-elm">
+                    <button class="btn btn-primary"><span class="glyphicon glyphicon-eye-open"></span>نمایش</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <div class="row">
+      <div class="table-section col-md-12 clearfix">
+        <kendo-grid #grid class="k-rtl"
+                    [selectable]="selectableSettings"
+                    kendoGridSelectBy="transactionId"
+                    [selectedKeys]="selectedGridIds"
+                    (selectedKeysChange)="onSelectedKeysChange($event)"
+                    [data]="gridData"
+                    [pageSize]="state.take"
+                    [skip]="state.skip"
+                    [sort]="state.sort"
+                    [filter]="state.filter"
+                    [sortable]="true"
+                    [filterable]="true"
+                    (dataStateChange)="dataStateChange($event)"
+                    [pageable]="{
+                          buttonCount: kendoConsts.buttonCount,
+                          info: kendoConsts.info,
+                          type: kendoConsts.type,
+                          pageSizes: kendoConsts.pageSizes,
+                          previousNext: kendoConsts.previousNext
+                  }">
+          <ng-template kendoGridToolbarTemplate>
+            <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+            <button type="button" (click)="onInquiry()" class="btn btn-info">رفع مغایرت</button>
+          </ng-template>
+          <kendo-grid-excel fileName="transaction.xlsx"></kendo-grid-excel>
+          <kendo-grid-checkbox-column width="40">
+            <ng-template let-dataItem>
+              <input id="dataItem.transactionId">
+              <label class="k-checkbox-label" for="dataItem.transactionId"></label>
+            </ng-template>
+          </kendo-grid-checkbox-column>
+          <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+            <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+              {{rowIndex + 1}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="clientId" title="کلاینت" width="70">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              {{dataItem.clientId}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="insertDate" title="تاریخ ثبت" width="200">
+            <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+              {{ dataItem.insertDate ? (dataItem.insertDate | jalali:'تاریخ YYYY/MM/DD ، ساعت HH:mm') : ''}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="requestId" title="requestId" width="250">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              {{dataItem.requestId}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="state" title="وضعیت" width="70">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              {{dataItem.state}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="updateDate" title="تاریخ بروزرسانی" width="200">
+            <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+              {{ dataItem.updateDate ? (dataItem.updateDate | jalali:'تاریخ YYYY/MM/DD ، ساعت HH:mm') : ''}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="transactionId" title="id تراکنش" width="300">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+              {{dataItem.transactionId}}
+            </ng-template>
+          </kendo-grid-column>
+        </kendo-grid>
+        <!-- <grid-context-menu [for]="grid" [menuItems]="menuItems" (select)="onSelect($event)"></grid-context-menu> -->
+      </div>
+    </div>
+  </div>
+  

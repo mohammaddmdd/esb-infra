@@ -1,0 +1,8 @@
+﻿<div class="card-body" id="@Id">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [Parameter] public string Id { get; set; } = Guid.NewGuid().ToString();
+}

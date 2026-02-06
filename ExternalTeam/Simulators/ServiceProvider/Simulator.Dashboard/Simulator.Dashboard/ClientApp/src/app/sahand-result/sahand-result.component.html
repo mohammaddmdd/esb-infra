@@ -1,0 +1,64 @@
+<div class="container">
+  <kendo-dialog [width]="1100" [height]="700" (close)="activeModal.dismiss('Cross click')">
+    <kendo-dialog-titlebar>
+      <div class="col-md-11">Sahand result</div>
+    </kendo-dialog-titlebar>
+    <div class="main-sahandRs">
+
+      <div class="row box ">
+        <fieldset class="k-form-fieldset">
+          <legend class="k-form-legend"><h6>sahand signed headers</h6></legend>
+        </fieldset>
+        <div class="col-md-12">
+          <p class="outset">{{sahandResult.signedHeaders}}</p>
+        </div>
+
+      </div>
+      <div class="row box">
+        <fieldset class="k-form-fieldset">
+          <legend class="k-form-legend"><h6>Authorization Header</h6></legend>
+        </fieldset>
+        <div class="col-md-12">
+          <p class="outset">{{sahandResult.authorizationHeader}}</p>
+        </div>
+      </div>
+      <div class="row box">
+        <fieldset class="k-form-fieldset">
+          <legend class="k-form-legend"><h6>Request body</h6></legend>
+        </fieldset>
+        <div class="col-md-12">
+          <button class="beautify-btn" (click)="onBeautify()">Beautify</button>
+          <p class="outset" *ngIf="!isShowBeautify" style="padding-top: 25px;">{{sahandResult.body}}</p>
+          <p class="outset" *ngIf="isShowBeautify"style="padding-top: 25px;">
+            <ngx-json-viewer [json]="data" [depth]="2"></ngx-json-viewer>
+          </p>
+        </div>
+      </div>
+      <div class="row">
+
+        <div class="col-md-12">
+
+        </div>
+      </div>
+      <div class="row box">
+        <fieldset class="k-form-fieldset">
+          <legend class="k-form-legend"><h6>Signature</h6></legend>
+        </fieldset>
+        <div class="col-md-12">
+          <p class="outset">{{sahandResult.signature}}</p>
+        </div>
+      </div>
+      <div class="row box">
+        <!--        <fieldset class="k-form-fieldset">-->
+        <!--          <legend class="k-form-legend"><h6>canonical Rs</h6></legend>-->
+        <!--        </fieldset>-->
+        <div class="col-md-12">
+          <p class="outset">{{sahandResult.canonicalRs}}</p>
+        </div>
+      </div>
+      <div class="download-div">
+        <button class="k-button k-primary download-btn" (click)="onDownload()">Download</button>
+      </div>
+    </div>
+  </kendo-dialog>
+</div>

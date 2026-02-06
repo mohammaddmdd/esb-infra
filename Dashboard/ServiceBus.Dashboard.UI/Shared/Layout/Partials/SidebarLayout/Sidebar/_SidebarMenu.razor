@@ -1,0 +1,680 @@
+﻿@inject ApiInvoker apiInvoker
+@inject AccessManager accessManager
+<div class="app-sidebar-menu overflow-hidden flex-column-fluid">
+	<div id="kt_app_sidebar_menu_wrapper" class="app-sidebar-wrapper hover-scroll-overlay-y my-5" data-kt-scroll="true" data-kt-scroll-activate="true" data-kt-scroll-height="auto" data-kt-scroll-dependencies="#kt_app_sidebar_logo, #kt_app_sidebar_footer" data-kt-scroll-wrappers="#kt_app_sidebar_menu" data-kt-scroll-offset="5px" data-kt-scroll-save-state="true">
+		<div class="menu menu-column menu-rounded menu-sub-indention px-3" id="#kt_app_sidebar_menu" data-kt-menu="true" data-kt-menu-expand="false">
+			<div class="menu-item pt-5">
+				<div class="menu-content">
+					<span class="menu-heading fw-bold text-uppercase fs-7">داشبورد</span>
+				</div>
+			</div>
+			@if (menuItems.IsShowBaseInfo)
+			{
+				<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+					<!--begin:Menu link-->
+					<span class="menu-link">
+						<span class="menu-icon">@((MarkupString)KTTheme.getSvgIcon("duotune/abstract/abs014.svg", "svg-icon svg-icon-2"))</span>
+						<span class="menu-title">اطلاعات پایه</span>
+						<span class="menu-arrow"></span>
+					</span>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Mediator.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Mediator_MediatorList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست مدیاتور‌ها</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_RegexRoll.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.RegexRoll_RegexRollList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست عبارات با قاعده</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_Scope.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Scope_ScopeList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست اسکوپ ‌ها</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_Endpoint.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Endpoint_EndpointList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">سرویس دهندگان</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_ResultMessage.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.ResultMessage_ResultMessageList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست پیام ها</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_MsgMapping.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.MsgMapping_MsgMappingList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">نگاشت پیام های سیستم</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_ClientInfoServiceMapping.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.ClientInfoServiceMapping_ClientInfoServiceMappingList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست نگاشت کلاینت اینفو</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_AppSetting.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.AppSetting_AppSettingList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست تنظیمات</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_AMQueue.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.AMQueue_AMQueuesList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست صف ها</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_Event.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Event_EventList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست رویداد ها</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_Zone.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Zone_ZoneList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست زون‌ها</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_Node.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Node_NodeList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست نود‌ها</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_BankBin.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.BankBin_BankBinList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست پیشوند بانک ها (BIN)</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					@* <div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_InfraAppSetting.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.InfaAppSetting_InfaAppSettingList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست تنظیمات زیرساخت</span>
+								</a>
+							</div>
+						</AV>
+					</div> *@
+
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.BaseInfo_BankVersion.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.BankVersion_BankVersionList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست نسخه بانک</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+
+					@if (menuItems.IsShowBaseInfo_Rule)
+					{
+						<div class="menu-sub menu-sub-accordion">
+							<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+								<span class="menu-link">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">قوانین</span>
+									<span class="menu-arrow"></span>
+								</span>
+								<div class="menu-sub menu-sub-accordion menu-active-bg">
+									<AV Policy="@(Permission.BaseInfo_BusinessRulesPropertyType.GetAccessKey(AccessMode.View))">
+										<div class="menu-item">
+											<a class="menu-link" href="@(PageUrl.BusinessRulesPropertyType_PropertyTypeList)">
+												<span class="menu-bullet">
+													<span class="bullet bullet-dot"></span>
+												</span>
+												<span class="menu-title">نوع داده ها</span>
+											</a>
+										</div>
+									</AV>
+									<AV Policy="@(Permission.BaseInfo_BusinessRulesPropertyOperator.GetAccessKey(AccessMode.View))">
+										<div class="menu-item">
+											<a class="menu-link" href="@(PageUrl.BusinessRulesPropertyOperator_PropertyOperatorList)">
+												<span class="menu-bullet">
+													<span class="bullet bullet-dot"></span>
+												</span>
+												<span class="menu-title">عملگر نوع داده ها</span>
+											</a>
+										</div>
+									</AV>
+									<AV Policy="@(Permission.BaseInfo_BusinessRuleTemplates.GetAccessKey(AccessMode.View))">
+										<div class="menu-item">
+											<a class="menu-link" href="@(PageUrl.BusinessRuleTemplates_BusinessRuleTemplateList)">
+												<span class="menu-bullet">
+													<span class="bullet bullet-dot"></span>
+												</span>
+												<span class="menu-title">تعریف قالب قوانین</span>
+											</a>
+										</div>
+									</AV>
+								</div>
+							</div>
+						</div>
+					}
+
+				</div>
+			}
+
+			@if (menuItems.IsShowModule)
+			{
+				<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+					<span class="menu-link">
+						<span class="menu-icon">@((MarkupString)KTTheme.getSvgIcon("duotune/general/gen019.svg", "svg-icon svg-icon-2"))</span>
+						<span class="menu-title">مدیریت ماژول</span>
+						<span class="menu-arrow"></span>
+					</span>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Module.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Module_ModuleList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست ماژول‌ها</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.ModuleApi.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Module_ModuleApi)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست سرویس‌های ماژول</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+				</div>
+			}
+
+			@if (menuItems.IsShowServiceConsumers)
+			{
+				<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+					<span class="menu-link">
+						<span class="menu-icon">@((MarkupString)KTTheme.getSvgIcon("duotune/abstract/abs018.svg", "svg-icon svg-icon-2"))</span>
+						<span class="menu-title">سرویس گیرندگان</span>
+						<span class="menu-arrow"></span>
+					</span>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Clients_Customer.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Clients_CustomerList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست مشتریان</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.Clients_Customer.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Clients_ClientList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست کلاینت‌ها‌</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+				</div>
+			}
+
+			@if (menuItems.IsShowAccess)
+			{
+				<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+					<span class="menu-link">
+						<span class="menu-icon">@((MarkupString)KTTheme.getSvgIcon("duotune/abstract/abs026.svg", "svg-icon svg-icon-2"))</span>
+						<span class="menu-title">دسترسی‌ها</span>
+						<span class="menu-arrow"></span>
+					</span>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Subscriptions_SubscriptionsList.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Subscriptions_SubscriptionsList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست دسترسی</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Access_ClientInfoAccess.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Access_ClientInfoAccessList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">کلاینت اینفو</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+				</div>
+			}
+
+			@if (menuItems.IsShowCB)
+			{
+				<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+					<!--begin:Menu link-->
+					<span class="menu-link">
+						<span class="menu-icon">@((MarkupString)KTTheme.getSvgIcon("duotune/abstract/abs023.svg", "svg-icon svg-icon-2"))</span>
+						<span class="menu-title">کنترل پایداری سرویس (CircuitBreaker)</span>
+						<span class="menu-arrow"></span>
+					</span>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.CircuitBreaker_CurrentCircuitBreakerState.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.CircuitBreaker_CurrentCircuitBreakerState)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">وضعیت</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.CircuitBreaker_CircuitBreakerStateChangeHistory.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.CircuitBreaker_CircuitBreakerStateChangeHistory)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">تاریخچه</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+				</div>
+			}
+
+			@if (menuItems.IsShowUsers)
+			{
+				<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+					<span class="menu-link">
+						<span class="menu-icon">@((MarkupString)KTTheme.getSvgIcon("duotune/communication/com013.svg", "svg-icon svg-icon-2"))</span>
+						<span class="menu-title">مدیریت کاربران</span>
+						<span class="menu-arrow"></span>
+					</span>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.User.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="/account/user">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست کاربران</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.User_Role.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="/account/role">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">لیست نقش ها</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="SuperFullAccess">
+							<div class="menu-item">
+								<a class="menu-link" href="/dashboard-features">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">امکانات داشبورد</span>
+								</a>
+							</div>
+						</AV>
+						@* <AV Policy="@(Permission.BaseInfo_InfraAppSetting.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="/infra-appsetting-pernode-user">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">تنظیمات زیرساختی اختصاصی کاربر</span>
+								</a>
+							</div>
+						</AV> *@
+						<AV Policy="@(Permission.History_List.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.History)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">تاریخچه تغییرات</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+				</div>
+			}
+
+			@if (menuItems.IsShowDeployment)
+			{
+				<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+					<span class="menu-link">
+						<span class="menu-icon">@((MarkupString)KTTheme.getSvgIcon("duotune/abstract/abs027.svg", "svg-icon svg-icon-2"))</span>
+						<span class="menu-title">استقرار</span>
+						<span class="menu-arrow"></span>
+					</span>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Deployment_VersionManagement.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Deployment_VersionManagement)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مدیریت نسخه دستی</span>
+								</a>
+							</div>
+						</AV>
+
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Deployment_VersionManagement.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Deployment_VersionManagementList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مدیریت نسخه</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Deployment_VersionManagement.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Deployment_VersionManagementList2)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مدیریت نسخه2</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Deployment_Throttle.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Deployment_ThrottleList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">پشتیبان محدودیت سرویس</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Deployment_Cache.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Deployment_Cache)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مدیریت کش</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Deployment_ObjectStorageList.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Deployment_ObjectStorageList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مدیریت ذخیره ساز فایل</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.Deployment_NodeAnalytics.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Deployment_NodeAnalytics)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مشاهده وضعیت نودها</span>
+								</a>
+							</div>
+						</AV>
+
+						<div class="menu-item">
+							<a class="menu-link" href="@(PageUrl.JsonViewer_Component)">
+								<span class="menu-bullet">
+									<span class="bullet bullet-dot"></span>
+								</span>
+								<span class="menu-title">نمایش json</span>
+							</a>
+						</div>
+
+					</div>
+				</div>
+			}
+
+			@if (menuItems.IsShowContradiction)
+			{
+				<div data-kt-menu-trigger="click" class="menu-item menu-accordion">
+					<span class="menu-link">
+						<span class="menu-icon">@((MarkupString)KTTheme.getSvgIcon("duotune/abstract/abs007.svg", "svg-icon svg-icon-2"))</span>
+						<span class="menu-title">مغایرت گیری</span>
+						<span class="menu-arrow"></span>
+					</span>
+					<div class="menu-sub menu-sub-accordion">
+						<AV Policy="@(Permission.Contradiction_UnknownPaya.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Contradictions_UnknownPayaList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مغایرت پایا (نامشخص)</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.Contradiction_SuccessfulPaya.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Contradictions_SuccessfulPayaList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مغایرت پایا (موفق)</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.Contradiction_UnknownSatna.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Contradictions_UnknownSatnaList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مغایرت ساتنا (نامشخص)</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.Contradiction_SuccessfulSatna.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Contradictions_SuccessfulSatnaList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مغایرت ساتنا (موفق)</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.Contradiction_UnknownCard.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Contradictions_UnknownCardList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مغایرت کارت (نامشخص)</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.Contradiction_SuccessfulCard.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Contradictions_SuccessfulCardList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مغایرت کارت (موفق)</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.Contradiction_UnknownIssueDocument.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Contradictions_UnknownIssueDocumentList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مغایرت ثبت سند (نامشخص)</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.Contradiction_UnknownSiagh.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Contradictions_UnknownSiaghList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">مغایرت سیاق (نامشخص)</span>
+								</a>
+							</div>
+						</AV>
+						<AV Policy="@(Permission.Contradiction_UnsuccessfulTransactionsInQueue.GetAccessKey(AccessMode.View))">
+							<div class="menu-item">
+								<a class="menu-link" href="@(PageUrl.Contradictions_UnsuccessfulTransactionsInQueueList)">
+									<span class="menu-bullet">
+										<span class="bullet bullet-dot"></span>
+									</span>
+									<span class="menu-title">تراکنش های ناموفق در صف</span>
+								</a>
+							</div>
+						</AV>
+					</div>
+				</div>
+			}
+		</div>
+	</div>
+</div>
+
+@code {
+	private MenuItems menuItems = new();
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender && (await accessManager.IsAuthenticate()))
+		{
+			var apiResult = await apiInvoker.ExecuteAsync<MenuItems>(RestMethod.GET, $"/api/Accounts/getmenuitems");
+			if (apiResult.IsSuccess)
+			{
+				menuItems = apiResult.Data;
+				StateHasChanged();
+			}
+		}
+	}
+}

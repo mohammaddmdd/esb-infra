@@ -1,0 +1,403 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netcoreapp3.1</TargetFramework>
+		<Configurations>Debug;Release;MediatorPublish</Configurations>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Faker.Net" Version="1.5.138" />
+		<PackageReference Include="FluentAssertions" Version="5.10.3" />
+		<PackageReference Include="FluentAssertions.Json" Version="5.5.0" />
+		<PackageReference Include="Microsoft.CodeAnalysis.Common" Version="3.11.0" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.11.0" />
+		<PackageReference Include="NETStandard.Library" Version="2.0.3" />
+		<PackageReference Include="xunit" Version="2.4.1" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="2.4.3">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Polly" Version="7.2.2" />
+		<PackageReference Include="coverlet.collector" Version="3.1.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\..\ApiGateway\BTM\BTM.ApplicationService.Temp\BTM.ApplicationService.Temp.csproj" />
+		<ProjectReference Include="..\..\..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+		<ProjectReference Include="..\..\..\..\ApiGateway\Infra\ServiceBus.ApiGateway.Infra.DataContext.EF\ServiceBus.ApiGateway.Infra.DataContext.EF.csproj" />
+		<ProjectReference Include="..\..\..\..\ApiGateway\Infra\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+		<ProjectReference Include="..\..\..\..\ApiGateway\ServiceBus.ApiGateway.Business\ServiceBus.ApiGateway.Business.csproj" />
+		<ProjectReference Include="..\..\..\..\Shared\ServiceBus.Exceptions\ServiceBus.Exceptions.csproj" />
+		<ProjectReference Include="..\..\..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Core\AsnadEtebariRiali\Mediator.In.Core.IssueIlcCreditService\Mediator.In.Core.IssueIlcCreditService.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Core\AsnadEtebariRiali\Mediator.In.Core.CompleteIlcCreditService\Mediator.In.Core.CompleteIlcCreditService.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Core\Cheque\Mediator.In.Core.CertifiedChequeIssuance\Mediator.In.Core.CertifiedChequeIssuance.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Core\Cheque\Mediator.In.Core.IssuableChequeIssuance\Mediator.In.Core.IssuableChequeIssuance.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Core\Sepordeh\Mediator.In.Core.FileOperationErrorReport\Mediator.In.Core.FileOperationErrorReport.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Core\Sepordeh\Mediator.In.Core.FileOperationSummaryReport\Mediator.In.Core.FileOperationSummaryReport.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Core\Hesabdari\Mediator.In.Core.PersonalAccessible\Mediator.In.Core.PersonalAccessible.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Cms\CreditCard\Mediator.In.Cms.CardAccountPaymentsList\Mediator.In.Cms.CardAccountPaymentsList.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Cms\CreditCard\Mediator.In.Cms.GetIssuedStatements\Mediator.In.Cms.GetIssuedStatements.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Core\PayaSatna\Mediator.In.Core.SearchGroupPayaDetails\Mediator.In.Core.SearchGroupPayaDetails.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Core\Sepordeh\Mediator.Core.GetAccountNumberByNationalNumber\Mediator.Core.GetAccountNumberByNationalNumber.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Core\Tashilat\Mediator.In.Core.ExtendApprovedLoanFile\Mediator.In.Core.ExtendApprovedLoanFile.csproj" />
+		<ProjectReference Include="..\..\..\Mediators\Core\Tashilat\Mediator.In.Core.ScoreUsage\Mediator.In.Core.ScoreUsage.csproj" />
+		<ProjectReference Include="..\Test.Unit.Infrastructure\Test.Unit.Infrastructure.csproj" />
+		<ProjectReference Include="..\Test.Unit.Shared\Test.Unit.Shared.csproj" />
+		<PackageReference Include="Polly" Version="7.2.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="Mediator.In.Core.DeadCustomerDepositInfo">
+			<HintPath>D:\Mediators\Mediator.In.Core.DeadCustomerDepositInfo.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.RevokElectronicCheque.End">
+			<HintPath>D:\Mediators\Mediator.In.Core.RevokElectronicCheque.End.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.RevokElectronicCheque">
+			<HintPath>D:\Mediators\Mediator.In.Core.RevokElectronicCheque.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Core.BatchTransferPaya">
+			<HintPath>D:\Mediators\Mediator.Core.BatchTransferPaya.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.BatchTransferSatna">
+			<HintPath>D:\Mediators\Mediator.In.Core.BatchTransferSatna.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Cms.CardAccountPaymentsList">
+			<HintPath>D:\Mediators\Mediator.In.Cms.CardAccountPaymentsList.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Cms.CreditTransactionRequestInfo">
+			<HintPath>D:\Mediators\Mediator.In.Cms.CreditTransactionRequestInfo.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Cms.GetIssuedStatements">
+			<HintPath>D:\Mediators\Mediator.In.Cms.GetIssuedStatements.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.ApproveIlcCreditService">
+			<HintPath>D:\Mediators\Mediator.In.Core.ApproveIlcCreditService.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.ExtendApprovedLoanFile">
+			<HintPath>D:\Mediators\Mediator.In.Core.ExtendApprovedLoanFile.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.GetIbanByDepositNumber.End">
+			<HintPath>D:\Mediators\Mediator.In.Core.GetIbanByDepositNumber.End.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.InnerBankCashingForElectronicCheque">
+			<HintPath>D:\Mediators\Mediator.In.Core.InnerBankCashingForElectronicCheque.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.ReceivePaymentIlcCredit">
+			<HintPath>D:\Mediators\Mediator.In.Core.ReceivePaymentIlcCredit.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.ChangeLoanFileBranch">
+			<HintPath>D:\Mediators\Mediator.In.Core.ChangeLoanFileBranch.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.CreateIlcCreditService">
+			<HintPath>D:\Mediators\Mediator.In.Core.CreateIlcCreditService.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchGroupSatnaDetails">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchGroupSatnaDetails.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.GroupPaymentInquiryTransaction">
+			<HintPath>D:\Mediators\Mediator.In.Core.GroupPaymentInquiryTransaction.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SumAmountPastAndCurrentLoanFile">
+			<HintPath>D:\Mediators\Mediator.In.Core.SumAmountPastAndCurrentLoanFile.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.GetInstanceHistory">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.GetInstanceHistory.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.ApproveIlcCreditService">
+			<HintPath>D:\Mediators\Mediator.In.Core.ApproveIlcCreditService.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.CreateIlcCreditService">
+			<HintPath>D:\Mediators\Mediator.In.Core.CreateIlcCreditService.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.UpdateIlcCreditService">
+			<HintPath>D:\Mediators\Mediator.In.Core.UpdateIlcCreditService.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.OAuth.GetToken">
+			<HintPath>D:\Mediators\Mediator.OAuth.GetToken.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.AddSanctionToIlcCreditService">
+			<HintPath>D:\Mediators\Mediator.In.Core.AddSanctionToIlcCreditService.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.GetMyInstances">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.GetMyInstances.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.Transit">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.Transit.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.AddAssuranceToIlcCreditService">
+			<HintPath>D:\Mediators\Mediator.In.Core.AddAssuranceToIlcCreditService.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.GroupPaymentValidateFileChecksum">
+			<HintPath>D:\Mediators\Mediator.In.Core.GroupPaymentValidateFileChecksum.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.ReverseUnsuccessfullyDocuments">
+			<HintPath>D:\Mediators\Mediator.In.Core.ReverseUnsuccessfullyDocuments.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.GetCardDepositBookRecords">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.GetCardDepositBookRecords.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.GetSingleInstance">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.GetSingleInstance.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.CancelInstance">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.CancelInstance.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.GetHolidayService">
+			<HintPath>D:\Mediators\Mediator.In.Core.GetHolidayService.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Core.GetBailInfo">
+			<HintPath>D:\Mediators\Mediator.Core.GetBailInfo.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Bi.GetTransactionOfOrganizationBonCard">
+			<HintPath>D:\Mediators\Mediator.In.Bi.GetTransactionOfOrganizationBonCard.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.GroupPaymentInquiry">
+			<HintPath>D:\Mediators\Mediator.In.Core.GroupPaymentInquiry.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.TransferSayadCheque">
+			<HintPath>D:\Mediators\Mediator.In.Core.TransferSayadCheque.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.AddAutoReceiveInstallment">
+			<HintPath>D:\Mediators\Mediator.In.Core.AddAutoReceiveInstallment.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Cms.CloseCardAccount">
+			<HintPath>D:\Mediators\Mediator.In.Cms.CloseCardAccount.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.CheckInputIsPod">
+			<HintPath>D:\Mediators\Mediator.In.Core.CheckInputIsPod.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.GroupPaymentContinue">
+			<HintPath>D:\Mediators\Mediator.In.Core.GroupPaymentContinue.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchCustomerImageInquiryInfoByCustomerNumber">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchCustomerImageInquiryInfoByCustomerNumber.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.ManageLoanFileGuarantor">
+			<HintPath>D:\Mediators\Mediator.In.Core.ManageLoanFileGuarantor.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.GetMyDesigns">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.GetMyDesigns.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.GetMyStartableDesigns">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.GetMyStartableDesigns.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.StartInstance">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.StartInstance.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Switch.AtmReportChanges">
+			<HintPath>D:\Mediators\Mediator.In.Switch.AtmReportChanges.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Core.GetDepositNumberByIban">
+			<HintPath>D:\Mediators\Mediator.Core.GetDepositNumberByIban.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Cms.CheckInputIsPod">
+			<HintPath>D:\Mediators\Mediator.In.Cms.CheckInputIsPod.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.GetDepositNumberByIban.End">
+			<HintPath>D:\Mediators\Mediator.In.Core.GetDepositNumberByIban.End.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.ReceiveBranchInfoByCode">
+			<HintPath>D:\Mediators\Mediator.In.Core.ReceiveBranchInfoByCode.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchCarrierChequeState">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchCarrierChequeState.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.BTM.AsyncRequestReport">
+			<HintPath>D:\Mediators\Mediator.In.BTM.AsyncRequestReport.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Core.CreateToGrantLoan">
+			<HintPath>D:\Mediators\Mediator.Core.CreateToGrantLoan.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.AddContractAssurance">
+			<HintPath>D:\Mediators\Mediator.In.Core.AddContractAssurance.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.AddOtherAssurance">
+			<HintPath>D:\Mediators\Mediator.In.Core.AddOtherAssurance.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Cms.InsertCreditTransactionRequest">
+			<HintPath>D:\Mediators\Mediator.Cms.InsertCreditTransactionRequest.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.DeleteDDCO">
+			<HintPath>D:\Mediators\Mediator.In.Core.DeleteDDCO.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Cms.IssuePin">
+			<HintPath>D:\Mediators\Mediator.Cms.IssuePin.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Cms.IssueVirtualCard">
+			<HintPath>D:\Mediators\Mediator.In.Cms.IssueVirtualCard.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.ExternalChequeDeposit">
+			<HintPath>D:\Mediators\Mediator.In.Core.ExternalChequeDeposit.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.LoadCategoryTypes">
+			<HintPath>D:\Mediators\Mediator.In.Core.LoadCategoryTypes.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Cms.IssueNewCard">
+			<HintPath>D:\Mediators\Mediator.Cms.IssueNewCard.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Core.IssueDocument">
+			<HintPath>D:\Mediators\Mediator.Core.IssueDocument.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchChequeState">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchChequeState.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchChequeV2">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchChequeV2.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchHoldersChequeState">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchHoldersChequeState.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchLoanIB1">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchLoanIB1.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.CancelDDCO">
+			<HintPath>D:\Mediators\Mediator.In.Core.CancelDDCO.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchLoanIB1">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchLoanIB1.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.CheckCommercialDeposit">
+			<HintPath>D:\Mediators\Mediator.In.Core.CheckCommercialDeposit.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.CloseCurrentSavingDeposits">
+			<HintPath>D:\Mediators\Mediator.In.Core.CloseCurrentSavingDeposits.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.CurrencyRateInMarketService">
+			<HintPath>D:\Mediators\Mediator.In.Core.CurrencyRateInMarketService.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.MakeUnCommercialDeposit">
+			<HintPath>D:\Mediators\Mediator.In.Core.MakeUnCommercialDeposit.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.ViewLatinDepositTransaction">
+			<HintPath>D:\Mediators\Mediator.In.Core.ViewLatinDepositTransaction.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.UpdateDDCO">
+			<HintPath>D:\Mediators\Mediator.In.Core.UpdateDDCO.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Insurance.InquirySalesTransaction">
+			<HintPath>D:\Mediators\Mediator.In.Insurance.InquirySalesTransaction.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Insurance.SodoorShakhsSales">
+			<HintPath>D:\Mediators\Mediator.In.Insurance.SodoorShakhsSales.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.AddAgents">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.AddAgents.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.MakeCommercialDeposit">
+			<HintPath>D:\Mediators\Mediator.In.Core.MakeCommercialDeposit.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.GetChequeBeneficiaries">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.GetChequeBeneficiaries.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.PayInstallmentMergedSepah">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.PayInstallmentMergedSepah.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.RejectInquiryForDigitalCheque">
+			<HintPath>D:\Mediators\Mediator.In.Core.RejectInquiryForDigitalCheque.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.GetTransactionInformation">
+			<HintPath>D:\Mediators\Mediator.In.Core.GetTransactionInformation.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.InquiaryFinalTrxStatus.End">
+			<HintPath>D:\Mediators\Mediator.In.Core.InquiaryFinalTrxStatus.End.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.InquiaryFinalTrxStatus.Request">
+			<HintPath>D:\Mediators\Mediator.In.Core.InquiaryFinalTrxStatus.Request.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchChequeBookRequestByDepositNumber">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchChequeBookRequestByDepositNumber.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.PersonnelAccessibleUsecase">
+			<HintPath>D:\Mediators\Mediator.In.Core.PersonnelAccessibleUsecase.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Cms.GetOrganizationBonCards">
+			<HintPath>D:\Mediators\Mediator.In.Cms.GetOrganizationBonCards.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Cms.GetOrganizationBonCardState">
+			<HintPath>D:\Mediators\Mediator.In.Cms.GetOrganizationBonCardState.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.PersistElectronicChequeBookRequest">
+			<HintPath>D:\Mediators\Mediator.In.Core.PersistElectronicChequeBookRequest.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.CheckIsInGreylistByCustomerNumber">
+			<HintPath>D:\Mediators\Mediator.In.Core.CheckIsInGreylistByCustomerNumber.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchGuaranteeFileWithCustomerNumber">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchGuaranteeFileWithCustomerNumber.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.BeneficiaryAgents">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.BeneficiaryAgents.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SendDigitalChequeBookRequest">
+			<HintPath>D:\Mediators\Mediator.In.Core.SendDigitalChequeBookRequest.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchPayaDetails">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchPayaDetails.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchSatnaDetails">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchSatnaDetails.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.TransferPayaRequest">
+			<HintPath>D:\Mediators\Mediator.TransferPayaRequest.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.TransferSatnaRequest">
+			<HintPath>D:\Mediators\Mediator.TransferSatnaRequest.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.GetLoanInstallments">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.GetLoanInstallments.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.MergedSepahGetLoanInstallments">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.MergedSepahGetLoanInstallments.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.TransactionCeilingInfo">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.TransactionCeilingInfo.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.DeleteAgents">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.DeleteAgents.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.ModernBanking.PayInstallment">
+			<HintPath>D:\Mediators\Mediator.In.ModernBanking.PayInstallment.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.SSO.DigitalSignatureRequest">
+			<HintPath>D:\Mediators\Mediator.In.SSO.DigitalSignatureRequest.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.SSO.InquiryDigitalSignature">
+			<HintPath>D:\Mediators\Mediator.In.SSO.InquiryDigitalSignature.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Charging.GetListCharityOrganization">
+			<HintPath>D:\Mediators\Mediator.Charging.GetListCharityOrganization.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.PersonalAccessible">
+			<HintPath>D:\Mediators\Mediator.In.Core.PersonalAccessible.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.SearchGroupPayaDetails">
+			<HintPath>D:\Mediators\Mediator.In.Core.SearchGroupPayaDetails.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Bi.InquiryScore">
+			<HintPath>D:\Mediators\Mediator.In.Bi.InquiryScore.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.ScoreUsage">
+			<HintPath>D:\Mediators\Mediator.In.Core.ScoreUsage.dll</HintPath>
+		</Reference>
+		<Reference Include="Mediator.In.Core.GetCustomerDepositsInfoByNationalCode">
+			<HintPath>D:\Mediators\Mediator.In.Core.GetCustomerDepositsInfoByNationalCode.dll</HintPath>
+		</Reference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<Folder Include="Properties\SSO\DigitalSignatureRequest\Builders\RequestModelBuilder\Properties\" />
+		<Folder Include="Properties\SSO\DigitalSignatureRequest\Builders\ResponseModelBuilder\" />
+		<Folder Include="Properties\SSO\DigitalSignatureRequest\Models\" />
+		<Folder Include="Properties\SSO\DigitalSignatureRequest\Shared\" />
+		<Folder Include="Properties\SSO\InquiryDigitalSignature\Builders\RequestModelBuilder\Properties\" />
+		<Folder Include="Properties\SSO\InquiryDigitalSignature\Builders\ResponseModelBuilder\" />
+		<Folder Include="Properties\SSO\InquiryDigitalSignature\Models\" />
+		<Folder Include="Properties\SSO\InquiryDigitalSignature\Shared\" />
+	</ItemGroup>
+</Project>

@@ -1,0 +1,31 @@
+﻿using System.Collections.Generic;
+using Xunit;
+using Test.Unit.Infrastructure;
+using Test.Unit.Shared.Helpers;
+using Test.Unit.Shared.Models;
+using Test.Unit.Shared.Resources;
+using Test.Unit.Mediators.Core.Cheque.SearchCarrierChequeState.Models;
+
+namespace Test.Unit.Mediators.Core.Cheque.SearchCarrierChequeState.Builders.RequestModelBuilder.Properties
+{
+    public class OptionalRequestCount : BaseRequestModelBuilder
+    {
+        public static TheoryData<InputTest> InFlowValidData
+        {
+            get
+            {
+                var propertyName = nameof(InputRequestModel.RequestCount);
+                var theoryData = new TheoryData<InputTest>()
+                {
+                    InputTest.Set(new [] { RsCodeResource.SuccessResult.ToSafeInt()},
+                    DestructionHelper.DestructObject(ValidModel,new List<DestructionSetting>()
+                    {
+                         DestructionSetting.Set(propertyName)
+                    }),new [] { propertyName })
+                };
+
+                return theoryData;
+            }
+        }
+    }
+}

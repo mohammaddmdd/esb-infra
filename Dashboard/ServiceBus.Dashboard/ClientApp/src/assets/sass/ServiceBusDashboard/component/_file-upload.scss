@@ -1,0 +1,128 @@
+.fileUpload {
+  position: relative;
+  overflow: hidden;
+  padding: 9px 11px 8px;
+  background-color: #6ea6cc;
+  color: #fff;
+  border-radius: 3px;
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0px;
+}
+
+.fileUpload input.upload {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 20px;
+  opacity: 0;
+  filter: alpha(opacity=0);
+  width: 35px;
+}
+
+.fileUpload .glyphicon-open-file:before {
+  vertical-align: middle;
+}
+
+.container-option .fileUpload {
+  float: right;
+}
+
+.main-container .fileUpload {
+  background-color: #dee4e8;
+  color: #246694;
+  width: 250px;
+}
+
+.upload-show {
+  width: calc(100% - 40px);
+}
+
+.download-container {
+  background-color: #ddf1fd94;
+  padding: 12px 15px 9px 14px;
+  cursor: pointer;
+  border-radius: 50%;
+  color: #18a3f3;
+  float: right;
+  margin: 0 10px;
+
+  &:hover, &:focus {
+    background-color: #b8dcf394;
+  }
+
+  i {
+    &.glyphicon {
+      &.glyphicon-download-alt {
+        font-size: 17pt;
+      }
+    }
+  }
+}
+
+.remove-container {
+  background-color: #fddddd94;
+  padding: 13px 14px 9px 14px;
+  cursor: pointer;
+  border-radius: 50%;
+  color: #dc1425;
+  float: right;
+  margin: 0 10px;
+
+  &:hover, &:focus {
+    background-color: #ffc0c094;
+  }
+
+  i {
+    &.glyphicon {
+      &.glyphicon-remove-circle {
+        font-size: 17pt;
+      }
+    }
+  }
+}
+
+.register-container {
+  background-color: #c2f3c27d;
+  padding: 15px 14px 7px 15px;
+  cursor: pointer;
+  border-radius: 50%;
+  color: #45ad45;
+  float: right;
+  margin: 0 10px;
+
+  &:hover, &:focus {
+    background-color: #9cd69c7d;
+  }
+
+  i {
+    &.glyphicon {
+      &.glyphicon-floppy-disk {
+        font-size: 17pt;
+      }
+    }
+  }
+}
+
+.compare-container {
+  border: 0;
+  background-color: #af79144a;
+  color: #af7914;
+  padding: 15px 16px 9px 14px;
+  float: right;
+  border-radius: 50%;
+
+  &:hover, &:focus {
+    background-color: #af79145c;
+  }
+
+  i {
+    &.glyphicon {
+      &.glyphicon-random {
+        font-size: 16pt;
+      }
+    }
+  }
+}

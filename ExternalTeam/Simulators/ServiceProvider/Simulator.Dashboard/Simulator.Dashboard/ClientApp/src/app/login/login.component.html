@@ -1,0 +1,46 @@
+<script>
+  $(document).on(ready,function () {
+    $(".wrap-login img").hover(function () {
+      kendo.fx(this).zoom("in").startValue(1).endValue(1.5).play();
+    }, function () {
+      kendo.fx(this).zoom("out").endValue(1).startValue(1.5).play();
+    });
+  })
+</script>
+<div class="alert-main">
+  <div class="alert alert-danger alert-dismissible fade show" role="alert" *ngIf="showErrorAlert">{{errorMessage}}
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close" (click)="removeAlert()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+</div>
+
+<div class="container-fluid" id="authentication-wrapper">
+  <form class="div-form" [formGroup]="loginForm">
+    <div id="wrap">
+      <img class="wrap-login" src="././assets/images/logo-fa.png" alt="profile picture">
+    </div>
+    <div id="welcome-message">
+      <h4>Login</h4>
+    </div>
+    <div class="row">
+      <div class="col-xs-12 col-sm-12 col-md-12">
+        <kendo-textbox-container floatingLabel="Username">
+          <input kendoTextBox type="text" id="username" name="username" formControlName="username"/>
+        </kendo-textbox-container>
+      </div>
+      <div class="col-xs-12 col-sm-12 col-md-12">
+        <kendo-textbox-container floatingLabel="Password">
+          <input kendoTextBox type="password" id="password" name="password" formControlName="password"/>
+        </kendo-textbox-container>
+      </div>
+      <div class="col-xs-12 col-sm-12 col-md-12">
+        <button class="submit-btn btn btn-success" (click)="onSubmit()"> Login </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<footer class="dotin-background">
+  <img alt="doin images" src="././assets/images/tree.png" class="d-none d-sm-block dotin-background d-sm-none"/>
+</footer>

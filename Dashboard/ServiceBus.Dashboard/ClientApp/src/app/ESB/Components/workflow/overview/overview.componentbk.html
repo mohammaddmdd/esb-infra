@@ -1,0 +1,316 @@
+<style>
+    .ui-state-default {
+        background-color: red;
+    }
+
+    .plate {
+        width: 100%;
+        direction: rtl;
+        text-align: right;
+        margin-top: 50px;
+    }
+
+    .line {
+        height: 80px;
+        border: 1px solid rgb(23, 255, 139);
+        width: 0;
+        margin: 0 auto;
+    }
+
+    .plus {
+        font-size: xxx-large;
+        margin: 0 -16px;
+        position: relative;
+        top: 10px;
+        color: white;
+        -webkit-text-stroke: 1px #020202;
+    }
+
+    .line-no {
+        height: 50px;
+        border: 1px solid rgb(194, 194, 194);
+        width: 0;
+        margin: 0 auto;
+    }
+
+    .line-no-text {
+        margin: 0 -10px;
+        position: relative;
+        top: 13px;
+        color: rgb(88, 88, 88);
+        font-weight: bold;
+    }
+
+    .line-yes {
+        width: 90px;
+        background-color: #cf1adb;
+        height: 1px;
+        position: relative;
+        top: -100px;
+        left: -142px;
+    }
+
+    .line-yes-text {
+        margin: 0 35px;
+        position: relative;
+        top: -8px;
+        color: rgb(88, 88, 88);
+        font-weight: bold;
+    }
+
+    .box {
+        margin: 0 auto;
+        width: 300px;
+        height: 120px;
+        background-color: blue;
+    }
+
+    .w-service {
+        background-color: rgb(70, 248, 129);
+        margin: 0 auto;
+        width: 400px;
+        min-height: 220px;
+        padding: 5px;
+    }
+
+    .w-step {
+        background-color: aqua;
+        margin: 0 auto;
+        width: 450px;
+        min-height: 120px;
+    }
+
+    .w-step-decisions {
+        background-color: aqua;
+        margin: 0 auto;
+        width: 750px;
+        min-height: 120px;
+    }
+
+    .w-tag-container {
+        margin: 10px 0 0 0;
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .w-address-container {
+        margin: 10px;
+        text-align: left;
+        direction: ltr;
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .w-tag {
+        padding: 5px;
+        background-color: rgb(130, 159, 255);
+        border-radius: 8px;
+        margin: 2px;
+    }
+
+    .w-tag-enable {
+        background-color: aquamarine;
+    }
+
+    .w-tag-disable {
+        background-color: rgb(224, 224, 224);
+    }
+
+    .w-http-method {
+        padding: 5px;
+        background-color: rgb(141, 255, 126);
+        border-radius: 4px;
+    }
+
+    .w-http-address {
+        color: #444444;
+    }
+
+    .w-prop-mapping-container {
+        border: 1px solid #400bff;
+        direction: ltr;
+        text-align: left;
+        padding: 5px;
+    }
+
+    .w-prop-mapping {
+        border: 1px dashed #444444;
+        border-radius: 5px;
+        margin: 8px 0 0 0;
+        padding: 5px;
+    }
+
+    ul.w-list {
+        list-style-type: circle;
+    }
+
+    ul.w-list>li {
+        margin: 0 30px;
+    }
+
+    .diamond {
+        direction: ltr;
+        position: relative;
+        height: 200px;
+        width: 200px;
+        line-height: 200px;
+        text-align: center;
+        margin: 0 auto;
+    }
+
+    .diamond:before {
+        position: absolute;
+        content: '';
+        top: 0px;
+        left: 0px;
+        height: 100%;
+        width: 100%;
+        transform: rotateX(45deg) rotateZ(45deg);
+        box-shadow: 0px 0px 12px rgb(207, 207, 207);
+    }
+</style>
+
+
+
+<div class="plate">
+
+    <ul id="sortable">
+        <li class="ui-state-default ui-state-disabled"><span class="ui-icon ui-icon-arrowthick-2-n-s"></span>Item 1</li>
+        <div class="line ui-state-disabled"><span class="plus"><button class="btn btn-default">+</button></span></div>
+        <li class="ui-state-default">
+            <div class="w-service">
+                <div><span class="glyphicon glyphicon-info-sign"></span> پایا خودکار</div>
+                <p>این سرویس برای ثبت پایا میباشد</p>
+                <div class="w-address-container">
+                    <span class="w-http-method">[POST]</span><span class="w-http-address">/api/paya</span>
+                </div>
+                <div class="w-tag-container">
+                    <span class="w-tag w-tag-enable">گام ها</span>
+                    <span class="w-tag w-tag-disable">برگشت تراکنش بدون اولویت</span>
+                    <span class="w-tag w-tag-disable">فعال</span>
+                    <span class="w-tag w-tag-enable">اعتبارسنجی درخواست </span>
+                    <span class="w-tag w-tag-disable">ارسال کوکی</span>
+                </div>
+                <div class="w-tag-container">
+                    <span class="w-tag w-tag-disable">batch</span>
+                </div>
+                <div class="w-tag-container">
+                    <span class="w-tag w-tag-enable">chache</span>
+                </div>
+                <div class="w-tag-container">
+                    <span class="w-tag w-tag-disable">CircuitBreaker</span>
+                </div>
+            </div>
+            <div class="line ui-state-disabled"><span class="plus"><button class="btn btn-default">+</button></span></div>
+        </li>
+
+        <li class="ui-state-default">
+            <div class="w-step">
+                <div><span class="glyphicon glyphicon-info-sign"></span> متغیر ها</div>
+                <div class="w-address-container">
+                    <span class="w-tag">@(RsCode)</span>
+                    <span class="w-tag">@(Message)</span>
+                    <span class="w-tag">@(NationalCode)</span>
+                </div>
+            </div>
+            <div class="line ui-state-disabled"><span class="plus"><button class="btn btn-default">+</button></span></div>
+        </li>
+
+        <li class="ui-state-default">
+            <div class="w-step">
+                <div><span class="glyphicon glyphicon-info-sign"></span> [Standard] سرویس</div>
+                <div class="w-tag-container">
+                    <span class="w-tag">sync</span>
+                    <span class="w-tag">فعال</span>
+                    <span class="w-tag">v:1.0</span>
+                </div>
+            </div>
+            <div class="line ui-state-disabled"><span class="plus"><button class="btn btn-default">+</button></span></div>
+        </li>
+
+        <li class="ui-state-default">
+            <div class="w-step">
+                <div><span class="glyphicon glyphicon-info-sign"></span> [PropMapping] مقداردهی پراپرتی‌های ریکوئست
+                </div>
+                <div class="w-tag-container">
+                    <span class="w-tag">sync</span>
+                    <span class="w-tag">فعال</span>
+                    <span class="w-tag">v:1.0</span>
+                </div>
+                <div class="w-prop-mapping-container">
+                    <div class="w-prop-mapping">
+                        <div>@(RsCode) ---> [RequestBody(json)]</div>
+                        <ul class="w-list">
+                            <li>RsCode</li>
+                            <li>Message</li>
+                            <li>@msg(rscode)</li>
+                        </ul>
+                    </div>
+                    <div class="w-prop-mapping">
+                        <div>@(RsCode) ---> [redis]</div>
+                        <ul class="w-list">
+                            <li>RsCode</li>
+                            <li>Message</li>
+                            <li>@msg(rscode)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="line ui-state-disabled"><span class="plus"><button class="btn btn-default">+</button></span></div>
+        </li>
+
+        <li class="ui-state-default">
+            <div class="w-step">
+                <div><span class="glyphicon glyphicon-info-sign"></span> [DataMapping] تولید ریکوئست</div>
+                <div class="w-tag-container">
+                    <span class="w-tag">sync</span>
+                    <span class="w-tag">فعال</span>
+                    <span class="w-tag">v:1.0</span>
+                </div>
+                <div class="w-prop-mapping-container">
+                    <div class="w-prop-mapping">
+                        <div>[ResponseBody(json)] <span class="glyphicon glyphicon-eye-open"></span></div>
+                    </div>
+                    <div class="w-prop-mapping">
+                        <div>[UrlEncoded(json)] <span class="glyphicon glyphicon-eye-open"></span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="line ui-state-disabled"><span class="plus"><button class="btn btn-default">+</button></span></div>
+        </li>
+
+        <li class="ui-state-default">
+            <div class="w-step-decisions">
+                <div><span class="glyphicon glyphicon-info-sign"></span> [Decisions] بررسی شرط</div>
+                <div class="w-tag-container">
+                    <span class="w-tag">sync</span>
+                    <span class="w-tag">فعال</span>
+                    <span class="w-tag">v:1.0</span>
+                </div>
+                <div class="w-decisions-container">
+                    <div class="diamond-container">
+                        <div class="diamond">
+                            <div>@message[String] Equal 0</div>
+                        </div>
+                        <div class="line-yes"><span class="line-yes-text">بله</span></div>
+                    </div>
+                    <div class="line-no ui-state-disabled"><span class="line-no-text">خیر</span></div>
+                    <div class="diamond">
+                        <div>@message[String] NotEqual 0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="line ui-state-disabled"><span class="plus"><button class="btn btn-default">+</button></span></div>
+        </li>
+
+        <li class="ui-state-default"><span class="ui-icon ui-icon-arrowthick-2-n-s"></span>Item 5</li>
+        <li class="ui-state-default">
+            <div class="box">
+                <div><span class="glyphicon glyphicon-info-sign"></span>تصمیم گیری</div>
+                <p>Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            </div>
+            <div class="line ui-state-disabled"><span class="plus"><button class="btn btn-default">+</button></span></div>
+        </li>
+        <li class="ui-state-default ui-state-disabled"><span class="ui-icon ui-icon-arrowthick-2-n-s"></span>Item 7</li>
+    </ul>
+</div>

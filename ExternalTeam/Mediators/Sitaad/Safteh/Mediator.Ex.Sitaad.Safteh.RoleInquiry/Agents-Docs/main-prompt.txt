@@ -1,0 +1,209 @@
+JobId: 1 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:  
+
+**Objective:**  
+Develop a mediator service for the Promissory Inquiry API (OpenAPI 3.0.3), which retrieves detailed promissory note information using a unique identifier and issuer's national number, by orchestrating request transformation, external API calls, and structured response handling, ensuring adherence to the specified workflow, and incorporating the given project structure.
+
+**Technical Requirements:**  
+- Use the provided OpenAPI definition (including request and response schemas, headers, and server details) to interact with the external Promissory Inquiry API.
+- Implement a `Mediator` class that follows the core orchestration logic via the `IMediator` interface and coordinates request transformation and response handling.
+- Include `ResultData` class that represents the expected structured response from the external API.
+- Implement the workflow steps: check for status, validate the status code, evaluate the response data, handle success and known error codes, and finalize the result.
+- Utilize the `HeadersHelper.cs` and `CommonHelper.cs` classes to manage HTTP headers and handle common logic.
+- Use `MediatorConst` for constants and `RsCodeType` for result/error codes.
+- The `Result` and `ResultData` classes must have a create method
+- The project must follow the given structure: `Helpers`, `Models`, `Shared`, and `Mediator`
+- No user-requested features are allowed.
+- Use a code search tool to explore implementation details as needed.
+- The project should be able to handle the input request, create the output request, call the external service, and return a structured result.
+
+**Technical Document:**
+- The project should be able to:
+  - Define the `InputRequest` and `OutputRequest` models based on the OpenAPI schema.
+  - Create a `Response` object that contains `ResponseResult` and `Status`.
+  - Create the `Result` class that must have the `ResultData` class.
+  - Check if the `Status` exists in the response from the external service. If it's missing, return a generic error.
+  - Validate the `StatusCode` by comparing it against configured success codes (e.g., "200").
+  - Evaluate the response data. If the data or response code is missing, return an error.
+  - Handle success responses (e.g., `ResponseCode` == "1") by returning a success result with a message and data.
+  - Handle known error codes by mapping the response code to a predefined error message.
+  - Use the external message if no predefined error message is found.
+  - Handle non-success status codes by mapping the status code to an error message.
+  - Finalize the result by serializing and storing the result for the client response.
+  - Utilize the create method from Result and ResultData class to create the final result
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Inquiry API
+  description: Retrieves full details of a promissory note based on its unique identifier and issuer's national number.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissoryInquiry:
+    post:
+      summary: Inquire Promissory Note
+      operationId: inquirePromissoryNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - issuerNN
+                - promissoryId
+              properties:
+                issuerNN:
+                  type: string
+                  description: National ID or serial number of the issuer
+                promissoryId:
+                  type: string
+                  description: Unique identifier of the promissory note
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code
+                          resMessage:
+                            type: string
+                            description: Response status message
+                          info:
+                            type: object
+                            properties:
+                              issuerType:
+                                type: string
+                              issuerNN:
+                                type: string
+                              issuerCellphone:
+                                type: string
+                              issuerFullName:
+                                type: string
+                              issuerAccountNumber:
+                                type: string
+                              issuerAddress:
+                                type: string
+                              issuerPostalCode:
+                                type: string
+                              recipientType:
+                                type: string
+                              recipientNN:
+                                type: string
+                              recipientCellphone:
+                                type: string
+                              recipientFullName:
+                                type: string
+                              paymentPlace:
+                                type: string
+                              amount:
+                                type: number
+                              remainingAmount:
+                                type: number
+                              description:
+                                type: string
+                              paymentId:
+                                type: number
+                              creationDate:
+                                type: string
+                                format: date
+                              creationTime:
+                                type: string
+                                format: time
+                              agentName:
+                                type: string
+                              enAgentName:
+                                type: string
+                              state:
+                                type: string
+                              transferable:
+                                type: boolean
+                              isEndorsed:
+                                type: boolean
+                              isGuaranteed:
+                                type: boolean
+                              tpn:
+                                type: string
+                              settlements:
+                                type: string
+                              guarantors:
+                                type: array
+                                items:
+                                  type: object
+                              endorsements:
+                                type: array
+                                items:
+                                  type: object
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        example: 200
+                      message:
+                        type: string
+                        example: OK

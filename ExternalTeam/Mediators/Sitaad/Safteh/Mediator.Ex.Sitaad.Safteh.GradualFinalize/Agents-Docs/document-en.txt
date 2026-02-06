@@ -1,0 +1,90 @@
+## Analysis of the Promissory Gradual Finalize Mediator Implementation
+
+This document outlines the implementation of the mediator component for the "Promissory Gradual Finalize API," based on the provided code. The code adheres to the specified project structure and workflow, handling request transformation, response mapping, and error management effectively.
+
+### 1. Project Structure and Files
+
+The project is structured as follows:
+
+*   **Models:** Defines the data contracts for requests and responses.
+    *   `InputRequest`: Represents the incoming request from the client, containing `RequestId` and `SignedPdf`.
+    *   `OutputRequest`: Represents the transformed request sent to the external API, mirroring `InputRequest`.
+    *   `Result`: The final structured response returned to the client, containing `RsCode`, `IsSuccess`, `Message`, `ResultData`, and `ErrorList`. The `Create` method is implemented to facilitate the creation of a `Result` object based on `Message` and `Info`.
+    *   `ResultData`: Contains the `MultiSignedPdf` from the successful response. The `Create` method is implemented to create this class
+    *   `Response`: Represents the response received from the external API, including `Result` and `Status`.
+    *   `Data`: Holds the `ResponseCode`, `ResponseMessage`, and `Info` from the external API response.
+    *   `Info`: Contains the `MultiSignedPdf` returned in the success scenario.
+    *   `SubModels`: result data and info are inside of it
+
+*   **Shared:** Defines constants and enums.
+    *   `MediatorConst`: Contains constants like content types, header keys, and values.
+    *   `RsCodeType`: An enum for result and error codes, including `UnknownError`, `SuccessResult`, `WrongInputParameters`, and `InvalidServerResponse`.
+
+*   **Helpers:** Provides utility classes.
+    *   `HeadersHelper`: Adds headers to the `DispatcherMessage` for outgoing requests, using a dictionary of key-value pairs.
+    *   `CommonHelper`: Retrieves configuration values from `DispatcherMessage`, prioritizing static values and then API options.
+
+*   **Mediator:** Implements the core logic.
+    *   `Mediator.cs`: Implements the `IMediator` interface, orchestrating request transformation and response handling.
+
+### 2. Workflow Implementation
+
+The mediator implements the defined workflow in the `MediateInFlow` and `MediateOutFlow` methods.
+
+#### 2.1. `MediateInFlow` (Request Transformation)
+
+1.  **Token Validation:** Checks for the existence of the token from `DispatcherMessage`. If missing, throws a `MediatorException`.
+2.  **Input Request Deserialization:** Deserializes the `BodyBytes` of the `DispatcherMessage` into an `InputRequest` object.
+3.  **Output Request Creation:** Creates an `OutputRequest` object from the `InputRequest` using the `Create` method.
+4.  **Header Calculation:** Calls the `CalculateHeader` method to prepare the headers for the outgoing request, populating them with values from the `DispatcherMessage` and configuration.
+5.  **Request Preparation:** Sets the `SecondaryBodyBytes` of the `DispatcherMessage` to the serialized `OutputRequest` and sets the `ContentType` and `HttpMethod`.
+
+#### 2.2. `MediateOutFlow` (Response Handling)
+
+1.  **Response Validation:** Checks if `EndPointResponse` is null or empty. Throws `MediatorException` if so.
+2.  **Response Deserialization:** Deserializes the `EndPointResponse` into a `Response` object.
+3.  **Status Check:** Retrieves the inner `Status` from the `Response.Result`.
+4.  **Success Code Validation:** Retrieves success codes from configuration using `CommonHelper`.
+5.  **Success Handling:**
+    *   If the `StatusCode` from the inner `Status` matches a configured success code:
+        *   Retrieves the `Data` from the `Response.Result`.
+        *   If the `Data` or the `ResponseCode` is missing, it creates a `Result` with the `InvalidServerResponse` code.
+        *   If `ResponseCode` is "1", it creates a success `Result` with `ResultData` populated with `Info` from `Data`.
+        *   Otherwise, it retrieves a message using `requestManager.GetThirdPartyResultMessagesOrSelectRsCode` based on the `SourceName` and `ResponseCode`, and creates a result, using the  `ResponseMessage` as the `FaMessage` if available.
+6.  **Error Handling:**
+    *   If the `StatusCode` from the inner `Status` does not match a success code:
+        *   Retrieves a message using `requestManager.GetThirdPartyResultMessagesOrSelectRsCode` based on the `SourceName` and `StatusCode`, and creates a result, using the  `Message` as the `FaMessage` if available.
+7.  **Fallback and Finalization:**
+    *   If the inner `Status` is null, creates a `Result` with the `InvalidServerResponse` code.
+    *   Serializes the final `Result` and sets it as the `EndPointResponse` of the `DispatcherMessage`.
+    *   Sets the `ContentType`.
+
+### 3. Key Components and Their Roles
+
+*   **`InputRequest` and `OutputRequest`:** Model the request data, with `OutputRequest` being the transformed version sent to the external API.
+*   **`Response`:** Models the response from the external API.
+*   **`Result`:** Models the final structured response returned to the client, containing success/failure status, a message, and the data.
+*   **`ResultData`:** Represents the structured result data from the external API.
+*   **`Status`:** Provides metadata about the API call's success or failure (status code and message).
+*   **`MediatorConst`:** Defines the constants used throughout the mediator.
+*   **`RsCodeType`:** Defines the result codes.
+*   **`HeadersHelper`:** Adds headers to the outgoing request.
+*   **`CommonHelper`:** Retrieves configuration values.
+*   **`IMediator`:** Defines the contract for the mediator implementation.
+*   **`MediateInFlow`:** The method that handles the request transformation before sending the request to the external API.
+*   **`MediateOutFlow`:** The method that handles the response received from the external API, including status code validation, data extraction, and error handling.
+
+### 4. Error Handling
+
+The code incorporates robust error handling:
+
+*   **`MediatorException`:** Used to handle errors within the mediator, providing a structured way to propagate errors.
+*   **Status Code Validation:** Checks the `StatusCode` in the response against a list of configured success codes.
+*   **Response Code Validation:** Checks the `ResponseCode` in the response's data.
+*   **Predefined Error Mapping:** Maps known response codes to predefined error messages using `requestManager.GetThirdPartyResultMessagesOrSelectRsCode`.
+*   **Custom Message Fallback:** Uses the `ResponseMessage` or `innerStatus.Message` from the external API if no predefined error message is found.
+*   **Logging:** Uses `logger.MediatorInFlowCatch` and `logger.MediatorOutFlowCatch` for logging exceptions.
+
+### 5. Conclusion
+
+The provided code implements a well-structured and complete mediator component for the "Promissory Gradual Finalize API." It effectively handles request transformation, response mapping, and error management, adhering to the specified requirements. The code is readable, maintainable, and follows best practices for mediator implementation.

@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <Folder Include="Properties\PublishProfiles\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Common.Logging" />
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+    <PackageReference Include="Renci.SshNet.Async" />
+    <PackageReference Include="RestSharp" />
+    <PackageReference Include="System.Net.Http" />
+	<PackageReference Include="Microsoft.CodeAnalysis.Common" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\ServiceBus.JobProvider\ServiceBus.JobProvider.csproj" />
+    <ProjectReference Include="..\..\Shared\ServiceBus.ORMProvider\ServiceBus.ORMProvider.csproj" />
+    <ProjectReference Include="..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+    <ProjectReference Include="..\Infra\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+    <ProjectReference Include="..\ServiceBus.ApiGateway.ExternalRequestHandler\ServiceBus.ApiGateway.ExternalRequestHandler.csproj" />
+    
+  </ItemGroup>
+
+
+</Project>

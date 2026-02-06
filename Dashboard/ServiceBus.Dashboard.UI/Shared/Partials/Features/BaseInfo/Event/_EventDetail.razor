@@ -1,0 +1,163 @@
+﻿﻿@using ServiceBus.ApiGateway.Core.Business.Entities;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.EventBusTopics.Commands;
+@using ServiceBus.Dashboard.Feature.EventBusTopics.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager
+@inject IJSRuntime jsRuntime;
+
+<_Modal Id="Edit_module_api_list" Title="ویرایش جزئیات رویداد" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_EventDetail.GetAccessKey(AccessMode.Edit))">
+    <_EventDetailForm @ref="eventDetailFormComponent" EventBusTopicId="@EventBusTopicId" OnSuccess="OnEdited" IsUpdateMode=true />
+</_Modal>
+
+<_Modal Id="Create_module_api_list" Title="ثبت جزئیات رویداد" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_EventDetail.GetAccessKey(AccessMode.Create))">
+    <_EventDetailForm EventBusTopicId="@EventBusTopicId" OnSuccess="OnModuleApiAdded" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف جزئیات رویداد"
+        OnConfirm="ConfirmRemoveEventDetailAsync" />
+
+<_Card>
+    <_CardHeader Title="جزئیات رویداد">
+        <div class="card-toolbar">
+            <button class="btn btn-sm btn-primary" @onclick="OnAddModuleApi">افزودن</button>
+        </div>
+    </_CardHeader>
+
+    <_CardBody Id="@componentViewId">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="EventModuleApiList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <DetailTemplate>
+                @{
+                    EventBusTopicModuleApiDTO currItem = context as EventBusTopicModuleApiDTO;
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.Event.Elements._EventDetailGridView EventBusTopic="currItem" />
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridColumn Field="ApiName" Title="نام ماژول" />
+                <GridColumn Field="OperationId" Title="شناسه سرویس" />
+                <GridColumn Field="ApiName" Title="نام سرویس" />
+                <GridColumn Field="MediatorNameSpace" Title="فضای نام مدیاتور" />
+                <GridColumn>
+                    <Template>
+                        @{
+                            EventBusTopicModuleApiDTO currItem = context as EventBusTopicModuleApiDTO;
+                            <AV Policy="@(Permission.BaseInfo_EventDetail.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                            <AV Policy="@(Permission.BaseInfo_EventDetail.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+
+        </TelerikGrid>
+    </_CardBody>
+
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public Guid EventBusTopicId { get; set; }
+    private List<EventBusTopicModuleApiDTO> EventModuleApiList = new();
+    private UpdateEventBusTopicModuleApiCommand updateEventBusTopicCommand { get; set; }
+    private EventBusTopicModuleApiDTO? eventModuleApi = new();
+    private _EventDetailForm? eventDetailFormComponent;
+    private static Func<Task> OnConfirmRemoveEventDetailAsync;
+    private _Alert? deleteAlert;
+    private bool IsUpdateMode=false;
+
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_EventDetail.GetAccessKey(AccessMode.View))))
+                await LoadEventModuleApi();
+        }
+    }
+        
+    private async Task LoadEventModuleApi()
+    {
+        var _eventModuleApiList = await apiInvoker.ExecuteAsync<List<EventBusTopicModuleApiDTO>>(
+            RestMethod.GET, 
+            $"api/EventBusTopics/EventBusTopicModuleApi/{EventBusTopicId}/EventBusTopic",
+            htmlElement:$"#{componentViewId}"
+        );
+        if (_eventModuleApiList.IsSuccess)
+        {
+            EventModuleApiList = _eventModuleApiList.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async void ConfirmRemoveEventDetailAsync()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(
+            RestMethod.DELETE, 
+            $"/api/EventBusTopics/EventBusTopicModuleApi/{eventModuleApi.Id}", 
+            htmlElement: $"#{componentViewId}"
+        );
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"جزئیات رویداد {eventModuleApi.OperationId} با موفقیت حذف شد");
+            await LoadEventModuleApi();
+        }
+        eventModuleApi = null;
+    }
+
+
+    private async void OnDelete(EventBusTopicModuleApiDTO eventBusTopicModuleApiDTO)
+    {
+        eventModuleApi.Id = eventBusTopicModuleApiDTO.Id;
+        eventModuleApi.OperationId = eventBusTopicModuleApiDTO.OperationId;
+        deleteAlert.ShowAlert(description: $"آیا از حذف {eventModuleApi.OperationId} اطمینان دارید؟");
+    }
+
+    private void OnEdit(EventBusTopicModuleApiDTO EventBusTopicMdoduleApi)
+    {
+        eventModuleApi = EventBusTopicMdoduleApi;
+        eventDetailFormComponent.SetModel(EventBusTopicMdoduleApi);
+        uiTools.ModalHandler("#Edit_module_api_list", UITools.ModalState.Show);
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#Edit_module_api_list", UITools.ModalState.Hide);
+        await LoadEventModuleApi();
+    }
+    private void OnAddModuleApi()
+    {
+        uiTools.ModalHandler("#Create_module_api_list", UITools.ModalState.Show);
+    }
+    public async void OnModuleApiAdded()
+    {
+        uiTools.ModalHandler("#Create_module_api_list", UITools.ModalState.Hide);
+        await LoadEventModuleApi();
+    }
+
+}

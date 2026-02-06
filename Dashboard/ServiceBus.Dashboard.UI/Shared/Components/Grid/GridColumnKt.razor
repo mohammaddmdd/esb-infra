@@ -1,0 +1,23 @@
+﻿@typeparam TItem
+
+@if (ChildContent != null){
+    @ChildContent
+}
+
+@code {
+    [CascadingParameter] internal GridKt<TItem> Grid { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [Parameter] public string Title { get; set; }
+    [Parameter] public string Column { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Grid == null)
+            throw new ArgumentNullException();
+
+        base.OnInitialized();
+        Grid.AddColumn(this);
+    }
+
+
+}

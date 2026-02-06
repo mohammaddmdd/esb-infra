@@ -1,0 +1,945 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment.NCU.Analytics;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.InfraAppSettings.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.InfraAppSettings;
+@using ServiceBus.Dashboard.Feature.Banks.Models;
+@using System.Text.Json
+@using System.Collections.ObjectModel
+@using Telerik.Blazor
+@using Telerik.SvgIcons
+@using Telerik.FontIcons
+@using Telerik.Blazor.Components;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject IJSRuntime jsRuntime;
+@inject AccessManager accessManager;
+
+
+
+<_Modal Id="modal_Info_infraAppSetting" Title="جزییات تنظیمات زیرساخت" ModalSize="ModalSize.xl" AV_Policy="@(Permission.BaseInfo_InfraAppSetting.GetAccessKey(AccessMode.Create))">
+	<ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.InfraAppSettings.Elements._InfraAppSettingsGridView InfraAppSettingsSelect="selectedInfraAppSetting" HiddenTag="false" />
+</_Modal>
+
+<_Modal Id="modal_create_infraAppSetting" OnClose="OnCreateModalClosed" Title="ثبت تنظیمات زیرساخت جدید" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_InfraAppSetting.GetAccessKey(AccessMode.Create))">
+	<_InfraAppSettingForm @ref="infraAppSettingFormCreate" OnSuccess="OnCreated"></_InfraAppSettingForm>
+</_Modal>
+
+<_Modal Id="modal_edit_infraAppSetting" Title="ویرایش تنظیمات زیرساخت" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_InfraAppSetting.GetAccessKey(AccessMode.Edit))">
+	<_InfraAppSettingForm @ref="infraAppSettingFormEdit" OnSuccess="OnSaved" InfraAppSettingId="infraAppSettingId"></_InfraAppSettingForm>
+</_Modal>
+
+<_Modal Id="base_info_upload_infraAppSetting" Title="آپلود فایل" AV_Policy="@(Permission.BaseInfo_InfraAppSetting_Upload.GetAccessKey(AccessMode.View))">
+	<_Upload @ref="uploadComponent"
+			 ResultType="object"
+			 RestMethod="RestMethod.PUT"
+			 AcceptableExtentions=".txt,.json"
+			 FieldName="file"
+			 OnUploadedVoid="OnUploaded" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+		AlertType="AlertType.RemoveConfirm"
+		Title="حذف تنظیمات"
+		OnConfirm="ConfirmRemoveInfraAppSetting" />
+
+<_Card Id="base_info_infraAppSetting_list">
+	<_CardHeader Title="لیست تنظیمات زیرساخت">
+		<div class="card-toolbar">
+			<AV Policy="@(Permission.BaseInfo_InfraAppSetting_Update.GetAccessKey(AccessMode.View))">
+				<button type="button" class="btn btn-info btn-sm mx-1" @onclick="OnUpdateChange">ارسال بروزرسانی تنظیمات به برنامه</button>
+			</AV>
+		</div>
+	</_CardHeader>
+	<_CardBody>
+
+		<div class="form-group row mb-4">
+			<div class="col-lg-2">
+				<label class="form-control-label">
+					برنامه
+				</label>
+				<select class="form-control ng-pristine ng-valid ng-touched" @bind="@_appName">
+					@foreach (var item in @appNames)
+					{
+						<option value="@item.Key">@item.Value</option>
+					}
+				</select>
+			</div>
+			<div class="col-lg-2">
+				<label class="form-control-label">
+					از ورژن
+				</label>
+				<select class="form-select" @bind="@_fromVersion">
+					<option value="-1">لطفا ورژن آیتم انتخاب نمایید</option>
+					@foreach (var item in @FileVersion)
+					{
+						<option value="@item">@item</option>
+					}
+				</select>
+			</div>
+			<div class="col-lg-2">
+				<label class="form-control-label">
+					تا ورژن
+				</label>
+				<select class="form-select" @bind="@_toVersion">
+					<option value="-1">لطفا ورژن آیتم انتخاب نمایید</option>
+					@foreach (var item in @FileVersion)
+					{
+						<option value="@item">@item</option>
+					}
+				</select>
+			</div>
+			<div class="col-lg-2">
+				<label class="form-control-label">
+					نام تنظیم
+				</label>
+				<input type="text" @bind="@_search" id="search" name="search" placeholder="نام تنظیم" class="form-control ng-pristine ng-valid ng-touched">
+			</div>
+			<div class="col-lg-1 mt-7">
+				<button type="button" class="btn btn-success btn-sm" @onclick="FilterDataButtonClicked"><i class="bi bi-search"></i>نمایش</button>
+			</div>
+			<div class="col-lg-1 mt-7">
+				<_SelectButton Title="عملیات" TItem="string" Class="btn btn-sm btn-primary mx-1">
+					<_SelectButtonItem TItem="string" Title=" دانلود تا ورژن جاری" Data="@("")" OnClick="@(_=>{OnDownloadBeforeAppsetting();})" AV_Policy="@(Permission.BaseInfo_InfraAppSetting_Download.GetAccessKey(AccessMode.View))" />
+					<_SelectButtonItem TItem="string" Title=" دانلود ورژن جاری" Data="@("")" OnClick="@(_=>{OnDownloadAppsetting();})" AV_Policy="@(Permission.BaseInfo_InfraAppSetting_Download.GetAccessKey(AccessMode.View))" />
+					<_SelectButtonItem TItem="string" Title="آپلود" Data="@("")" OnClick="@(_=>{OnUploadFileAppsetting();})" AV_Policy="@(Permission.BaseInfo_InfraAppSetting_Upload.GetAccessKey(AccessMode.View))" />
+					<_SelectButtonItem TItem="string" Title="ثبت" Data="@("")" OnClick="@(_=>{OnAdd();})" AV_Policy="@(Permission.BaseInfo_InfraAppSetting_Upload.GetAccessKey(AccessMode.View))" />
+				</_SelectButton>
+			</div>
+		</div>
+
+		<hr />
+
+		<div style="direction:ltr;">
+			<TelerikTreeList @ref="@treeListRef"
+							 ItemsField="@(nameof(InfraAppSettingsTreeModel.Childs))"
+							 TItem="InfraAppSettingsTreeModel"
+							 Data="@FilteredData"
+							 OnExpand="@OnRowExpanded"
+							 OnCollapse="@OnRowCollapsed"
+							 FilterMode="@TreeListFilterMode.FilterRow">
+				<TreeListColumns>
+					<TreeListColumn Field="Id" Visible="false"></TreeListColumn>
+					<TreeListColumn Field="Path" Title="Tree" Expandable="true" Width="125px">
+						<FilterCellTemplate>
+							<TelerikTextBox @ref="_treeFilterSearchBox" ValueChanged="@OnSearchData" DebounceDelay="300" Value="@_treeFilterSearchValue" />
+							<TelerikButton ButtonType="ButtonType.Button"
+										   Class="k-clear-button-visible ml-2"
+										   Icon="@SvgIcon.FilterClear"
+										   Enabled="@( _treeFilterSearchValue != null)"
+										   OnClick="@(async () =>
+														{
+														_treeFilterSearchValue = null;
+														await OnSearchData(null);
+														})">
+							</TelerikButton>
+						</FilterCellTemplate>
+					</TreeListColumn>
+					<TreeListCommandColumn Width="200px" Title="Path/Value">
+						@{
+							var item = context as InfraAppSettingsTreeModel;
+							if (item.Childs.Count == 0)
+							{
+								<span style="font-weight:bold;">Path: </span>
+							}
+							<span>@item.Key</span>
+							if (item.Childs.Count == 0)
+							{
+								<br />
+								<span style="font-weight:bold;">Value: </span>
+								<span style="color:darkblue;">@item.Value</span>
+							}
+						}
+					</TreeListCommandColumn>
+					<TreeListColumn Filterable="false" Field="Using_Version" Title="ورژن" Width="40px"></TreeListColumn>
+					<TreeListCommandColumn Width="75px" Title="Operation">
+						@{
+							<AV Policy="@(Permission.BaseInfo_InfraAppSetting.GetAccessKey(AccessMode.Create))">
+								<TreeListCommandButton Title="جدید" Icon="@SvgIcon.Plus" OnClick="@AddHandler"></TreeListCommandButton>
+							</AV>
+							<AV Policy="@(Permission.BaseInfo_InfraAppSetting_Download.GetAccessKey(AccessMode.View))">
+								<TreeListCommandButton Title="دانلود" Icon="@SvgIcon.Download" OnClick="@DownloadHandler"></TreeListCommandButton>
+							</AV>
+							var item = context as InfraAppSettingsTreeModel;
+							if (item.Childs.Count == 0)
+							{
+								<AV Policy="@(Permission.BaseInfo_InfraAppSetting.GetAccessKey(AccessMode.View))">
+									<TreeListCommandButton Title="نمایش" Icon="@SvgIcon.Eye" OnClick="@InfoHandler"></TreeListCommandButton>
+								</AV>
+								<AV Policy="@(Permission.BaseInfo_InfraAppSetting.GetAccessKey(AccessMode.Edit))">
+									<TreeListCommandButton Title="ویرایش" Icon="@SvgIcon.Pencil" OnClick="@EditHandler"></TreeListCommandButton>
+								</AV>
+								<AV Policy="@(Permission.BaseInfo_InfraAppSetting.GetAccessKey(AccessMode.Delete))">
+									<TreeListCommandButton Title="حذف" Icon="@SvgIcon.Trash" OnClick="@RemoveHandler"></TreeListCommandButton>
+								</AV>
+								<AV Policy="@(Permission.BaseInfo_InfraAppSettingValue.GetAccessKey(AccessMode.View))">
+									<TreeListCommandButton Title="تنظیمات اختصاصی به ازای هر نود" Icon="@SvgIcon.Parameters" OnClick="@DetailHandler"></TreeListCommandButton>
+								</AV>
+							}
+						}
+					</TreeListCommandColumn>
+				</TreeListColumns>
+			</TelerikTreeList>
+
+		</div>
+	</_CardBody>
+</_Card>
+
+
+<_Modal Id="@($"kt_node_list_modal")" Title="لیست نودها" AV_Policy="@(Permission.BaseInfo_InfraAppSetting_Download.GetAccessKey(AccessMode.View))">
+	<_NodeList @ref="_nodeList" OnAfterSend="@OnChangeNode"></_NodeList>
+</_Modal>
+
+
+<_Modal Id="@($"kt_ip_list_modal")" Title="لیست نودها" AV_Policy="@(Permission.BaseInfo_InfraAppSetting_Download.GetAccessKey(AccessMode.View))">
+	<_IpList @ref="_ipList" OnAfterSend="@OnChangeIp"></_IpList>
+</_Modal>
+
+<_Modal Id="modal_show_merge_versions" ModalSize="ModalSize.sm" Title="نمایش تجمیع داده ها" AV_Policy="@(Permission.BaseInfo_InfraAppSetting.GetAccessKey(AccessMode.View))">
+	<div class="form-group row mb-4">
+		<div class="col-lg-12">
+			<div class="form-group">
+				<label class="form-control-label">
+					نام بانک
+					<span class="text-danger">*</span>
+				</label>
+				<div class="input-group">
+					<select class="form-control ng-pristine ng-valid ng-touched" @bind="@_bank_Name" required>
+						@foreach (var item in @banks)
+						{
+							<option value="@item.Key">@item.Value</option>
+						}
+					</select>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="card-footer d-flex justify-content-end mt-4">
+		<button type="button" class="btn btn-success fw-semibold" @onclick="OnShowMergeVersions">نمایش</button>
+	</div>
+</_Modal>
+
+
+@code {
+	[Parameter] public string AppName { get; set; }
+	[Parameter] public string Version { get; set; }
+	[Parameter] public string FirstRender { get; set; } = "true";
+
+	private TelerikTreeList<InfraAppSettingsTreeModel> treeListRef;
+
+	public List<InfraAppSettingsTreeModel> OriginalData { get; set; } = new();
+	public List<InfraAppSettingsTreeModel> SearchedOriginalData { get; set; } = new();
+
+	int PageSize { get; set; } = 50;
+	int CurrentPage { get; set; } = 1;
+	protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+	private List<KeyValuePair<ApplicationName, string>> appNames { get; set; } = new List<KeyValuePair<ApplicationName, string>>();
+	private InfraAppSettingDto? selectedInfraAppSetting { get; set; }
+	private InfraAppSettingCreateDto updateInfraAppSettingCommand { get; set; }
+	private Guid? infraAppSettingId;
+	private List<InfraAppSettingDto> InfraAppSettingList = new();
+	private _Alert? deleteAlert;
+	private _InfraAppSettingForm? infraAppSettingFormCreate;
+	private _InfraAppSettingForm? infraAppSettingFormEdit;
+	private string _appName;
+	private string _fromVersion;
+	private string _toVersion;
+	private string _bank_Name;
+	private string _search;
+	private string _treeFilterSearchValue;
+	private TelerikTextBox _treeFilterSearchBox;
+	private OperationNodeType _operationNumber;
+	public List<string> FileVersion = new();
+	private ServiceBus.Dashboard.UI.Shared.Components.Upload._Upload<object>? uploadComponent;
+	private _NodeList _nodeList;
+	private _IpList _ipList;
+	private List<KeyValuePair<string, string>> banks { get; set; } = new();
+
+	private bool _isFilterApplied;
+
+	// The filtered dataset bound to the TreeList
+	public List<InfraAppSettingsTreeModel> FilteredData { get; set; } = new();
+	private InfraAppSettingsTreeModel expandedNode;
+	private InfraAppSettingsTreeModel collapsedNode;
+
+	protected override async Task OnInitializedAsync()
+	{
+		banks.Add(new KeyValuePair<string, string>(string.Empty, "لطفا نام بانک را انتخاب نمایید"));
+		var bankData = await apiInvoker.ExecuteAsync<List<BankDTO>>(RestMethod.GET, "/api/banks");
+		if (bankData.IsSuccess)
+			banks.AddRange(bankData.Data.Select(m => new KeyValuePair<string, string>($"{m.Name}", $"{m.Name}")));
+
+		var fileVersion = await apiInvoker.ExecuteAsync<List<string>>(RestMethod.GET, $"/api/InfraAppSettings/version");
+		if (fileVersion.IsSuccess)
+			FileVersion = fileVersion.Data.OrderBy(m => m).ToList();
+
+		appNames.Add(new KeyValuePair<ApplicationName, string>(0, "لطفا برنامه انتخاب نمایید"));
+		appNames.AddRange(CommonTools.GetEnumLists<ApplicationName>().Select(m => new KeyValuePair<ApplicationName, string>(m.Key, m.Value)).ToList());
+
+		if (AppName != null && Version != null)
+		{
+			_appName = AppName;
+			_fromVersion = Version;
+			FilterData();
+		}
+	}
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender && FirstRender == "true")
+		{
+			if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_InfraAppSetting.GetAccessKey(AccessMode.View))))
+				await LoadData();
+		}
+		StateHasChanged();
+	}
+
+	private async Task LoadData()
+	{
+		var _infraAppSettingList = await apiInvoker.ExecuteAsync<InfraAppSettingsModel>(RestMethod.GET, "/api/InfraAppSettings/GetTreeDataList", htmlElement: "#base_info_infraAppSetting_list");
+		if (_infraAppSettingList.IsSuccess)
+		{
+			OriginalData = _infraAppSettingList.Data.InfraAppSettingsTreeModels;
+			FilteredData = GetOriginalDataClone(OriginalData);
+			_appName = _infraAppSettingList.Data.App_Name;
+			uiTools.RefreshKT();
+			StateHasChanged();
+		}
+	}
+
+	private async Task OnSearchData(string searchValue)
+	{
+		_treeFilterSearchValue = searchValue;
+
+		ResetExpandAndCollapse();
+
+		if (string.IsNullOrWhiteSpace(searchValue))
+		{
+			FilteredData = GetOriginalDataClone(OriginalData);
+		}
+		else
+		{
+			SearchedOriginalData = SearchTree(FilteredData, searchValue);
+			FilteredData = GetOriginalDataClone(SearchedOriginalData);
+			await SetExpandedItemsAsync(searchValue);
+		}
+
+		StateHasChanged();
+	}
+
+	async Task EditHandler(TreeListCommandEventArgs e)
+	{
+		InfraAppSettingsTreeModel editItem = e.Item as InfraAppSettingsTreeModel;
+		if (editItem.Key.Split('.').Length == 1 && editItem.Childs.Count > 0)
+		{
+			uiTools.Notification(UITools.MessageType.Warning, $"تنظیم {editItem.Key} ریشه می باشد قابل ویرایش نیست.");
+			e.IsCancelled = true;
+		}
+		else
+		{
+			infraAppSettingFormEdit.SetModel(editItem.Key, _appName, editItem.Id);
+			uiTools.ModalHandler("#modal_edit_infraAppSetting", UITools.ModalState.Show);
+		}
+	}
+
+	async Task RemoveHandler(TreeListCommandEventArgs e)
+	{
+		InfraAppSettingsTreeModel removeItem = e.Item as InfraAppSettingsTreeModel;
+		if (removeItem.Key.Split('.').Length == 1 && removeItem.Childs.Count > 0)
+		{
+			uiTools.Notification(UITools.MessageType.Warning, $"تنظیم {removeItem.Key} ریشه می باشد نمیتوانید آن را حذف کنید.");
+			e.IsCancelled = true;
+		}
+		else
+		{
+			var _infraAppSetting = await apiInvoker.ExecuteAsync<InfraAppSettingDto>(RestMethod.GET, $"/api/InfraAppSettings/GetInfraAppSetting/{_appName}/{removeItem.Key}/{removeItem.Id}");
+			if (_infraAppSetting.IsSuccess)
+			{
+				if (_infraAppSetting.Data != null)
+				{
+					selectedInfraAppSetting = _infraAppSetting.Data;
+					deleteAlert.ShowAlert(description: $"آیا از حذف تنظیم {selectedInfraAppSetting.Path} اطمینان دارید؟");
+				}
+				else
+				{
+					uiTools.Notification(UITools.MessageType.Warning, $"تنظیم {removeItem.Key} ریشه می باشد نمیتوانید آن را حذف کنید.");
+					e.IsCancelled = true;
+				}
+			}
+		}
+	}
+
+	async Task InfoHandler(TreeListCommandEventArgs e)
+	{
+		InfraAppSettingsTreeModel infoItem = e.Item as InfraAppSettingsTreeModel;
+		if (infoItem.Key.Split('.').Length == 1 && infoItem.Childs.Count > 0)
+		{
+			uiTools.Notification(UITools.MessageType.Warning, $"تنظیم {infoItem.Key} ریشه می باشد اطلاعاتی جهت نمایش ندارد.");
+			e.IsCancelled = true;
+		}
+		else
+		{
+			var _infraAppSetting = await apiInvoker.ExecuteAsync<InfraAppSettingDto>(RestMethod.GET, $"/api/InfraAppSettings/GetInfraAppSetting/{_appName}/{infoItem.Key}/{infoItem.Id}");
+			if (_infraAppSetting.IsSuccess)
+			{
+				if (_infraAppSetting.Data != null)
+				{
+					selectedInfraAppSetting = _infraAppSetting.Data;
+					uiTools.ModalHandler("#modal_Info_infraAppSetting", UITools.ModalState.Show);
+				}
+				else
+				{
+					uiTools.Notification(UITools.MessageType.Warning, $"تنظیم {infoItem.Key} ریشه می باشد اطلاعاتی جهت نمایش ندارد.");
+					e.IsCancelled = true;
+				}
+			}
+		}
+	}
+
+	async Task DownloadHandler(TreeListCommandEventArgs e)
+	{
+		InfraAppSettingsTreeModel infoItem = e.Item as InfraAppSettingsTreeModel;
+		var file = await apiInvoker.DownloadStreamAsync(
+											RestMethod.GET,
+											$"/api/InfraAppSettings/downloadDataBySearch/{_appName}/{infoItem.Key}");
+		if (file.IsSuccess)
+		{
+			uiTools.DownloadFile($"{_appName}-InfraAppsettings.json", file.Data);
+		}
+	}
+
+	async Task AddHandler(TreeListCommandEventArgs e)
+	{
+		InfraAppSettingsTreeModel addItem = e.Item as InfraAppSettingsTreeModel;
+		infraAppSettingFormCreate.SetModelCreate(addItem.Key, _appName, true);
+		uiTools.ModalHandler("#modal_create_infraAppSetting", UITools.ModalState.Show);
+	}
+
+	async Task DetailHandler(TreeListCommandEventArgs e)
+	{
+		InfraAppSettingsTreeModel detailItem = e.Item as InfraAppSettingsTreeModel;
+		if (detailItem.Key.Split('.').Length == 1 && detailItem.Childs.Count > 0)
+		{
+			uiTools.Notification(UITools.MessageType.Warning, $"تنظیم {detailItem.Key} ریشه می باشد نیاز به داشتن جزییات ندارد.");
+			e.IsCancelled = true;
+		}
+		else
+		{
+			var _infraAppSetting = await apiInvoker.ExecuteAsync<InfraAppSettingDto>(RestMethod.GET, $"/api/InfraAppSettings/GetInfraAppSetting/{_appName}/{detailItem.Key}/{detailItem.Id}");
+			if (_infraAppSetting.IsSuccess)
+			{
+				if (_infraAppSetting.Data != null)
+				{
+					selectedInfraAppSetting = _infraAppSetting.Data;
+					uiTools.RedirectTo(PageUrl.InfaAppSetting_InfaAppSettingValueList.Replace("{infraAppSettingId:guid}", selectedInfraAppSetting.Id.ToString()));
+				}
+				else
+				{
+					uiTools.Notification(UITools.MessageType.Warning, $"تنظیم {detailItem.Key} ریشه می باشد نیاز به داشتن جزییات ندارد.");
+					e.IsCancelled = true;
+				}
+			}
+		}
+	}
+
+	private async Task FilterData()
+	{
+		if (string.IsNullOrWhiteSpace(_appName) || _appName == "0")
+		{
+			uiTools.Notification(UITools.MessageType.Error, $"لطفا نام برنامه را انتخاب کنید!");
+			return;
+		}
+
+		dynamic _infraAppSettingList;
+
+		FilterDataModel filterData = new FilterDataModel();
+		filterData.AppName = _appName;
+		filterData.FromVersion = _fromVersion;
+		filterData.ToVersion = _toVersion;
+		filterData.Search = _search;
+
+		if (!string.IsNullOrWhiteSpace(_search))
+			_infraAppSettingList = await apiInvoker.ExecuteAsync<InfraAppSettingsModel>(RestMethod.POST, $"/api/InfraAppSettings/getDataBySearch", filterData, htmlElement: "#base_info_infraAppSetting_list");
+		else
+			_infraAppSettingList = await apiInvoker.ExecuteAsync<InfraAppSettingsModel>(RestMethod.POST, $"/api/InfraAppSettings/getData", filterData, htmlElement: "#base_info_infraAppSetting_list");
+
+		if (_infraAppSettingList.IsSuccess)
+		{
+			OriginalData = _infraAppSettingList.Data.InfraAppSettingsTreeModels;
+			FilteredData = GetOriginalDataClone(OriginalData);
+
+			if (expandedNode != null)
+			{
+				Prune(FilteredData, expandedNode.Key);
+			}
+			else if (collapsedNode != null)
+			{
+				Prune(FilteredData, collapsedNode.Key);
+			}
+
+			if (expandedNode != null || collapsedNode != null)
+			{
+				var state = treeListRef?.GetState();
+
+				if (state != null)
+					state.ExpandedItems = GetExpandedItems();
+
+				await treeListRef?.SetStateAsync(state);
+			}
+
+			uiTools.RefreshKT();
+			StateHasChanged();
+		}
+	}
+
+	private async Task OnShowMergeVersions()
+	{
+		if (/* (string.IsNullOrWhiteSpace(_bank_Name) || _bank_Name == "0") && */ (string.IsNullOrWhiteSpace(_appName) || _appName == "0"))
+		{
+			uiTools.Notification(UITools.MessageType.Error, $"لطفا نام برنامه را انتخاب کنید!");
+			return;
+		}
+
+		var _infraAppSettingList = await apiInvoker.ExecuteAsync<InfraAppSettingsModel>(RestMethod.GET, $"/api/InfraAppSettings/getDataAllVersions/{_appName}", htmlElement: "#base_info_infraAppSetting_list");
+
+		if (_infraAppSettingList.IsSuccess)
+		{
+			OriginalData = _infraAppSettingList.Data.InfraAppSettingsTreeModels;
+			FilteredData = GetOriginalDataClone(OriginalData);
+			_appName = _infraAppSettingList.Data.App_Name;
+			uiTools.RefreshKT();
+			StateHasChanged();
+		}
+	}
+
+	private async void OnSaved()
+	{
+		uiTools.ModalHandler("#modal_create_infraAppSetting", UITools.ModalState.Hide);
+		uiTools.ModalHandler("#modal_edit_infraAppSetting", UITools.ModalState.Hide);
+		selectedInfraAppSetting = null;
+
+		await FilterData();
+	}
+
+	private void OnEdit(InfraAppSettingDto infraAppSetting)
+	{
+		selectedInfraAppSetting = infraAppSetting;
+		infraAppSettingId = infraAppSetting.Id;
+		//infraAppSettingForm.SetModel(infraAppSetting);
+		uiTools.ModalHandler("#modal_edit_infraAppSetting", UITools.ModalState.Show);
+	}
+
+	private void OnAdd()
+	{
+		infraAppSettingFormCreate.SetModelCreate(null, _appName, false);
+		uiTools.ModalHandler("#modal_create_infraAppSetting", UITools.ModalState.Show);
+	}
+
+	private void OnInfraAppSettingDetailClick(InfraAppSettingDto infraAppSetting)
+	{
+		uiTools.RedirectTo(PageUrl.InfaAppSetting_InfaAppSettingValueList.Replace("{infraAppSettingId:guid}", infraAppSetting.Id.ToString()));
+	}
+
+	private void OnDelete(InfraAppSettingDto infraAppSetting)
+	{
+		selectedInfraAppSetting = infraAppSetting;
+		deleteAlert.ShowAlert(description: $"آیا از حذف تنظیم  {infraAppSetting.Path} اطمینان دارید؟");
+	}
+
+	public async void OnCreated()
+	{
+		uiTools.ModalHandler("#modal_create_infraAppSetting", UITools.ModalState.Hide);
+		await FilterData();
+	}
+
+	public async void OnEdited()
+	{
+		uiTools.ModalHandler("#modal_edit_infraAppSetting", UITools.ModalState.Hide);
+		await FilterData();
+	}
+
+	private void FilterDataButtonClicked()
+	{
+		ResetExpandAndCollapse();
+
+		_treeFilterSearchValue = null;
+
+		FilterData();
+	}
+
+	private async void ConfirmRemoveInfraAppSetting()
+	{
+		var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/InfraAppSettings/{selectedInfraAppSetting.Id}", htmlElement: "#base_info_infraAppSetting_list");
+		if (isOk)
+		{
+			uiTools.Notification(UITools.MessageType.Success, $"تنظیم {selectedInfraAppSetting.Path} با موفقیت حذف شد");
+			await FilterData();
+		}
+		selectedInfraAppSetting = null;
+	}
+
+	private void OnKendoChangeState(GridStateEventArgs<InfraAppSettingDto> args)
+	{
+		uiTools.RefreshKT();
+	}
+
+	private void OnKendoChangeRow()
+	{
+		uiTools.RefreshKT();
+	}
+
+	private void OnDownloadAppsetting()
+	{
+		if (string.IsNullOrWhiteSpace(_appName) || _appName == "0")
+		{
+			uiTools.Notification(UITools.MessageType.Error, $"لطفا نام برنامه را انتخاب کنید!");
+			return;
+		}
+
+		if ((string.IsNullOrWhiteSpace(_fromVersion) || _fromVersion == "-1"))
+		{
+			uiTools.Notification(UITools.MessageType.Error, $"لطفا \"از\" ورژن را انتخاب کنید!");
+			return;
+		}
+
+		_ipList.Refresh(_appName, _fromVersion, OperationNodeType.Download);
+		uiTools.ModalHandler("#kt_ip_list_modal", UITools.ModalState.Show);
+		StateHasChanged();
+		// var textFile = await apiInvoker.DownloadStreamAsync(
+		// RestMethod.GET,
+		// $"/api/InfraAppSettings/{_appName}/{_fromVersion}/downloadAppsettingFile",
+		// htmlElement: "#base_info_infraAppSetting_list");
+		// if (textFile.IsSuccess)
+		// {
+		//     uiTools.DownloadFile($"{_appName}-{_fromVersion}.json", textFile.Data);
+		// }
+	}
+
+	private void OnDownloadBeforeAppsetting()
+	{
+		if (string.IsNullOrWhiteSpace(_appName) || _appName == "0")
+		{
+			uiTools.Notification(UITools.MessageType.Error, $"لطفا نام برنامه را انتخاب کنید!");
+			return;
+		}
+
+		if ((string.IsNullOrWhiteSpace(_toVersion) || _toVersion == "-1"))
+		{
+			uiTools.Notification(UITools.MessageType.Error, $"لطفا \"تا\" ورژن را انتخاب کنید!");
+			return;
+		}
+		_ipList.Refresh(_appName, _toVersion, OperationNodeType.DownloadAll);
+		uiTools.ModalHandler("#kt_ip_list_modal", UITools.ModalState.Show);
+		StateHasChanged();
+		// var textFile = await apiInvoker.DownloadStreamAsync(
+		// RestMethod.GET,
+		// $"/api/InfraAppSettings/{_appName}/{_toVersion}/downloadAppsettingZipFile",
+		// htmlElement: "#base_info_infraAppSetting_list");
+		// if (textFile.IsSuccess)
+		// {
+		//     uiTools.DownloadFile($"{_appName}-InfraAppsettingsBackup.zip", textFile.Data);
+		// }
+	}
+
+	private void OnUploadFileAppsetting()
+	{
+		if (string.IsNullOrWhiteSpace(_appName) || _appName == "0")
+		{
+			uiTools.Notification(UITools.MessageType.Error, $"لطفا نام برنامه را انتخاب کنید!");
+			return;
+		}
+
+		if ((string.IsNullOrWhiteSpace(_fromVersion) || _fromVersion == "-1"))
+		{
+			uiTools.Notification(UITools.MessageType.Error, $"لطفا \"از\" ورژن را انتخاب کنید!");
+			return;
+		}
+
+		var url = $"/api/InfraAppSettings/{_appName}/{_fromVersion}/uploadAppsettingFile";
+		if (uploadComponent is not null)
+		{
+			uiTools.ModalHandler("#base_info_upload_infraAppSetting", UITools.ModalState.Show);
+			uploadComponent.FileServiceUrl = url;
+		}
+	}
+
+	private async void OnUploaded()
+	{
+		uiTools.ModalHandler("#base_info_upload_infraAppSetting", UITools.ModalState.Hide);
+		await FilterData();
+	}
+
+	private void OnUpdateChange()
+	{
+		_nodeList.Refresh(_appName, _fromVersion, OperationNodeType.SendQueue);
+		uiTools.ModalHandler("#kt_node_list_modal", UITools.ModalState.Show);
+		StateHasChanged();
+	}
+
+	private void OnChangeNode()
+	{
+		uiTools.ModalHandler("#kt_node_list_modal", UITools.ModalState.Hide);
+	}
+
+	private void OnChangeIp()
+	{
+		uiTools.ModalHandler("#kt_ip_list_modal", UITools.ModalState.Hide);
+	}
+
+	private void OnRowExpanded(TreeListExpandEventArgs args)
+	{
+		collapsedNode = null;
+
+		expandedNode = args.Item as InfraAppSettingsTreeModel;
+
+		if (expandedNode == null)
+			return;
+
+		Prune(FilteredData, expandedNode.Key);
+
+		StateHasChanged();
+	}
+
+	private async Task OnRowCollapsed(TreeListCollapseEventArgs args)
+	{
+		expandedNode = null;
+
+		collapsedNode = args.Item as InfraAppSettingsTreeModel;
+
+		if (collapsedNode == null)
+			return;
+
+		RestoreTree();
+
+		StateHasChanged();
+	}
+
+	private void Prune(List<InfraAppSettingsTreeModel> nodes, string expandedKey)
+	{
+		for (int i = nodes.Count - 1; i >= 0; i--)
+		{
+			var node = nodes[i];
+
+			if (node.Key == expandedKey
+			|| expandedKey.StartsWith(node.Key + '.')
+			|| node.Key.StartsWith(expandedKey + '.'))
+			{
+				Prune(node.Childs, expandedKey);
+			}
+			else if (node.Key.StartsWith(expandedKey) && node.Key.EndsWith(']'))
+			{
+				Prune(node.Childs, expandedKey);
+			}
+			else
+			{
+				nodes.RemoveAt(i);
+			}
+		}
+	}
+
+	private async Task RestoreTree()
+	{
+		List<InfraAppSettingsTreeModel> clonedOriginalData = null;
+
+		if (string.IsNullOrWhiteSpace(_treeFilterSearchValue))
+		{
+			clonedOriginalData = GetOriginalDataClone(OriginalData);
+		}
+		else
+		{
+			clonedOriginalData = GetOriginalDataClone(SearchedOriginalData);
+		}
+
+		if (!collapsedNode.Key.Contains('.'))
+		{
+			FilteredData = clonedOriginalData;
+		}
+		else
+		{
+			var keys = collapsedNode.Key.Split('.');
+
+			var index = collapsedNode.Key.LastIndexOf('.');
+			var key = collapsedNode.Key.Substring(0, index);
+
+			FilteredData = clonedOriginalData;
+
+			Prune(FilteredData, key);
+
+			await SetExpandedItemsAsync();
+		}
+	}
+
+	private List<InfraAppSettingsTreeModel> GetOriginalDataClone(List<InfraAppSettingsTreeModel> originalData)
+	{
+		var options = new JsonSerializerOptions
+			{
+				WriteIndented = false,
+				DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+				IncludeFields = true
+			};
+
+		string json = JsonSerializer.Serialize(originalData, options);
+
+		return JsonSerializer.Deserialize<List<InfraAppSettingsTreeModel>>(json);
+	}
+
+	// this is to preserve the expanded state after adding a new setting
+	private List<InfraAppSettingsTreeModel> GetExpandedItems()
+	{
+		List<InfraAppSettingsTreeModel> items = new();
+
+		string[] keys = null;
+
+		if (expandedNode != null)
+		{
+			keys = expandedNode.Key.Split('.');
+		}
+		else if (collapsedNode != null)
+		{
+			keys = collapsedNode.Key.Split('.').SkipLast(1).ToArray();
+		}
+
+		if (!keys.Any())
+			return new();
+
+		var rootItem = FilteredData.FirstOrDefault(x => x.Key == keys[0]);
+
+		if (rootItem == null)
+			return new();
+
+		items.Add(rootItem);
+
+		List<InfraAppSettingsTreeModel> childs = rootItem.Childs;
+
+		int currentLevel = 1;
+		while (currentLevel < keys.Count())
+		{
+			var item = childs.FirstOrDefault(x => x.Path == keys[currentLevel]);
+
+			if (item == null)
+				return new();
+
+			items.Add(item);
+
+			childs = item.Childs;
+			currentLevel++;
+		}
+
+		return items;
+	}
+
+	// this is to expand the nodes in the tree satisfyinh the search keyword
+	private List<InfraAppSettingsTreeModel> GetSearchExpandedItems(string searchValue)
+	{
+		var searcheditems = GetSearchedItems(FilteredData, searchValue);
+
+		if (!searcheditems?.Any() ?? false)
+			return new();
+
+		List<InfraAppSettingsTreeModel> expandedItems = new();
+
+		foreach (var searchedItem in searcheditems)
+		{
+			var keys = searchedItem.Key.Split('.');
+
+			var rootItem = FilteredData.FirstOrDefault(x => x.Key == keys[0]);
+
+			if (rootItem == null)
+				continue;
+
+			expandedItems.Add(rootItem);
+
+			List<InfraAppSettingsTreeModel> childs = rootItem.Childs;
+
+			int currentLevel = 1;
+			while (currentLevel < keys.Count() - 1)
+			{
+				var item = childs.FirstOrDefault(x => x.Path == keys[currentLevel]);
+
+				if (item == null)
+					continue;
+
+				expandedItems.Add(item);
+
+				childs = item.Childs;
+				currentLevel++;
+			}
+		}
+
+		return expandedItems;
+	}
+
+	// this method only returns the found items throuth search, not other descendant nodes
+	private List<InfraAppSettingsTreeModel> GetSearchedItems(List<InfraAppSettingsTreeModel> nodes, string searchValue)
+	{
+		List<InfraAppSettingsTreeModel> expandedItems = new();
+
+		foreach (var rootItem in nodes)
+		{
+			if (rootItem.Path.Contains(searchValue, StringComparison.OrdinalIgnoreCase))
+			{
+				expandedItems.Add(rootItem);
+			}
+
+			List<InfraAppSettingsTreeModel> childs = rootItem.Childs;
+
+			expandedItems.AddRange(GetSearchedItems(childs, searchValue));
+		}
+
+		return expandedItems;
+	}
+
+	private void ResetExpandAndCollapse()
+	{
+		expandedNode = null;
+		collapsedNode = null;
+	}
+
+	private async Task SetExpandedItemsAsync(string searchValue = null)
+	{
+		var state = treeListRef?.GetState();
+
+		if (state == null)
+			return;
+
+		if (string.IsNullOrWhiteSpace(searchValue))
+			state.ExpandedItems = GetExpandedItems();
+		else
+			state.ExpandedItems = GetSearchExpandedItems(searchValue);
+
+		await treeListRef?.SetStateAsync(state);
+	}
+
+	private void OnCreateModalClosed()
+	{
+		infraAppSettingFormCreate?.ResetForm();
+	}
+
+	private List<InfraAppSettingsTreeModel> SearchTree(List<InfraAppSettingsTreeModel> nodes, string keyword)
+	{
+		var filteredNodes = new List<InfraAppSettingsTreeModel>();
+
+		foreach (var node in nodes)
+		{
+			// Recursively filter child nodes
+			var filteredChildren = SearchTree(node.Childs, keyword);
+
+			// Check if the current node matches the filter or has matching children
+			if (node.Key.Contains(keyword, StringComparison.OrdinalIgnoreCase) || filteredChildren.Any())
+			{
+				// Include the current node, preserving its matching children
+				filteredNodes.Add(new InfraAppSettingsTreeModel
+					{
+						Id = node.Id,
+						Path = node.Path,
+						Key = node.Key,
+						Value = node.Value,
+						Using_Version = node.Using_Version,
+						Childs = filteredChildren
+					});
+			}
+		}
+
+		return filteredNodes;
+	}
+}

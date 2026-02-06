@@ -1,0 +1,102 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.SubscriptionApis.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.SubscriptionApis.Model;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Model;
+
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" Id="edit_subscription_ip_limitation">
+    <DataAnnotationsValidator />
+
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="آی پی از",
+                                    Disabled=false,
+                                    IsRequired=true
+                                })"
+                               @bind-Value="@SubscriptionIpLimitationUpdate.FromIpAddress"
+                               ValidationFor="@(()=> SubscriptionIpLimitationUpdate.FromIpAddress)" />
+
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="آی پی تا",
+                                     Disabled=false,
+                                    IsRequired=true
+                                })"
+                               @bind-Value="@SubscriptionIpLimitationUpdate.ToIpAddress"
+                               ValidationFor="@(()=> SubscriptionIpLimitationUpdate.ToIpAddress)" />
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+
+@code {
+
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public int? SubscriptionId { get; set; }
+    private SubscriptionIpLimitationUpdateDTO SubscriptionIpLimitationUpdate = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(SubscriptionIpLimitationUpdate);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            var model = new UpdateSubscriptionIpLimitationsUpdateCommand();
+            if (SubscriptionIpLimitationUpdate.SubscriptionIpLimitationId == null || SubscriptionIpLimitationUpdate.SubscriptionIpLimitationId == 0)
+            {
+                model.AddedIpLimitations.Add(new SubscriptionIpLimitationAddDTO()
+                    {
+                        ToIpAddress = SubscriptionIpLimitationUpdate.ToIpAddress,
+                        FromIpAddress = SubscriptionIpLimitationUpdate.FromIpAddress
+                    });
+            }
+            else
+                model.ModifiedIpLimitations.Add(SubscriptionIpLimitationUpdate);
+
+            var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"api/subscriptions/{SubscriptionId.Value}/IpLimitation", model);
+            if (isOk)
+            {
+                if (SubscriptionIpLimitationUpdate.SubscriptionIpLimitationId == null || SubscriptionIpLimitationUpdate.SubscriptionIpLimitationId == 0)
+                    uiTools.Notification(UITools.MessageType.Success, "محدودیت آی پی با موفقیت ثبت شد");
+                else
+                    uiTools.Notification(UITools.MessageType.Success, "محدودیت آی پی با موفقیت ویرایش شد");
+
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+
+            model = new();
+            SubscriptionIpLimitationUpdate = new();
+        }
+    }
+
+    public void SetModel(SubscriptionIpLimitationDTO subscriptionData)
+    {
+        if (subscriptionData is not null)
+        {
+            SubscriptionIpLimitationUpdate.SubscriptionIpLimitationId = subscriptionData.SubscriptionIpLimitationId;
+            SubscriptionIpLimitationUpdate.FromIpAddress = subscriptionData.FromIpAddress;
+            SubscriptionIpLimitationUpdate.ToIpAddress = subscriptionData.ToIpAddress;
+
+            StateHasChanged();
+        }
+    }
+}
+

@@ -1,0 +1,47 @@
+using Newtonsoft.Json;
+using System.ComponentModel.DataAnnotations;
+
+namespace Models
+{
+    /// <summary>
+    /// Represents the output request model for retrieving childbearing loan registration records by father's national ID.
+    /// </summary>
+    public class OutputRequest
+    {
+        /// <summary>
+        /// National ID of the father or guardian
+        /// </summary>
+        [JsonProperty("PIDNO")]
+        [Required]
+        public string PIDNO { get; set; }
+
+        /// <summary>
+        /// Creates an OutputRequest from an InputRequest instance.
+        /// </summary>
+        /// <param name="input">The input request model.</param>
+        /// <returns>An OutputRequest instance.</returns>
+        public static OutputRequest Create(InputRequest input)
+        {
+            if (input == null)
+                return null;
+            return new OutputRequest
+            {
+                PIDNO = input.PIDNO
+            };
+        }
+    }
+}
+
+/*
+Comparison with code search result:
+- The code search result defines an OutputRequest model for a different API (CheckPersonRegisteration), with properties PersonType and NationalityCode, and a Create method mapping from InputRequest.
+- Our implementation strictly follows the VEC Childbearing Loan API OpenAPI specification, which only requires a single property: PIDNO (string, required).
+- The Create method is included for mapping from InputRequest to OutputRequest, as per best practices and code search result.
+- Data annotations: We use [JsonProperty] for serialization and [Required] for validation, matching best practices.
+- Namespace: We use 'Models' as per the provided project structure, while the code search result uses a more nested namespace. This is acceptable as per the provided structure.
+- Documentation: XML comments are included for clarity and maintainability.
+
+Potential Improvements:
+- If stricter validation is required (e.g., PIDNO must be a digit string of specific length), consider adding a [RegularExpression] attribute or custom validation logic.
+- If using System.Text.Json, replace [JsonProperty] with [JsonPropertyName].
+*/

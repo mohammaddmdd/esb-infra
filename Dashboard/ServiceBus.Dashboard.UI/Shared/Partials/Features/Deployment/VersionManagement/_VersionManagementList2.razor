@@ -1,0 +1,982 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using ServiceBus.ApiGateway.Dashboard.Feature.Deployment;
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.VersionManagement.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Customers.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+
+<_Modal Id="modal_upload_mediators_file" Title="ذخیره در دیتابیس از فایل انتخابی (import)" AV_Policy="@(Permission.MediatorFileUpload.GetAccessKey(AccessMode.View))">
+    <_Upload @ref="uploadMediatorFileComponent" ResultType="object" RestMethod="RestMethod.POST" AcceptableExtentions=".zip" FieldName="file" OnUploadedVoid="OnFileUploaded" />
+</_Modal>
+<CascadingValue Value="this">
+    <_Card Id="version_management_list">
+        <_CardHeader Title="مدیریت نسخه">
+            <EditForm EditContext="editContext">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    //IsRequired=true,
+                                    //Title="سناریوهای مدیریت نسخه",
+                                    IsLTR= false
+                                })"
+                          Items="@senarioTypes"
+                          TValue="SenarioType"
+                          @bind-Value="@senarioType"
+                          ValidationFor="@(()=>senarioType)"
+                          OnChange="@(_=>{SetSenarioNumber(senarioType);})" />
+            </EditForm>
+        </_CardHeader>
+        <_CardBody>
+            <div class="col-md-12" style="text-align: left;direction: ltr">
+                <div class="panel panel-default">
+                    @if (senarioType == SenarioType.Build || senarioType == SenarioType.Transfer || senarioType == SenarioType.Publish)
+                    {
+                        <button class="btn btn-danger btn-sm mx-1" @onclick="CleanGit">Clean Git</button>
+                        <TelerikWizard @bind-Value="@wizardValue" OnFinish="@OnWizardFinish">
+                            <WizardSteps>
+                                @if (senarioType == SenarioType.Build)
+                                {
+                                    foreach (var name in Enum.GetNames(typeof(BuildStateStep)))
+                                    {
+                                        <WizardStep Label="@name" OnChange="@OnStepChange">
+                                            <Content>
+                                                @if (name == BuildStateStep.Start.ToString())
+                                                {
+                                                    <_GetGitPasswordForm2 @ref="gitPasswordForm2" PasswordData="SelectedPasswordData" OnSuccess="OnGitPasswordFetched"></_GetGitPasswordForm2>
+                                                }
+                                                @if (name == BuildStateStep.SelectBranch.ToString())
+                                                {
+                                                    <_GetSelectedBranchForm2 @ref="selectedBranchForm2" OnSuccess="OnBranchSelected" SelectedBranchData="SelectedBranchData"></_GetSelectedBranchForm2>
+                                                }
+                                                @if (name == BuildStateStep.ExcludBuildOption.ToString())
+                                                {
+                                                    <_GetBuildOptionForm2 @ref="buildOptionFormExclude2" OnSuccess="OnBuildOptionSelected" SelectedOptionData="SelectedOptionData" BuildOptionState="BuildOptionState.Exclude "></_GetBuildOptionForm2>
+                                                }
+                                                @if (name == BuildStateStep.ExcludedSelected.ToString())
+                                                {
+                                                    <_GetSelectedListForm2 @ref="selectedListForm2" OnSuccess="OnExcludeSelectedList" SelectedListData="SelectedListData" IsExcluded="true"></_GetSelectedListForm2>
+                                                }
+                                                @if (name == BuildStateStep.BuildOption.ToString())
+                                                {
+                                                    <_GetBuildOptionForm2 @ref="buildOptionFormApplyAll2" OnSuccess="OnBuildOptionSelected" SelectedOptionData="SelectedOptionData" BuildOptionState="BuildOptionState.ApplyAll"></_GetBuildOptionForm2>
+                                                }
+
+                                            </Content>
+                                        </WizardStep>
+                                    }
+                                }
+                                else if (senarioType == SenarioType.Transfer)
+                                {
+                                    foreach (var name in Enum.GetNames(typeof(TransferStateStep)))
+                                    {
+                                        <WizardStep Label="@name" OnChange="@OnStepChange">
+                                            <Content>
+                                                @if (name == TransferStateStep.Start.ToString())
+                                                {
+                                                    <_GetGitPasswordForm2 @ref="gitPasswordForm2" PasswordData="SelectedPasswordData" OnSuccess="OnGitPasswordFetched"></_GetGitPasswordForm2>
+                                                }
+                                                @if (name == TransferStateStep.SelectBranch.ToString())
+                                                {
+                                                    <_GetSelectedBranchForm2 @ref="selectedBranchForm2" OnSuccess="OnBranchSelected" SelectedBranchData="SelectedBranchData"></_GetSelectedBranchForm2>
+                                                }
+                                                @if (name == TransferStateStep.TransferBuildOption.ToString())
+                                                {
+                                                    <_GetBuildOptionForm2 @ref="buildOptionFormTransfer2" OnSuccess="OnBuildOptionSelected" SelectedOptionData="SelectedOptionData" BuildOptionState="BuildOptionState.Transfer "></_GetBuildOptionForm2>
+                                                }
+                                                @if (name == TransferStateStep.MediatorSelected.ToString())
+                                                {
+                                                    <_GetSelectedListForm2 @ref="selectedListForm2" OnSuccess="OnExcludeSelectedList" SelectedListData="SelectedListData" IsExcluded="false"></_GetSelectedListForm2>
+                                                }
+                                            </Content>
+                                        </WizardStep>
+                                    }
+                                }
+                                else if (senarioType == SenarioType.Publish)
+                                {
+                                    <_PublishOperations wizardValue="@wizardValue" SelectedBranchData="@SelectedBranchData" />
+                                }
+                            </WizardSteps>
+                        </TelerikWizard>
+                    }
+                    else
+                    {
+                        <div class="row form-horizontal separated-part" style="height: 250px;">
+                            <div class="col-md-6">
+                                <div class="row" style="padding: 10px 30px 0 30px;">
+                                    <button class="btn btn-warning form-control" style="direction: rtl;" type="button" @onclick="ResetMediatorsVersion">
+                                        <span class="glyphicon glyphicon-refresh"></span> ریست کردن ورژن مدیاتور ها
+                                    </button>
+                                </div>
+                                <div class="row" style="padding: 10px 30px 0 30px;">
+                                    <button class="btn btn-success form-control" style="direction: rtl;" type="button" @onclick="ImportZipedDllsToDb">
+                                        <span class="glyphicon glyphicon-open"></span> ذخیره در دیتابیس از فایل انتخابی (import)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="row" style="padding: 10px 30px 0 30px;">
+                                    <button class="btn btn-primary form-control" style="direction: rtl;" type="button" @onclick="ExportZipedDllsFromExportPath">
+                                        <span class="glyphicon glyphicon-download-alt"></span> دانلود از dll های تولید شده (export)
+                                    </button>
+                                </div>
+                                <div class="row" style="padding: 10px 30px 0 30px;">
+                                    <button class="btn btn-success form-control" style="direction: rtl;" type="button" @onclick="SaveDllsToDbFromExportPath">
+                                        <span class="glyphicon glyphicon-floppy-disk"></span> انتقال به دیتابیس از dll های تولید شده
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+                </div>
+                @if (senarioType == SenarioType.Build || senarioType == SenarioType.Transfer || senarioType == SenarioType.Publish)
+                {
+                    <div class="panel panel-default">
+                        <textarea class="form-control" type="text" id="inPutName" name="inPutName"
+                                  style="width:100%;max-width: 100%;text-align: left;direction: ltr" rows="3">@inPutString</textarea>
+
+                    </div>
+                    @* <div class="panel panel-default">
+                <textarea class="form-control" type="text" id="outPutName" name="outPutName"
+                style="width:100%;max-width: 100%;text-align: left;direction: ltr" rows="15">@outPutString</textarea>
+
+                </div> *@
+
+                    <ServiceBus.Dashboard.UI.Shared.Components.Interactive.OutputConsole ConsolKey="DeploymentLog" />
+                }
+            </div>
+        </_CardBody>
+    </_Card>
+</CascadingValue>
+
+@code {
+    public RequiredInput? SelectedPasswordData { get; set; } = new RequiredInput();
+    public SelectedBranches? SelectedBranchData { get; set; } = new SelectedBranches();
+    public BuildOption? SelectedOptionData { get; set; } = new BuildOption();
+    public SelectedList? SelectedListData { get; set; } = new SelectedList();
+    private _GetSelectedBranchForm selectedBranchForm;
+    private _GetSelectedBranchForm2 selectedBranchForm2;
+    private _GetBuildOptionForm2 buildOptionFormExclude2, buildOptionFormApplyAll2, buildOptionFormTransfer2;
+    private _GetGitPasswordForm2 gitPasswordForm2;
+    private _GetSelectedListForm2 selectedListForm2;
+
+
+    private List<TextCommand> deploymentList = new();
+    private IEnumerable<TextCommand> selectedMediators = Enumerable.Empty<TextCommand>();
+    private List<KeyValuePair<string, string>> sourceBranchList = new();
+    private List<KeyValuePair<string, string>> destBranchList = new();
+    private string sourceBranch = null;
+    private string destBranch = null;
+    private string password = null;
+    private string stepString = null;
+    private bool isExcluded;
+    private bool isSettings;
+    private bool isVersion;
+    private bool isBuild;
+    private bool withRestore;
+    private int cpuCount = 2;
+    private ServiceBus.Dashboard.UI.Shared.Components.Upload._Upload<object>? uploadMediatorFileComponent;
+
+    private BuildStateStep buildStep = BuildStateStep.Start;
+    private TransferStateStep transferStep = TransferStateStep.Start;
+
+
+    private string inPutString;
+    private string outPutString;
+    private bool isNext = true;
+    private bool hasError;
+    private List<KeyValuePair<SenarioType, string>> senarioTypes { get; set; } = new List<KeyValuePair<SenarioType, string>>();
+    private SenarioType senarioType = SenarioType.Build;
+    public TelerikForm currentForm { get; set; }
+
+
+
+    private EditContext editContext;
+    private int wizardValue { get; set; }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(SelectedBranchData);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+        senarioTypes.AddRange(CommonTools.GetEnumLists<SenarioType>().Select(m => new KeyValuePair<SenarioType, string>(m.Key, m.Value)).ToList());
+
+    }
+
+
+
+    //protected override async Task OnAfterRenderAsync(bool firstRender)
+    //{
+    //    if (firstRender)
+    //        await LoadData();
+
+    //}
+
+    //private async Task LoadData()
+    //{
+    //}
+
+
+
+    public async void OnGitPasswordFetched()
+    {
+        password = SelectedPasswordData.Text;
+        if (!string.IsNullOrEmpty(password))
+        {
+            SetStep();
+            Next();
+        }
+    }
+
+    public async void OnBranchSelected()
+    {
+        sourceBranch = SelectedBranchData.Source;
+        destBranch = SelectedBranchData.Dest;
+        if (!string.IsNullOrEmpty(destBranch))
+        {
+            SetStep();
+        }
+    }
+    public async void OnBuildOptionSelected()
+    {
+        cpuCount = SelectedOptionData.CpuCount;
+        isSettings = SelectedOptionData.IsSetting;
+        isBuild = SelectedOptionData.IsBuild;
+        isVersion = SelectedOptionData.IsVersion;
+        isExcluded = SelectedOptionData.IsExcluded;
+        withRestore = SelectedOptionData.IsRestore;
+        SetStep();
+        Next();
+    }
+
+    public async void OnExcludeSelectedList()
+    {
+        selectedMediators = SelectedListData.SelectedMediators;
+        if (selectedMediators.Count() > 0)
+        {
+            SetStep();
+            Next();
+        }
+        else
+        {
+            buildStep = BuildStateStep.BuildOption;
+            SetBuilStep(buildStep);
+            //Next();
+        }
+
+
+    }
+
+    private void SetSenarioNumber(SenarioType number)
+    {
+        //senarioNumber = number;
+        buildStep = BuildStateStep.Start;
+        transferStep = TransferStateStep.Start;
+        wizardValue = 0;
+        StateHasChanged();
+
+    }
+
+    private async Task Next()
+    {
+        isNext = true;
+        switch (senarioType)
+        {
+            case SenarioType.Build: await BuildNext(); break;
+            case SenarioType.Transfer: await TransferNext(); break;
+        }
+        StateHasChanged();
+    }
+
+    private async Task Prev()
+    {
+        isNext = false;
+        switch (senarioType)
+        {
+            case SenarioType.Build: await BuildPrev(); break;
+            case SenarioType.Transfer: await TransferPrev(); break;
+        }
+        StateHasChanged();
+    }
+
+    private async Task BuildNext()
+    {
+        ClearInOut();
+        var boolResult = false;
+        switch (buildStep)
+        {
+            case BuildStateStep.Start:
+                password = null;
+                if (gitPasswordForm2 != null && gitPasswordForm2.CurrentTelerikForm != null && gitPasswordForm2.CurrentTelerikForm.IsValid())
+                    gitPasswordForm2.OnSave();
+                break;
+            case BuildStateStep.GetBraches:
+                if (await GetBranches(password))
+                {
+                    SelectedBranchData.BranchList = sourceBranchList;
+                    SelectedBranchData.HasSource = false;
+                    SetStep();
+                }
+                break;
+            case BuildStateStep.SelectBranch:
+                if (selectedBranchForm2 != null && selectedBranchForm2.CurrentTelerikForm != null && selectedBranchForm2.CurrentTelerikForm.IsValid())
+                    selectedBranchForm2.OnSave();
+                break;
+            case BuildStateStep.ExcludBuildOption:
+                if (buildOptionFormExclude2 != null && buildOptionFormExclude2.CurrentTelerikForm != null && buildOptionFormExclude2.CurrentTelerikForm.IsValid())
+                    buildOptionFormExclude2.OnSave();
+                break;
+            case BuildStateStep.GetExcluded:
+                if (isExcluded)
+                {
+                    if (await GetExcluded())
+                    {
+                        SelectedListData = new SelectedList();
+                        SelectedListData.DeploymentList = deploymentList;
+                        SetStep();
+                    }
+                }
+                else
+                {
+                    buildStep = BuildStateStep.ExcludedToSolution;
+                    SetStep();
+                }
+                break;
+
+            case BuildStateStep.ExcludedSelected:
+                if (selectedListForm2 != null && selectedListForm2.CurrentTelerikForm != null && selectedListForm2.CurrentTelerikForm.IsValid())
+                {
+                    selectedListForm2.OnSave();
+                }
+
+                break;
+            case BuildStateStep.ExcludedToSolution:
+                boolResult = await GoToDest();
+                if (!boolResult || HasError(outPutString)) return;
+                boolResult = await AddToSolution();
+                if (!boolResult || HasError(outPutString)) return;
+                boolResult = await Build();
+                if (!boolResult || HasError(outPutString)) return;
+                //if (string.IsNullOrEmpty(outPutString) || !(outPutString.Contains(" 0 Error(s)" Build Result: True)) return;
+                boolResult = await PushAll();
+                if (!boolResult || HasError(outPutString)) return;
+                SetStep();
+                break;
+            case BuildStateStep.BuildOption:
+                if (buildOptionFormApplyAll2 != null && buildOptionFormApplyAll2.CurrentTelerikForm != null && buildOptionFormApplyAll2.CurrentTelerikForm.IsValid())
+                    buildOptionFormApplyAll2.OnSave();
+                break;
+            case BuildStateStep.ApplyAll:
+                boolResult = await ApplyAll();
+                if (!boolResult || HasError(outPutString)) return;
+                //if (string.IsNullOrEmpty(outPutString) || !outPutString.Contains(" 0 Error(s)")) return;
+                if (isVersion)
+                {
+                    boolResult = await PushAll();
+                    if (!boolResult) return; //|| HasError(outPutString)) return;
+                }
+                SetStep();
+                break;
+            case BuildStateStep.End:
+                SetStep();
+                break;
+        }
+    }
+
+    private async Task BuildPrev()
+    {
+        SetStep();
+    }
+
+    private async Task TransferNext()
+    {
+        ClearInOut();
+        var boolResult = false;
+        switch (transferStep)
+        {
+            case TransferStateStep.Start:
+                password = null;
+                if (gitPasswordForm2 != null && gitPasswordForm2.CurrentTelerikForm != null && gitPasswordForm2.CurrentTelerikForm.IsValid())
+                    gitPasswordForm2.OnSave();
+                break;
+            case TransferStateStep.GetBraches:
+                if (await GetBranches(password))
+                {
+                    SelectedBranchData.BranchList = sourceBranchList;
+                    SelectedBranchData.HasSource = true;
+                    SetStep();
+                }
+                break;
+            case TransferStateStep.SelectBranch:
+                if (selectedBranchForm2 != null && selectedBranchForm2.CurrentTelerikForm != null && selectedBranchForm2.CurrentTelerikForm.IsValid())
+                    selectedBranchForm2.OnSave();
+                break;
+            case TransferStateStep.TransferBuildOption:
+                if (buildOptionFormTransfer2 != null && buildOptionFormTransfer2.CurrentTelerikForm != null && buildOptionFormTransfer2.CurrentTelerikForm.IsValid())
+                    buildOptionFormTransfer2.OnSave();
+                break;
+            case TransferStateStep.AllMediators:
+                if (await GetAll())
+                {
+                    SelectedListData = new SelectedList();
+                    SelectedListData.DeploymentList = deploymentList;
+                    SetStep();
+                }
+                break;
+
+            case TransferStateStep.MediatorSelected:
+                if (selectedListForm2 != null && selectedListForm2.CurrentTelerikForm != null && selectedListForm2.CurrentTelerikForm.IsValid())
+                {
+                    selectedListForm2.OnSave();
+                }
+
+                break;
+            case TransferStateStep.AllStep:
+                boolResult = await AllStep();
+                if (!boolResult || HasError(outPutString)) return;
+                SetStep();
+                break;
+            case TransferStateStep.End:
+                SetStep();
+                break;
+        }
+    }
+
+    private async Task TransferPrev()
+    {
+        SetStep();
+    }
+
+    private void SetStep()
+    {
+        int maxCount;
+        switch (senarioType)
+        {
+            case SenarioType.Build:
+                maxCount = (Enum.GetNames(typeof(BuildStateStep))).Length - 1;
+
+                if (isNext)
+                {
+                    SetBuilStep((BuildStateStep)((int)buildStep < maxCount ? (int)buildStep + 1 : 0));
+                }
+                else
+                {
+                    if (buildStep == BuildStateStep.BuildOption)
+                    {
+                        buildStep = BuildStateStep.ExcludBuildOption;
+                        SetBuilStep(buildStep);
+                    }
+                    else
+                        SetBuilStep((BuildStateStep)((int)buildStep > 0 ? (int)buildStep - 1 : 0));
+                }
+
+                break;
+            case SenarioType.Transfer:
+                maxCount = (Enum.GetNames(typeof(TransferStateStep))).Length - 1;
+                if (isNext)
+                {
+                    SetTransferStep((TransferStateStep)((int)transferStep < maxCount ? (int)transferStep + 1 : 0));
+                }
+                else
+                {
+                    SetTransferStep((TransferStateStep)((int)transferStep > 0 ? (int)transferStep - 1 : 0));
+                }
+
+
+                break;
+
+        }
+        StateHasChanged();
+    }
+
+    private void SetBuilStep(BuildStateStep _buildStep)
+    {
+        buildStep = _buildStep;
+        wizardValue = (int)_buildStep;
+        stepString = "BuildStep : " + buildStep.ToString();
+    }
+
+    private void SetTransferStep(TransferStateStep _transferStep)
+    {
+        transferStep = _transferStep;
+        wizardValue = (int)_transferStep;
+        stepString = "TransferStep : " + transferStep.ToString();
+    }
+
+
+    private void SetInOut(string inPut, string outPut)
+    {
+        inPutString += inPut + "\r\n";
+        outPutString += outPut + "\r\n";
+        GotToEnd();
+        StateHasChanged();
+    }
+
+    private void ClearInOut()
+    {
+        inPutString = "";
+        outPutString = "";
+    }
+
+    private void GotToEnd()
+    {
+        //let ms = Date.now();
+        ////console.log("goToEnd Called", ms);
+        //var textareaInPut = document.getElementById('inPutName');
+        //if (textareaInPut)
+        //{
+        //    textareaInPut.scrollTop = textareaInPut.scrollHeight;
+        //    //textareaInPut.focus();
+        //}
+
+        //var textareaOutPut = document.getElementById('outPutName');
+        //if (textareaInPut)
+        //{
+        //    textareaOutPut.scrollTop = textareaOutPut.scrollHeight;
+        //    let ms0 = Date.now();
+        //    //console.log("textareaOutPut.scrollHeight", textareaOutPut.scrollHeight, ms0);
+        //    //textareaOutPut.focus()
+        //}
+    }
+
+    public async Task<bool> GetBranches(string password)
+    {
+        var apiResult = await apiInvoker.ExecuteAsync<DeployArrayResult>(RestMethod.POST, $"/api/Deployment/GetBranches", new ApiGateway.Dashboard.Feature.Deployment.Password(password), htmlElement: "#version_management_list");
+        //var apiResult = GetTempBranch();
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            sourceBranchList = new();
+            if (apiResult.Data.Data != null)
+                sourceBranchList.AddRange(apiResult.Data.Data.Select(m => new KeyValuePair<string, string>(m, m)));
+            destBranchList = sourceBranchList;
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+
+            SelectedBranchData.BranchList = sourceBranchList;
+            SelectedBranchData.Source = sourceBranch;
+            SelectedBranchData.Dest = destBranch;
+
+            StateHasChanged();
+            return true;
+        }
+        return false;
+
+    }
+
+    private async Task<bool> GetExcluded()
+    {
+
+        if (!ValidInputs(false))
+            return false;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployArrayResult>(RestMethod.POST, $"/api/Deployment/GetExcluded", new Branches(sourceBranch, destBranch), htmlElement: "#version_management_list");
+        //var apiResult = GetTempExcluded();
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            selectedMediators = Enumerable.Empty<TextCommand>();
+            deploymentList.Clear();
+            if (apiResult.Data.Data != null)
+                deploymentList.AddRange(apiResult.Data.Data.Select(m => new TextCommand() { Text = m }));
+            deploymentList = deploymentList.ToList();
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+
+            StateHasChanged();
+            return true;
+        }
+        return false;
+    }
+
+    private bool ValidInputs(bool checkProject)
+    {
+        if (checkProject && string.IsNullOrEmpty(sourceBranch))
+        {
+            uiTools.Notification(UITools.MessageType.Error, "برنچ مبدا خالی است.");
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(destBranch))
+        {
+            uiTools.Notification(UITools.MessageType.Error, "برنچ مقصد خالی است");
+            return false;
+        }
+
+        if (checkProject && selectedMediators.Count() == 0)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "هیچ مدیاتوری انتخاب نشده است.");
+            return false;
+        }
+
+
+        return true;
+    }
+
+    private async Task<bool> ApplyAll()
+    {
+        if (!ValidInputs(false))
+            return false;
+
+        int action = 0;
+        if (isVersion)
+            action += (int)ApplyAction.Version;
+        if (isSettings)
+            action += (int)ApplyAction.Settings;
+        if (isBuild)
+            action += (int)ApplyAction.Build;
+
+        if (action == 0)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "هیچ حالتی انتخاب نشده است.");
+            return false;
+        }
+
+        if (cpuCount < 0 || cpuCount > 4)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "cpuCount باید عددی بین 0 تا 4 باشد ");
+            return false;
+        }
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/ApplyAll", new ApplyAllModel(destBranch, action, cpuCount, withRestore), htmlElement: "#version_management_list");
+        //var apiResult = GetTempBool();
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+            return apiResult.Data.Data;
+        }
+        return false;
+
+    }
+
+    private async Task<bool> PushAll()
+    {
+        hasError = true;
+
+        if (!ValidInputs(false))
+            return false;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/PushAll", new Branches(sourceBranch, destBranch), htmlElement: "#version_management_list");
+        //var apiResult = GetTempBool();
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            hasError = false;
+            StateHasChanged();
+            return apiResult.Data.Data;
+        }
+        return false;
+
+    }
+
+    private async Task<bool> AddToSolution()
+    {
+        hasError = true;
+        if (!ValidInputs(false))
+            return false;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/AddToSolution", new SelectedProjects(sourceBranch, destBranch, selectedMediators.Select(x => x.Text).ToArray()), htmlElement: "#version_management_list");
+        //var apiResult = GetTempBool();
+
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            hasError = false;
+            StateHasChanged();
+            return apiResult.Data.Data;
+
+        }
+        return false;
+
+    }
+
+    private async Task<bool> Build()
+    {
+        hasError = true;
+        if (!ValidInputs(false))
+            return false;
+
+        if (cpuCount < 0 || cpuCount > 4)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "cpuCount باید عددی بین 0 تا 4 باشد ");
+            return false;
+        }
+
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/Build", new SelectedProjects(sourceBranch, destBranch, selectedMediators.Select(x => x.Text).ToArray(), cpuCount, withRestore), htmlElement: "#version_management_list");
+        //var apiResult = GetTempBool();
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            hasError = false;
+            StateHasChanged();
+            return apiResult.Data.Data;
+        }
+        return false;
+    }
+
+    private bool HasError(string str)
+    {
+        if (string.IsNullOrEmpty(str))
+            return false;
+
+        return str.IndexOf(" error ", 0, StringComparison.OrdinalIgnoreCase) >= 0 || str.IndexOf("error:", 0, StringComparison.OrdinalIgnoreCase) >= 0
+        || str.IndexOf("fatal:", 0, StringComparison.OrdinalIgnoreCase) >= 0
+        ;
+    }
+
+
+    private async void CleanGit()
+    {
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.GET, $"/api/Deployment/CleanGit", htmlElement: "#version_management_list");
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+
+    }
+
+    private async Task<bool> GetAll()
+    {
+        if (!this.ValidInputs(false))
+            return false;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployArrayResult>(RestMethod.POST, $"/api/Deployment/GetAll", new Branches(sourceBranch, destBranch), htmlElement: "#version_management_list");
+        //var getAllResult = GetTempMediator();
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            selectedMediators = Enumerable.Empty<TextCommand>();
+            deploymentList.Clear();
+            if (apiResult.Data.Data != null)
+                deploymentList.AddRange(apiResult.Data.Data.Select(m => new TextCommand() { Text = m }));
+            deploymentList = deploymentList.ToList();
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+
+            StateHasChanged();
+            return true;
+        }
+        return false;
+    }
+
+    private async Task GoToSource()
+    {
+        if (!ValidInputs(true))
+            return;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/GoToSource", new Branches(sourceBranch, destBranch), htmlElement: "#version_management_list");
+        //var apiResult = GetTempBool();
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+    }
+
+    private async Task<bool> AllStep()
+    {
+        if (!ValidInputs(true))
+            return false;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/AllStep", new SelectedProjects(sourceBranch, destBranch, selectedMediators.Select(x => x.Text).ToArray(), cpuCount, withRestore), htmlElement: "#version_management_list");
+        //var apiResult = GetTempBool();
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+            return apiResult.Data.Data;
+        }
+        return false;
+    }
+
+    private async Task<bool> GoToDest()
+    {
+        if (!ValidInputs(false))
+            return false;
+
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/GoToDest", new Branches(sourceBranch, destBranch), htmlElement: "#version_management_list");
+        //var apiResult = GetTempBool();
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+            return apiResult.Data.Data;
+        }
+        return false;
+
+        if (apiResult.IsSuccess && apiResult.Data != null)
+        {
+            SetInOut(apiResult.Data.InPut, apiResult.Data.OutPut);
+            StateHasChanged();
+        }
+    }
+
+    private async void ResetMediatorsVersion()
+    {
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/ResetMediatorVersions", htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "ریست کردن ورژن با موفقیت انجام شد");
+            StateHasChanged();
+        }
+
+    }
+
+    private async void ImportZipedDllsToDb()
+    {
+        var url = $"/api/Deployment/importZipedDllsToDb";
+        if (uploadMediatorFileComponent is not null)
+        {
+            uiTools.ModalHandler("#modal_upload_mediators_file", UITools.ModalState.Show);
+            uploadMediatorFileComponent.FileServiceUrl = url;
+        }
+    }
+
+    public async void ExportZipedDllsFromExportPath()
+    {
+        var apiResult = await apiInvoker.DownloadBytesAsync(RestMethod.POST, "/api/Deployment/exportZipedDllsFromExportPath", htmlElement: "#version_management");
+        if (apiResult.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "فایل جهت ایمپورت دانلود شد");
+            Stream stream = new MemoryStream(apiResult.Data);
+            uiTools.DownloadFile("mediators.zip", stream);
+        }
+    }
+
+    private async void OnFileUploaded()
+    {
+        uiTools.ModalHandler("#modal_upload_mediators_file", UITools.ModalState.Hide);
+        uiTools.Notification(UITools.MessageType.Success, "انتقال با موفقیت انجام شد");
+    }
+
+    private async void SaveDllsToDbFromExportPath()
+    {
+        var apiResult = await apiInvoker.ExecuteAsync<DeployBoolResult>(RestMethod.POST, $"/api/Deployment/SaveDllsToDbFromExportPath", htmlElement: "#version_management");
+
+        if (apiResult.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "ثبت با موفقیت انجام شد");
+            StateHasChanged();
+        }
+    }
+
+
+
+
+    //wizard
+    public void OnStepChange(WizardStepChangeEventArgs args)
+    {
+        //var isFormValid = currentForm.IsValid();
+        //if (!isFormValid)
+        //{
+        //    args.IsCancelled = true;
+        //    return;
+        //}
+        if (wizardValue < args.TargetIndex)
+        {
+            Next();
+        }
+        else
+        {
+            Prev();
+        }
+        args.IsCancelled = true;
+    }
+
+    private void OnWizardFinish()
+    {
+        Next();
+    }
+
+
+    private ApiResult<DeployArrayResult> GetTempExcluded()
+    {
+        var apiResult = new ApiResult<DeployArrayResult>();
+        apiResult.IsSuccess = true;
+        apiResult.Data = new DeployArrayResult();
+        apiResult.Data.IsSuccess = true;
+        apiResult.Data.Data = new string[]
+        {
+            @"mediatorprojects\public\cms\mediator.shaparak.cardholderauthenticationstart\mediator.shaparak.cardholderauthenticationstart.csproj",
+            @"mediatorprojects\public\topup\mediator.packagetransactionsreport\mediator.packagetransactionsreport.csproj",
+            @"mediatorprojects\public\topup\mediator.recharge\mediator.recharge.csproj",
+            @"mediatorprojects\sepah\regulatory\mediator.samat.sendzemanatnew\mediator.samat.sendzemanatnew.csproj",
+            @"mediatorprojects\sepah\tashilat\mediator.installmentpaymentannouncement\mediator.installmentpaymentannouncement.csproj",
+            @"digitalteam\mediators\pod\podium\mediator.dgt.pod.podium.faceverification\mediator.dgt.pod.podium.faceverification.csproj",
+            @"digitalteam\mediators\poddgt\siagh\mediator.dgt.poddgt.getblockinfo\mediator.dgt.poddgt.getblockinfo.csproj",
+            @"externalteam\mediators\pod\notinou\mediator.dgt.podnotinou.eventactivation\mediator.dgt.podnotinou.eventactivation.csproj",
+            @"externalteam\mediators\pod\notinou\mediator.dgt.podnotinou.getprofileactions\mediator.dgt.podnotinou.getprofileactions.csproj",
+            @"externalteam\mediators\pod\notinou\mediator.dgt.podnotinou.notificationaddprofile\mediator.dgt.podnotinou.notificationaddprofile.csproj",
+        };
+        return apiResult;
+
+    }
+
+    private ApiResult<DeployArrayResult> GetTempBranch()
+    {
+        var apiResult = new ApiResult<DeployArrayResult>();
+        apiResult.IsSuccess = true;
+        apiResult.Data = new DeployArrayResult();
+        apiResult.Data.IsSuccess = true;
+        apiResult.Data.Data = new string[]
+        {
+            "origin/develop",
+            "origin/Release/V6.6.0",
+            "origin/feature/MyTestV6.6.0"
+        };
+        return apiResult;
+
+    }
+
+    private ApiResult<DeployArrayResult> GetTempMediator()
+    {
+        var apiResult = new ApiResult<DeployArrayResult>();
+        apiResult.IsSuccess = true;
+        apiResult.Data = new DeployArrayResult();
+        apiResult.Data.IsSuccess = true;
+        apiResult.Data.Data = new string[]
+        {
+            "mediator.shaparak.cardholderauthenticationstart.csproj",
+            "mediator.packagetransactionsreport.csproj",
+            "mediator.recharge.csproj",
+            "mediator.samat.sendzemanatnew.csproj",
+        };
+        return apiResult;
+
+    }
+
+    private ApiResult<DeployBoolResult> GetTempBool()
+    {
+        var apiResult = new ApiResult<DeployBoolResult>();
+        apiResult.IsSuccess = true;
+        apiResult.Data = new DeployBoolResult();
+        apiResult.Data.Data = true;
+        return apiResult;
+
+    }
+
+    public void StateChange()
+    {
+        StateHasChanged();
+    }
+}

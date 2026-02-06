@@ -1,0 +1,17 @@
+// InputRequestModels.cs
+using Newtonsoft.Json;
+using System.ComponentModel.DataAnnotations;
+
+namespace Models
+{
+    /// <summary>
+    /// Represents the input request model for retrieving childbearing loan registration records by father's national ID.
+    /// </summary>
+    public class InputRequest
+    {
+        /// <summary>
+        /// National ID of the father or guardian
+        /// </summary>
+        public string PIDNO { get; set; }
+    }
+}

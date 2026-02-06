@@ -1,0 +1,104 @@
+.k-rtl {
+  .k-header {
+    .k-button-icontext {
+      &.k-button {
+        &.k-grid-excel {
+          border: 2px solid #11a057;
+          color: #11a057;
+          padding: 4px 8px 4px 2px;
+
+          span {
+            &.k-icon {
+              &.k-i-file-excel {
+                margin: 0 5px !important;
+                color: #11a057;
+                font-size: 14pt;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .k-grid-aria-root {
+    direction: rtl;
+
+    .k-grid-header {
+      padding: 0px 0px 0px 17px !important;
+
+      .k-grid-header-wrap {
+        thead {
+          th {
+            text-align: center;
+            color: #6e9ab7;
+            background-color: #ece6e6;
+            font-size: 12px;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+  }
+}
+
+.k-grid-container {
+  .k-grid-content {
+    .k-grid-table-wrap {
+      .k-grid-table {
+        tbody {
+          tr {
+            td {
+              text-align: center;
+
+              .server-kendo-validation {
+                color: #ea0606;
+                direction: rtl;
+                font-size: 9px;
+
+                div {
+                  &.ng-star-inserted {
+                    padding: 4px 0;
+                  }
+                }
+              }
+
+              .k-widget {
+                &.k-multiselect {
+                  .k-multiselect-wrap {
+                    .k-icon {
+                      &.k-clear-value {
+                        display: none;
+                      }
+                    }
+                  }
+                }
+              }
+
+              .k-filtercell {
+                .k-filtercell-wrapper {
+                  margin-left: -15px !important;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.is-active-lable {
+  padding-left: 20px;
+}
+
+.k-grid-edit-row td > .k-textbox {
+  height: 30px;
+  border-radius: 5px;
+  border: 1px #dcd7d7 solid;
+}
+
+.k-grid-edit-row td > select, .k-grid-table td > select {
+  height: 30px !important;
+  border-radius: 5px !important;
+}

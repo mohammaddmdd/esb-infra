@@ -1,0 +1,11 @@
+﻿@attribute [Route(PageUrl.Deployment_NodeAnalytics)]
+@attribute [Authorize]
+@inject ApiInvoker apiInvoker
+
+<PageTitle>مشاهده وضعیت نودها</PageTitle>
+
+<ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.NodeControlUnit._NodeAnalyticsList apiInvoker="@apiInvoker" />
+
+@code {
+
+}

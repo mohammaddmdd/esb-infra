@@ -1,0 +1,125 @@
+JobId: 4 
+ --------
+ SearchTag: Mediators.Fava.Token 
+ --------
+  
+ ```text
+Build a project with these exact specifications:  
+
+**Objective:**  
+Create a mediator to handle the authentication API described in the OpenAPI specification, ensuring the response is structured and handled according to the provided workflow, utilizing existing helper, model, and shared components. The mediator should orchestrate request transformation, response handling, and error management.
+
+**Technical Requirements:**  
+- Implement a mediator that processes the authentication request based on the OpenAPI specification, transforming the input and handling the response.
+- Utilize `HeadersHelper.cs`, `CommonHelper.cs`, `MediatorConst`, and `RsCodeType` for common operations, constants, and enum definitions.
+- Ensure the mediator correctly handles success and error scenarios, mapping response codes to predefined error messages or custom messages, as described in the workflow summary.
+- Implement the `Result` and `Response` structures, including the `Create` methods for instantiation.
+- Fetch codes via function call to learn more about code structure.
+
+**Technical Document:**
+The goal is to implement a mediator for the Autonovin API's authentication endpoint (/api/Token/Login/Auth). The mediator should handle the request, interact with the external API (as defined by the OpenAPI spec), and structure the response according to the specified `Result` and `Response` classes, adhering to the provided workflow.
+
+The core components include:
+
+1.  **InputRequest:** The initial request object received from the client. (Implied from the OpenAPI spec's requestBody).
+2.  **OutputRequest:** A converted version of the input, tailored for communication with an external API or service. (To be created).
+3.  **Response:** The reply from the external service, containing status and data. (The OpenAPI spec defines the response).
+4.  **Result:** The final structured response returned to the client. (This is the expected output).
+5.  **Mediator.cs:** Coordinates request transformation and response handling (Core logic to be implemented).
+6.  **ResultData.cs:** Represents the expected structured response from the external API. (To be created).
+7.  **Status:** Contains metadata like success/error codes and messages. (Implied).
+
+The workflow steps are:
+
+1.  Check if status exists — if missing, return a generic error.
+2.  Validate status code — compare against configured success codes.
+3.  Evaluate response data — if missing or invalid, return an error.
+4.  Handle success (ResponseCode == "1") — return success result with message and data.
+5.  Handle known error codes — map response code to predefined error message.
+6.  Fallback to custom message — use external message if no predefined one is found.
+7.  Handle non-success status codes — map status code to error message.
+8.  Finalize result — serialize and store the result for client response.
+
+The `ResultData` class is instantiated via the `Create` method after receiving an API response. The `Response` class includes `Status` and `Data`. The response's `Result` should include `RsCode`, `IsSuccess`, `Message`, `ResultData`, and optionally, `ErrorList`.
+```
+**Documents:**
+```yaml
+openapi: 3.0.0
+info:
+  title: Autonovin API
+  version: '1.0'
+paths:
+  /api/Token/Login/Auth:
+    post:
+      summary: Authenticates a user.
+      description: Retrieves an authentication token.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userID:
+                  type: string
+                  description: User's username.
+                userPWD:
+                  type: string
+                  description: User's password.
+              required:
+                - userID
+                - userPWD
+      responses:
+        '200':
+          description: Successful authentication.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      accessToken:
+                        type: string
+                        description: The access token.
+                      encryptedAccessToken:
+                        type: string
+                        description: The encrypted access token.
+                      expireInSeconds:
+                        type: integer
+                        description: Token expiration time.
+                      userId:
+                        type: integer
+                        description: User ID.
+                  targetUrl:
+                    type: string
+                    nullable: true
+                  success:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                  unAuthorizedRequest:
+                    type: boolean
+                  __abp:
+                    type: boolean
+        '400':
+          description: Bad Request.
+          content: {}
+        '401':
+          description: Unauthorized.
+          content: {}
+        '500':
+          description: Internal Server Error.
+          content: {}
+      security: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+```

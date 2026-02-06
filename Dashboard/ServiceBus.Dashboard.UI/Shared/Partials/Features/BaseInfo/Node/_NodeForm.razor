@@ -1,0 +1,110 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Nodes.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Nodes.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@using Telerik.Blazor.Extensions
+@using Telerik.DataSource
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="آی پی",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="آی پی",
+                                    IsLTR=true
+                                })"
+                @bind-Value="@createNode.Ip"
+                             ValidationFor="@(()=>createNode.Ip)" />
+            </div>
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام سیستم",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام سیستم",
+                                    IsLTR=true
+                                })"
+                @bind-Value="@createNode.MachineName"
+                             ValidationFor="@(()=>createNode.MachineName)" />
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public int? NodeId { get; set; }
+
+    private UpdateNodeCommand createNode = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        createNode = new UpdateNodeCommand();
+        editContext = new EditContext(createNode);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (createNode.Id != null && NodeId.HasValue)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/Nodes", createNode);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "نود با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var createN = new CreateNodeCommand()
+                    {
+                        Ip = createNode.Ip,
+                        MachineName = createNode.MachineName
+                    };
+
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/Nodes", createN);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "نود با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+
+                    createN = null;
+                }
+            }
+
+            createNode = new();
+            NodeId = null;
+        }
+    }
+
+    public void SetModel(NodeDTO nodeDTO)
+    {
+        if (nodeDTO is not null)
+        {
+            NodeId = nodeDTO.Id;
+            createNode.Id = nodeDTO.Id;
+            createNode.Ip = nodeDTO.Ip;
+            createNode.MachineName = nodeDTO.MachineName;
+
+            StateHasChanged();
+        }
+    }
+}

@@ -1,0 +1,356 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Account.Models;
+
+@inject ApiInvoker apiInvoker;
+@inject IJSRuntime jsRuntime;
+@inject UITools uiTools;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BulkUpdateEnabledField
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+
+
+<_Modal Title="ثبت کاربر" Id="kt_modal_create_user" AV_Policy="@(Permission.User.GetAccessKey(AccessMode.Create))">
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Account._UserCreate OnSave="OnCreateUser" />
+</_Modal>
+
+<_Modal Title="ویرایش کاربر" Id="kt_modal_edit_user" AV_Policy="@(Permission.User.GetAccessKey(AccessMode.Edit))">
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Account._UserEdit @ref="userEditComponent" OnSave="OnCreateUser" />
+</_Modal>
+
+<_Card Id="@cardId">
+    <_CardHeader Title="لیست کاربران">
+        <div class="card-toolbar">
+            <_ModalButton Id="kt_modal_create_user" Class="btn btn-sm btn-primary" AV_Policy="@(Permission.User.GetAccessKey(AccessMode.Create))">ثبت کاربر</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="@users"
+        Pageable="true"
+        Sortable="true"
+        OnStateChanged="(GridStateEventArgs<UserDTO> args) =>OnKendoChangeState(args)"
+        SelectionMode="@GridSelectionMode.Multiple"
+        SelectedItemsChanged="@((IEnumerable<UserDTO> items) => OnSelectedRowsChanged(items))"
+        SelectedItems="@selectedRows"
+        FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                PageSizes="@PageSizes"
+                ButtonCount="5"
+                Adaptive="true"
+                Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+                /
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+                رکورد‌های انتخابی
+            </GridToolBarTemplate>
+            <GridColumns>
+                <GridCheckboxColumn Width="50px" />
+                <GridColumn Field="UserName" Title="نام کاربری" />
+                <GridColumn Field="Email" Title="ایمیل" />
+                <GridColumn Field="Mobile" Title="موبایل" />
+                <GridColumn Title="فعال" Field="Enable">
+                    <Template>
+                        @{
+                            UserDTO currItem = context as UserDTO;
+
+                            var themeColor = currItem.Enable ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+                            <TelerikToggleButton Selected="@currItem.Enable" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+                            if (currItem.Enable)
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-success">فعال</span>
+                            }
+                            else
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-danger">غیر فعال</span>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="تاریخ عضویت">
+                    <Template>
+                        @{
+                            UserDTO item = context as UserDTO;
+                            <div class="ltr">@item.JoinDate.ToShamsiDateTime()</div>
+                        }
+                    </Template>
+                </GridColumn>
+
+                <GridColumn Title="عملیات" Width="9rem">
+                    <Template>
+                        @{
+                            UserDTO item = context as UserDTO;
+
+                            <_SelectButton Title="عملیات" TItem="string" Class="btn btn-sm btn-primary">
+                                <_SelectButtonItem TItem="string" Title="دسترسی‌ها" Data="@("")" OnClick="@(_=>{OnAccessListModalClick(item);})" AV_Policy="@(Permission.User_Access.GetAccessKey(AccessMode.View))" />
+                                <_SelectButtonItem TItem="string" Title="نقش‌ها" Data="@("")" OnClick="@(_=>{OnUserRoleListModalClick(item);})" AV_Policy="@(Permission.User_Role.GetAccessKey(AccessMode.View))" />
+                                <_SelectButtonItem TItem="string" Title="ویرایش" Data="@("")" OnClick="@(_=>{OnEditUser(item);})" AV_Policy="@(Permission.User.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="string" Title="حذف" Data="@("")" OnClick="@(_=>{OnRemoveUser(item);})" AV_Policy="@(Permission.User.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+
+        @*<table class="table table-rounded table-striped border gy-7 gs-7" id="userList">
+        <thead>
+        <tr class="fw-bold fs-6 text-gray-800 border-bottom border-gray-200">
+        <th>نام کاربری</th>
+        <th>ایمیل</th>
+        <th style="text-align:right">فعال</th>
+        <th style="text-align:right">تاریخ عضویت</th>
+        <th style="text-align:right">نقش ها</th>
+        <th style="text-align:right">عملیات</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td>11</td>
+        <td>111</td>
+        <td>
+        ww
+        </td>
+        <td>ee</td>
+        <td></td>
+        <td class="text-end">
+        <span class="dropdown"><a href="#" class="dropdown-toggle btn btn-default" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Phone <span class="caret"></span></a><ul class="dropdown-menu"><li><a onclick="call(0)" href="#">John</a></li><li><a onclick="call(1)" href="#">John</a></li><li><a onclick="call(2)" href="#">John</a></li><li><a onclick="call(3)" href="#">John</a></li><li><a onclick="call(4)" href="#">John</a></li><li><a onclick="call(5)" href="#">John</a></li><li><a onclick="call(6)" href="#">John</a></li></ul></span>
+        </td>
+        </tr>
+        @foreach (var item in users)
+        {
+        <tr>
+        <td>@item.UserName</td>
+        <td>@item.Email</td>
+        <td>
+        @if (item.Enable)
+        {
+        <div class="badge badge-light-success">فعال</div>
+        }
+        else
+        {
+        <div class="badge badge-light-danger">غیر فعال</div>
+        }
+        </td>
+        <td>@item.JoinDate</td>
+        <td></td>
+        <td class="text-end">
+        <button type="button" class="btn btn-sm btn-danger" @onclick="@(()=>OnRemoveUser(item))">حذف</button>
+        <button type="button" class="btn btn-sm btn-primary" @onclick="@(()=>OnRemoveUser(item))">نقش</button>
+        </td>
+        </tr>
+        }
+        </tbody>
+        </table>*@
+    </_CardBody>
+</_Card>
+
+<_Modal Id="@($"kt_user_claim_list_modal")" Title="لیست دسترسی‌های کاربر" AV_Policy="@(Permission.User_Access.GetAccessKey(AccessMode.View))">
+    <_AccessList @ref="@_AccessListComponent" Claims="@userAccessList" AccessPageMode="_AccessList.PageMode.User" Identity="@userId" ActiveTab="@activeTab" OnAfterSave="OnChangeUserAccess"></_AccessList>
+</_Modal>
+
+<_Modal Id="@($"kt_user_role_list_modal")" Title="لیست نقش‌های کاربر" AV_Policy="@(Permission.User_Role.GetAccessKey(AccessMode.View))">
+    <_UserRoleList SelectedItems="@userRoleList" UserId="@userId" OnAfterSave="@OnChangeUserRole"></_UserRoleList>
+</_Modal>
+
+
+@code {
+    private string cardId = "user-list-card";
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    _AccessList _AccessListComponent;
+    private List<UserDTO> users = new List<UserDTO>();
+    //private IJSObjectReference module { get; set; }
+    private static Func<Task> OnConfirmRemoveUserAsync;
+
+    private _UserEdit? userEditComponent;
+
+    private string userId;
+
+    private List<string> userAccessList = new();
+    private string activeTab;
+
+    private List<string> userRoleList = new();
+
+    private IEnumerable<UserDTO> selectedRows = Enumerable.Empty<UserDTO>();
+    private bool isEnableSelectedRecordsButtonEnabled;
+    private bool isDisableSelectedRecordsButtonEnabled;
+    private BulkUpdateEnabledFieldCommand<int> bulkUpdateEnabledCommand = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        OnConfirmRemoveUserAsync = ConfirmRemoveUserAsync;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        //module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", "./Shared/Partials/Features/Account/_UserList.razor.js");
+        if (firstRender)
+            await GetUsers();
+    }
+
+    private async void OnRemoveUser(UserDTO user)
+    {
+        userId = user.Id.ToString();
+        await uiTools.Question(UITools.MessageType.Error, $"آیا از حذف {user.UserName} اطمینان دارید؟", confirmMethodName: $"{nameof(ServiceBus.Dashboard.UI.Shared.Partials.Features.Account._UserList)}.OkRemove");
+    }
+
+    private async Task ConfirmRemoveUserAsync()
+    {
+        var result = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/accounts/{userId}");
+        userId = null;
+        if (result)
+        {
+            await uiTools.Alert(UITools.MessageType.Success, $"حذف انجام شد");
+            await GetUsers();
+        }
+    }
+
+
+    private async Task GetUsers()
+    {
+        var userList = await apiInvoker.ExecuteAsync<List<UserDTO>>(RestMethod.GET, "/api/accounts", htmlElement: "#user-list-card");
+        if (userList.IsSuccess && userList.Data is not null)
+        {
+            users = userList.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+            //await module.InvokeVoidAsync("TestDataTablesAdd", "#userList");
+        }
+    }
+
+    private void OnEditUser(UserDTO user)
+    {
+        userEditComponent.SetData(user);
+        uiTools.ModalHandler("#kt_modal_edit_user", UITools.ModalState.Show);
+    }
+
+    private async void OnAccessListModalClick(UserDTO user)
+    {
+        userId = user.Id.ToString();
+        activeTab = "";
+
+        var accessList = await apiInvoker.ExecuteAsync<List<string>>(RestMethod.GET, $"/api/accounts/UserClaims/{userId}", htmlElement: "#user-list-card");
+        if (accessList.IsSuccess)
+        {
+            if (accessList.Data is not null)
+            {
+                userAccessList = accessList.Data;
+                StateHasChanged();
+            }
+            _AccessListComponent.Claims = accessList.Data;
+            _AccessListComponent.ChangeState();
+
+            uiTools.ModalHandler("#kt_user_claim_list_modal", UITools.ModalState.Show);
+        }
+    }
+
+    private async void OnUserRoleListModalClick(UserDTO user)
+    {
+        userId = user.Id.ToString();
+
+        var userRole = await apiInvoker.ExecuteAsync<List<string>>(RestMethod.GET, $"/api/accounts/UserRoles/{userId}", htmlElement: "#user-list-card");
+        if (userRole.IsSuccess)
+        {
+            if (userRole.Data is not null)
+            {
+                userRoleList = userRole.Data;
+                StateHasChanged();
+            }
+
+            uiTools.ModalHandler("#kt_user_role_list_modal", UITools.ModalState.Show);
+        }
+    }
+
+    private async void OnChangeUserAccess(object obj)
+    {
+        uiTools.ModalHandler("#kt_user_claim_list_modal", UITools.ModalState.Hide);
+        this.userId = null;
+        await GetUsers();
+    }
+
+    private async void OnChangeUserRole()
+    {
+        uiTools.ModalHandler("#kt_user_role_list_modal", UITools.ModalState.Hide);
+        this.userId = null;
+        await GetUsers();
+    }
+
+    private async void OnCreateUser()
+    {
+        uiTools.ModalHandler("#kt_modal_create_user", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#kt_modal_edit_user", UITools.ModalState.Hide);
+        await GetUsers();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<UserDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnSelectedRowsChanged(IEnumerable<UserDTO> items)
+    {
+        selectedRows = items;
+
+        if (items == null)
+            return;
+
+        AdaptToolbarEnableDisableButtonsStates();
+    }
+
+    private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+    {
+        var itemsToBeChanged = selectedRows.Where(x => x.Enable == !enabled);
+
+        bulkUpdateEnabledCommand.Enabled = enabled;
+        bulkUpdateEnabledCommand.Ids = itemsToBeChanged.Select(x => x.Id);
+
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Accounts/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardId}");
+        if (result.IsSuccess)
+        {
+            foreach (var item in itemsToBeChanged)
+                item.Enable = enabled;
+
+            RefreshStates();
+        }
+    }
+
+    private async Task EnableToggleChanged(bool selected, UserDTO item)
+    {
+        bulkUpdateEnabledCommand.Enabled = selected;
+        bulkUpdateEnabledCommand.Ids = [item.Id];
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Accounts/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardId}");
+        if (result.IsSuccess)
+        {
+            item.Enable = selected;
+
+            RefreshStates();
+        }
+    }
+
+    private void AdaptToolbarEnableDisableButtonsStates()
+    {
+        isDisableSelectedRecordsButtonEnabled = selectedRows.Any(x => x.Enable);
+        isEnableSelectedRecordsButtonEnabled = selectedRows.Any(x => !x.Enable);
+    }
+
+    private void RefreshStates()
+    {
+        AdaptToolbarEnableDisableButtonsStates();
+
+        uiTools.RefreshKT();
+        StateHasChanged();
+    }
+}

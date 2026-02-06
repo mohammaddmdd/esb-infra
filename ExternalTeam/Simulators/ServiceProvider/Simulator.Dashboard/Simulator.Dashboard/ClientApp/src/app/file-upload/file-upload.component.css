@@ -1,0 +1,15 @@
+.k-form {
+  overflow-x: hidden;
+}
+.k-upload .k-upload-files .k-file-multiple,
+.k-upload .k-upload-files .k-file-single {
+  display: flex;
+}
+.k-upload[dir="rtl"] .k-file-name-size-wrapper,
+.k-rtl .k-upload .k-file-name-size-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+.k-upload .k-upload-files .k-file-size {
+  align-self: flex-start;
+}

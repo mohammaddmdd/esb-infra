@@ -1,0 +1,24 @@
+﻿@using ServiceBus.Dashboard.UI.Pages.Error;
+@inject NavigationManager navigationManager;
+<CascadingAuthenticationState>
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+         <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.DefaultDarkSidebar)">
+            <Authorizing>
+                
+            </Authorizing>
+            <NotAuthorized>
+                    <_RedirectToLogin ReturnUrl="@navigationManager.Uri.ToString()"/>
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        @*<RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.DefaultDarkSidebar)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />*@
+    </Found>
+    <NotFound>
+        <PageTitle>Not found</PageTitle>
+        <LayoutView Layout="@typeof(Layout.SystemLayout)">
+            <PageNotFound></PageNotFound>
+        </LayoutView>
+    </NotFound>
+</Router>
+</CascadingAuthenticationState>

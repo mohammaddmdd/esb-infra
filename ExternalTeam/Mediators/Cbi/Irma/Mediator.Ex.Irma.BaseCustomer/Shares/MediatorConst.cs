@@ -1,0 +1,15 @@
+﻿namespace Mediator.Ex.Irma.BaseCustomer.Shares
+{
+    public class MediatorConst
+    {
+        public const string Success = "Success";
+        public const string SoapAction = "SOAPAction";
+        public const string TableName = "Base.Customer";
+        public const string Username = "Ex-Irma-Username";
+        public const string Password = "Ex-Irma-Password";
+        public const string JsonContentType = "application/json";
+        public const string XmlContentType = "text/xml;charset=UTF-8";
+        public const string FailedMessageKeys = "Ex-Irma-FailedMessageKeys";
+        public const string SoapActionValue = "http://tempuri.org/SyncDBChanges";
+    }
+}

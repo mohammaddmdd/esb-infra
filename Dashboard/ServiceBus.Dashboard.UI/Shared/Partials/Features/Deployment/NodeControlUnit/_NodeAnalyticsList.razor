@@ -1,0 +1,397 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment.NCU.Analytics;
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.NodeControlUnit.Elements;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+
+@inject UITools uiTools
+@inject AccessManager accessManager;
+@inject IConfiguration configuration
+
+<_Modal Id="@detailComponentId" ModalSize="ModalSize.lg" Title="جزئیات نود">
+    <_NodeDetail @ref="@nodeDetailComponent" OnChange="@OnChangeRequestState" ChangeModal="@ChangeModalType" apiInvoker="@apiInvoker" />
+</_Modal>
+
+<_Modal Id="@deploymentComponentId" ModalSize="ModalSize.xl" Title="نسخه گذاری">
+    <_NodeDeploymentSelection @ref="@nodeDeploymentSelection" apiInvoker="@apiInvoker" />
+</_Modal>
+
+<div class="d-flex flex-wrap flex-stack pb-7">
+    <!--begin::Controls-->
+    <div class="d-flex flex-wrap my-1">
+        <!--begin::Tab nav-->
+        <ul class="nav nav-pills me-6 mb-2 mb-sm-0" role="tablist">
+            <li class="nav-item m-0" role="presentation">
+                <a class="btn btn-sm btn-icon btn-light btn-color-muted btn-active-primary me-1" data-bs-toggle="tab" href="#kt_node_control_card_pane">
+                    <!--begin::Svg Icon | path: icons/duotune/general/gen024.svg-->
+                    <span class="svg-icon svg-icon-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24">
+                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                <rect x="5" y="5" width="5" height="5" rx="1" fill="currentColor"></rect>
+                                <rect x="14" y="5" width="5" height="5" rx="1" fill="currentColor" opacity="0.3"></rect>
+                                <rect x="5" y="14" width="5" height="5" rx="1" fill="currentColor" opacity="0.3"></rect>
+                                <rect x="14" y="14" width="5" height="5" rx="1" fill="currentColor" opacity="0.3"></rect>
+                            </g>
+                        </svg>
+                    </span>
+                    <!--end::Svg Icon-->
+                </a>
+            </li>
+            <li class="nav-item m-0" role="presentation">
+                <a class="btn btn-sm btn-icon btn-light btn-color-muted btn-active-primary me-1 active" data-bs-toggle="tab" href="#kt_node_control_table_pane">
+                    <!--begin::Svg Icon | path: icons/duotune/abstract/abs015.svg-->
+                    <span class="svg-icon svg-icon-2">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M21 7H3C2.4 7 2 6.6 2 6V4C2 3.4 2.4 3 3 3H21C21.6 3 22 3.4 22 4V6C22 6.6 21.6 7 21 7Z" fill="currentColor"></path>
+                            <path opacity="0.3" d="M21 14H3C2.4 14 2 13.6 2 13V11C2 10.4 2.4 10 3 10H21C21.6 10 22 10.4 22 11V13C22 13.6 21.6 14 21 14ZM22 20V18C22 17.4 21.6 17 21 17H3C2.4 17 2 17.4 2 18V20C2 20.6 2.4 21 3 21H21C21.6 21 22 20.6 22 20Z" fill="currentColor"></path>
+                        </svg>
+                    </span>
+                    <!--end::Svg Icon-->
+                </a>
+            </li>
+            <li class="nav-item m-0" role="presentation">
+                <a class="btn btn-sm btn-icon btn-light btn-color-muted btn-active-primary" data-bs-toggle="tab" href="#kt_node_control_minimal">
+                    <!--begin::Svg Icon | path: icons/duotune/abstract/abs015.svg-->
+                    <span class="svg-icon svg-icon-primary svg-icon-2x">
+                        <!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2021-05-14-112058/theme/html/demo8/dist/../src/media/svg/icons/Devices/TV1.svg-->
+                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                            <defs />
+                            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                <rect x="0" y="0" width="24" height="24" />
+                                <path d="M4.5,6 L19.5,6 C20.8807119,6 22,6.97004971 22,8.16666667 L22,16.8333333 C22,18.0299503 20.8807119,19 19.5,19 L4.5,19 C3.11928813,19 2,18.0299503 2,16.8333333 L2,8.16666667 C2,6.97004971 3.11928813,6 4.5,6 Z M4,8 L4,17 L20,17 L20,8 L4,8 Z" fill="#000000" fill-rule="nonzero" />
+                                <polygon fill="#000000" opacity="0.3" points="4 8 4 17 20 17 20 8" />
+                                <rect fill="#000000" opacity="0.3" x="7" y="20" width="10" height="1" rx="0.5" />
+                            </g>
+                        </svg><!--end::Svg Icon-->
+                    </span>
+
+                    <!--end::Svg Icon-->
+                </a>
+            </li>
+        </ul>
+        <!--end::Tab nav-->
+    </div>
+    <!--end::Controls-->
+</div>
+
+@* <_Card>
+    <_cardh
+</_Card>
+ *@
+<div class="tab-content" id="@componentViewId">
+    <div id="kt_node_control_card_pane" class="tab-pane fade">
+        <div class="row g-5 g-xxl-8">
+            <div class="col-xl-4">
+                @foreach (var item in nodesCol1)
+                {
+                    <_NodeDetail NodeDetail="@item" OnChange="@OnChangeRequestState" ChangeModal="@ChangeModalType" apiInvoker="@apiInvoker" />
+                }
+            </div>
+            <div class="col-xl-4">
+                @foreach (var item in nodesCol2)
+                {
+                    <_NodeDetail NodeDetail="@item" OnChange="@OnChangeRequestState" ChangeModal="@ChangeModalType" apiInvoker="@apiInvoker" />
+                }
+            </div>
+            <div class="col-xl-4">
+                @foreach (var item in nodesCol3)
+                {
+                    <_NodeDetail NodeDetail="@item" OnChange="@OnChangeRequestState" ChangeModal="@ChangeModalType" apiInvoker="@apiInvoker" />
+                }
+            </div>
+        </div>
+    </div>
+    <div id="kt_node_control_table_pane" class="tab-pane show active">
+        <_Card>
+            <_CardHeader Title="وضعیت سلامت نودها">
+                <div class="row">
+                    <div class="col-6">
+                        <SwitchKt SharedFiled="new ElementSharedFiled{}" Title="ریلود خودکار" Value="@isAutoReloadGrid" ValueChanged="@((newval)=>{isAutoReloadGrid=newval;if(newval) DoAutoReload();})" />
+                    </div>
+                    <div class="col-6 p-2">
+                        <button class="btn btn-danger btn-sm" onclick="@OnDeleteDeathNodes">حذف نودهای مرده</button>
+                    </div>
+                </div>
+            </_CardHeader>
+            <_CardBody Id="api_soap_replace_list_card">
+                <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="nodes"
+                             Pageable="true"
+                             Sortable="true"
+                             OnStateChanged="(GridStateEventArgs<NodeDetailDto> args) =>OnKendoChangeState(args)"
+                             OnRowRender="OnRowRenderHandler"
+                             FilterMode="@GridFilterMode.FilterRow">
+                    <GridSettings>
+                        <GridPagerSettings InputType="PagerInputType.Buttons"
+                                           PageSizes="@PageSizes"
+                                           ButtonCount="5"
+                                           Adaptive="true"
+                                           Position="PagerPosition.Bottom">
+                        </GridPagerSettings>
+                    </GridSettings>
+                    <GridToolBarTemplate>
+                        <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                    </GridToolBarTemplate>
+                    <GridExport>
+                        <GridExcelExport FileName="export" AllPages="true" />
+                    </GridExport>
+                    <GridColumns>
+                        <GridColumn Field="NodeKey" Title="کلید نود" />
+                        <GridColumn Field="PcName" Title="نام سیستم" />
+                        <GridColumn Field="StartProcessingDateTime" Title="زمان شروع" />
+                        <GridColumn Field="LastUpdateDateTime" Title="آخرین زمان سیگنال" />
+                        <GridColumn Title="درخواست درحال پردازش">
+                            <Template>
+                                @{
+                                    var item = context as NodeDetailDto;
+                                    <span>@item.Requests.Sum(m => m.Value.ProcessingRequestCount)</span>
+                                }
+                            </Template>
+                        </GridColumn>
+                        <GridColumn>
+                            <Template>
+                                @{
+                                    var currItem = context as NodeDetailDto;
+                                    <button class="btn btn-sm btn-primary" @onclick="@(()=> OnDetailClick(currItem))">جزئیات</button>
+                                    <button class="btn btn-sm btn-primary" @onclick="@(()=> OnDeploymentClick(currItem))">نسخه گذاری</button>
+                                }
+                            </Template>
+                        </GridColumn>
+                    </GridColumns>
+                </TelerikGrid>
+            </_CardBody>
+        </_Card>
+    </div>
+    <div id="kt_node_control_minimal" class="tab-pane fade">
+        <div class="row g-5 g-xxl-8" style="direction:ltr">
+            @foreach (var item in nodes.OrderByDescending(m => m.AppVersion).ThenBy(m => m.Ip).ThenBy(m => m.NodeKey.ToString()).ToList())
+            {
+                <div class="col-xl-2">
+                    <div class="card card-custom">
+                        <div class=@($"card-header bg-{(item.ProcessingLocked ? "danger" : (item.LastUpdateDateTime.AddMilliseconds(item.AnalyticsLogInterval * 18)<DateTime.Now?"warning": "success"))}") style="padding:0">
+                            <div class="card-body" style="padding:10px!important" @onclick="@(()=> OnDetailClick(item))">
+                                <span class="fs-6">
+                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" class="kt-svg-icon">
+                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                            <rect id="bound" x="0" y="0" width="24" height="24" />
+                                            <path d="M11,20 L11,17 C11,16.4477153 11.4477153,16 12,16 C12.5522847,16 13,16.4477153 13,17 L13,20 L15.5,20 C15.7761424,20 16,20.2238576 16,20.5 C16,20.7761424 15.7761424,21 15.5,21 L8.5,21 C8.22385763,21 8,20.7761424 8,20.5 C8,20.2238576 8.22385763,20 8.5,20 L11,20 Z" id="Combined-Shape" fill="#5d78ff" opacity="0.3" />
+                                            <path d="M3,5 L21,5 C21.5522847,5 22,5.44771525 22,6 L22,16 C22,16.5522847 21.5522847,17 21,17 L3,17 C2.44771525,17 2,16.5522847 2,16 L2,6 C2,5.44771525 2.44771525,5 3,5 Z M4.5,8 C4.22385763,8 4,8.22385763 4,8.5 C4,8.77614237 4.22385763,9 4.5,9 L13.5,9 C13.7761424,9 14,8.77614237 14,8.5 C14,8.22385763 13.7761424,8 13.5,8 L4.5,8 Z M4.5,10 C4.22385763,10 4,10.2238576 4,10.5 C4,10.7761424 4.22385763,11 4.5,11 L7.5,11 C7.77614237,11 8,10.7761424 8,10.5 C8,10.2238576 7.77614237,10 7.5,10 L4.5,10 Z" id="Combined-Shape" fill="#5d78ff" />
+                                        </g>
+                                    </svg> @item.NodeType.ToString() (@item.Zone.QueueName)
+                                </span>
+                                <br />
+                                <span class="fs-6">
+                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" class="kt-svg-icon">
+                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                            <rect id="bound" x="0" y="0" width="24" height="24" />
+                                            <path d="M17.2718029,8.68536757 C16.8932864,8.28319382 16.9124644,7.65031935 17.3146382,7.27180288 C17.7168119,6.89328641 18.3496864,6.91246442 18.7282029,7.31463817 L22.7282029,11.5646382 C23.0906029,11.9496882 23.0906029,12.5503176 22.7282029,12.9353676 L18.7282029,17.1853676 C18.3496864,17.5875413 17.7168119,17.6067193 17.3146382,17.2282029 C16.9124644,16.8496864 16.8932864,16.2168119 17.2718029,15.8146382 L20.6267538,12.2500029 L17.2718029,8.68536757 Z M6.72819712,8.6853647 L3.37324625,12.25 L6.72819712,15.8146353 C7.10671359,16.2168091 7.08753558,16.8496835 6.68536183,17.2282 C6.28318808,17.6067165 5.65031361,17.5875384 5.27179713,17.1853647 L1.27179713,12.9353647 C0.909397125,12.5503147 0.909397125,11.9496853 1.27179713,11.5646353 L5.27179713,7.3146353 C5.65031361,6.91246155 6.28318808,6.89328354 6.68536183,7.27180001 C7.08753558,7.65031648 7.10671359,8.28319095 6.72819712,8.6853647 Z" id="Combined-Shape" fill="#5d78ff" fill-rule="nonzero" />
+                                            <rect id="Rectangle-28" fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-345.000000) translate(-12.000000, -12.000000) " x="11" y="4" width="2" height="16" rx="1" />
+                                        </g>
+                                    </svg> @item.AppVersion
+                                </span>
+                                <span class="fs-6">
+                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" class="kt-svg-icon">
+                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                            <rect id="bound" x="0" y="0" width="24" height="24" />
+                                            <path d="M5,10.5 C5,6 8,3 12.5,3 C17,3 20,6.75 20,10.5 C20,12.8325623 17.8236613,16.03566 13.470984,20.1092932 C12.9154018,20.6292577 12.0585054,20.6508331 11.4774555,20.1594925 C7.15915182,16.5078313 5,13.2880005 5,10.5 Z M12.5,12 C13.8807119,12 15,10.8807119 15,9.5 C15,8.11928813 13.8807119,7 12.5,7 C11.1192881,7 10,8.11928813 10,9.5 C10,10.8807119 11.1192881,12 12.5,12 Z" id="Combined-Shape" fill="#5d78ff" fill-rule="nonzero" />
+                                        </g>
+                                    </svg> @item.Ip
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+
+@*
+<div class="row">
+    @foreach (var item in nodes)
+    {
+        <_NodeDetail NodeDetail="@item" OnChange="@OnChangeRequestState" />
+    }
+</div>*@
+@code {
+    [Parameter] public IApiInvoker apiInvoker { get; set; }
+
+    int PageSize { get; set; } = 100;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private _NodeDetail? nodeDetailComponent;
+    private _NodeDeploymentSelection? nodeDeploymentSelection;
+    public string detailComponentId = Guid.NewGuid().ToString().Insert(0, "id_");
+    public string deploymentComponentId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private bool isAutoReloadGrid = true;
+
+    private List<NodeDetailDto> nodes = new List<NodeDetailDto>();
+    private List<NodeDetailDto> nodesCol1 = new List<NodeDetailDto>();
+    private List<NodeDetailDto> nodesCol2 = new List<NodeDetailDto>();
+    private List<NodeDetailDto> nodesCol3 = new List<NodeDetailDto>();
+
+    int wCol1, wCol2, wCol3;
+
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (apiInvoker.InvokerType == "ExternalApiInvoker" || await accessManager.IsAccess(Permission.Deployment_NodeAnalytics.GetAccessKey(AccessMode.View))))
+            await DoAutoReload();
+
+        //Task.Run(async () =>
+        //{
+        //    while (true)
+        //    {
+        //        await Task.Delay(5000);
+        //        await LoadData();
+        //    }
+        //});
+    }
+
+    private async Task DoAutoReload()
+    {
+        int timeout = 3000;
+        int refreshTime = 5000;
+        int.TryParse(configuration["NodeListTimeOut"], out timeout);
+        int.TryParse(configuration["NodeListRefreshTime"], out refreshTime);
+
+        if (timeout < 1000) timeout = 1000;
+        if (refreshTime < 1000) refreshTime = 1000;
+
+        while (isAutoReloadGrid)
+        {
+            // var task = Task.Run(() => FetchData());
+            // if (task.Wait(TimeSpan.FromSeconds(timeout)))
+            // {
+            //     var fetchData = await task;
+            //     RenderData(fetchData);
+            //     uiTools.Notification(UITools.MessageType.Info, "دیتا بازفراخوانی شد");
+            // }
+            // else
+            // {
+            //     uiTools.Notification(UITools.MessageType.Warning, "مدت زمان فراخوانی پایان یافت");
+            // }
+
+
+            var task = FetchData();
+            if (await Task.WhenAny(task, Task.Delay(timeout)) == task)
+            {
+                var fetchData = await task;
+                RenderData(fetchData);
+            }
+            else
+            {
+                uiTools.Notification(UITools.MessageType.Warning, "مدت زمان فراخوانی پایان یافت");
+            }
+            await Task.Delay(refreshTime);
+        }
+    }
+
+    private void RenderData(List<NodeDetailDto> nodeDetails)
+    {
+        nodes = nodeDetails.OrderByDescending(m => m.AppVersion).ThenBy(m => m.Ip).ThenBy(m => m.NodeKey.ToString()).ToList();
+        nodesCol1.Clear();
+        nodesCol2.Clear();
+        nodesCol3.Clear();
+
+        foreach (var item in nodes)
+        {
+            var n1 = nodesCol1.Count() * 7 + nodesCol1.Sum(m => m.Requests.Count());
+            var n2 = nodesCol2.Count() * 7 + nodesCol2.Sum(m => m.Requests.Count());
+            var n3 = nodesCol3.Count() * 7 + nodesCol3.Sum(m => m.Requests.Count());
+
+            if (n1 <= n2 && n1 <= n3)
+                nodesCol1.Add(item);
+            else if (n2 <= n1 && n2 <= n3)
+                nodesCol2.Add(item);
+            else
+                nodesCol3.Add(item);
+        }
+
+        var nodeDetailModal = nodeDetailComponent.NodeDetail;
+        if (nodeDetailModal != null)
+        {
+            nodeDetailComponent.NodeDetail = nodeDetails.Where(m => m.NodeKey == nodeDetailModal.NodeKey).SingleOrDefault();
+        }
+
+        StateHasChanged();
+        uiTools.RefreshKT();
+    }
+
+    private async Task<List<NodeDetailDto>> FetchData()
+    {
+        var nodeResult = await apiInvoker.ExecuteAsync<List<NodeDetailDto>>(
+            RestMethod.GET,
+            $"api/NodeControlManager/get-nodes-state",
+            htmlElement: $"#{componentViewId}");
+        if (nodeResult.IsSuccess)
+            return nodeResult.Data;
+        return new List<NodeDetailDto>();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<NodeDetailDto> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnRowRenderHandler(GridRowRenderEventArgs args)
+    {
+        var item = args.Item as NodeDetailDto;
+        args.Class = item.ProcessingLocked ? "bg-danger text-white" : (item.LastUpdateDateTime.AddMilliseconds(item.AnalyticsLogInterval * 18) < DateTime.Now ? "bg-warning text-gray" : "bg-success text-gray");
+    }
+
+    private async void OnChangeRequestState()
+    {
+        var data = await FetchData();
+        RenderData(data);
+    }
+
+    private void OnDetailClick(NodeDetailDto node)
+    {
+        ChangeModalType("Detail", node);
+    }
+
+    private void OnDeploymentClick(NodeDetailDto node)
+    {
+        ChangeModalType("Versioning", node);
+    }
+
+    private void ChangeModalType(string modalType, NodeDetailDto node)
+    {
+        nodeDeploymentSelection.NodeDetail = node;
+        nodeDetailComponent.NodeDetail = node;
+        if (modalType == "Versioning")
+        {
+            nodeDeploymentSelection.OnShowModal();
+            uiTools.ModalHandler($"#{detailComponentId}", UITools.ModalState.Hide);
+            uiTools.ModalHandler($"#{deploymentComponentId}", UITools.ModalState.Show);
+            isAutoReloadGrid = false;
+        }
+        else if (modalType == "Detail")
+        {
+            uiTools.ModalHandler($"#{deploymentComponentId}", UITools.ModalState.Hide);
+            uiTools.ModalHandler($"#{detailComponentId}", UITools.ModalState.Show);
+        }
+    }
+
+    private async void OnDeleteDeathNodes()
+    {
+        isAutoReloadGrid = false;
+        var nodeResult = await apiInvoker.ExecuteAsync(
+            RestMethod.POST,
+            $"api/NodeControlManager/remove-death-nodes",
+            htmlElement: $"#{componentViewId}");
+
+        isAutoReloadGrid = true;
+        DoAutoReload();
+    }
+}

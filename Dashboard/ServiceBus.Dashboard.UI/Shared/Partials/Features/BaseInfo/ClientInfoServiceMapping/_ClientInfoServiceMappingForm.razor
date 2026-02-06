@@ -1,0 +1,176 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.ClientInfoServiceMappings.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Feature.ClientInfoServiceMappings.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="client-info-service-mapping-form-control">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="101234",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="شناسه سرویس کلاینت اینفو",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateClientInfoServiceMapping.ClientInfoServiceId"
+                             ValidationFor="@(()=>updateClientInfoServiceMapping.ClientInfoServiceId)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="moduleApiGrid"
+                             SelectionMode="@GridSelectionMode.Single"
+                             SelectedItemsChanged="@((IEnumerable<ModuleApiDTO> items)=>OnSelectedRow(items))"
+                             SelectedItems="@selectedItems"
+                             Pageable="@(!IsEditable)"
+                             Sortable="@(!IsEditable)"
+                             FilterMode="@(IsEditable ?  GridFilterMode.None : GridFilterMode.FilterRow)">
+                    <GridSettings>
+                        <GridPagerSettings InputType="PagerInputType.Buttons"
+                                           PageSizes="@PageSizes"
+                                           ButtonCount="5"
+                                           Adaptive="true"
+                                           Position="PagerPosition.Bottom">
+                        </GridPagerSettings>
+                    </GridSettings>
+                    <GridColumns>
+                        <GridCheckboxColumn Visible="@(moduleApiGrid.Count>1)" />
+                        <GridColumn Field="ModuleName" Title="ماژول" />
+                        <GridColumn Field="Name" Title="نام سرویس" />
+                        <GridColumn Field="OperationId" Title="شناسه سرویس" TextAlign="ColumnTextAlign.Left" />
+                    </GridColumns>
+                </TelerikGrid>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public int? ClientInfoServiceMappingId { get; set; }
+    [Parameter] public bool? IsEdit { get; set; }
+
+    private List<ModuleApiDTO> moduleApiGrid = new();
+    private IEnumerable<ModuleApiDTO> selectedItems = Enumerable.Empty<ModuleApiDTO>();
+    private bool IsEditable => IsEdit.HasValue && IsEdit.Value;
+
+
+    private UpdateClientInfoServiceMappingCommand updateClientInfoServiceMapping = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(updateClientInfoServiceMapping);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadModuleApis();
+    }
+
+    private void OnSelectedRow(IEnumerable<ModuleApiDTO> settings)
+    {
+        selectedItems = settings;
+    }
+
+    public async void SetModel(ClientInfoServiceMappingDTO clientInfoServiceMappingDTO)
+    {
+        if (clientInfoServiceMappingDTO != null)
+        {
+            updateClientInfoServiceMapping.EsbApiId = clientInfoServiceMappingDTO.EsbApiId;
+            updateClientInfoServiceMapping.ClientInfoServiceId = clientInfoServiceMappingDTO.ClientInfoServiceId;
+
+            var _moduleApi = await apiInvoker.ExecuteAsync<ModuleApiDTO>(RestMethod.GET, $"/api/ModuleApis/{clientInfoServiceMappingDTO.EsbApiId}", htmlElement: "#client-info-service-mapping-form-control");
+            if (_moduleApi.IsSuccess)
+            {
+                moduleApiGrid = new();
+                moduleApiGrid.Add(_moduleApi.Data);
+            }
+
+            StateHasChanged();
+        }
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (!ClientInfoServiceMappingId.HasValue && (selectedItems.Count() > 0))
+            updateClientInfoServiceMapping.EsbApiId = selectedItems.FirstOrDefault().Id.ToString();
+
+        if (editContext.Validate())
+        {
+            if (updateClientInfoServiceMapping.ClientInfoServiceId?.Length != 7 ||
+              updateClientInfoServiceMapping.ClientInfoServiceId?.Substring(0, 3) != "101" ||
+              (!int.TryParse(updateClientInfoServiceMapping.ClientInfoServiceId, out int _clientInfoServiceId) || _clientInfoServiceId > 1013999))
+            {
+                uiTools.Notification(UITools.MessageType.Error, "ClientInfoServiceId نامعتبر است");
+                return;
+            }
+
+            if (ClientInfoServiceMappingId.HasValue)
+            {
+                updateClientInfoServiceMapping.Id = ClientInfoServiceMappingId.Value;
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/ClientInfoServiceMappings", updateClientInfoServiceMapping);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "نگاشت سرویسهای کلاینت اینفو با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+
+                    ClearData();
+
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/ClientInfoServiceMappings", updateClientInfoServiceMapping);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "نگاشت سرویسهای کلاینت اینفو با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+
+                    ClearData();
+                }
+            }
+        }
+    }
+
+    private async Task LoadModuleApis()
+    {
+        if (!IsEditable)
+        {
+            var _moduleApis = await apiInvoker.ExecuteAsync<List<ModuleApiDTO>>(RestMethod.GET, "/api/modules/moduleApis", htmlElement: "#client-info-service-mapping-form-control");
+            if (_moduleApis.IsSuccess)
+            {
+                moduleApiGrid = _moduleApis.Data;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private void ClearData()
+    {
+        updateClientInfoServiceMapping = new();
+        ClientInfoServiceMappingId = null;
+    }
+
+
+}

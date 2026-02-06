@@ -1,0 +1,111 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.AMQueues.Models;
+<div class="d-flex flex-wrap py-5">
+    <!--begin::Col-->
+    <div class="flex-equal me-5">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">کاربر ورودی</td>
+                    <td class="text-gray-800">@AMQueue?.InUserName</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">رمز ورودی</td>
+                    <td class="text-gray-800">@AMQueue?.InPassword</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">کاربر خروجی</td>
+                    <td class="text-gray-800">@AMQueue?.OutUserName</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">رمز خروجی</td>
+                    <td class="text-gray-800">@AMQueue?.OutPassword</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">ارتباط ورودی و خروجی</td>
+                    <td class="text-gray-800">@AMQueue?.CorrellationName</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+    <!--begin::Col-->
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">تعداد کانسیومر های صف</td>
+                    <td class="text-gray-800">@AMQueue?.ConcurrentConsumerCount</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نوع تایید</td>
+                    <td class="text-gray-800">@AMQueue?.AcknowledgementMode</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">استراتژی تایید</td>
+                    <td class="text-gray-800">@AMQueue?.AcknowledgementStrategy</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نوع تحویل پیام</td>
+                    <td class="text-gray-800">@AMQueue?.MsgDeliveryMode</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">بازه چک ورودی (ms)</td>
+                    <td class="text-gray-800">@AMQueue?.MaxIncomingRequestCheckingInterval</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">زون اجرا کننده</td>
+                    <td class="text-gray-800">@AMQueue?.ExecutorZone</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+    <!--begin::Col-->
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">حداکثر تعداد</td>
+                    <td class="text-gray-800">@AMQueue?.MaxCount</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">حداکثر مدت (ms)</td>
+                    <td class="text-gray-800">@AMQueue?.MaxTime</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">حداکثر تعداد درخواست</td>
+                    <td class="text-gray-800">@AMQueue?.MaxIncomingRequestCount</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">گروهی</td>
+                    <td class="text-gray-800">@(AMQueue.IsBatch ? "فعال" : "غیر فعال")</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">ایجاد کانسیومر DLQ</td>
+                    <td class="text-gray-800">@(AMQueue.EnableDlqConsumer ? "فعال" : "غیر فعال")</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+    <!--begin::Col-->
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">دوبله‌گیری</td>
+                    <td class="text-gray-800">@(AMQueue.EnableCheckingDuplicateMsg ? "فعال" : "غیر فعال")</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">بازه چک دوبله‌گیری (ms)</td>
+                    <td class="text-gray-800">@AMQueue?.DuplicateMsgCheckingInterval</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+</div>
+@code {
+    [Parameter] public AMQueueDTO AMQueue { get; set; }
+}

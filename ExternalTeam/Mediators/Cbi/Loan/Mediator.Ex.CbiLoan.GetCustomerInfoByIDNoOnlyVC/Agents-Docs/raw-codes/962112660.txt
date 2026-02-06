@@ -1,0 +1,48 @@
+// Shared/RsCodeTypes.cs
+using System;
+
+namespace Shared
+{
+    /// <summary>
+    /// Defines result code types for mediator operations, such as success, errors, and not found states.
+    /// </summary>
+    public enum RsCodeTypes
+    {
+        /// <summary>
+        /// Unknown error occurred.
+        /// </summary>
+        UnknownError = 0,
+
+        /// <summary>
+        /// Operation completed successfully.
+        /// </summary>
+        SuccessResult = 1,
+
+        /// <summary>
+        /// Input parameters are missing or invalid.
+        /// </summary>
+        WrongInputParameters = 1038,
+
+        /// <summary>
+        /// Server response was invalid or could not be parsed.
+        /// </summary>
+        InvalidServerResponse = 4129,
+
+        /// <summary>
+        /// No person found matching the criteria.
+        /// </summary>
+        NoPersonFound = 4188
+    }
+}
+
+/*
+Comparison with code search result:
+- The code search result defines RsCodeTypes as an enum with the same values: UnknownError, SuccessResult, WrongInputParameters, InvalidServerResponse, NoPersonFound, and uses the same integer codes.
+- Our implementation matches the code search result exactly in terms of enum members and values.
+- We add XML documentation for each enum member, which is a best practice for maintainability and clarity.
+- Namespace: We use 'Shared' as per the project structure, while the code search result uses a more nested namespace. This is acceptable and matches the project requirements.
+
+Potential Improvements:
+- If more result codes are needed in the future, add them with clear documentation.
+- Consider grouping related codes using regions or comments if the enum grows large.
+*/

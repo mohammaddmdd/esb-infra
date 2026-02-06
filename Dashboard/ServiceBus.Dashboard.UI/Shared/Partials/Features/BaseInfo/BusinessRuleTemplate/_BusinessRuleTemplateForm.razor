@@ -1,0 +1,133 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.DashboardModels;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Models;
+@using Telerik.Blazor;
+@inject ApiInvoker apiInvoker;
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject UITools uiTools
+@inject AccessManager accessManager;
+@attribute [Authorize]
+
+<EditForm EditContext="@editContext" OnSubmit="OnSave" class="form" id="base-info-businessRuleTemplate-create" >
+	<DataAnnotationsValidator />
+
+	<div class="card-body p-9">
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="عنوان",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="عنوان"
+                                })"
+							 @bind-Value="@createCommand.Title"
+							 ValidationFor="@(()=>createCommand.Title)" />
+			</div>
+			<div class="col-lg-6">
+				<SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled= Id.HasValue ? true : false ,
+                                    IsRequired=true,
+                                    Title="نوع قانون",
+							})"
+						  Items="@ruleTemplateTypes"
+						  TValue="RuleTemplateTypeDTO"
+						  @bind-Value="@createCommand.RuleType"
+						  ValidationFor="@(()=>createCommand.RuleType)" />
+			</div>
+			<div class="form-group row mb-4">
+				<div class="col-lg-3">
+					<SwitchKt Title="فعال" @bind-Value="@createCommand.IsActive"></SwitchKt>
+				</div>
+				<div class="col-lg-3">
+					<SwitchKt Title="دسترسی وب سرویس" @bind-Value="@createCommand.WebServiceAccess"></SwitchKt>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="card-footer d-flex justify-content-end py-6 px-9">
+		<button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+	</div>
+</EditForm>
+
+@code {
+
+	[Parameter] public Action OnSuccess { get; set; }
+	[Parameter] public Guid? Id { get; set; }
+	[Parameter] public BusinessRuleTemplateDTO? Data { get; set; }
+
+	private List<KeyValuePair<RuleTemplateTypeDTO, string>> ruleTemplateTypes { get; set; } = new List<KeyValuePair<RuleTemplateTypeDTO, string>>();
+	private EditContext editContext;
+	private BusinessRuleTemplateCommand createCommand = new();
+
+	private bool IsEditable => Id.HasValue;
+
+	protected override async Task OnInitializedAsync()
+	{
+		editContext = new EditContext(createCommand);
+		editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+		ruleTemplateTypes.AddRange(CommonTools.GetEnumLists<RuleTemplateTypeDTO>().Select(m => new KeyValuePair<RuleTemplateTypeDTO, string>(m.Key, m.Value)).ToList());
+
+	}
+
+	protected override Task OnParametersSetAsync()
+	{
+		if (Data != null && Id.HasValue)
+		{
+			createCommand.Id = Data.Id;
+			createCommand.Title = Data.Title;
+			createCommand.RuleType = Data.RuleType;
+			createCommand.IsActive = Data.IsActive;
+			createCommand.WebServiceAccess = Data.WebServiceAccess;
+		}
+
+		return base.OnParametersSetAsync();
+	}
+
+	private async void OnSave()
+	{
+		editContext.NotifyValidationStateChanged();
+		if (!editContext.Validate())
+			return;
+
+		if (Data != null && Id.HasValue)
+			await UpdateTemplate();
+
+		else
+			await CreateTemplate();
+
+	}
+
+	private async Task UpdateTemplate()
+	{
+
+		var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/BusinessRules/Templates", createCommand, htmlElement: "#base-info-businessRuleTemplate-create");
+		if (isOk)
+		{
+			uiTools.Notification(UITools.MessageType.Success, "تمپلیت قانون با موفقیت ویرایش شد");
+			if (OnSuccess is not null)
+				OnSuccess();
+		}
+
+	}
+
+	private async Task CreateTemplate()
+	{
+		{
+			var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/BusinessRules/Templates", createCommand, htmlElement: "#base-info-businessRuleTemplate-create");
+			if (isOk)
+			{
+				uiTools.Notification(UITools.MessageType.Success, "تمپلیت قانون با موفقیت ایجاد شد");
+				if (OnSuccess is not null)
+					OnSuccess();
+			}
+		}
+		createCommand = new();
+		Data = null;
+		Id = null;
+	}
+}
+
+
+

@@ -1,0 +1,135 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Models
+@using ServiceBus.ApiGateway.Dashboard.Feature.Deployment
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment.NCU.Version
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.InfraAppSettings.Command
+@using System.Text.RegularExpressions
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<div class="p-1 mt-4">
+    <_Card Id="@componentId" AV_Policy="@(Permission.Deployment_VersionManagement.GetAccessKey(AccessMode.View))">
+        <_CardHeader Title="@($"{AppName} Appsettings ({publishModel.BankName})")" />
+        <_CardBody>
+            <TelerikGrid Resizable="true" Data="addedList"
+                         Sortable="true"
+                         OnStateChanged="(GridStateEventArgs<InfraAppSettingsResponseModel> args) =>OnKendoChangeState(args)"
+                         FilterMode="@GridFilterMode.FilterRow"
+                         OnUpdate="@UpdateHandler"
+                         OnCancel="@CancelHandler"
+                         EditMode="@GridEditMode.Inline">
+                <GridColumns>
+                    <GridColumn Field="Path" Title="مسیر" TextAlign="ColumnTextAlign.Left">
+                        <Template>
+                            @{
+                                var item = context as InfraAppSettingsResponseModel;
+                                <div style="direction:ltr">@item.Path</div>
+                            }
+                        </Template>
+                    </GridColumn>
+                    <GridColumn Field="Value" Title="مقدار" EditorType="@GridEditorType.TextBox" TextAlign="ColumnTextAlign.Left">
+                        <Template>
+                            @{
+                                var item = context as InfraAppSettingsResponseModel;
+                                <div style="direction:ltr">@item.Value</div>
+                            }
+                        </Template>
+                    </GridColumn>
+                    <GridCommandColumn>
+                        <GridCommandButton Command="Save" Icon="@SvgIcon.Save" ShowInEdit="true">ثبت</GridCommandButton>
+                        <GridCommandButton Command="Edit" Icon="@SvgIcon.Pencil">ویرایش</GridCommandButton>
+                        <GridCommandButton Command="Cancel" Icon="@SvgIcon.Cancel" ShowInEdit="true">لغو</GridCommandButton>
+                    </GridCommandColumn>
+                </GridColumns>
+            </TelerikGrid>
+        </_CardBody>
+    </_Card>
+</div>
+
+@code {
+    [Parameter] public string AppName { get; set; }
+    [Parameter] public PublishModel publishModel { get; set; }
+    //string NodeKey;
+
+    public string componentId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    List<InfraAppSettingsResponseModel> addedList = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadAppSetting();
+        }
+    }
+
+    // public async void LoadComponentData(string nodeKey)
+    // {
+    //     NodeKey = nodeKey;
+    //     await LoadAppSetting();
+    // }
+
+    private void OnKendoChangeState(GridStateEventArgs<InfraAppSettingsResponseModel> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    async Task UpdateHandler(GridCommandEventArgs args)
+    {
+        var item = (InfraAppSettingsResponseModel)args.Item;
+
+        addedList.FirstOrDefault(m => m.Id == item.Id).Value = item.Value;
+        var result = await apiInvoker.ExecuteAsync(
+                RestMethod.POST,
+                "/api/InfraAppSettings/Update-AppSetting-Compare",
+                new InfraAppSettingsUpdateComapre
+                    {
+                        InfraAppSettingId = item.Id,
+                        Value = item.Value,
+                        Environment = publishModel.BankName,
+                        NodeKey = null
+                    },
+                $"#{componentId}");
+        if (result)
+        {
+            await LoadAppSetting();
+        }
+    }
+
+    async Task CancelHandler(GridCommandEventArgs args)
+    {
+        await Task.Delay(50);
+    }
+
+    public async Task LoadAppSetting()
+    {
+        if (publishModel is not null)
+        {
+            var regex = new Regex("\\d{1,3}.\\d{1,3}.\\d{1,3}", RegexOptions.IgnoreCase);
+            var matches = regex.Matches(publishModel.BranchName);
+
+            string fixVersion = $"{matches.LastOrDefault()}.0";
+
+            var result = await apiInvoker.ExecuteAsync<List<InfraAppSettingsResponseModel>>(
+                RestMethod.POST,
+                "/api/InfraAppSettings/Get-AppSetting-Compare",
+                new InfraAppSettingsComapre
+                    {
+                        AppName = AppName,
+                        Environment = publishModel.BankName,
+                        Version = fixVersion
+                    },
+                $"#{componentId}");
+            if (result.IsSuccess)
+            {
+                addedList = new();
+                addedList = result.Data;
+
+                StateHasChanged();
+            }
+        }
+    }
+}

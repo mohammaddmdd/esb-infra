@@ -1,0 +1,33 @@
+
+.k-form {
+  overflow-x: hidden;
+}
+
+
+input[type='text'] {
+  width: 100%;
+}
+
+.k-inline-checkbox {
+  display: inline-flex;
+}
+
+.k-dialog-close {
+  display: none !important;
+}
+
+
+.information-span {
+  background-color: white;
+  border-color: white;
+  background-image: none;
+  padding-top: 0
+}
+
+.use-encryption-div {
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+.enc-hr{
+  border-top: 2px solid #ebebeb;
+}

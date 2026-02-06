@@ -1,0 +1,68 @@
+﻿@inject IHostEnvironment Env
+
+@using Microsoft.AspNetCore.Components.Web
+@using ServiceBus.Dashboard.UI._keenthemes;
+@using ServiceBus.Dashboard.UI._keenthemes.libs
+
+@inject IBootstrapBase BootstrapBase
+@inject IKTTheme KTTheme
+
+@{
+    BootstrapBase.init(KTTheme);
+}
+
+<!DOCTYPE html>
+<html @attributes=@(KTTheme.printHtmlAttributes("html"))>
+<!--begin::Head-->
+
+<head>
+    <base href="/" />
+    <meta charset="utf-8" />
+    <meta name="description" content="" />
+    <meta name="keywords" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="" />
+
+    <link rel="shortcut icon" href="@KTTheme.getFavicon()" />
+
+    <!--begin::Fonts-->
+    @foreach (string font in KTTheme.getFonts())
+    {
+    <link rel="stylesheet" href="@font" />
+    }
+    <link rel="stylesheet" href="_content/Telerik.UI.for.Blazor/css/kendo-theme-default/all.css" />
+    <link rel="stylesheet" href="_content/Blazor.PersianDatePicker/datepicker.css" />
+    <!--end::Fonts-->
+    <!--begin::Global Stylesheets(mandatory)-->
+    @foreach (string file in KTTheme.getGlobalAssets("Css"))
+    {
+    <link rel="stylesheet" type="text/css" href="@file" />
+    }
+    <!--end::Global Stylesheets-->
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+<!--end::Head-->
+<!--begin::Body-->
+<!body @attributes=@(KTTheme.printHtmlAttributes("body")) class='@KTTheme.printHtmlClasses("body")'>
+
+    <partial name="~/Shared/Partials/ThemeMode/_Init.cshtml"></partial>
+    <Routes @rendermode="InteractiveServer" />
+    <!--begin::Global Javascript(mandatory)-->
+    @foreach (string file in KTTheme.getGlobalAssets("Js"))
+    {
+    <script src="@file"></script>
+    }
+    <!--end::Global Javascript-->
+
+    <partial name="~/Shared/Partials/_PageLoader.cshtml"></partial>
+    <script src="_content/Blazor.PersianDatePicker/datepicker.min.js"></script>
+    <script src="_content/Telerik.UI.for.Blazor/js/telerik-blazor.js"></script>
+    
+
+<script src="_framework/blazor.web.js"></script>
+</!body>
+<!--end::Body-->
+
+</html>

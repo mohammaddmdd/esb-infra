@@ -1,0 +1,142 @@
+JobId: 1 
+ --------
+ SearchTag: Mediators.New.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Implement a mediator for the provided API specification, ensuring the correct handling of requests, responses, and data transformation according to the given project structure and workflow, including the creation of necessary models, helpers, and the mediator logic itself.
+
+**Technical Requirements:**
+- Implement all models within the `models`, `submodels`, and `shared` folders, ensuring they accurately reflect the structure defined in the project description and the API specification.
+- Implement header and common helpers, replicating the functionality described in the `HeadersHelper.cs` and `CommonHelper.cs` files, as per the project description.
+- Implement the mediator with both inflow and outflow, following the exact structure and flow outlined in the mediator workflow summary, including all steps for request processing, response validation, and result generation.
+```
+**Documents:**
+```yaml
+openapi: 3.0.0
+info:
+  title: API Specification
+  version: "1.0"
+security:
+  - API_KEY: []
+  - X_Authorization: []
+components:
+  securitySchemes:
+    API_KEY:
+      type: apiKey
+      in: header
+      name: API_KEY
+    X_Authorization:
+      type: apiKey
+      in: header
+      name: X_Authorization
+paths:
+  /b2b/client/apim/v1/mimtgovir/gwGomrokCustomerPortalV3NIX/c-ws98:
+    post:
+      summary: تمدید استعالم نامه ضمانت
+      description: Submits bank guarantee renewal request.
+      operationId: c-ws98
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bankGuaranteeNo:
+                  type: string
+                  description: گمرک نامه ضمانت شماره
+                Date:
+                  type: string
+                  description: تاریخ (YYYY-MM-DD)
+                Houre:
+                  type: string
+                  description: ساعت
+                Minute:
+                  type: string
+                  description: دقیقه
+                Second:
+                  type: string
+                  description: ثانیه
+              required:
+                - bankGuaranteeNo
+                - Date
+                - Houre
+                - Minute
+                - Second
+      parameters:
+        - in: header
+          name: pid
+          schema:
+            type: string
+          required: true
+          description: شناسه پکیج خریداری شده
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          errorCode:
+                            type: integer
+                            description: خطا کد
+                          errorMessage:
+                            type: string
+                            description: خطا متن
+                          data:
+                            type: object
+                            properties:
+                              result:
+                                type: boolean
+                                description: استعالم پاسخ
+                              bankGuaranteeNo:
+                                type: string
+                                description: گمرک نامه ضمانت شماره
+                              description:
+                                type: string
+                                description: توضیحات
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                    required:
+                      - data
+                      - status
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                      message:
+                        type: string
+                    required:
+                      - statusCode
+                      - message
+                required:
+                  - result
+                  - status
+        "400":
+          description: Bad Request
+          content: {}
+        "401":
+          description: Unauthorized
+          content: {}
+        "500":
+          description: Internal Server Error
+          content: {}
+      security:
+        - API_KEY: []
+        - X_Authorization: []
+```

@@ -1,0 +1,108 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.DashboardModels;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command;
+@using SharedLibrary_Temp;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="fetchApis"
+             SelectionMode="GridSelectionMode.Multiple"
+             SelectedItemsChanged="@((IEnumerable<ModuleApiCreateModel> items)=>OnSelectedRow(items))"
+             SelectedItems="@selectedItems"
+             Pageable="true"
+             Sortable="true"
+             OnStateChanged="(GridStateEventArgs<ModuleApiCreateModel> args) =>OnKendoChangeState(args)"
+             
+             FilterMode="@GridFilterMode.FilterRow">
+    <GridSettings>
+        <GridPagerSettings InputType="PagerInputType.Buttons"
+                           PageSizes="@PageSizes"
+                           ButtonCount="5"
+                           Adaptive="true"
+                           Position="PagerPosition.Bottom">
+        </GridPagerSettings>
+    </GridSettings>
+    <GridColumns>
+        <GridCheckboxColumn />
+        <GridColumn Field="OperationId" Title="شناسه سرویس" />
+        <GridColumn Field="ApiName" Title="نام سرویس" />
+        <GridColumn Field="ApiUrl" Title="آدرس سرویس" />
+        <GridColumn Field="IsActive" Title="وضعیت">
+            <Template>
+                @{
+                    var currItem = context as ModuleApiCreateModel;
+                    <StateView IsTrue="@(currItem.IsActive)" FalseSring="غیر فعال" TrueSring="فعال" />
+                }
+            </Template>
+        </GridColumn>
+    </GridColumns>
+</TelerikGrid>
+
+<div class="card-footer d-flex justify-content-end mt-4">
+    <button type="button" class="btn btn-success fw-semibold mx-2" @onclick="@(()=>ImportSelectedApis(false))">بارگذاری موارد انتخاب شده</button>
+    <button type="button" class="btn btn-success fw-semibold" @onclick="@(()=>ImportSelectedApis(true))">کلون موارد انتخاب شده</button>
+</div>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    List<ModuleApiCreateModel> fetchApis = new();
+    IEnumerable<ModuleApiCreateModel> selectedItems = new List<ModuleApiCreateModel>();
+    private int moduleId;
+    private byte[] file;
+
+    private void OnKendoChangeState(GridStateEventArgs<ModuleApiCreateModel> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnSelectedRow(IEnumerable<ModuleApiCreateModel> apis)
+    {
+        selectedItems = apis;
+    }
+
+    public void SetData(byte[] file, List<ModuleApiCreateModel> apis, int moduleId)
+    {
+        if (apis.Count > 0)
+        {
+            this.file = file;
+            this.moduleId = moduleId;
+            fetchApis = new();
+            fetchApis.AddRange(apis);
+            uiTools.RefreshKT();
+            StateHasChanged();
+            //Task.Run(async () => { await Task.Delay(300); StateHasChanged(); });
+        }
+    }
+
+    private async void ImportSelectedApis(bool isClone)
+    {
+        var result = await apiInvoker.ExecuteAsync(
+            RestMethod.POST,
+            $"/api/modules/{moduleId}/importApis/v2",
+            new ImportTextCommand
+            {
+                apiModules = selectedItems.ToSafeJson(),
+                fileContent = System.Text.Encoding.UTF8.GetString(file),
+                isClone = isClone
+            });
+        if (result)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"سرویس(های) مورد نظر با موفیت {(isClone ? "کلون" : "بارگذاری")} شدند");
+            if (OnSuccess is not null)
+                OnSuccess();
+        }
+    }
+}

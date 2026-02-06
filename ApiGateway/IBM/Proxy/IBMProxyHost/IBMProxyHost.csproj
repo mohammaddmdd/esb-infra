@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Shared\DotNet.Extensions.Configuration.Zookeeper\DotNet.Extensions.Configuration.Zookeeper.csproj" />
+    <ProjectReference Include="..\..\..\Infra\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+	 <ProjectReference Include="..\..\..\..\Shared\ServiceBus.ORMProvider\ServiceBus.ORMProvider.csproj" />
+	 <ProjectReference Include="..\..\..\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+	 <ProjectReference Include="..\..\ServiceBus.QueueProvider.IBM\ServiceBus.QueueProvider.IBM.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,627 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.DashboardModels;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BulkUpdateEnabledField
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Postman.Models;
+@using SharedLibrary_Temp;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject ILogger<_ApiList> logger
+
+@if (ModuleId.HasValue && ModuleType.HasValue)
+{
+	<_Modal Title="ثبت سرویس" Id="modal_create_module_api">
+		<_ApiForm ModuleId="ModuleId.Value" ModuleType="@ModuleType.Value" OnSuccess="OnSuccess" />
+	</_Modal>
+}
+
+@if (ModuleType.HasValue)
+{
+	<_Modal Title="ویرایش سرویس" Id="modal_edit_module_api">
+		<_ApiForm @ref="moduleApiForm" ModuleType="@ModuleType.Value" OnSuccess="OnSuccess" />
+	</_Modal>
+}
+
+<_Alert @ref="deleteAlert"
+		AlertType="AlertType.RemoveConfirm"
+		Title="حذف سرویس"
+		OnConfirm="ConfirmRemoveModuleApi" />
+
+<_Modal Id="modal_upload_mediators_file" Title="انتخاب سرویس" AV_Policy="@(Permission.MediatorFileUpload.GetAccessKey(AccessMode.View))">
+	<_Upload @ref="uploadApisTxtFile"
+			 ResultType="List<ModuleApiCreateModel>"
+			 RestMethod="RestMethod.POST"
+			 AcceptableExtentions=".txt"
+			 FieldName="file"
+			 OnUploaded="OnApiTxtFileUploaded" />
+</_Modal>
+
+<_Modal Id="modal_upload_mediators_file_grid" Title="انتخاب سرویس" AV_Policy="@(Permission.MediatorFileUpload.GetAccessKey(AccessMode.View))">
+	<_ApiImportFromFile @ref="apiImportFromFileComponent" OnSuccess="OnApiTxtFileUploaded_Success" />
+</_Modal>
+
+@if (ModuleId.HasValue && ModuleType.HasValue && ModuleType.Value == ModuleTypeEunm.Restful)
+{
+	<_Modal Id="modal_upload_swagger_file" Title="مسیر فایل swagger" AV_Policy="@(Permission.ModuleApiUpload_Swagger.GetAccessKey(AccessMode.View))">
+		<_Upload @ref="uploadSwaggerApiFile"
+				 ResultType="List<ModuleApiCompareDTO>"
+				 RestMethod="RestMethod.POST"
+				 AcceptableExtentions="*"
+				 FieldName="file"
+				 OnUploaded="OnSwaggerImportFile" />
+	</_Modal>
+
+	<_Modal Id="modal_upload_swagger_url" Title="آدرس swagger" AV_Policy="@(Permission.ModuleApiUpload_Swagger.GetAccessKey(AccessMode.View))">
+		<div class="form-group row mb-4">
+			<div class="col-lg-12">
+				<div class="form-group">
+					<label class="form-control-label">
+						آدرس swagger
+						<span class="text-danger">*</span>
+					</label>
+					<div class="input-group">
+						<InputText type="text" class='form-control ltr' placeholder="http://your_address/swagger/v1/swagger.json" @bind-Value=swaggerUrlTxt />
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="card-footer d-flex justify-content-end mt-4">
+			<button type="button" class="btn btn-success fw-semibold" @onclick="OnSwaggerImportUrl">ثبت</button>
+		</div>
+	</_Modal>
+
+	<_Modal Title="انتخاب سرویس از swagger" Id="modal_upload_swagger_selection">
+		<_ApiSwaggerSelection @ref="apiSwaggerSelectionComponent" ModuleId="@ModuleId.Value" OnSuccess="OnSwaggerImported" />
+	</_Modal>
+}
+
+
+
+<_Card AV_Policy="@(Permission.ModuleApi.GetAccessKey(AccessMode.View))">
+	<_CardHeader Title="لیست سرویس‌ها">
+		<div class="card-toolbar">
+
+			<AV Policy="@(Permission.ModuleApiPostmanDownload.GetAccessKey(AccessMode.View))">
+				<button type="button" class="btn btn-info btn-sm mx-1" @onclick="OnDownloadModulePostman">دانلود Postman های ماژول</button>
+			</AV>
+			@if (ModuleId.HasValue)
+			{
+				if (selectedItems.Count() > 0)
+				{
+					<button type="button" class="btn btn-info btn-sm mx-1" @onclick="OnCopyService">کپی سرویس</button>
+				}
+
+				if (isShowPaste)
+				{
+					<button type="button" class="btn btn-info btn-sm mx-1" @onclick="OnPasteCloneService">کلون سرویس</button>
+					<button type="button" class="btn btn-danger btn-sm mx-1" @onclick="OnRemoveCloneService">پاک کردن حافظه کلون</button>
+				}
+
+				if (isShowRestoreClone)
+				{
+					<button type="button" class="btn btn-warning btn-sm mx-1" @onclick="OnRestoreClone">بازگردانی کلون</button>
+				}
+
+				<button type="button" class="btn btn-info btn-sm mx-1" @onclick="OnDownloadService">دانلود سرویس‌های ماژول</button>
+
+				@if (ModuleType == ModuleTypeEunm.Restful)
+				{
+					<_SelectButton Title="ثبت سرویس" TItem="string" Class="btn btn-sm btn-primary">
+						<_SelectButtonItem TItem="string" Title="دستی" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler("#modal_create_module_api",UITools.ModalState.Show);})" AV_Policy="@(Permission.ModuleApi.GetAccessKey(AccessMode.Create))" />
+						<_SelectButtonItem TItem="string" Title="بارگذاری فایل" Data="@("")" OnClick="@(_=>{OnApiTxtFileUpload();})" AV_Policy="@(Permission.ModuleApiUpload.GetAccessKey(AccessMode.View))" />
+						<_SelectButtonItem TItem="string" Title="آدرس swagger" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler("#modal_upload_swagger_url",UITools.ModalState.Show);})" AV_Policy="@(Permission.ModuleApiUpload_Swagger.GetAccessKey(AccessMode.View))" />
+						<_SelectButtonItem TItem="string" Title="فایل swagger" Data="@("")" OnClick="@(_=>{OnLoadModalSwaggerImportFile();})" AV_Policy="@(Permission.ModuleApiUpload_Swagger.GetAccessKey(AccessMode.View))" />
+					</_SelectButton>
+				}
+				else
+				{
+					<_SelectButton Title="ثبت سرویس" TItem="string" Class="btn btn-sm btn-primary">
+						<_SelectButtonItem TItem="string" Title="دستی" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler("#modal_create_module_api",UITools.ModalState.Show);})" AV_Policy="@(Permission.ModuleApi.GetAccessKey(AccessMode.Create))" />
+						<_SelectButtonItem TItem="string" Title="بارگذاری فایل" Data="@("")" OnClick="@(_=>{OnApiTxtFileUpload();})" AV_Policy="@(Permission.ModuleApiUpload.GetAccessKey(AccessMode.View))" />
+					</_SelectButton>
+				}
+			}
+		</div>
+	</_CardHeader>
+	<_CardBody Id="module_api_list_card">
+		<TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="moduleApis"
+					 SelectionMode="@(ModuleId.HasValue?GridSelectionMode.Multiple:GridSelectionMode.None)"
+					 SelectedItemsChanged="@((IEnumerable<ModuleApiDTO> items)=>OnSelectedRow(items))"
+					 SelectedItems="@selectedItems"
+					 Pageable="true"
+					 Sortable="true"
+					 OnStateChanged="(GridStateEventArgs<ModuleApiDTO> args) =>OnKendoChangeState(args)"
+					 OnRowRender="OnRowRenderHandler"
+					 FilterMode="@GridFilterMode.FilterRow">
+			<GridSettings>
+				<GridPagerSettings InputType="PagerInputType.Buttons"
+								   PageSizes="@PageSizes"
+								   ButtonCount="5"
+								   Adaptive="true"
+								   Position="PagerPosition.Bottom">
+				</GridPagerSettings>
+			</GridSettings>
+			<GridToolBarTemplate>
+				<GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+
+				@if (ModuleId.HasValue)
+				{
+					<TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+					<span> / </span>
+					<TelerikButton @onclick = "@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled = "isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+					<span> رکورد‌های انتخابی </span>
+
+				}
+			</GridToolBarTemplate>
+			<GridExport>
+				<GridExcelExport FileName="export" AllPages="true" />
+			</GridExport>
+			<DetailTemplate>
+				@{
+					var moduleApi = context as ModuleApiDTO;
+					<ServiceBus.Dashboard.UI.Shared.Partials.Features.Module.Api.Elements._ApiGridView ModuleApi="moduleApi" />
+				}
+			</DetailTemplate>
+			<GridColumns>
+				<GridCheckboxColumn Visible="@(ModuleId.HasValue)" Width="50px"/>
+				<GridColumn Field="ModuleName" Title="ماژول" Visible="@(!ModuleId.HasValue)">
+					<Template>
+						@{
+							var currItem = context as ModuleApiDTO;
+							<a href="@PageUrl.Module_ModuleOverviewUrl(currItem.ModuleId)">@currItem.ModuleName</a>
+						}
+					</Template>
+				</GridColumn>
+				<GridColumn Field="Id" Title="Id" Width="150px" />
+				<GridColumn Field="Name" Title="نام سرویس">
+					<Template>
+						@{
+							var currItem = context as ModuleApiDTO;
+							<a href="@PageUrl.Module_ModuleApiOverviewUrl(currItem.ModuleId,currItem.Id)">@currItem.Name</a>
+							@if (currItem.CloneFromApiId.HasValue)
+							{
+								<span> [کپی از @currItem.CloneFromApiId.Value]</span>
+							}
+						}
+					</Template>
+				</GridColumn>
+				<GridColumn Field="OperationId" Title="شناسه سرویس" TextAlign="ColumnTextAlign.Left" />
+				<GridColumn Field="Path" Title="آدرس سرویس" TextAlign="ColumnTextAlign.Left" />
+				<GridColumn Field="IsEnabled" Title="فعال" Width="150px">
+					<Template>
+						@{
+							ModuleApiDTO currItem = context as ModuleApiDTO;
+
+							var themeColor = currItem.IsEnabled ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+							<TelerikToggleButton Selected="@currItem.IsEnabled" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+							if (currItem.IsEnabled)
+							{
+								<div style="margin-right:5px" class="badge badge-light-success">فعال</div>
+							}
+							else
+							{
+								<div style="margin-right:5px" class="badge badge-light-danger">غیر فعال</div>
+							}
+						}
+					</Template>
+				</GridColumn>
+				@*<GridColumn Field="MethodType" Title="نوع سرویس" />*@
+				@*<GridColumn Field="Zone" Title="بستر ارتباطی" />*@
+				<GridColumn Title="بستر ارتباطی(مدت انقضا)">
+					<Template>
+						@{
+							var moduleApi = context as ModuleApiDTO;
+
+							<span>@moduleApi.Zone @(moduleApi.RequestTimeout > 0 ? $"({@moduleApi.RequestTimeout} ms) " : "(-) ")</span>
+
+							@if (moduleApi.ExecuteMode == 1)
+							{
+								<i class="fas fa-angle-double-down text-primary mr-5" title="اجرای گام ها"></i>
+							}
+							else
+							{
+								<i class="fas fa-angle-left text-primary mr-5" title="بدون گام"></i>
+							}
+						}
+					</Template>
+				</GridColumn>
+				<GridColumn Width="9rem">
+					<Template>
+						@{
+							ModuleApiDTO currItem = context as ModuleApiDTO;
+							<_SelectButton Title="عملیات" TItem="ModuleApiDTO">
+								<_SelectButtonItem TItem="ModuleApiDTO" Title="مشاهده" Data="currItem" OnClick="@(_=>{uiTools.RedirectTo(PageUrl.Module_ModuleApiOverviewUrl(currItem.ModuleId,currItem.Id));})" AV_Policy="@(Permission.Module.GetAccessKey(AccessMode.Edit))" />
+								@if (currItem.CloneFromApiId.HasValue)
+								{
+									<_SelectButtonItem TItem="ModuleApiDTO" Title="مشاهده مبدا کلون" Data="currItem" OnClick="OnShowParentClone" AV_Policy="@(Permission.ModuleApiClone.GetAccessKey(AccessMode.View))" />
+								}
+
+								@if (ModuleId.HasValue)
+								{
+									<_SelectButtonItem TItem="ModuleApiDTO" Title="ویرایش" Data="currItem" OnClick="OnEditModuleApi" AV_Policy="@(Permission.ModuleApi.GetAccessKey(AccessMode.Edit))" />
+								}
+
+								<_SelectButtonItem TItem="ModuleApiDTO" Title="حذف" Data="currItem" OnClick="OnDeleteModuleApi" AV_Policy="@(Permission.ModuleApi.GetAccessKey(AccessMode.Delete))" />
+							</_SelectButton>
+						}
+					</Template>
+				</GridColumn>
+			</GridColumns>
+		</TelerikGrid>
+	</_CardBody>
+</_Card>
+
+@code {
+	private string containerId = "module_api_list_card";
+	int PageSize { get; set; } = 10;
+	int CurrentPage { get; set; } = 1;
+	protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+	[Parameter] public int? ModuleId { get; set; }
+	[Parameter] public string ModuleName { get; set; }
+	private ModuleTypeEunm? ModuleType { get; set; }
+
+	IEnumerable<ModuleApiDTO> selectedItems { get; set; } = new List<ModuleApiDTO>();
+	private List<ModuleApiDTO> moduleApis = new();
+	private ModuleApiDTO selectedModuleApi = null;
+
+	private _ApiForm? moduleApiForm;
+	private _Alert? deleteAlert;
+	private _ApiImportFromFile? apiImportFromFileComponent;
+
+	private _ApiSwaggerSelection? apiSwaggerSelectionComponent;
+	private string swaggerUrlTxt;
+	private _Upload<List<ModuleApiCompareDTO>>? uploadSwaggerApiFile;
+
+	private _Upload<List<ModuleApiCreateModel>>? uploadApisTxtFile;
+
+	private bool isShowPaste = false;
+	private bool isShowRestoreClone = false;
+	private bool isEnableSelectedRecordsButtonEnabled;
+	private bool isDisableSelectedRecordsButtonEnabled;
+	private BulkUpdateEnabledFieldCommand<int> bulkUpdateEnabledCommand = new();
+	//private _Upload<List<ModuleApiCreateModel>>? uploadApisTxtFile;
+
+	//private bool isShowPaste = false;
+
+	protected override Task OnInitializedAsync()
+	{
+		logger.LogInformation("OnInitializedAsync");
+		return base.OnInitializedAsync();
+	}
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		logger.LogInformation("OnAfterRenderAsync", ModuleId, ModuleName, ModuleType);
+		if (firstRender && ModuleId.HasValue)
+		{
+			var module = await apiInvoker.ExecuteAsync<ModuleDTO>(
+			RestMethod.GET,
+			$"/api/modules/{ModuleId}");
+			if (module.IsSuccess)
+			{
+				ModuleType = module.Data.ModuleType;
+			}
+		}
+
+		if (firstRender)
+			await LoadData();
+	}
+
+	private void OnKendoChangeState(GridStateEventArgs<ModuleApiDTO> args)
+	{
+		uiTools.RefreshKT();
+	}
+
+	private void OnKendoChangeRow()
+	{
+		uiTools.RefreshKT();
+	}
+
+	private void OnSelectedRow(IEnumerable<ModuleApiDTO> apis)
+	{
+		selectedItems = apis;
+		isShowRestoreClone = selectedItems.Any() && selectedItems.All(m => m.CloneFromApiId.HasValue);
+
+		AdaptToolbarEnableDisableButtonsStates();
+	}
+
+	private void OnRowRenderHandler(GridRowRenderEventArgs args)
+	{
+		var item = args.Item as ModuleApiDTO;
+
+		args.Class = item.IsEnabled ? "" : "bg-light-danger text-danger";
+	}
+
+	private async Task LoadData()
+	{
+		logger.LogInformation("LoadData");
+		var apis = await apiInvoker.ExecuteAsync<List<ModuleApiDTO>>(
+			RestMethod.GET,
+			ModuleId.HasValue ? $"/api/modules/{ModuleId}/apis" : "/api/modules/moduleapis",
+			htmlElement: $"#{containerId}");
+		if (apis.IsSuccess)
+		{
+			moduleApis = apis.Data;
+			isShowPaste = await uiTools.HasKeyInStorage("CloneService");
+			StateHasChanged();
+			uiTools.RefreshKT();
+		}
+	}
+
+	public async void OnSuccess()
+	{
+		uiTools.ModalHandler("#modal_create_module_api", UITools.ModalState.Hide);
+		uiTools.ModalHandler("#modal_edit_module_api", UITools.ModalState.Hide);
+
+		selectedModuleApi = null;
+		await LoadData();
+	}
+
+	private void OnEditModuleApi(ModuleApiDTO module)
+	{
+		selectedModuleApi = module;
+		moduleApiForm.SetModel(module);
+		uiTools.ModalHandler("#modal_edit_module_api", UITools.ModalState.Show);
+	}
+
+	private void OnDeleteModuleApi(ModuleApiDTO module)
+	{
+		selectedModuleApi = module;
+		deleteAlert.ShowAlert(description: $"آیا از حذف سرویس {module.Name} اطمینان دارید؟");
+	}
+
+	private void OnShowParentClone(ModuleApiDTO module)
+	{
+		uiTools.RedirectTo(PageUrl.Module_ModuleApiOverviewUrl(module.ModuleId, module.CloneFromApiId.Value));
+	}
+
+	private async void ConfirmRemoveModuleApi()
+	{
+		var result = await apiInvoker.ExecuteAsync<List<ModuleApiDTO>>(RestMethod.PUT, $"/api/modules/{selectedModuleApi.ModuleId}/apis",
+		new List<UpdateModuleApiCommand> { new UpdateModuleApiCommand
+			{
+				Id = selectedModuleApi.Id, EntityStatus = ApiGateway.Core.Business.DashboardModels.EntityStatus.Deleted,
+				Name=selectedModuleApi.Name,
+				Path=selectedModuleApi.Path,
+				OperationId=selectedModuleApi.OperationId,
+				Zone=selectedModuleApi.Zone
+			} },
+		htmlElement: $"#{containerId}");
+
+		if (result.IsSuccess)
+		{
+			uiTools.Notification(UITools.MessageType.Success, $"سرویس {selectedModuleApi.Name} با موفقیت حذف شد");
+			selectedModuleApi = null;
+			await LoadData();
+		}
+	}
+
+	private async void OnCopyService()
+	{
+		var cobj = new CloneDto { ModuleId = ModuleId.Value, SelectedApis = selectedItems.Select(m => m.OperationId).ToList() };
+		uiTools.SetToStorage("CloneService", cobj);
+		uiTools.Notification(UITools.MessageType.Info, "اطلاعات در حافظه کپی شد");
+		isShowPaste = await uiTools.HasKeyInStorage("CloneService");
+		StateHasChanged();
+	}
+
+	private async void OnRemoveCloneService()
+	{
+		uiTools.RemoveFromStorage("CloneService");
+		isShowPaste = await uiTools.HasKeyInStorage("CloneService");
+		uiTools.Notification(UITools.MessageType.Info, "اطلاعات حافطه حذف شد");
+		StateHasChanged();
+	}
+
+	private async void OnDownloadService()
+	{
+		if (moduleApis.Count > 0)
+		{
+			var textApisFile = await apiInvoker.DownloadStreamAsync(
+			RestMethod.GET,
+			$"/api/Modules/{ModuleId.Value}/downloadApisFile",
+			htmlElement: $"#{containerId}");
+			if (textApisFile.IsSuccess)
+			{
+				uiTools.DownloadFile($"{moduleApis.FirstOrDefault().ModuleName}_Apis", textApisFile.Data);
+			}
+		}
+	}
+
+	private async void OnPasteCloneService()
+	{
+		var cobj = await uiTools.GetFromStorageAsync<CloneDto>("CloneService");
+		if (cobj is null)
+		{
+			uiTools.Notification(UITools.MessageType.Warning, "آیتمی کپی نشده است");
+			return;
+		}
+
+		var textApisFile = await apiInvoker.ExecuteAsync<string>(
+			RestMethod.GET,
+			$"/api/Modules/{cobj.ModuleId}/textApisFile",
+			htmlElement: $"#{containerId}");
+
+		var getApiListFromText = await apiInvoker.ExecuteAsync<List<ModuleApiCreateModel>>(
+			RestMethod.POST,
+			$"/api/modules/{ModuleId.Value}/getApiListFromText",
+			new ImportTextCommand { fileContent = textApisFile.Data },
+			htmlElement: $"#{containerId}");
+
+
+		if (getApiListFromText.IsSuccess && textApisFile.IsSuccess)
+		{
+			var selecteds = getApiListFromText.Data.Where(m => cobj.SelectedApis.Contains(m.OperationId)).ToList();
+
+			var import = await apiInvoker.ExecuteAsync(
+				RestMethod.POST,
+				$"/api/modules/{ModuleId}/importApisFromText",
+				new ImportTextCommand { isClone = true, fileContent = textApisFile.Data, apiModules = selecteds.ToSafeJson() },
+				htmlElement: $"#{containerId}");
+			if (import)
+			{
+				uiTools.RemoveFromStorage("CloneService");
+				uiTools.Notification(UITools.MessageType.Success, "سرویس(های) مورد نظر با موفقیت اضافه شد");
+				await LoadData();
+			}
+		}
+	}
+
+	private void OnApiTxtFileUpload()
+	{
+		if (uploadApisTxtFile is not null)
+		{
+			uploadApisTxtFile.FileServiceUrl = $"/api/modules/{ModuleId}/getApiListFromFile";
+			uiTools.ModalHandler("#modal_upload_mediators_file", UITools.ModalState.Show);
+		}
+	}
+
+	private void OnApiTxtFileUploaded(byte[] file, List<ModuleApiCreateModel> result)
+	{
+		if (result.Count > 0)
+		{
+			uiTools.ModalHandler("#modal_upload_mediators_file", UITools.ModalState.Hide);
+			uiTools.ModalHandler("#modal_upload_mediators_file_grid", UITools.ModalState.Show);
+			apiImportFromFileComponent.SetData(file, result, ModuleId.Value);
+		}
+		else
+			uiTools.Notification(UITools.MessageType.Warning, "آیتمی یافت نشد");
+
+	}
+
+	private async void OnApiTxtFileUploaded_Success()
+	{
+		uiTools.ModalHandler("#modal_upload_mediators_file_grid", UITools.ModalState.Hide);
+		await LoadData();
+	}
+
+	private async void OnRestoreClone()
+	{
+		var restore = await apiInvoker.ExecuteAsync(
+				RestMethod.POST,
+				$"/api/modules/{ModuleId}/restoreClones",
+				selectedItems.Where(m => m.CloneFromApiId.HasValue).Select(m => m.Id).ToList(),
+				htmlElement: $"#{containerId}");
+		if (restore)
+		{
+			uiTools.Notification(UITools.MessageType.Success, "سرویس(های) مورد نظر با موفقیت بازگردانی شد");
+			await LoadData();
+		}
+	}
+
+	private void OnLoadModalSwaggerImportFile()
+	{
+		if (uploadSwaggerApiFile is not null)
+		{
+			uploadSwaggerApiFile.FileServiceUrl = $"/api/Modules/{ModuleId}/importSwaggerFile";
+			uiTools.ModalHandler($"#modal_upload_swagger_file", UITools.ModalState.Show);
+		}
+	}
+
+	private void OnSwaggerImportFile(byte[] raw, List<ModuleApiCompareDTO> swaggerResult)
+	{
+		uiTools.ModalHandler("#modal_upload_swagger_file", UITools.ModalState.Hide);
+		if (swaggerResult.Count() > 0)
+		{
+			apiSwaggerSelectionComponent.SetData(swaggerResult);
+			uiTools.ModalHandler("#modal_upload_swagger_selection", UITools.ModalState.Show);
+		}
+		else
+		{
+			uiTools.Notification(UITools.MessageType.Warning, "آیتمی یافت نشد");
+		}
+	}
+
+	private async void OnSwaggerImportUrl()
+	{
+		uiTools.ModalHandler("#modal_upload_swagger_url", UITools.ModalState.Hide);
+		var swaggerResult = await apiInvoker.ExecuteAsync<List<ModuleApiCompareDTO>>(
+				RestMethod.POST,
+				$"/api/Modules/{ModuleId}/importSwaggerUrl",
+				new SwaggrUrlCommand { Url = swaggerUrlTxt },
+				htmlElement: $"#{containerId}");
+		if (swaggerResult.IsSuccess)
+		{
+			swaggerUrlTxt = "";
+			if (swaggerResult.Data.Count() > 0)
+			{
+				apiSwaggerSelectionComponent.SetData(swaggerResult.Data);
+				uiTools.ModalHandler("#modal_upload_swagger_selection", UITools.ModalState.Show);
+			}
+			else
+			{
+				uiTools.Notification(UITools.MessageType.Warning, "آیتمی یافت نشد");
+			}
+		}
+	}
+
+	private async void OnSwaggerImported()
+	{
+		uiTools.ModalHandler("#modal_upload_swagger_selection", UITools.ModalState.Hide);
+		await LoadData();
+	}
+
+	private async void OnDownloadModulePostman()
+	{
+		var postmanFile = await apiInvoker.ExecuteAsync<DownloadPostmanDTO>(
+			RestMethod.GET,
+			$"/api/moduleApiPostman/{ModuleId}/downloadModulePostman");
+
+		if (postmanFile.IsSuccess && postmanFile.Data?.Data != null)
+		{
+			Stream stream = new MemoryStream(postmanFile.Data.Data);
+			uiTools.DownloadFile($"{ModuleName}.postman_collection.json", stream);
+			uiTools.Notification(UITools.MessageType.Success, "عملیات با موفقیت انجام شد");
+		}
+	}
+
+	private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+	{
+		var itemsToBeDisabled = selectedItems.Where(x => x.IsEnabled == !enabled);
+
+		bulkUpdateEnabledCommand.Enabled = enabled;
+		bulkUpdateEnabledCommand.Ids = itemsToBeDisabled.Select(x => x.Id);
+
+		var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Modules/{ModuleId}/BulkUpdateModuleApisEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{containerId}");
+		if (result.IsSuccess)
+		{
+			foreach (var item in itemsToBeDisabled)
+				item.IsEnabled = enabled;
+
+			RefreshStates();
+		}
+	}
+
+	private async Task EnableToggleChanged(bool selected, ModuleApiDTO item)
+	{
+		bulkUpdateEnabledCommand.Enabled = selected;
+		bulkUpdateEnabledCommand.Ids = [item.Id];
+		var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Modules/{(ModuleId == null ? item.ModuleId : ModuleId)}/BulkUpdateModuleApisEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{containerId}");
+		if (result.IsSuccess)
+		{
+			item.IsEnabled = selected;
+
+			RefreshStates();
+		}
+	}
+
+	private void AdaptToolbarEnableDisableButtonsStates()
+	{
+		isDisableSelectedRecordsButtonEnabled = selectedItems.Any(x => x.IsEnabled);
+		isEnableSelectedRecordsButtonEnabled = selectedItems.Any(x => !x.IsEnabled);
+	}
+
+	private void RefreshStates()
+	{
+		AdaptToolbarEnableDisableButtonsStates();
+
+		uiTools.RefreshKT();
+		StateHasChanged();
+	}
+}

@@ -1,0 +1,22 @@
+<nav role="navigation" class="primary-navigation">
+  <ul style="padding-left: 0px">
+    <li (click)="goHome()"><a>Home</a></li>
+    <li><a>User &dtrif;</a>
+      <ul class="dropdown">
+        <li (click)="getUsers()"><a>{{currentUserRole == '0' || currentUserRole == '1' ? "Users" : "User info"}}</a>
+        </li>
+        <li (click)="changePassword()"><a>Change password</a></li>
+      </ul>
+    </li>
+    <li *ngIf="currentUserRole=='0'||currentUserRole=='1'">
+      <a>Management &dtrif;</a>
+      <ul class="dropdown">
+        <li *ngIf="currentUserRole=='1'" (click)="getApiKeys()"><a>Api keys</a></li>
+        <li *ngIf="currentUserRole=='0'" (click)="getAreas()"><a>Areas</a></li>
+        <li *ngIf="currentUserRole=='1'" (click)="getTemplates()"><a>Template</a></li>
+      </ul>
+    </li>
+    <li (click)="getTools()"><a>Tools</a></li>
+    <li (click)="logout()"><a>Logout</a></li>
+  </ul>
+</nav>

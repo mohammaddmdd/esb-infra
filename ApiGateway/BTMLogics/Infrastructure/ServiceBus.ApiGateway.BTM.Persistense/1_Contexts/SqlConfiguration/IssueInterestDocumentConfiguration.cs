@@ -1,0 +1,56 @@
+﻿using BTM.Domain.IssueInterestDocumentTransactions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace ServiceBus.ApiGateway.BTM.Persistense.EF._1_Contexts.SqlConfiguration
+{
+    public class IssueInterestDocumentConfiguration : IEntityTypeConfiguration<IssueInterestDocumentTransaction>
+    {
+        public void Configure(EntityTypeBuilder<IssueInterestDocumentTransaction> builder)
+        {
+            builder
+                .HasIndex(a => new { a.TransactionId })
+                .HasName("IX_IssueInterestDocTrx_TransactionId");
+
+            builder
+               .HasIndex(a => new { a.IsSuccess })
+               .HasName("IX_IssueInterestDocTrx_IsSuccess");
+
+            builder
+               .HasIndex(a => new { a.CreateDateTime })
+               .HasName("IX_IssueInterestDocTrx_CreateDateTime");
+
+            builder
+               .HasIndex(a => new { a.InsertDate })
+               .HasName("IX_IssueInterestDocTrx_InsertDate");
+
+            builder
+               .HasIndex(a => new { a.RequestId })
+               .HasName("IX_IssueInterestDocTrx_RequestId");
+
+            builder
+               .HasIndex(a => new { a.BaseDateTime })
+               .HasName("IX_IssueInterestDocTrx_BaseDateTime");
+
+            builder
+               .HasIndex(a => new { a.TransactionType })
+               .HasName("IX_IssueInterestDocTrx_TransactionType");
+
+            builder
+               .HasIndex(a => new { a.RsCode })
+               .HasName("IX_IssueInterestDocTrx_RsCode");
+
+            builder.Property(p => p.TransactionId).HasMaxLength(450);
+            builder.Property(p => p.Message).HasMaxLength(4000);
+            builder.Property(p => p.RequestId).HasMaxLength(500);
+            builder.Property(p => p.EndPointAddress).HasMaxLength(250);
+            builder.Property(p => p.DestinationZone).HasMaxLength(25);
+            builder.Property(p => p.ErrorCode).HasMaxLength(50);
+            builder.Property(p => p.DestinationDepositNumber).HasMaxLength(100);
+            builder.Property(p => p.SourceDepositNumber).HasMaxLength(100);
+            builder.Property(p => p.ReferenceNumber).HasMaxLength(50);
+            builder.Property(p => p.IssueInterestTransactionType).HasMaxLength(100);
+            builder.Property(p => p.DetailType).HasMaxLength(100).IsRequired(false);
+        }
+    }
+}

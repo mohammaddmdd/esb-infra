@@ -1,0 +1,30 @@
+using System.ComponentModel;
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.GuaranteeRequest.Models
+{
+    public class InputRequest
+    {
+        [JsonProperty(Required = Required.Always)]
+        public string GuaranteeType { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string GuaranteeNN { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public bool GuaranteeSanaCheck { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string GuaranteeCellphone { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string GuaranteeAccountNumber { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string GuaranteeFullName { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string GuaranteeAddress { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string PaymentPlace { get; set; }
+        public string Description { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string NationalNumber { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string PromissoryId { get; set; }
+    }
+}

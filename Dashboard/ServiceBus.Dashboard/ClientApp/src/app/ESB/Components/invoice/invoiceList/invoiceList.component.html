@@ -1,0 +1,107 @@
+
+<h4 class="title-page">لیست صورتحساب<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div>
+  <div class="filter-table clearfix">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">نام کلاینت </label>
+        <div class="col-md-9 col-md-pull-3">
+          <kendo-combobox [data]="clientListFiltered" [textField]="'name'" [valueField]="'id'" [(ngModel)]="selectedClient"
+                          [suggest]="true"
+                          name="client" #client="ngModel" [filterable]="true" (filterChange)="handleClientFilter($event)"
+                          tabindex="2" class="form-control" style="width: 90%"></kendo-combobox>
+
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">نام مشتری </label>
+        <div class="col-md-9 col-md-pull-3">
+          <kendo-combobox [data]="customerListFiltered" [textField]="'name'" [valueField]="'id'" [(ngModel)]="selectedCustomer"
+                          [suggest]="true"
+                          name="customer" #customer="ngModel" [filterable]="true" (filterChange)="handleCustomerFilter($event)"
+                          (valueChange)="customerChange($event)"
+                          tabindex="1" class="form-control" style="width: 90%"></kendo-combobox>
+
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <div class="col-md-12 col-md-pull-3 form-direction-elm">
+          <button *ngIf="HasCreateInvoiceAccess"  tabindex="4" type="submit" (click)="createInvoice()" class="btn btn-primary"><span class="glyphicon glyphicon-list-alt"></span>فاکتور جدید</button>
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <div class="col-md-12 col-md-pull-3 form-direction-elm">
+          <button type="submit"  tabindex="3" (click)="getInvoices()" class="btn btn-primary"><span class="glyphicon glyphicon-search"></span>جستجو</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="col-md-12">
+    <div class="form-group clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  [data]="gridData"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="dataStateChange($event)"
+                  [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                  (pageChange)="pageChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="invoiceList.xlsx"></kendo-grid-excel>
+        <kendo-grid-column title="ردیف">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="clientName" title="کلاینت">
+        </kendo-grid-column>
+        <kendo-grid-column field="fromDateText" title="ازتاریخ" [editable]="false" width="150" [filterable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            {{dataItem.fromDate | jalali:'YYYY/MM/DD'}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="toDateText" title="تا تاریخ" [editable]="false" width="150" [filterable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            {{dataItem.toDate | jalali:'YYYY/MM/DD'}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="invoiceStateText" title="وضعیت" [editable]="false" width="150" [filterable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            {{dataItem.invoiceState | invoiceStatePipe}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="totalCostText" title="مبلغ کل" [editable]="false" width="150" [filterable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            {{dataItem.totalCost | number}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-command-column width="150">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <!--<span class="glyphicon glyphicon-list" title="جزئیات" (click)="invoiceDeatil(invoice.id)"></span>-->
+            <button *ngIf="HasInvoiceDetailAccess" kendoButton [icon]="'hyperlink-open-sm'" style="color: #3a6380;border: none;background: transparent;" title="جزئیات" (click)="invoiceDeatil(dataItem.id)"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+
+      </kendo-grid>
+    </div>
+  </div>
+</div>
+

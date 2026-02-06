@@ -1,0 +1,11 @@
+﻿@inject UITools uiTools;
+<span>در حال انتقال به صفحه لاگین...</span>
+@code {
+    [Parameter] public string ReturnUrl{ get; set; }
+
+    protected override Task OnInitializedAsync()
+    {
+        uiTools.RedirectToLogin(ReturnUrl);
+        return base.OnInitializedAsync();
+    }
+}

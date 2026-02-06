@@ -1,0 +1,96 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<h4 class="title-page">لیست اسکوپ<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="filter-table clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onScopeSubmit(form)" *ngIf="HasCreateAccess">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">توضیحات <span class="star-mandatory-field"></span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input tabindex="2" [(ngModel)]="addscopeModel.description" #description="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !description.valid && description.touched)}"
+                 id="description" name="description" required type="text" class="form-control" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailScope" [errorProperty]="'description'"></esb-serverMessageViewer>
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">نام اسکوپ <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input tabindex="1" [(ngModel)]="addscopeModel.name" #name="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !name.valid && name.touched)}"
+                 id="name" name="name" required type="text" class="form-control" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailScope" [errorProperty]="'name'"></esb-serverMessageViewer>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="col-md-12">
+  <div class="table-section clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="scope.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="name" title="نام اسکوپ" [editable]="false">
+      </kendo-grid-column>
+
+      <kendo-grid-column field="description" title="توضیحات">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input class="input-size x-large-input" name="description"
+                 id="description" required [ngClass]="{'mandatory-input-style':(!description.valid && description.touched)}"
+                 #description="ngModel" [(ngModel)]="dataItem.description" type="text" placeholder="description" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditScope" [errorProperty]="'description'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column width="150">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          <button kendoButton [icon]="'hyperlink-open-sm'" style="color: #3a6380;border: none;background: transparent;" title="Apis" (click)="redirectToScopeDetail(dataItem)" *ngIf="HasScopeDetailAccess && !grid.isEditing()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </div>
+</div>
+
+
+
+

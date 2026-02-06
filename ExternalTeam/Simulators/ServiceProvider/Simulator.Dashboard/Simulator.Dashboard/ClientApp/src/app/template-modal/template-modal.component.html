@@ -1,0 +1,46 @@
+<div class="container">
+  <kendo-dialog [width]="750" [height]="370" (close)="activeModal.dismiss('Cross click')">
+    <kendo-dialog-titlebar>
+      <div class="col-md-11">
+        {{ isNew ? 'Add new' : 'Edit' }} Template
+      </div>
+    </kendo-dialog-titlebar>
+
+    <form novalidate class="k-form" [formGroup]="templateForm">
+      <div class="row">
+
+        <kendo-formfield class="col-md-6">
+          <kendo-label [for]="name" text="Name">
+            <span style="color: red">*</span>
+          </kendo-label>
+
+          <input formControlName="name" kendoTextBox #name required/>
+
+          <kendo-formerror>Error: Name is required</kendo-formerror>
+        </kendo-formfield>
+
+        <kendo-formfield class="col-md-6">
+          <kendo-label [for]="kind" text="Kind">
+            <span style="color: red">*</span>
+          </kendo-label>
+
+          <input formControlName="kind" kendoTextBox #kind required/>
+
+          <kendo-formerror>Error: kind is required</kendo-formerror>
+        </kendo-formfield>
+      </div>
+      <div class="row">
+        <kendo-formfield class="col-md-12">
+          <kendo-label [for]="content" text="Content"></kendo-label>
+          <kendo-textarea formControlName="content"  #content [rows]="6"></kendo-textarea>
+        </kendo-formfield>
+      </div>
+
+    </form>
+
+    <kendo-dialog-actions>
+      <button class="k-button" (click)="activeModal.dismiss('Cross click')">Cancel</button>
+      <button class="k-button k-primary" [disabled]="!templateForm.valid" (click)="onSave($event)">Save</button>
+    </kendo-dialog-actions>
+  </kendo-dialog>
+</div>

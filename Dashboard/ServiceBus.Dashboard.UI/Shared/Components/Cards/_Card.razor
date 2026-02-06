@@ -1,0 +1,16 @@
+﻿<AV Policy="@AV_Policy">
+    <div class="card shadow-sm @Class" id="@Id">
+        @ChildContent
+        @* <_CardHeader></_CardHeader>
+        <_CardBody></_CardBody>
+        <_CardFooter></_CardFooter>*@
+    </div>
+</AV>
+
+@code {
+    [Parameter] public string AV_Policy { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [Parameter] public string Id { get; set; } = Guid.NewGuid().ToString();
+    [Parameter] public string Class { get; set; }
+    //[Parameter] public RenderFragment<_CardBody> _CardBody{ get; set; }
+}

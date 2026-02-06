@@ -1,0 +1,314 @@
+## Project Documentation: DraftSettlementFinalize Mediator
+
+This document outlines the implementation of a mediator for the `DraftSettlementFinalize` API, adhering to the provided specifications and incorporating best practices for request handling, response parsing, and error management.
+
+### 1.  Overview
+
+The project implements a mediator pattern to facilitate communication with an external API. The mediator receives requests, transforms them, interacts with the external service, and formats the response for the client. The implementation includes models, helper classes, and a core mediator class to manage the workflow.
+
+### 2.  Key Components
+
+#### 2.1.  Models
+
+The models define the structure of the data exchanged within the mediator.
+
+*   **`InputRequest`**: Represents the incoming request from the client.
+
+    ```csharp
+    public class InputRequest
+    {
+        [JsonProperty("requestId", Required = Required.Always)]
+        public string RequestId { get; set; }
+
+        [JsonProperty("signedPdf", Required = Required.Always)]
+        public string SignedPdf { get; set; }
+    }
+    ```
+
+*   **`OutputRequest`**:  A transformed version of the `InputRequest`, suitable for the external API.
+
+    ```csharp
+    public class OutputRequest
+    {
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+
+        [JsonProperty("signedPdf")]
+        public string SignedPdf { get; set; }
+
+        public static OutputRequest Create(InputRequest input)
+        {
+            if (input == null) return null;
+            return new OutputRequest
+            {
+                RequestId = input.RequestId,
+                SignedPdf = input.SignedPdf
+            };
+        }
+    }
+    ```
+
+*   **`ResponseResult`**: Encapsulates the `Data` and `Status` returned from the external API.
+
+    ```csharp
+    public class ResponseResult
+    {
+        [JsonProperty("data")]
+        public Data Data { get; set; }
+
+        [JsonProperty("status")]
+        public Status Status { get; set; }
+    }
+    ```
+
+*   **`Data`**: Contains the business data from the external API response.
+
+    ```csharp
+    public class Data
+    {
+        [JsonProperty("resCode")]
+        public string ResCode { get; set; }
+
+        [JsonProperty("resMessage")]
+        public string ResMessage { get; set; }
+
+        [JsonProperty("info")]
+        public Info Info { get; set; }
+    }
+    ```
+
+*   **`Info`**:  Contains the specific information returned by the external service.
+
+    ```csharp
+    public class Info
+    {
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+    }
+    ```
+
+*   **`Status`**: Represents the status information from the external API.
+
+    ```csharp
+    public class Status
+    {
+        [JsonProperty("statusCode")]
+        public int StatusCode { get; set; }
+
+        [JsonProperty("message")]
+        public string Message { get; set; }
+    }
+    ```
+
+*   **`Response`**:  The structure of the response received from the external service, including `ResponseResult` and `Status`.
+
+    ```csharp
+    public class Response
+    {
+        [JsonProperty("result")]
+        public ResponseResult Result { get; set; }
+
+        [JsonProperty("status")]
+        public Status Status { get; set; }
+    }
+    ```
+
+*   **`ResultData`**: Represents the structured data to be returned to the client, created from `Info`.
+
+    ```csharp
+    public class ResultData
+    {
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+
+        public static ResultData Create(Info info)
+        {
+            if (info == null) return null;
+            return new ResultData
+            {
+                RequestId = info.RequestId
+            };
+        }
+    }
+    ```
+
+*   **`Result`**: The final response structure returned to the client.
+
+    ```csharp
+    public class Result
+    {
+        [JsonProperty("RsCode")]
+        public int RsCode { get; set; }
+
+        [JsonProperty("IsSuccess")]
+        public bool IsSuccess { get; set; }
+
+        [JsonProperty("Message")]
+        public string Message { get; set; }
+
+        [JsonProperty("ResultData", NullValueHandling = NullValueHandling.Ignore)]
+        public ResultData ResultData { get; set; }
+
+        [JsonProperty("ErrorList", NullValueHandling = NullValueHandling.Ignore)]
+        public List<string> ErrorList { get; set; }
+
+        public static Result Create(int rsCode, string message, Info info = null, List<string> errorList = null)
+        {
+            return new Result
+            {
+                RsCode = rsCode,
+                IsSuccess = rsCode == (int)RsCodeType.SuccessResult,
+                Message = message,
+                ResultData = ResultData.Create(info),
+                ErrorList = errorList
+            };
+        }
+    }
+    ```
+
+#### 2.2.  Helpers
+
+*   **`HeadersHelper.cs`**: Provides methods for managing HTTP headers.
+
+    ```csharp
+    public static class HeadersHelper
+    {
+        public static void AddHeaders(IDictionary<string, string[]> headers, IDictionary<string, string> keyValues)
+        {
+            // Implementation for adding headers
+        }
+
+        public static void AddHeader(IDictionary<string, string[]> headers, string headerKey, string headerValue)
+        {
+            // Implementation for adding a single header
+        }
+    }
+    ```
+
+*   **`CommonHelper.cs`**: Contains shared utility methods, such as configuration retrieval.
+
+    ```csharp
+    public static class CommonHelper
+    {
+        public static string GetConfig(IDictionary<string, string> staticValues, IDictionary<string, string> apiOptions, string configName)
+        {
+            // Implementation for retrieving configuration values
+        }
+
+        public static string ExtractValue(IDictionary<string, string> source, string key)
+        {
+            // Implementation for safely extracting a value from a dictionary
+        }
+    }
+    ```
+
+#### 2.3.  Shared
+
+*   **`MediatorConst.cs`**:  Defines constants used throughout the mediator.
+
+    ```csharp
+    public static class MediatorConst
+    {
+        public const string ContentType = "Content-Type";
+        public const string ApiKey = "API_KEY";
+        public const string Pid = "pid";
+        public const string TerminalId = "terminalId";
+        public const string Token = "token";
+        public const string ClientInfo = "clientInfo";
+        public const string JsonContentType = "application/json";
+        public const string SuccessCodes = "Sitaad-SuccessCodes";
+    }
+    ```
+
+*   **`RsCodeType.cs`**: Defines an enum for result and error codes.
+
+    ```csharp
+    public enum RsCodeType
+    {
+        UnknownError = 0,
+        SuccessResult = 1,
+        WrongInputParameters = 1038,
+        InvalidServerResponse = 4129
+    }
+    ```
+
+#### 2.4.  Mediator
+
+*   **`Mediator.cs`**:  Implements the `IMediator` interface and orchestrates the core logic.
+
+    ```csharp
+    public class Mediator : IMediator
+    {
+        public async Task MediateInFlow(
+            DispatcherMessage dispatcherMessage,
+            ILogger logger,
+            IRequestManager requestManager,
+            IBackendCacheService cacheService)
+        {
+            // InFlow implementation
+        }
+
+        public async Task MediateOutFlow(
+            DispatcherMessage dispatcherMessage,
+            ILogger logger,
+            IRequestManager requestManager,
+            IBackendCacheService cacheService)
+        {
+            // OutFlow implementation
+        }
+    }
+    ```
+
+### 3.  Mediator Workflow
+
+#### 3.1.  InFlow
+
+The `MediateInFlow` method handles the inflow of the request.
+
+1.  **Receive `InputRequest`**: The mediator receives the `InputRequest` from the client.
+2.  **Extract Token and Validate:** Extracts the token from `DispatcherMessage` and validates its presence.
+3.  **Deserialize Input:** Deserialize the `BodyBytes` of the `DispatcherMessage` into `InputRequest` object.
+4.  **Get Configuration Values**: Retrieves configuration values from `StaticValues` and `ApiOptions`. This includes `TerminalId`, `ApiKey`, `Pid`, and `ClientInfo`.
+5.  **Transform Request**: Transforms the `InputRequest` into an `OutputRequest` object.
+6.  **Prepare Headers**: Constructs the required headers using `HeadersHelper`.  Headers include: `Token`, `Pid`, `ApiKey`, `Content-Type`, `TerminalId`, and `ClientInfo`.
+7.  **Set Up Dispatcher Message**: Prepares the `DispatcherMessage` for the external API call, setting the `SecondaryBodyBytes` (serialized `OutputRequest`), `ContentType`, and `HttpMethod`.
+
+#### 3.2.  OutFlow
+
+The `MediateOutFlow` method handles the outflow, processing the response from the external service.
+
+1.  **Check for Response:** Verifies that `EndPointResponse` is not empty.
+2.  **Deserialize Response**: Deserializes the `EndPointResponse` into a `Response` object.
+3.  **Check if Status Exists:** Checks if the inner `Status` object exists. If not, returns an error.
+4.  **Validate Status Code**:  Validates the `StatusCode` against the configured success codes.  Uses configuration to determine success codes.
+5.  **Evaluate Response Data**:  Checks for the existence and validity of the `Data` within the response.
+6.  **Handle Success**: If `ResCode` equals  `SuccessResult` ("1"), creates a successful `Result` with data.
+7.  **Handle Known Error Codes**: Maps known error codes (from `ResCode`) to predefined error messages using `requestManager.GetThirdPartyResultMessagesOrSelectRsCode()`.
+8.  **Handle Non-Success Status Codes**: Maps non-success status codes (from `StatusCode`) to error messages.
+9.  **Finalize Result**: Serializes the final `Result` and stores it in the `DispatcherMessage`.
+
+### 4.  Error Handling
+
+The mediator implements comprehensive error handling:
+
+*   **Exception Handling**: The `MediateInFlow` and `MediateOutFlow` methods are wrapped in `try-catch` blocks to handle exceptions.  Specific `MediatorException` is thrown for expected error conditions.
+*   **Status Checks**: Checks for the existence of `Status` and validates `StatusCode`.
+*   **Data Validation**: Ensures that data is present and valid before processing.
+*   **Error Mapping**: Maps error codes to user-friendly messages.
+*   **Fallback Messages**: Provides fallback error messages in case of unknown errors.
+
+### 5.  Dependencies
+
+*   `Newtonsoft.Json`: For JSON serialization and deserialization.
+*   `Microsoft.Extensions.Logging`: For logging.
+
+### 6.  Configuration
+
+*   The `MediatorConst` class defines constant values.
+*   Success codes are configurable via configuration.
+
+### 7.  Future Considerations
+
+*   Implement logging for all steps in the workflow.
+*   Add retry mechanisms for transient errors.
+*   Implement caching to improve performance.

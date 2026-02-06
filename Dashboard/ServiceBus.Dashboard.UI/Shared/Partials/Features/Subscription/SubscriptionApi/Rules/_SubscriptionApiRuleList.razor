@@ -1,0 +1,181 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.SubscriptionApis.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.SubscriptionApis.Model;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_create_subscription_api_rule" Title="ثبت" ModalSize="ModalSize.lg" AV_Policy="@(Permission.Subscriptions_SubscriptionApiRuleList.GetAccessKey(AccessMode.Create))">
+    <_SubscriptionApiRuleForm OnSuccess="OnSuccess" SubscriptionApiId="subscriptionApiId"></_SubscriptionApiRuleForm>
+</_Modal>
+
+<_Modal Id="modal_edit_subscription_api_rule" Title="ویرایش" ModalSize="ModalSize.lg" AV_Policy="@(Permission.Subscriptions_SubscriptionApiRuleList.GetAccessKey(AccessMode.Edit))">
+    <_SubscriptionApiRuleForm @ref="subscriptionApiRuleForm" OnSuccess="OnSuccess" SubscriptionApiId="subscriptionApiId"></_SubscriptionApiRuleForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف محدودیت دسترسی سرویس"
+        OnConfirm="ConfirmRemoveSubscriptionApiRule" />
+
+
+<_Card Id="subscription_api_rule_list" AV_Policy="@(Permission.Subscriptions_SubscriptionApiRuleList.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست محدودیتهای دسترسی سرویس">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_subscription_api_rule" AV_Policy="@(Permission.Subscriptions_SubscriptionApiRuleList.GetAccessKey(AccessMode.Create))"> ثبت محدودیت دسترسی</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="subscriptionApiRuleList"
+                     Pageable="true"
+                     OnStateChanged="(GridStateEventArgs<SubscriptionApiRuleDTO> args) =>OnKendoChangeState(args)"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Title="محدودیت زمانی">
+                    <Template>
+                        @{
+                            var currItem = context as SubscriptionApiRuleDTO;
+                            <div>@(currItem.PeriodType.ToDescriptionString())</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="CallsCount" Title="تعداد فراخوانی">
+                    <Template>
+                        @{
+                            var currItem = context as SubscriptionApiRuleDTO;
+                            if (currItem.CallsCount != null)
+                            {
+                                <span>@currItem.CallsCount</span>
+                            }
+                            else
+                            {
+                                <span>نامحدود</span>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            SubscriptionApiRuleDTO currItem = context as SubscriptionApiRuleDTO;
+                            <_SelectButton Title="عملیات" TItem="SubscriptionApiRuleDTO">
+                                <_SelectButtonItem TItem="SubscriptionApiRuleDTO" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.Subscriptions_SubscriptionApiRuleList.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="SubscriptionApiRuleDTO" Title="حذف" Data="currItem" OnClick="OnDeleteSubscription" AV_Policy="@(Permission.Subscriptions_SubscriptionApiRuleList.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+
+            </GridColumns>
+        </TelerikGrid>
+
+    </_CardBody>
+</_Card>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int subscriptionApiId { get; set; }
+    private List<SubscriptionApiRuleDTO> subscriptionApiRuleList = new();
+    private _SubscriptionApiRuleForm? subscriptionApiRuleForm;
+    private int? SubscriptionApiRuleId { get; set; }
+    private _Alert deleteAlert;
+    private SubscriptionApiRuleDTO? selectedSubscriptionApiRule { get; set; }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Subscriptions_SubscriptionApiRuleList.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<SubscriptionApiRuleDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<List<SubscriptionApiRuleDTO>>(RestMethod.GET, $"api/subscriptionapis/{subscriptionApiId}/SubscriptionApiRules", htmlElement: "#subscription_api_rule_list");
+        if (data.IsSuccess)
+        {
+            subscriptionApiRuleList = new();
+            subscriptionApiRuleList = data.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private void OnEdit(SubscriptionApiRuleDTO subscriptionApi)
+    {
+        if (subscriptionApi is not null)
+        {
+            subscriptionApiRuleForm.SetModel(subscriptionApi);
+            uiTools.ModalHandler("#modal_edit_subscription_api_rule", UITools.ModalState.Show);
+            StateHasChanged();
+        }
+    }
+
+
+    private async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_subscription_api_rule", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#modal_edit_subscription_api_rule", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnDeleteSubscription(SubscriptionApiRuleDTO subscription)
+    {
+        selectedSubscriptionApiRule = subscription;
+        SubscriptionApiRuleId = subscription.Id;
+        deleteAlert.ShowAlert(description: $"آیا از حذف محدودیت دسترسی اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveSubscriptionApiRule()
+    {
+        var model = new List<UpdateSubscriptionApiRuleCommand>();
+
+        model.Add(new UpdateSubscriptionApiRuleCommand
+            {
+                Id = selectedSubscriptionApiRule.Id,
+                EntityStatus = ApiGateway.Core.Business.DashboardModels.EntityStatus.Deleted,
+                PeriodType = selectedSubscriptionApiRule.PeriodType
+            });
+
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"api/subscriptionapis/{subscriptionApiId}/SubscriptionApiRules", model);
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"محدودیت دسترسی با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedSubscriptionApiRule = null;
+        SubscriptionApiRuleId = null;
+    }
+}

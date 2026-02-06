@@ -1,0 +1,20 @@
+﻿/*html, body, h1, h2, h3, h4, h5, h6, .bold, a, .btn  {
+    font-family: IRANSans_FaNum  ;
+    font-weight: 300 !important;
+}*/
+h1, h2, h3, h4, h5, h6 {
+    font-family: "IRANSans_Medium", Tahoma !important;
+}
+
+html {
+    overflow-y: auto !important;
+}
+
+body {
+    font-family: "IRANSans_normal" !important;
+}
+
+.ltr {
+    direction: ltr !important;
+    text-align: left !important;
+}

@@ -1,0 +1,74 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Model;
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.BusinessRule;
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.Module;
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.StaticValue;
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.Subscription;
+@attribute [Route(PageUrl.Subscriptions_Overview)]
+@attribute [Route(PageUrl.Subscriptions_Overview + "/{subscriptionSection}")]
+@attribute [Authorize]
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<PageTitle>دسترسی</PageTitle>
+
+<_Card Class="mb-6" Id="module_detail_card">
+    <_CardBody>
+        <ul class="nav nav-stretch nav-line-tabs nav-line-tabs-2x border-transparent fs-5 fw-bold">
+            <li class="nav-item mt-2">
+                <a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(string.IsNullOrWhiteSpace(SubscriptionSection) || SubscriptionSection=="api"?"active":"")" @onclick="@(_=>SectionChange("api"))">سرویس های ماژول</a>
+            </li>
+            <li class="nav-item mt-2">
+                <a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(SubscriptionSection=="endpoints"?"active":"")" @onclick="@(_=>SectionChange("endpoints"))">محدودیت آدرس های ماژول</a>
+            </li>
+            <li class="nav-item mt-2">
+                <a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(SubscriptionSection=="static-value"?"active":"")" @onclick="@(_=>SectionChange("static-value"))">مقادیر ثابت</a>
+            </li>
+            <li class="nav-item mt-2">
+                <a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(SubscriptionSection=="ipLimitation"?"active":"")" @onclick="@(_=>SectionChange("ipLimitation"))">محدودیت‌های آی پی</a>
+            </li>
+            <li class="nav-item mt-2">
+                <a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(SubscriptionSection=="grouprules"?"active":"")" @onclick="@(_=>SectionChange("grouprules"))">گروهی محدودیت دسترسی سرویس</a>
+            </li>
+        </ul>
+    </_CardBody>
+</_Card>
+
+@if (string.IsNullOrWhiteSpace(SubscriptionSection) || SubscriptionSection == "api")
+{
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Subscription.SubscriptionApi._SubscriptionApiList SubscriptionId="@SubscriptionId">
+    </ServiceBus.Dashboard.UI.Shared.Partials.Features.Subscription.SubscriptionApi._SubscriptionApiList>
+}
+else if (SubscriptionSection == "endpoints")
+{
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Subscription.SubscriptionEndpoint._SubscriptionEndpointList SubscriptionId="@SubscriptionId">
+
+    </ServiceBus.Dashboard.UI.Shared.Partials.Features.Subscription.SubscriptionEndpoint._SubscriptionEndpointList>
+}
+else if (SubscriptionSection == "static-value")
+{
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.StaticValue._StaticValueList StaticValueType="StaticValueType.Subscription" StaticValueTypeId="@SubscriptionId">
+    </ServiceBus.Dashboard.UI.Shared.Partials.Features.StaticValue._StaticValueList>
+}
+else if (SubscriptionSection == "ipLimitation")
+{
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Subscription.SubscriptionIpLimitation._SubscriptionIpLimitationList SubscriptionId="@SubscriptionId">
+    </ServiceBus.Dashboard.UI.Shared.Partials.Features.Subscription.SubscriptionIpLimitation._SubscriptionIpLimitationList>
+}
+else if (SubscriptionSection == "grouprules")
+{
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Subscription.SubscriptionGroupRule._SubscriptionGroupRuleForm SubscriptionId="@SubscriptionId">
+    </ServiceBus.Dashboard.UI.Shared.Partials.Features.Subscription.SubscriptionGroupRule._SubscriptionGroupRuleForm>
+}
+
+@code {
+    [Parameter] public int SubscriptionId { get; set; }
+    [Parameter] public string? SubscriptionSection { get; set; }
+
+    private void SectionChange(string section)
+    {
+        SubscriptionSection = section;
+        //uiTools.RedirectTo($"{PageUrl.Subscriptions_OverviewUrl(SubscriptionId)}/{section}");
+    }
+
+}

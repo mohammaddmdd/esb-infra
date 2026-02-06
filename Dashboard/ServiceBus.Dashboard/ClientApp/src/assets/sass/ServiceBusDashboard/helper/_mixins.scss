@@ -1,0 +1,167 @@
+/*sample circle https://codepen.io/guusli/pen/emqrzw */
+@mixin circle($size,$bg) {
+  width: $size;
+  height: $size;
+  position: relative;
+  -webkit-border-radius: $size / 2 + 0px !important;
+  -moz-border-radius: $size / 2 + 0px !important;
+  border-radius: $size / 2 + 0px !important;
+  background-color: $bg;
+  vertical-align: middle;
+
+  & > div, span {
+    width: $size - $size*0.3;
+    height: $size - $size*0.3;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    margin: auto;
+    text-align: center;
+  }
+}
+
+/*placeholder */
+
+@mixin placeholder {
+  ::-webkit-input-placeholder {
+    @content
+  }
+
+  :-moz-placeholder {
+    @content
+  }
+
+  ::-moz-placeholder {
+    @content
+  }
+
+  :-ms-input-placeholder {
+    @content
+  }
+}
+
+
+/*Button variants*/
+@mixin button-variant($color, $background, $border) {
+  color: $color !important;
+  background-color: $background !important;
+  border: 1px solid $border !important;
+  padding: 5px 20px;
+  margin: 0;
+
+  &:hover,
+  &:focus,
+  &:active,
+  &.active {
+    color: $color !important;
+    background-color: darken($background, 10%) !important;
+    border-color: darken($border, 12%) !important;
+  }
+
+  &:active,
+  &.active {
+    background-image: none !important;
+  }
+
+  .badge {
+    color: $background !important;
+    background-color: $color !important;
+  }
+}
+
+
+
+/*triangle sample : https://codepen.io/flodar/pen/erism */
+@mixin triangle($direction, $sizeH, $sizeV, $color) {
+  content: '';
+  display: block;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  -moz-transform: scale(.9999);
+
+  @if $direction == top {
+    border-width: 0 $sizeV $sizeH $sizeV;
+    border-color: transparent transparent $color transparent;
+  }
+
+  @if $direction == bottom {
+    border-width: $sizeV $sizeH 0 $sizeV;
+    border-color: $color transparent transparent transparent;
+  }
+
+  @if $direction == left {
+    border-width: $sizeV $sizeH $sizeV 0;
+    border-color: transparent $color transparent transparent;
+  }
+
+  @if $direction == right {
+    border-width: $sizeV 0 $sizeV $sizeH;
+    border-color: transparent transparent transparent $color;
+  }
+
+  @if $direction == topright {
+    border-width: 0 $sizeH $sizeV 0;
+    border-color: transparent $color transparent transparent;
+  }
+
+  @if $direction == bottomright {
+    border-width: 0 0 $sizeH $sizeV;
+    border-color: transparent transparent $color transparent;
+  }
+
+  @if $direction == bottomleft {
+    border-width: $sizeH 0 0 $sizeV;
+    border-color: transparent transparent transparent $color;
+  }
+
+  @if $direction == topleft {
+    border-width: $sizeH $sizeV 0 0;
+    border-color: $color transparent transparent transparent;
+  }
+}
+
+
+@mixin tag($bgColor, $borderSize, $borderColor, $secondColor, $fontColor) {
+
+
+  span {
+    border-radius: 0;
+    background-color: $bgColor;
+    border: $borderSize solid $borderColor;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: $fontColor;
+    font-family: $font-family-sanss-light;
+
+    &:lang(fa) {
+      float: right;
+
+      &:first-child {
+        border-radius: 0 15px 15px 0;
+      }
+
+      &:last-child {
+        border-radius: 15px 0 0 15px;
+      }
+    }
+
+    &:lang(en) {
+      float: left;
+
+      &:first-child {
+        border-radius: 15px 0 0 15px;
+      }
+
+      &:last-child {
+        border-radius: 0 15px 15px 0;
+      }
+    }
+
+    &:last-child {
+      background-color: $secondColor;
+    }
+  }
+}

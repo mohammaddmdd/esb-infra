@@ -1,0 +1,21 @@
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.GradualFinalize.Models.SubModels
+{
+    public class ResultData
+    {
+        [JsonProperty("multiSignedPdf")]
+        public string MultiSignedPdf { get; set; }
+
+        public static ResultData Create(Info response)
+        {
+            if (response is null)
+                return null;
+
+            return new ResultData
+            {
+                MultiSignedPdf = response.MultiSignedPdf
+            };
+        }
+    }
+}

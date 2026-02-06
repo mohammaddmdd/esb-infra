@@ -1,0 +1,448 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="@componentViewId">
+    <DataAnnotationsValidator />
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="نام خروجی",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                      Items="outputItems"
+                      TValue="string"
+                      OnChange="OnOutputChange"
+                      @bind-Value="@command.InputSelectorString"
+                      ValidationFor="@(()=>command.InputSelectorString)" />
+        </div>
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="محل ورودی",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                      Items="inputs"
+                      TValue="InputPlace"
+                      OnChange="OnInputChange"
+                      @bind-Value="@command.InputPlace"
+                      ValidationFor="@(()=>command.InputPlace)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                        Title="تایپ شرط",
+                        IsRequired=true,
+                        })"
+                      Items="propTypes"
+                      TValue="string"
+                      OnChange="OnPropTypeChange"
+                      @bind-Value="@propType"
+                      ValidationFor="@(()=>propType)" />
+        </div>
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                        Title="عملگر شرط",
+                        IsRequired=true,
+                        })"
+                      Items="propTypeOperators"
+                      TValue="Guid?"
+                      OnChange="OnPropTypeOperatorChange"
+                      @bind-Value="@command.BrtPropOperatorId"
+                      ValidationFor="@(()=>command.BrtPropOperatorId)" />
+        </div>
+    </div>
+
+    @if (businessRuleTemplatePropTypeOperatorModel is not null)
+    {
+        <div class="form-group row mb-4">
+            @if (businessRuleTemplatePropTypeOperatorModel.InputType == "Double")
+            {
+                @if (command.InputPlace == InputPlace.Body)
+                {
+                    <div class="col-lg-6">
+                        <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="از",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                      Items="bodyItems"
+                      TValue="string"
+                      @bind-Value="@propBetweenFrom"
+                      ValidationFor="@(()=>propBetweenFrom)" />
+                    </div>
+                    <div class="col-lg-6">
+                        <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="تا",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                      Items="bodyItems"
+                      TValue="string"
+                      @bind-Value="@propBetweenTo"
+                      ValidationFor="@(()=>propBetweenTo)" />
+                    </div>
+                }
+                else if (command.InputPlace == InputPlace.Header || command.InputPlace == InputPlace.QueryString || command.InputPlace == InputPlace.OAuth || command.InputPlace == InputPlace.Static)
+                {
+                    <div class="col-lg-6">
+                        <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="از",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@propBetweenFrom"
+                         ValidationFor="@(()=>propBetweenFrom)" />
+                    </div>
+                    <div class="col-lg-6">
+                        <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="تا",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@propBetweenTo"
+                         ValidationFor="@(()=>propBetweenTo)" />
+                    </div>
+                }
+                else if (command.InputPlace == InputPlace.ClientEntity)
+                {
+                    <div class="col-lg-6">
+                        <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="از",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                      Items="clientItems"
+                      TValue="string"
+                      @bind-Value="@propBetweenFrom"
+                      ValidationFor="@(()=>propBetweenFrom)" />
+                    </div>
+                    <div class="col-lg-6">
+                        <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="تا",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                      Items="clientItems"
+                      TValue="string"
+                      @bind-Value="@propBetweenTo"
+                      ValidationFor="@(()=>propBetweenTo)" />
+                    </div>
+                }
+            }
+            else if (businessRuleTemplatePropTypeOperatorModel.InputType == "List")
+            {
+                <div class="col-lg-12">
+                    <InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="لیست مقادیر",
+                                    Description="جداسازی با کاما (,)",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@command.ExpectedValue"
+                             ValidationFor="@(()=>command.ExpectedValue)" />
+                </div>
+            }
+            else //Single
+            {
+                @if (command.InputPlace == InputPlace.Body)
+                {
+                    <div class="col-lg-6">
+                        <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title=businessRuleTemplatePropTypeOperatorModel.Title,
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                      Items="bodyItems"
+                      TValue="string"
+                      @bind-Value="@command.ExpectedValue"
+                      ValidationFor="@(()=>command.ExpectedValue)" />
+                    </div>
+                }
+                else if (command.InputPlace == InputPlace.Header || command.InputPlace == InputPlace.QueryString || command.InputPlace == InputPlace.OAuth || command.InputPlace == InputPlace.Static)
+                {
+                    <div class="col-lg-6">
+                        <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title=businessRuleTemplatePropTypeOperatorModel.Title,
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@command.ExpectedValue"
+                         ValidationFor="@(()=>command.ExpectedValue)" />
+                    </div>
+                }
+                else if (command.InputPlace == InputPlace.ClientEntity)
+                {
+                    <div class="col-lg-6">
+                        <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title=businessRuleTemplatePropTypeOperatorModel.Title,
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                      Items="clientItems"
+                      TValue="string"
+                      @bind-Value="@command.ExpectedValue"
+                      ValidationFor="@(()=>command.ExpectedValue)" />
+                    </div>
+                }
+            }
+        </div>
+    }
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+
+        </div>
+    </div>
+
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="مسیر حذف",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                      Items="deletePathItems"
+                      TValue="string"
+                      @bind-Value="@command.DeletePath"
+                      ValidationFor="@(()=>command.DeletePath)" />
+        </div>
+        <div class="col-lg-3">
+            <SwitchKt Title="اجباری" @bind-Value="command.IsMandetory" />
+        </div>
+        <div class="col-lg-3">
+            <SwitchKt Title="فعال" @bind-Value="command.IsActive" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-12">
+            <InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="متن خطای اختصاصی",
+                                })"
+                             @bind-Value="@command.SpecificError"
+                             ValidationFor="@(()=>command.SpecificError)" />
+        </div>
+    </div>
+    <div class="d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Guid BusinessRuleId { get; set; }
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    private string propType;
+    private string propBetweenFrom;
+    private string propBetweenTo;
+    private bool isDeletePath;
+
+    private BusinessRuleItemCommand command = new();
+    private EditContext editContext;
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    private List<KeyValuePair<InputPlace, string>> inputs { get; set; } = new();
+    private List<KeyValuePair<string, string>> bodyItems { get; set; } = new();
+    private List<KeyValuePair<string, string>> outputItems { get; set; } = new();
+    private List<KeyValuePair<string, string>> clientItems { get; set; } = new();
+    private List<KeyValuePair<string, string>> propTypes { get; set; } = new();
+    private List<KeyValuePair<Guid?, string>> propTypeOperators { get; set; } = new();
+    private List<KeyValuePair<string, string>> deletePathItems { get; set; } = new();
+
+    private BusinessRuleInternalDTO businessRuleInternalDTO;
+    private BusinessRuleTemplatePropTypeOperatorModel businessRuleTemplatePropTypeOperatorModel;
+    private BusinessRuleItemDtoInternalModel businessRuleItemDtoInternalModel;
+
+    protected override Task OnInitializedAsync()
+    {
+        ResetForm();
+        return base.OnInitializedAsync();
+    }
+
+    private void ResetForm()
+    {
+        command = new();
+        editContext = new EditContext(command);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        inputs.Clear();
+        bodyItems.Clear();
+        outputItems.Clear();
+        clientItems.Clear();
+        propTypes.Clear();
+        propTypeOperators.Clear();
+        deletePathItems.Clear();
+
+        if (businessRuleInternalDTO is not null)
+        {
+            inputs.AddRange(CommonTools.GetEnumLists<InputPlace>().Select(m => new KeyValuePair<InputPlace, string>(m.Key, m.Value)).ToList());
+            bodyItems.AddRangeNotNull(businessRuleInternalDTO.Inputs?.Select(m => new KeyValuePair<string, string>(m.Path, $"{m.Path}:{m.Type}")));
+            outputItems.AddRangeNotNull(businessRuleInternalDTO.OutPuts?.Where(s => !s.Type.Contains(":")).Select(m => new KeyValuePair<string, string>(m.Path, $"{m.Path}:{m.Type}")));
+            clientItems.AddRangeNotNull(businessRuleInternalDTO.ClientEntity?.Select(m => new KeyValuePair<string, string>(m.Name, m.FullName)));
+            propTypes.AddRangeNotNull(businessRuleInternalDTO.PropTypes?.Select(m => new KeyValuePair<string, string>(m.TypeName, m.TypeTitle)));
+            if (outputItems.Count > 0)
+            {
+                var first = outputItems.FirstOrDefault();
+                if (first.Key != null)
+                {
+                    GetDeletePathList(first.Key);
+                }
+            }
+
+        }
+    }
+
+    private void OnInputChange(InputPlace val)
+    {
+        
+    }
+
+    private void OnOutputChange(string val)
+    {
+        GetDeletePathList(val);
+
+    }
+
+    private void OnPropTypeChange(string val)
+    {
+        propTypeOperators.Clear();
+        propTypeOperators = businessRuleInternalDTO.PropTypes?.FirstOrDefault(m => m.TypeName == val).Operators.Select(m => new KeyValuePair<Guid?, string>(m.Guid, m.Title)).ToList();
+        if (propTypeOperators.Count > 0)
+        {
+            var first = propTypeOperators.FirstOrDefault();
+            if (first.Key != null)
+            {
+                OnPropTypeOperatorChange(first.Key);
+                return; 
+            }
+
+        }
+
+        businessRuleTemplatePropTypeOperatorModel = null;
+        command.BrtPropOperatorId = null;
+        command.ExpectedValue = null;
+        propBetweenFrom = null;
+        propBetweenTo = null;
+        StateHasChanged();
+
+    }
+
+    private void OnPropTypeOperatorChange(Guid? val)
+    {
+        businessRuleTemplatePropTypeOperatorModel = businessRuleInternalDTO.PropTypes?.FirstOrDefault(m => m.TypeName == propType).Operators?.FirstOrDefault(m => m.Guid == val.Value);
+        command.ExpectedValue = null;
+        propBetweenFrom = null;
+        propBetweenTo = null;
+        StateHasChanged();
+
+    }
+
+    public void SetData(BusinessRuleInternalDTO businessRuleInternalDTO, BusinessRuleItemDtoInternalModel businessRuleItemDtoInternalModel = null)
+    {
+        if (businessRuleInternalDTO is not null)
+        {
+            this.businessRuleInternalDTO = businessRuleInternalDTO;
+            ResetForm();
+        }
+
+        if (businessRuleItemDtoInternalModel is not null)
+        {
+            this.businessRuleItemDtoInternalModel = businessRuleItemDtoInternalModel;
+            command.Guid = businessRuleItemDtoInternalModel.Guid.Value;
+            command.BusinessRuleId = BusinessRuleId;
+            //command.BrtPropId = businessRuleItemDtoInternalModel.BrtPropId;
+            command.DeletePath = businessRuleItemDtoInternalModel.DeletePath;
+
+            command.ErrorStatusCode = businessRuleItemDtoInternalModel.ErrorStatusCode;
+            command.ErrorContentType = businessRuleItemDtoInternalModel.ErrorContentType;
+            command.GeneralError = businessRuleItemDtoInternalModel.GeneralError;
+
+            command.InputSelectorString = businessRuleItemDtoInternalModel.InputSelectorString;
+            command.InputPlace = businessRuleItemDtoInternalModel.InputPlace;
+            OnInputChange(businessRuleItemDtoInternalModel.InputPlace);
+            OnPropTypeChange(businessRuleItemDtoInternalModel.Operator.TypeName);
+            propType = businessRuleItemDtoInternalModel.Operator.TypeName;
+            OnPropTypeOperatorChange(businessRuleItemDtoInternalModel.Operator.Guid);
+            command.BrtPropOperatorId = businessRuleItemDtoInternalModel.Operator.Guid;
+
+            if (businessRuleItemDtoInternalModel.Operator.InputType == "Double")
+            {
+                var split = businessRuleItemDtoInternalModel.ExpectedValue.Split(",");
+                if (split.Length > 1)
+                {
+                    propBetweenFrom = split[0];
+                    propBetweenTo = split[1];
+                }
+            }
+            else
+                command.ExpectedValue = businessRuleItemDtoInternalModel.ExpectedValue;
+
+            command.IsActive = businessRuleItemDtoInternalModel.IsActive;
+            command.IsMandetory = businessRuleItemDtoInternalModel.IsMandetory;
+            command.SpecificError = businessRuleItemDtoInternalModel.SpecificError;
+            GetDeletePathList(command.InputSelectorString);
+        }
+    }
+
+    private async void OnSave()
+    {
+        //command.BrtPropId = BusinessRuleInternalDTO.Guid;
+        command.BusinessRuleId = BusinessRuleId;
+        //command.DeletePath = isDeletePath ? command.InputSelectorString : "";
+
+        //bool isEdit = BusinessRuleInternalDTO.Item is not null;
+
+        //if (isEdit)
+        //    command.Guid = BusinessRuleInternalDTO.Item.Guid.Value;
+
+        if (businessRuleTemplatePropTypeOperatorModel is null)
+        {
+            await uiTools.Notification(UITools.MessageType.Error, $"موارد به درستی تکمیل نشده است");
+            return;
+        }
+
+        if (businessRuleTemplatePropTypeOperatorModel.InputType == "Double")
+            command.ExpectedValue = $"{propBetweenFrom},{propBetweenTo}";
+
+        if (string.IsNullOrEmpty(command.ExpectedValue))
+        {
+            await uiTools.Notification(UITools.MessageType.Error, $"مقدار مقایسه به درستی تکمیل نشده است");
+            return;
+        }
+
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            var data = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/BusinessRules/InsertOrUpdateItem", command, htmlElement: $"#{componentViewId}");
+            if (data)
+            {
+                await uiTools.Notification(UITools.MessageType.Success, $"تغییرات قانون با موفقیت اعمال شد");
+                ResetForm();
+
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+        }
+    }
+
+
+
+    private void GetDeletePathList(string path)
+    {
+        var result = new List<string>();
+        var tempStr = "";
+        foreach (var item in path.Split("."))
+        {
+            tempStr += item;
+            result.Add(tempStr);
+            tempStr += ".";
+        }
+        deletePathItems.Clear();
+        deletePathItems.AddRange(result.Select(m => new KeyValuePair<string, string>(m, m)));
+    }
+
+
+}

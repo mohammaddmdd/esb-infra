@@ -1,0 +1,232 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">لیست ماژول<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="filter-table clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onModuleSubmit(form)" *ngIf="HasCreateAccess">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">نوع ماژول <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <select [ngClass]="{'mandatory-input-style':(form.submitted && !moduleType.valid && moduleType.touched)}"
+                  tabindex="2" (click)="changeModuleType();" [(ngModel)]="addModuleModel.moduleType" class="form-control" name="moduleType" #moduleType="ngModel" required>
+            <option *ngFor="let enumItem of moduleTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailModule" [errorProperty]="'moduleType'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">نام ماژول <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [ngClass]="{'mandatory-input-style':(form.submitted && !moduleName.valid && moduleName.touched)}" [(ngModel)]="addModuleModel.name"
+                 tabindex="1" class="form-control" type="text" required name="moduleName" #moduleName="ngModel" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailModule" [errorProperty]="'name'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">ESB شیوه سرویس دهی<span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <select [ngClass]="{'mandatory-input-style':(form.submitted && !esbConnectionType.valid && esbConnectionType.touched)}"
+                  (click)="changeEsbConnectionType();" [(ngModel)]="addModuleModel.esbConnectionType" class="form-control" name="esbConnectionType"
+                  tabindex="4" #esbConnectionType="ngModel" required [disabled]="!canChangeEsbConnectionType">
+            <option *ngFor="let item of esbConnectionTypeList" [value]="item.id">{{item.name}}</option>
+          </select>
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailModule" [errorProperty]="'esbConnectionType'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">گروه ماژول <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input tabindex="3" [ngClass]="{'mandatory-input-style':(form.submitted && !moduleSection.valid && moduleSection.touched)}" [(ngModel)]="addModuleModel.moduleSection" class="form-control" type="text" required name="moduleSection" #moduleSection="ngModel" style="text-align: left" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailModule" [errorProperty]="'moduleSection'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">فضای نام ماژول </label>
+        <div class="col-md-9 col-md-pull-3">
+          <input type="text" [ngClass]="{'mandatory-input-style':(form.submitted && !soapTargetNameSpace.valid && soapTargetNameSpace.touched)}"
+                 tabindex="6" [disabled]="!canChangeSoapTargetNamespace" [(ngModel)]="addModuleModel.soapTargetNamespace"
+                 class="form-control" name="soapTargetNameSpace" #soapTargetNameSpace="ngModel" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailModule" [errorProperty]="'soapTargetNameSpace'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">شیوه احراز هویت <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <select [ngClass]="{'mandatory-input-style':(form.submitted && !authenticationSchema.valid && authenticationSchema.touched)}"
+                  tabindex="5" [(ngModel)]="addModuleModel.authenticationSchema" class="form-control" name="authenticationSchema" required #authenticationSchema="ngModel">
+            <option *ngFor="let enumIt of authenticationSchemeStateist" [value]="enumIt.id">{{enumIt.name}}</option>
+          </select>
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailModule" [errorProperty]="'authenticationSchema'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">فعال </label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input tabindex="7" [(ngModel)]="addModuleModel.isEnabled" class="table-input" type="checkbox" name="isEnabledAddModule" #isEnabledAddModule="ngModel" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button tabindex="8" class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+  <!--<div class="form-group">
+    <div class="search-box">
+      <div class="col-md-7 col-md-push-5 input-group">
+        <span class="input-group-addon">
+          <i class="glyphicon glyphicon-search"></i>
+        </span>
+        <input type="text" class="form-control" (input)="searchOnTable()" placeholder="... جستجو" [(ngModel)]="searchInput" />
+      </div>
+    </div>
+  </div>-->
+</div>
+<div class="col-md-12" *ngIf="HasDownloadAccess">
+  <div class="row form-horizontal separated-part">
+    <div class="row clearfix">
+      <div class="col-md-4">
+        <button class="btn btn-info" (click)="onDownloadApisClick()"><span class="glyphicon glyphicon-file"></span>&nbsp;Swagger بروزرسانی فایل</button>
+      </div>
+      <div class="col-md-8" style="direction:rtl;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [selectable]="selectableSettings"
+                kendoGridSelectBy="id"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="module.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="name" title="نام ماژول" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.name" class="input-size" type="text" name="name"
+                 required #name="ngModel" [ngClass]="{'mandatory-input-style':(!name.valid && name.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditModule" [errorProperty]="'name'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="moduleTypeText" title="نوع ماژول" width="100" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getModuleTypeName(dataItem.moduleType)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.moduleType" class="input-size"
+                  (change)="changeEditModuleType(dataItem)"
+                  name="moduleType_{{module.id}}" #moduleType="ngModel">
+            <option *ngFor="let enumItem of moduleTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="moduleSection" title="گروه ماژول" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.moduleSection" class="input-size" type="text" name="moduleSection"
+                 required #moduleSection="ngModel" [ngClass]="{'mandatory-input-style':(!moduleSection.valid && moduleSection.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditModule" [errorProperty]="'moduleSection'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="isEnabled" title="فعال" width="100" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isEnabled" name="isEnabled" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isEnabled" kendoGridFocusable name="isEnabled" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="hasWsdl" title="wsdl" width="50" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <span *ngIf="dataItem.hasWsdl" (click)="downloadWsdl(dataItem.id,dataItem.moduleSection)" [ngClass]="{'hiddenIcon': dataItem.hasWsdl==false}" title="دانلود فایل"
+                class="glyphicon glyphicon-circle-arrow-down"></span>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="authenticationSchemaText" title="شیوه احراز هویت" width="150" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getAuthenticationSchemaName(dataItem.authenticationSchema)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.authenticationSchema" class="input-size xx-small-input" name="authenticationSchema_{{module.id}}" #authenticationSchema="ngModel" required>
+            <option *ngFor="let enumItem of authenticationSchemeStateist" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="esbConnectionTypeText" title="شیوه سرویس دهی ESB" width="150" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getEsbConnectionTypeName(dataItem.esbConnectionType)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select *ngIf="dataItem.moduleType == soapModuleType" [(ngModel)]="dataItem.esbConnectionType" class="input-size"
+                  name="esbConnectionType_{{module.id}}" #esbConnectionType="ngModel" required>
+            <option *ngFor="let item of esbConnectionTypeList" [value]="item.id">{{item.name}}</option>
+          </select>
+          <span *ngIf="dataItem.moduleType != soapModuleType">انتقال درخواست بدون تغییر</span>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="soapTargetNamespace" title="فضای نام ماژول" [filterable]="false" width="200">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.soapTargetNamespace}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input class="input-size large-input" name="soapTargetNamespace" [(ngModel)]="dataItem.soapTargetNamespace"
+                 type="text" #soapTargetNameSpace="ngModel" [disabled]="dataItem.esbConnectionType == passThrough" style="width: 100% !important; max-width:500px" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditModule" [errorProperty]="'soapTargetNamespace'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+
+
+    </kendo-grid>
+    <grid-context-menu [for]="grid" [menuItems]="menuItems" (select)="onSelect($event)"></grid-context-menu>
+  </div>
+</div>
+

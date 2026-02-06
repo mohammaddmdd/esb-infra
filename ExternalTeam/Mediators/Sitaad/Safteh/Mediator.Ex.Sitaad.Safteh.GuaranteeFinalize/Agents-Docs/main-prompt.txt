@@ -1,0 +1,138 @@
+JobId: 4 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Create a mediator to handle requests to the "Promissory Guarantee Finalize API" based on the provided OpenAPI 3.0.3 specification, ensuring proper request handling, response validation, and error management, as described in the existing workflow and structures.
+
+**Technical Requirements:**
+- Use the provided OpenAPI specification to define the API contract.
+- Implement the `IMediator` interface to orchestrate the workflow.
+- Implement the workflow summary for both InFlow and OutFlow
+- Utilize `HeadersHelper.cs` and `CommonHelper.cs` for header and common logic operations, respectively.
+- Structure data using `ResponseResult`, `Data`, and `Info` models, aligning with the existing project structure.
+- Use `MediatorConst` and `RsCodeType` for constants and enums.
+- Implement the `Result` and `Response` classes as per the "Fixed Structures" section.
+- The `ResultData` class must be instantiated via the `Create` method after receiving an API response of type `Info`.
+- Fetch codes via function call.
+- Implement error handling based on status codes and response data, including handling success and error scenarios as outlined in the workflow summary.
+- The output must align with the existing project structure.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Guarantee Finalize API
+  description: Finalizes the guarantee process for a promissory note after a guarantee request has been submitted.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissoryGuaranteeFinalize:
+    post:
+      summary: Finalize Promissory Guarantee
+      operationId: finalizePromissoryGuarantee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - requestId
+                - signedPdf
+              properties:
+                requestId:
+                  type: string
+                  description: Identifier of the guarantee request
+                signedPdf:
+                  type: string
+                  format: byte
+                  description: Base64-encoded signed PDF by stakeholders and broker
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code
+                          resMessage:
+                            type: string
+                            description: Response status message
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        example: 200
+                      message:
+                        type: string
+                        example: OK
+                  info:
+                    type: object
+                    description: Additional response info
+                    properties:
+                      multiSignedPdf:
+                        type: string
+                        format: byte
+                        description: Base64-encoded PDF signed by Ministry and stakeholders

@@ -1,0 +1,6 @@
+<Project>
+  <Target Name="EnsureGitHook" BeforeTargets="BeforeBuild"
+          Condition="'$(SkipEnsureGitHook)' != 'true'">
+    <Exec Command="powershell -ExecutionPolicy Bypass -File $(MSBuildThisFileDirectory)scripts\ensure-hook.ps1" />
+  </Target>
+</Project>

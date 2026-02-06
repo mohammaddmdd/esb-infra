@@ -1,0 +1,186 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<h4 class="title-page">{{getLanguageManager().getPageTitle_UserManagement()}}<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="filter-table clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onAccountSubmit(form)" *ngIf="HasCreateAccess">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">کلمه عبور <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [(ngModel)]="addAccountModel.password" #password="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !password.valid && password.touched)}"
+                 id="password" name="password" required type="password" class="form-control" />
+          <span><esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailUser" [errorProperty]="'password'"></esb-serverMessageViewer></span>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">نام کاربری <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [(ngModel)]="addAccountModel.userName" #userName="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !userName.valid && userName.touched)}"
+                 id="userName" name="userName" required type="text" class="form-control" />
+          <span><esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailUser" [errorProperty]="'userName'"></esb-serverMessageViewer></span>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">کاربر ادمین</label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input [(ngModel)]="addAccountModel.isAdmin" name="isAdmin" type="checkbox" [disabled]="!HasUpdateIsAdminAccess" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">فعال</label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input [(ngModel)]="addAccountModel.enable" name="enable" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">قابلیت تغییر کانفیگ عملیاتی</label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input [(ngModel)]="addAccountModel.isAccessToConfigOperation" name="isAccessToConfigOperation" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>ثبت</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="col-md-12">
+  <div class="form-group clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event, null)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)">
+      <kendo-grid-column title="ردیف" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="userName" width="150" title="نام">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.userName}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.userName" kendoGridFocusable name="userName" class="input-size medium-input" #userName="ngModel" required
+                 [ngClass]="{'mandatory-input-style':(!userName.valid && userName.touched)}" placeholder="نام" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditUser" [errorProperty]="'userName'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="email" title="آدرس پست الکترونیک" [filterable]="false" width="200">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.email">{{dataItem.email | textDiplay: '15'}}</span>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.email" kendoGridFocusable name="email" class="input-size medium-input" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditUser" [errorProperty]="'email'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="enable" title="فعال" width="75" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enable" name="enable" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enable" kendoGridFocusable name="enable" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="isAccessToConfigOperation" title="قابلیت تغییر کانفیگ عملیاتی" width="100" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isAccessToConfigOperation" name="isAccessToConfigOperation" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isAccessToConfigOperation" kendoGridFocusable name="isAccessToConfigOperation" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="isAdmin" title="کاربر ادمین" width="75" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isAdmin" name="isAdmin" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isAdmin" kendoGridFocusable name="isAdmin" type="checkbox" [disabled]="!HasUpdateIsAdminAccess" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="joinDate" title="تاریخ عضویت" [editable]="false" width="200" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.joinDate | jalali:'تاریخ YYYY/MM/DD ، ساعت HH:mm'}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="roles" title="نقش ها" width="200" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <kendo-multiselect [data]="roles" [(ngModel)]="dataItem.roles" [disabled]="true" [textField]="'name'" [valueField]="'id'"></kendo-multiselect>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <kendo-multiselect [data]="roles" [(ngModel)]="dataItem.roles" [textField]="'name'" [valueField]="'id'"></kendo-multiselect>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="password" width="150" title="کلمه عبور" *ngIf="HasUpdatePasswordAccess">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.password}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.password" kendoGridFocusable name="password" type="password" class="input-size medium-input" #password="ngModel" required
+                 [ngClass]="{'mandatory-input-style':(!password.valid && password.touched)}" autocomplete="new-password" placeholder="کلمه عبور" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditUser" [errorProperty]="'password'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" [primary]="true" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </div>
+</div>
+
+

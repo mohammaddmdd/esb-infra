@@ -1,0 +1,27 @@
+﻿@if (string.IsNullOrWhiteSpace(Policy))
+{
+        @ChildContent
+}
+else
+{
+    <AuthorizeView Policy="@Policy">
+        <Authorized>
+            @ChildContent
+        @*@foreach (var item in context.User.Claims.ToList())
+        {
+        <span>@item.Type</span>
+        <span>(@item.Value)</span>
+        <br/>
+        }*@
+        </Authorized>
+        <NotAuthorized>
+
+        </NotAuthorized>
+    </AuthorizeView>
+
+}
+
+@code {
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [Parameter] public string Policy { get; set; }
+}

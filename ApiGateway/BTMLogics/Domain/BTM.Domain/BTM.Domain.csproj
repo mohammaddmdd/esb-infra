@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BTS\SharedLibrary_Temp\SharedLibrary_Temp.csproj" />
+    <ProjectReference Include="..\..\..\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+  </ItemGroup>
+
+</Project>

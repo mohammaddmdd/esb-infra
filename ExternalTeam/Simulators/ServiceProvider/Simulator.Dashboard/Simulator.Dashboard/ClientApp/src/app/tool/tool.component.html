@@ -1,0 +1,23 @@
+<main>
+  <legend class="k-form-legend">
+    <div class="row header-position">
+      <app-header class="col-md-10"></app-header>
+    </div>
+    <h3 class="col-md-2 scenario-title">Tools</h3>
+  </legend>
+  <div class="wrapper">
+    <kendo-tabstrip (tabSelect)="onTabSelect($event)">
+      <kendo-tabstrip-tab title="Harim" [selected]="true">
+        <ng-template kendoTabContent>
+          <app-harim></app-harim>
+        </ng-template>
+      </kendo-tabstrip-tab>
+      <kendo-tabstrip-tab title="Sahand" [selected]="false">
+        <ng-template kendoTabContent>
+          <app-sahand></app-sahand>
+        </ng-template>
+      </kendo-tabstrip-tab>
+    </kendo-tabstrip>
+  </div>
+</main>
+<dotin-footer></dotin-footer>

@@ -1,0 +1,15 @@
+﻿namespace Mediator.Dgt.Pod.CorePlatform.CancelPayFacility.Shared
+{
+    public class ConstVariables
+    {
+        public const string ContentTypeApplicationJson = "application/json";
+
+        public const string TokenIssuer = "_token_issuer_";
+
+        public const string Token = "_token_";
+
+        public const string CorePlatformSource = "DgtPodCorePlatformSource";
+
+        public const string ContentTypeUrlEncoded = "application/x-www-form-urlencoded";
+    }
+}

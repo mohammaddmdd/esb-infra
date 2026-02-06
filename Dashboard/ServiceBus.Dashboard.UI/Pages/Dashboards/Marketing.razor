@@ -1,0 +1,42 @@
+﻿@page "/dashboards/marketing"
+@using ServiceBus.Dashboard.UI.Shared.Components.Grid;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Account.Models;
+
+
+@*<GridKt Data="@users">*@
+@*<ItemTemplate Context="person">
+        <li @key=@person>
+            @person.Email
+        </li>
+    </ItemTemplate>*@
+
+@*<GridColumnKt TItem="UserDTO" Column="UserName"></GridColumnKt>*@
+@*<GridColumnKt TItem="UserDTO" Title="تست" Column="UserName" @key=@person>@person.UserName</GridColumnKt>*@
+
+@*</GridKt>*@
+
+<GridKt Data="users">
+    <GridColumnKt TItem="UserDTO" Column="Email" Title="Email1">
+        @{
+            //UserDTO aa = user as UserDTO;
+            <span>@(5 + 6)</span>
+        }
+    </GridColumnKt>
+    <GridColumnKt TItem="UserDTO" Column="UserName" Title="UserName1"></GridColumnKt>
+
+</GridKt>
+
+@code {
+    List<UserDTO> users = new();
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        foreach (var item in Enumerable.Range(0, 5))
+        {
+            users.Add(new UserDTO { Email = $"info-{item}@mail.com", UserName = $"tt{item}" });
+
+        }
+    }
+}

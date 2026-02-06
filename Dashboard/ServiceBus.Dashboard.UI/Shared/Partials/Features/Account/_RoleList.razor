@@ -1,0 +1,181 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Account.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Security;
+@using ServiceBus.Dashboard.Core.Business.Entities;
+
+@inject ApiInvoker apiInvoker;
+@inject IJSRuntime jsRuntime;
+@inject UITools uiTools;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+
+<_Card Id="role-list-card">
+    <_CardHeader Title="لیست نقش‌ها">
+        <AuthorizeView Policy="@(Permission.User_Role.GetAccessKey(AccessMode.View))">
+            <Authorized>
+                <div class="card-toolbar">
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_create_role">ثبت نقش</button>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+
+            </NotAuthorized>
+        </AuthorizeView>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="@roleAccesses"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridColumns>
+                <GridColumn Field="Name" Title="نقش" />
+                <GridColumn Field="Description" Title="توضیحات" />
+
+                <GridColumn Width="250px">
+                    <Template>
+                        @{
+                            RoleAccess currItem = context as RoleAccess;
+
+                            <AV Policy="@(Permission.User_Access.GetAccessKey(AccessMode.View))">
+                                <button class="btn btn-sm btn-info" @onclick="@( _ => OnAccessListModalClick(currItem.RoleAccessList.ToList(),currItem.Name) )">دسترسی‌ها</button> 
+                            </AV>
+                            // <button class="btn btn-sm btn-primary" @onclick="@( _ => OnRoleUserListModalClick(currItem) )">کاربران</button>
+                            <AV Policy="@(Permission.User_Role.GetAccessKey(AccessMode.Edit))">
+                                &nbsp;<button class="btn btn-sm btn-danger" @onclick="@( _ => OnRemoveRole(currItem) )">حذف</button>
+                            </AV>
+
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+<_Modal Id="@($"kt_role_claim_list_modal")" Title="لیست دسترسی‌های نقش">
+    <_AccessList Claims="@roleAccessList" AccessPageMode="_AccessList.PageMode.Role" Identity="@roleName" ActiveTab="@activeTab" OnAfterSave="OnChangeRoleAccess"></_AccessList>
+</_Modal>
+
+<_Modal Id="@($"kt_modal_create_role")" Title="ثبت نقش جدید">
+    <_RoleCreate OnSave="OnCreateRole" />
+</_Modal>
+
+<_Modal Id="@($"kt_modal_role_users")" Title="لیست کاربران نقش">
+    <_RoleUserList SelectedItems="@userRoleList" />
+</_Modal>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<RoleAccess> roleAccesses = new List<RoleAccess>();
+    private IJSObjectReference module { get; set; }
+    private static Func<Task> OnConfirmRemoveRoleAsync;
+
+    private List<string> roleAccessList = new();
+    private string roleName;
+    private string activeTab;
+
+    private int roleId;
+    private IEnumerable<UserDTO> userRoleList = Enumerable.Empty<UserDTO>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            OnConfirmRemoveRoleAsync = ConfirmRemoveRoleAsync;
+            module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", "./Shared/Partials/Features/Account/_UserList.razor.js");
+        }
+        catch
+        {
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await GetRoles();
+    }
+
+    private async Task GetRoles()
+    {
+        var roleList = await apiInvoker.ExecuteAsync<List<RoleAccess>>(RestMethod.GET, "/api/Roles", htmlElement: "#role-list-card");
+        if (roleList.IsSuccess && roleList.Data is not null)
+        {
+            roleAccesses = roleList.Data;
+            StateHasChanged();
+            //await module.InvokeVoidAsync("TestDataTablesAdd", "#userList");
+        }
+    }
+
+    private async void OnAccessListModalClick(List<string> accessList, string rolename)
+    {
+        roleName = rolename;
+        roleAccessList = accessList;
+        activeTab = "";
+
+        uiTools.ModalHandler("#kt_role_claim_list_modal", UITools.ModalState.Show);
+    }
+
+    private async void OnChangeRoleAccess(object obj)
+    {
+        uiTools.ModalHandler("#kt_role_claim_list_modal", UITools.ModalState.Hide);
+        await GetRoles();
+    }
+
+    private async void OnCreateRole()
+    {
+        uiTools.ModalHandler("#kt_modal_create_role", UITools.ModalState.Hide);
+        await GetRoles();
+    }
+
+    private async void OnRemoveRole(RoleAccess roleAccess)
+    {
+        roleId = roleAccess.Id;
+        await uiTools.Question(UITools.MessageType.Error, $"آیا از حذف {roleAccess.Name} اطمینان دارید؟", confirmMethodName: $"{nameof(ServiceBus.Dashboard.UI.Shared.Partials.Features.Account._RoleList)}.OkRemove");
+    }
+
+    [JSInvokable($"{nameof(ServiceBus.Dashboard.UI.Shared.Partials.Features.Account._RoleList)}.OkRemove")]
+    public static async Task OkRemove()
+    {
+        await OnConfirmRemoveRoleAsync?.Invoke();
+    }
+
+    private async Task ConfirmRemoveRoleAsync()
+    {
+        var result = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/roles/{roleId}");
+        roleId = 0;
+        if (result)
+        {
+            await uiTools.Alert(UITools.MessageType.Success, $"حذف انجام شد");
+            await GetRoles();
+        }
+    }
+
+    private async void OnRoleUserListModalClick(RoleAccess roleAccess)
+    {
+        roleId = roleAccess.Id;
+        var roleUserIds = await apiInvoker.ExecuteAsync<List<UserDTO>>(RestMethod.GET, $"/api/roles/{roleId}/users", htmlElement: "#role-list-card");
+        if (roleUserIds.IsSuccess)
+        {
+            if (roleUserIds.Data is not null)
+            {
+                userRoleList = roleUserIds.Data;
+                StateHasChanged();
+            }
+
+            uiTools.ModalHandler("#kt_modal_role_users", UITools.ModalState.Show);
+        }
+    }
+}

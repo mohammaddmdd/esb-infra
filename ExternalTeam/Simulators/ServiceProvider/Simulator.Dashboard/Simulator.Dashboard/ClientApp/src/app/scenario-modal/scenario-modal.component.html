@@ -1,0 +1,96 @@
+<kendo-dialog [width]="1000" [height]="750" (close)="activeModal.dismiss('Cross click')">
+  <kendo-dialog-titlebar>
+    <div [class.col-md-11]="active">
+      {{ isNew ? 'Add new scenario' : 'Edit scenario' }}
+    </div>
+  </kendo-dialog-titlebar>
+
+  <form novalidate class="k-form"  [formGroup]="scenarioForm">
+    <div class="row">
+
+      <kendo-formfield class="col-md-6">
+        <kendo-label [for]="name" text="Response name">
+          <span style="color: red">*</span>
+        </kendo-label>
+
+        <input formControlName="name" kendoTextBox #name required/>
+
+        <kendo-formerror>Error: response name is required</kendo-formerror>
+      </kendo-formfield>
+
+      <kendo-formfield class="col-md-6">
+        <kendo-label [for]="state" text="Response state">
+          <span style="color: red">*</span>
+        </kendo-label>
+        <kendo-dropdownlist
+          [data]="states"
+          #state
+          required
+          formControlName="state"
+        ></kendo-dropdownlist>
+
+        <kendo-formerror>Error: state is required</kendo-formerror>
+      </kendo-formfield>
+    </div>
+
+
+    <div class="row">
+      <kendo-formfield class="col-md-6">
+        <kendo-label [for]="httpStatusCode" text="Response http status code">
+          <span style="color: red">*</span>
+        </kendo-label>
+        <kendo-dropdownlist
+          [data]="httpStatusCodes"
+          #httpStatusCode
+          required
+          formControlName="httpStatusCode"
+        ></kendo-dropdownlist>
+
+        <kendo-formerror>Error: httpStatusCode is required</kendo-formerror>
+      </kendo-formfield>
+
+      <kendo-formfield class="col-md-6">
+        <kendo-label [for]="contentType" text="Response content type"></kendo-label>
+        <kendo-dropdownlist
+          [data]="contentTypes"
+          #contentType
+          formControlName="contentType"
+        ></kendo-dropdownlist>
+      </kendo-formfield>
+    </div>
+
+
+    <div class="row">
+      <kendo-formfield class="col-md-12">
+        <kendo-label [for]="responseHeader" text="Response header">
+          <span kendoButton icon="information" title="{{responseHeaderTitle}}" class="information-span"></span>
+
+        </kendo-label>
+
+        <kendo-textarea formControlName="responseHeader" #responseHeader [rows]="3"></kendo-textarea>
+      </kendo-formfield>
+    </div>
+
+
+    <div class="row">
+      <kendo-formfield class="col-md-12">
+        <kendo-label [for]="responseBody" text="Response body">
+          <span kendoButton icon="information" title="{{responseBodyTitle}}" class="information-span"></span>
+        </kendo-label>
+        <kendo-textarea formControlName="responseBody" #responseBody [rows]="8"></kendo-textarea>
+      </kendo-formfield>
+    </div>
+    <div class="row">
+      <kendo-formfield class="col-md-12">
+        <kendo-label [for]="description" text="Description"></kendo-label>
+        <kendo-textarea formControlName="description" #description [rows]="5"></kendo-textarea>
+      </kendo-formfield>
+    </div>
+
+  </form>
+
+  <kendo-dialog-actions>
+    <button class="k-button"  *ngIf="showBtn" (click)="activeModal.dismiss('Cross click')">Cancel</button>
+    <button class="k-button k-primary"  *ngIf="showBtn" [disabled]="!scenarioForm.valid" (click)="onSave($event)">Save</button>
+  </kendo-dialog-actions>
+</kendo-dialog>

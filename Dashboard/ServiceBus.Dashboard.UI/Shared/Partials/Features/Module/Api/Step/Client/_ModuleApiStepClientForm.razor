@@ -1,0 +1,127 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Model;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using ServiceBus.Dashboard.Feature.Clients.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@using Telerik.Blazor.Extensions
+@using Telerik.DataSource
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+@attribute [Authorize]
+
+
+
+<EditForm Id="client_business_rule_access_form" EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <label class="form-control-label">
+                    کلاینت
+                    <span class="text-danger">*</span>
+                </label>
+
+                <TelerikComboBox Data="@clientFilteredList" TextField="Value" ValueField="Key"
+                                 @bind-Value="@moduleApiStepCommand.ClientId"
+                                 OnRead="@ReadItems"
+                                 ClearButton="true" Filterable="true"
+                                 Placeholder="لطفا یک آیتم انتخاب نمایید"
+                                 DebounceDelay="@DebounceDelay"
+                                 TValue="int"
+                                 TItem="KeyValuePair<int, string>">
+                </TelerikComboBox>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public Guid ModuleApiStepId { get; set; }
+
+    private List<KeyValuePair<int, string>> clientFilteredList = new();
+    private CreateModuleApiStepClientCommand moduleApiStepCommand = new();
+    private EditContext editContext;
+
+
+    private int DebounceDelay { get; set; } = 150;
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            GetPagedClientList("");
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(moduleApiStepCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            moduleApiStepCommand.ModuleApiStepId = ModuleApiStepId; 
+            var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/ModuleApis/AddModuleApiStepClient/{ModuleApiStepId}/{moduleApiStepCommand.ClientId}");
+            if (isOk)
+            {
+                uiTools.Notification(UITools.MessageType.Success, "دسترسی کلاینت با موفقیت ایجاد شد");
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+            moduleApiStepCommand = new();
+        }
+    }
+
+
+    public async Task  GetPagedClientList(string value)
+    {
+        var queryString = "?top=10&$orderby=name";
+        if (!string.IsNullOrEmpty(value))
+            queryString += "&$filter=(contains(name,%27" + value + "%27))";
+        var _clientList = await apiInvoker.ExecuteAsync<MyPageResult>(RestMethod.GET, "/api/Clients/GetClients" + queryString);//, htmlElement: "#client_business_rule_access_form");
+
+        if (_clientList.IsSuccess)
+        {
+            if (_clientList.Data?.Items != null)
+            {
+                clientFilteredList = new();
+                clientFilteredList.Add(new KeyValuePair<int, string>(-1, "لطفا یک آیتم انتخاب نمایید"));
+                clientFilteredList.AddRange(_clientList.Data?.Items.Select(m => new KeyValuePair<int, string>(m.Id, m.Name)));
+            }
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+
+    }
+
+
+    protected async Task ReadItems(ComboBoxReadEventArgs args)
+    {
+        if (args.Request.Filters.Count > 0)
+        {
+            var filter = args.Request.Filters[0] as Telerik.DataSource.FilterDescriptor;
+            string userinput = filter.Value.ToString();
+            await GetPagedClientList(userinput);
+        }
+        else
+        {
+            if (clientFilteredList.Count == 0)
+                await GetPagedClientList("");
+        }
+        args.Data = clientFilteredList;
+    }
+
+}

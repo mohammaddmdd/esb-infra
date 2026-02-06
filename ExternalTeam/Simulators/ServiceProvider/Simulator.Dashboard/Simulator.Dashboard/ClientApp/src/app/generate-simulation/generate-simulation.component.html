@@ -1,0 +1,69 @@
+<div class="automatic-simulation">
+  <div class="row">
+    <input
+      type="checkbox"
+      #autoSimulate
+      [(ngModel)]="isCheck"
+      kendoCheckBox/>
+    <kendo-label
+      class="k-checkbox-label"
+      [for]="autoSimulate"
+      text="Automatic simulation"
+    ></kendo-label>
+  </div>
+
+  <div *ngIf="isCheck" style="padding-top:20px">
+    <div class="row">
+      <div class="col-md-2">
+        <input type="radio" id="esbBtn" kendoRadioButton name="checkAutoSimulate" (click)="setIsEsb()"
+               checked="checked"/>
+        <label class="k-radio-label" for="esbBtn">ESB</label>
+      </div>
+      <div class="col-md-3">
+        <input type="radio" id="thirdPartyBtn" kendoRadioButton name="checkAutoSimulate"
+               (click)="setIsThirdParty()"/>
+        <label class="k-radio-label" for="thirdPartyBtn">Third party</label>
+      </div>
+      <div class="col-md-7">
+        <form [formGroup]="generateSimulatorForm">
+          <div class="row">
+            <div class=" col-md-5 postman-search">
+
+              <kendo-label class="k-form">
+                <kendo-textbox
+                  formControlName="url" #url format="n0"
+                  [style.width.px]="600"
+                  [clearButton]="true"
+                >
+                  <ng-template kendoTextBoxPrefixTemplate>
+                  </ng-template>
+                  <ng-template kendoTextBoxSuffixTemplate>
+                    <button kendoButton fillMode="clear" [disabled]="!generateSimulatorForm.valid" icon="zoom"
+                            (click)="onSearch($event)"></button>
+                  </ng-template>
+                </kendo-textbox>
+              </kendo-label>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<kendo-dialog
+  *ngIf="opened"
+  title=" "
+  (close)="close('cancel')"
+  [minWidth]="250"
+  [width]="450"
+>
+  <div [innerHTML]="message" style="margin: 30px; text-align: center;"></div>
+  <kendo-dialog-actions>
+    <button kendoButton (click)="generateAutomaticSimulation()" themeColor="primary" *ngIf="isShow">
+      Yes
+    </button>
+    <button kendoButton (click)="close('no')">{{isShow ? "No" : "Close"}}</button>
+  </kendo-dialog-actions>
+</kendo-dialog>
+

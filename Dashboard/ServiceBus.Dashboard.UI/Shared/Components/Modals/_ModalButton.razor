@@ -1,0 +1,16 @@
+﻿@inject UITools uiTools
+<AV Policy="@AV_Policy">
+    <button type="button" class="@Class" @onclick="OnClick">@ChildContent</button>
+</AV>
+
+@code {
+    [Parameter] public string AV_Policy { get; set; }
+    [Parameter] public string Id { get; set; }
+    [Parameter] public string Class { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+
+    private void OnClick()
+    {
+        uiTools.ModalHandler($"#{Id}", UITools.ModalState.Show);
+    }
+}

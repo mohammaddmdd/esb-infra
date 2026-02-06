@@ -1,0 +1,31 @@
+<div class="col-md-12 clearfix">
+  <div class="info-container">
+    <h5 class="title-info">اطلاعات مدیتور<span class="glyphicon glyphicon-info-sign"></span></h5>
+    <div class="form-horizontal read-only-style">
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:نام مدیتور</label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{mediatorModel.name}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:فضای نام مدیتور</label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{mediatorModel.nameSpace}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:بستر ارتباطی</label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{getZoneTypeName(mediatorModel.zone)}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:آدرس مدیتور</label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{mediatorModel.endpointAddressName}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

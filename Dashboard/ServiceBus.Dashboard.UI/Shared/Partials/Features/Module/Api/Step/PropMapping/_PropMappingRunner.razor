@@ -1,0 +1,52 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm Model="command" OnSubmit="OnSave">
+    <div id="@componentViewId">
+    <div class="form-group row mb-4">
+        <div class="col-lg-12">
+            <InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="دیتای مورد نظر",
+                                    IsRequired=true,
+                                    Description="لطفا json/xml مورد نظر را وارد نمایید"
+                                })"
+                             Rows="7"
+                             @bind-Value="@command.InputData"
+                             ValidationFor="@(()=>command.InputData)" />
+        </div>
+    </div>
+    <div>@result</div>
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-success fw-semibold">بررسی</button>
+    </div>
+</div>
+</EditForm>
+
+@code {
+    [Parameter] public int ModuleApiId { get; set; }
+
+    private string result;
+    private ModuleApiPropMappingTestDto command = new();
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    public void SetData(ModuleApiPropMappingDto PropMapping)
+    {
+        command.ModuleApiPropMapping = PropMapping;
+    }
+
+    private async void OnSave()
+    {
+        var data = await apiInvoker.ExecuteAsync<string>(
+            RestMethod.POST,
+            $"api/moduleApis/{ModuleApiId}/TestModuleApiPropMapping",
+            command,
+            htmlElement: $"#{componentViewId}");
+        if (data.IsSuccess)
+        {
+            result = data.Data;
+            StateHasChanged();
+        }
+    }
+
+}

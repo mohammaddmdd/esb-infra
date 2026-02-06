@@ -1,0 +1,148 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netcoreapp3.1</TargetFramework>
+		<Configurations>Debug;Release;MediatorPublish</Configurations>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Remove="netcoreapp3.1appsettings.json" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="AutoFixture" Version="4.17.0" />
+		<PackageReference Include="Faker.Net" Version="1.5.138" />
+		<PackageReference Include="FluentAssertions" Version="5.10.3" />
+		<PackageReference Include="FluentAssertions.Json" Version="5.5.0" />
+		<PackageReference Include="Microsoft.CodeAnalysis.Common" Version="3.11.0" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.11.0" />
+		<PackageReference Include="NETStandard.Library" Version="2.0.3" />
+		<PackageReference Include="xunit" Version="2.4.1" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="2.4.3">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Polly" Version="7.2.2" />
+		<PackageReference Include="coverlet.collector" Version="3.1.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\ApiGateway\ServiceBus.ApiGateway.Business\ServiceBus.ApiGateway.Business.csproj" />
+		<ProjectReference Include="..\..\..\ServiceBus.ApiGateway.Business\ServiceBus.ApiGateway.Business.csproj" />
+		<ProjectReference Include="..\..\..\ServiceBus.ApiGateway.Infra.DataContext.EF\ServiceBus.ApiGateway.Infra.DataContext.EF.csproj" />
+		<ProjectReference Include="..\..\..\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+		<ProjectReference Include="..\..\..\Shared\ServiceBus.Exceptions\ServiceBus.Exceptions.csproj" />
+		<ProjectReference Include="..\..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+		<ProjectReference Include="..\..\Mediators\PodDgt\Siagh\Mediator.Dgt.PodDgt.GetBlockInfo\Mediator.Dgt.Pod.CorePlatform.GetBlockInfo.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatform\Mediator.Dgt.Pod.CorePlatform.CheckCommercialPodDeposit\Mediator.Dgt.Pod.CorePlatform.CheckCommercialPodDeposit.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatform\Mediator.Dgt.Pod.CorePlatform.MakeUnCommercialPodDeposit\Mediator.Dgt.Pod.CorePlatform.MakeUnCommercialPodDeposit.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatform\Mediator.Dgt.Pod.CorePlatform.MakeCommercialPodDeposit\Mediator.Dgt.Pod.CorePlatform.MakeCommercialPodDeposit.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatform\Mediator.Dgt.Pod.CorePlatform.MatchDepositAccountNumber\Mediator.Dgt.Pod.CorePlatform.MatchDepositAccountNumber.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatform\Mediator.Dgt.PodDgt.GetShebaInfo\Mediator.Dgt.PodDgt.GetShebaInfo.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatform\Mediator.Ex.PodIpg.ApplyVoucher\Mediator.Ex.PodIpg.ApplyVoucher.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatform\Mediator.Ex.PodIpg.GetBusinessCallBackUris\Mediator.Ex.PodIpg.GetBusinessCallBackUris.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatform\Mediator.Ex.PodIpg.GivePaymentInvoiceLinkToUser\Mediator.Ex.PodIpg.GivePaymentInvoiceLinkToUser.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatfrom\Mediator.Dgt.Pod.CorePlatform.CancelBlockCustomerAccount\Mediator.Dgt.Pod.CorePlatform.CancelBlockCustomerAccount.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatfrom\Mediator.Dgt.Pod.CorePlatform.CancelUnBlockCustomerAccount\Mediator.Dgt.Pod.CorePlatform.CancelUnBlockCustomerAccount.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatfrom\Mediator.Dgt.Pod.CorePlatform.GetUserProfile\Mediator.Dgt.Pod.CorePlatform.GetUserProfile.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatfrom\Mediator.Dgt.Pod.CorePlatform.UnblockCustomerAccount\Mediator.Dgt.Pod.CorePlatform.UnblockCustomerAccount.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\CorePlatform\Mediator.Dgt.Pod.CorePlatform.InquiryPodDeposit\Mediator.Dgt.Pod.CorePlatform.InquiryPodDeposit.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.DeleteActionsOfProfileEvent\Mediator.Dgt.PodNotinou.DeleteActionsOfProfileEvent.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.DeleteProfileContacts\Mediator.Dgt.PodNotinou.DeleteProfileContacts.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.DeleteProfile\Mediator.Dgt.PodNotinou.DeleteProfile.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.GetActionsOfProfileEvent\Mediator.Dgt.PodNotinou.GetActionsOfProfileEvent.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.GetEventsOfEventCategory\Mediator.Dgt.PodNotinou.GetEventsOfEventCategory.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.PersonalizeActionOfProfile\Mediator.Dgt.PodNotinou.PersonalizeActionOfProfile.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.ProfileEventsActivation\Mediator.Dgt.PodNotinou.ProfileEventsActivation.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.BatchProfileEventsActivation\Mediator.Dgt.PodNotinou.BatchProfileEventsActivation.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.ChangePrimaryProfiles\Mediator.Dgt.PodNotinou.ChangePrimaryProfiles.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.GetEventsWithoutDetailsByUser\Mediator.Dgt.PodNotinou.GetEventsWithoutDetailsByUser.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.AddUserProfileBulk\Mediator.Dgt.PodNotinou.AddUserProfileBulk.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.GetProfileContacts\Mediator.Dgt.PodNotinou.GetProfileContacts.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.GetEventsWithOutDetails\Mediator.Dgt.PodNotinou.GetEventsWithoutDetails.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.GetProfileEvents\Mediator.Dgt.PodNotinou.GetProfileEvents.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.InsertProfileContacts\Mediator.Dgt.PodNotinou.InsertProfileContacts.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.NotificationProfilesAdd\Mediator.Dgt.PodNotinou.NotificationProfilesAdd.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.GetProfiles\Mediator.Dgt.PodNotinou.GetProfiles.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.TrafficRelle\Mediator.Dgt.PodNotinou.TrafficRelle.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.UpdateProfileConditions\Mediator.Dgt.PodNotinou.UpdateProfileConditions.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.UpdateProfileContacts\Mediator.Dgt.PodNotinou.UpdateProfileContacts.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Ex.Pod.EventsFire\Mediator.Ex.Pod.EventsFire.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.ConvertNameToEnglish\Mediator.Dgt.Pod.Podium.ConvertNameToEnglish.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.FaceVerification\Mediator.Dgt.Pod.Podium.FaceVerification.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.GasBillInquiry\Mediator.Dgt.Pod.Podium.GasBillInquiry.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.DGT.PodNotinou.NotificationAddProfile\Mediator.DGT.PodNotinou.NotificationAddProfile.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.NotificationInquiryProfile\Mediator.Dgt.PodNotinou.NotificationInquiryProfile.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Notinou\Mediator.Dgt.PodNotinou.NotificationUpdateProfile\Mediator.Dgt.PodNotinou.NotificationUpdateProfile.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.GenerateQRCode\Mediator.Dgt.Pod.Podium.GenerateQRCode.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.GetProviderOptions\Mediator.Dgt.Pod.Podium.GetProviderOptions.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.GetProviders\Mediator.Dgt.Pod.Podium.GetProviders.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.InsertVosoli\Mediator.Dgt.Pod.Podium.InsertVosoli.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.NajaInsertVirtualVosoli\Mediator.Dgt.Pod.Podium.NajaInsertVirtualVosoli.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.PayAnyInvoiceByCredit\Mediator.Dgt.Pod.Podium.PayAnyInvoiceByCredit.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.SetOrder\Mediator.Dgt.Pod.Podium.SetOrder.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.GetProvinces\Mediator.Dgt.Pod.Podium.GetProvinces.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.GetProvincesCities\Mediator.Dgt.Pod.Podium.GetProvincesCities.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.PodDgt.AsreDadeGetToken\Mediator.Dgt.PodDgt.AsreDadeGetToken.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.PodDgt.PodBillInquiry\Mediator.Dgt.PodDgt.PodBillInquiry.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.PodDgt.VirtualBillReceipt\Mediator.Dgt.PodDgt.VirtualBillReceipt.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.GetProvincesCities\Mediator.Dgt.Pod.Podium.GetProvincesCities.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\PodSpace\Mediator.Dgt.Pod.PodSpace.PodDownloadFile\Mediator.Dgt.Pod.PodSpace.PodDownloadFile.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\PodSpace\Mediator.Dgt.Pod.PodSpace.SearchDocument\Mediator.Dgt.Pod.PodSpace.SearchDocument.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\PodSpace\Mediator.Dgt.Pod.PodSpace.ShortLink\Mediator.Dgt.Pod.PodSpace.ShortLink.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.GetProvincesCities\Mediator.Dgt.Pod.Podium.GetProvincesCities.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Podium\Mediator.Dgt.Pod.Podium.GetProvincesCities\Mediator.Dgt.Pod.Podium.GetProvincesCities.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\PodSpace\Mediator.Dgt.Pod.PodSpace.ShortLink\Mediator.Dgt.Pod.PodSpace.ShortLink.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\Siagh\Mediator.Dgt.PodDgt.BlockAccount\Mediator.Dgt.Pod.CorePlatform.BlockAccount.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\SSO\Mediator.Dgt.Pod.SSO.RevokeToken\Mediator.Dgt.Pod.SSO.RevokeToken.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\SSO\Mediator.Dgt.Pod.SSO.ShareKeyId\Mediator.Dgt.Pod.SSO.ShareKeyId.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\SSO\Mediator.Dgt.Pod.SSO.SignInWithSign\Mediator.Dgt.Pod.SSO.SignInWithSign.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\SSO\Mediator.Ex.Pod.UsersIdentity\Mediator.Ex.Pod.UsersIdentity.csproj" />
+		<ProjectReference Include="..\..\Mediators\Pod\SSO\Mediator.Ex.Pod.AddUser\Mediator.Ex.Pod.AddUser.csproj" />
+		<ProjectReference Include="..\Digital.Test.Unit.Infrastructure\Digital.Test.Unit.Infrastructure.csproj" />
+		<ProjectReference Include="..\Digital.Test.Unit.Shared\Digital.Test.Unit.Shared.csproj" />
+		<PackageReference Include="Polly" Version="7.2.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="Mediator.Dgt.Pod.CorePlatform.GetUserProfile">
+			<HintPath>D:\Mediators\Mediator.Dgt.Pod.CorePlatform.GetUserProfile</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Dgt.Pod.CorePlatform.CancelUnBlockCustomerAccount">
+			<HintPath>D:\Mediators\Mediator.Dgt.Pod.CorePlatform.CancelUnBlockCustomerAccount</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Dgt.Pod.Podium.SetOrder">
+			<HintPath>D:\Mediators\Mediator.Dgt.Pod.Podium.SetOrder</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Dgt.Pod.CorePlatform.CancelBlockCustomerAccount">
+			<HintPath>D:\Mediators\Mediator.Dgt.Pod.CorePlatform.CancelBlockCustomerAccount</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Dgt.PodNotinou.GetProfileEvents">
+			<HintPath>D:\Mediators\Mediator.Dgt.PodNotinou.GetProfileEvents</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Dgt.Assurance.SearchAssuranceByUniqueCode">
+			<HintPath>D:\Mediators\Mediator.Dgt.Assurance.SearchAssuranceByUniqueCode</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Dgt.Pod.CorePlatform.UnblockCustomerAccount">
+			<HintPath>D:\Mediators\Mediator.Dgt.Pod.CorePlatform.UnblockCustomerAccount</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Dgt.PodDgt.BlockAccount">
+			<HintPath>D:\Mediators\Mediator.Dgt.PodDgt.BlockAccount</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Dgt.Pod.Podium.GetProvinces">
+			<HintPath>D:\Mediators\Mediator.Dgt.Pod.Podium.GetProvinces</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Dgt.Pod.Podium.GetProvincesCities">
+			<HintPath>D:\Mediators\Mediator.Dgt.Pod.Podium.GetProvincesCities</HintPath>
+		</Reference>
+		<Reference Include="Mediator.Dgt.Pod.Podium.GetProviders">
+			<HintPath>D:\Mediators\Mediator.Dgt.Pod.Podium.GetProviders</HintPath>
+		</Reference>
+	</ItemGroup>
+
+
+</Project>

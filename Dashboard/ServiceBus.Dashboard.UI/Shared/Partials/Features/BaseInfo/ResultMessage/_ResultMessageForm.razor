@@ -1,0 +1,112 @@
+﻿﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.ResultMessage.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ResultMessage.Models;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body p-9">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="کد",
+                                    IsRequired=true,
+                                    Title="کد"
+                                    })"
+                @bind-Value="@createResultMessage.RsCode"
+                               ValidationFor="@(()=>createResultMessage.RsCode)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="عنوان",
+                                    IsRequired=true,
+                                    Title="عنوان",
+                                    IsLTR=true,
+                                    })"
+                @bind-Value="@createResultMessage.Title"
+                             ValidationFor="@(()=>createResultMessage.Title)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="پیغام انگلیسی",
+                                    IsRequired=true,
+                                    IsLTR=true,
+                                    Title="پیغام انگلیسی"})"
+                @bind-Value="@createResultMessage.EnMessage"
+                             ValidationFor="@(()=>createResultMessage.EnMessage)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="پیغام فارسی",
+                                    IsRequired=true,
+                                    Title="پیغام فارسی"})"
+                @bind-Value="@createResultMessage.FaMessage"
+                             ValidationFor="@(()=>createResultMessage.FaMessage)" />
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-end">
+            <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+
+    [Parameter] public Action OnSuccess { get; set; }
+    public int? ResultMessageRsCode { get; set; }
+    private InsertOrUpdateResultMessageCommand createResultMessage = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createResultMessage);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    public void PassData(ResultMessageDTO resultMessageDTO)
+    {
+        if (resultMessageDTO is not null)
+        {
+            this.ResultMessageRsCode = resultMessageDTO.RsCode;
+            createResultMessage.FaMessage = resultMessageDTO.FaMessage;
+            createResultMessage.EnMessage = resultMessageDTO.EnMessage;
+            createResultMessage.Title = resultMessageDTO.Title;
+            createResultMessage.RsCode = resultMessageDTO.RsCode;
+
+            StateHasChanged();
+        }
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (ResultMessageRsCode.HasValue)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/ResultMessage/UpdateResultMessage", createResultMessage);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "پیام با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/ResultMessage/InsertResultMessage", createResultMessage);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "پیام  با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            createResultMessage = new();
+        }
+    }
+}

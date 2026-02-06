@@ -1,0 +1,18 @@
+.error-img {
+  margin-right: 15px;
+}
+
+.danger-color {
+  color: red;
+}
+
+.txt-decoration {
+  margin: 30px;
+  text-align: center;
+}
+
+.txt-overflow {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}

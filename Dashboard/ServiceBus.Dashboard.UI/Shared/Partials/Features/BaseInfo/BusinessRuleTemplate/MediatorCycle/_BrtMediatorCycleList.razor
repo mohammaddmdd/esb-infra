@@ -1,0 +1,260 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Models;
+@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Feature.BusinessRule.BusinessRuleTemplates.Models;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+@attribute [Authorize]
+
+<_Modal Id="modal_edit_cycle" Title="ویرایش" ModalSize="ModalSize.xl" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplate_Mediatorycle.GetAccessKey(AccessMode.Edit))">
+    <_BrtMediatorCycleEdit @ref="_EditFormComponent" EditDto="EditDto" OnSuccess="OnEdited">
+    </_BrtMediatorCycleEdit>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف"
+        OnConfirm="ConfirmRemove" />
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="brt_mediator_cycle">
+    <DataAnnotationsValidator />
+
+    <_Card Id="buisiness_rule_template_serviceOriented" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplate_Mediatorycle.GetAccessKey(AccessMode.View))">
+        <_CardHeader Title="چرخه مدیاتور">
+        </_CardHeader>
+        <_CardBody>
+            <div class="card-body">
+                <AV Policy="@(Permission.BaseInfo_BusinessRuleTemplate_Mediatorycle.GetAccessKey(AccessMode.Create))">
+                    <div class="form-group row mb-4">
+                        <div class="col-lg-11">
+                            <SelectKt SharedFiled="@(new ElementSharedFiled{
+									Title="مدیاتور"
+									})"
+                                      Items="@mediators"
+                                      TValue="Guid"
+                                      @bind-Value="@createCommand.MediatorId"
+                                      ValidationFor="@(() =>createCommand.MediatorId)" />
+                        </div>
+                        <div class="col-lg-1">
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success fw-semibold mt-6">افزودن</button>
+                            </div>
+                        </div>
+                    </div>
+                </AV>
+
+                <div class="form-group row mb-4">
+                    <div class="col-lg-12">
+                        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="btrMediators"
+                                     Pageable="true"
+                                     Sortable="true"
+                                     FilterMode="@GridFilterMode.FilterRow">
+                            <GridSettings>
+                                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                                   PageSizes="@PageSizes"
+                                                   ButtonCount="5"
+                                                   Adaptive="true"
+                                                   Position="PagerPosition.Bottom">
+                                </GridPagerSettings>
+                            </GridSettings>
+                            <GridToolBarTemplate>
+                                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                            </GridToolBarTemplate>
+                            <GridExport>
+                                <GridExcelExport FileName="export" AllPages="true" />
+                            </GridExport>
+                            <GridColumns>
+                                <GridColumn Field="Mediator.Name" Title="نام" />
+                                <GridColumn Field="Mediator.NameSpace" Title="فضای نام" />
+                                <GridColumn Field="Mediator.AttachPath" Title="آدرس سرویس" />
+                                <GridColumn Field="Mediator.RequestTimeout" Title="(ms) Timeout مدت زمان" />
+                                <GridColumn Field="Mediator.Zone" Title="بستر ارتباطی" />
+
+                                <GridColumn Title="عدم خطای سرویس‌دهنده" Context="context2">
+                                    <Template>
+                                        @{
+                                            var currItem = context2 as BrtMediatorDTO;
+                                            if (currItem.Mediator.SkipProviderErrors)
+                                            {
+                                                <div class="badge badge-light-success">فعال</div>
+                                            }
+                                            else
+                                            {
+                                                <div class="badge badge-light-danger">غیر فعال</div>
+                                            }
+                                        }
+
+                                    </Template>
+                                </GridColumn>
+                                <GridColumn Title="تراکنش برگشت‌ناپذیر" Context="context3">
+                                    <Template>
+                                        @{
+                                            var currItem = context3 as BrtMediatorDTO;
+                                            if (currItem.Mediator.Reversible)
+                                            {
+                                                <div class="badge badge-light-success">فعال</div>
+                                            }
+                                            else
+                                            {
+                                                <div class="badge badge-light-danger">غیر فعال</div>
+                                            }
+                                        }
+
+                                    </Template>
+                                </GridColumn>
+
+
+                                <GridColumn Field="Step" Title="ترتیب" />
+
+                                <GridColumn Width="200px" Context="context1">
+                                    <Template>
+                                        @{
+                                            BrtMediatorDTO currItem = context1 as BrtMediatorDTO;
+
+                                            <AV Policy="@(Permission.BaseInfo_BusinessRuleTemplate_Mediatorycle.GetAccessKey(AccessMode.Edit))">
+                                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                                            </AV>
+                                            <AV Policy="@(Permission.BaseInfo_BusinessRuleTemplate_Mediatorycle.GetAccessKey(AccessMode.Delete))">
+                                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                                            </AV>
+                                        }
+                                    </Template>
+                                </GridColumn>
+                            </GridColumns>
+                        </TelerikGrid>
+                    </div>
+                </div>
+
+            </div>
+        </_CardBody>
+    </_Card>
+</EditForm>
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public Guid? BusinessRuleTemplateId { get; set; }
+    [Parameter] public BrtMediatorDTO? EditDto { get; set; } = new();
+
+    private _BrtMediatorCycleEdit? _EditFormComponent;
+
+    EditContext editContext;
+    private _Alert? deleteAlert;
+
+    private List<KeyValuePair<Guid, string>> mediators { get; set; } = new();
+    private List<BrtMediatorDTO> btrMediators { get; set; } = new();
+
+    private Guid? brtMediatorId = Guid.Empty;
+    private BrtMediatorCommand createCommand = new();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_BusinessRuleTemplate_Mediatorycle.GetAccessKey(AccessMode.View))))
+        {
+            await LoadData();
+            await LoadComboBox();
+        }
+    }
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<List<BrtMediatorDTO>>(RestMethod.GET, $"/api/BusinessRules/Mediators/{BusinessRuleTemplateId}", htmlElement: "#brt_mediator_cycle");
+        if (data.IsSuccess)
+        {
+            btrMediators = data.Data.OrderBy(a => a.Step).ToList();
+            StateHasChanged();
+        }
+
+        createCommand = new();
+    }
+
+    private async Task LoadComboBox()
+    {
+        mediators.Add(new KeyValuePair<Guid, string>(Guid.Empty, "لطفا یک آیتم انتخاب نمایید"));
+        var data = await apiInvoker.ExecuteAsync<List<MediatorDTO>>(RestMethod.GET, $"/api/Mediators/WithMediatorType/{(int)MediatorType.BusinessRule}", htmlElement: "#brt_mediator_cycle");
+        if (data.IsSuccess)
+        {
+            mediators.AddRange(data.Data.Select(m => new KeyValuePair<Guid, string>(m.Guid, $"{m.Name}_{m.NameSpace}")).ToList());
+            StateHasChanged();
+        }
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+
+        if (brtMediatorId != Guid.Empty || EditDto != null)
+            return;
+
+        if (!editContext.Validate())
+            return;
+
+        if (createCommand.MediatorId == Guid.Empty)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "انتخاب مدیاتور الزامی است");
+            return;
+        }
+
+        createCommand.Id = Guid.Empty;
+        createCommand.BrtId = (Guid)BusinessRuleTemplateId;
+        createCommand.Step = 0;
+
+        var data = await apiInvoker.ExecuteAsync<BrtMediatorDTO>(RestMethod.POST, $"/api/BusinessRules/Mediators/{BusinessRuleTemplateId}", createCommand, htmlElement: "#brt_mediator_cycle");
+        if (data.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "عملیات ثبت با موفقیت انجام شد");
+            await LoadData();
+            if (OnSuccess is not null)
+                OnSuccess();
+        }
+
+        createCommand = new();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_cycle", UITools.ModalState.Hide);
+        await LoadData();
+        EditDto = null;
+    }
+
+    private void OnEdit(BrtMediatorDTO endpointDto)
+    {
+        EditDto = endpointDto;
+        uiTools.ModalHandler("#modal_edit_cycle", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(BrtMediatorDTO endpointDto)
+    {
+        brtMediatorId = endpointDto.Id;
+        deleteAlert.ShowAlert(description: $"آیا از حذف  {endpointDto.Mediator.NameSpace} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemove()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BusinessRules/Mediators/{brtMediatorId}", htmlElement: "#brt_mediator_cycle");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"عملیات حذف با موفقیت انجام شد");
+            await LoadData();
+        }
+
+        brtMediatorId = Guid.Empty;
+    }
+
+}

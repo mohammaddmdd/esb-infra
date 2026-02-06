@@ -1,0 +1,12 @@
+namespace Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Shared
+{
+    public enum RsCodeType
+    {
+        Success = 1,
+        NotFound = 2,
+        InvalidRequest = 3,
+        ExternalError = 4,
+        Unauthorized = 5,
+        UnknownError = 99
+    }
+}

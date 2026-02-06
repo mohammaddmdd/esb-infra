@@ -1,0 +1,40 @@
+using ServiceBus.ApiGateway.Core.Business.MessageQueue;
+using System;
+
+namespace Mediator.Ex.Sitaad.Safteh.MyPromissoryInquiry.Helpers
+{
+    /// <summary>
+    /// Common helper for configuration and shared logic using DispatcherMessage.
+    /// </summary>
+    public static class CommonHelper
+    {
+        /// <summary>
+        /// Gets a configuration value by key from DispatcherMessage's StaticValues or ApiOptions.
+        /// </summary>
+        /// <param name="dispatcherMessage">The DispatcherMessage instance.</param>
+        /// <param name="configName">Configuration key.</param>
+        /// <returns>Configuration value or null.</returns>
+        public static string GetConfig(DispatcherMessage dispatcherMessage, string configName)
+        {
+            if (dispatcherMessage.StaticValues.TryGetValue(configName, out var configValue) && !string.IsNullOrWhiteSpace(configValue))
+                return configValue;
+            else if (dispatcherMessage.ApiOptions != null && dispatcherMessage.ApiOptions.TryGetValue(configName, out var apiOptionValue))
+                return apiOptionValue;
+            else
+                return null;
+        }
+
+        /// <summary>
+        /// Maps known error codes to predefined error messages.
+        /// </summary>
+        public static string GetErrorMessage(string code)
+        {
+            switch (code)
+            {
+                case "1038": return "Wrong input parameters.";
+                case "4129": return "Invalid server response.";
+                default: return "Unknown error.";
+            }
+        }
+    }
+}

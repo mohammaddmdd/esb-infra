@@ -1,0 +1,107 @@
+## Project Documentation: Mediator Implementation for Promissory Guarantee Request API
+
+This document details the implementation of the mediator component for the Promissory Guarantee Request API, as per the provided specifications.  The mediator handles request transformation, response processing, and error management.
+
+### 1. Project Structure Overview
+
+The project adheres to the specified structure, leveraging helpers, models, shared components, and the core mediator logic.
+
+*   **Helpers:**
+    *   `HeadersHelper.cs`: Manages the addition and updating of HTTP headers for outgoing requests.
+    *   `CommonHelper.cs`: Provides utility functions for retrieving configuration values from the `DispatcherMessage`.
+
+*   **Models:**
+    *   `InputRequest.cs`: Represents the structure of the incoming request.
+    *   `OutputRequest.cs`: Represents the structure of the request to be sent to the external API. Includes a `Create` method for mapping from `InputRequest`.
+    *   `Result.cs`: Represents the final structured response, including `RsCode`, `IsSuccess`, `Message`, `ResultData`, and `ErrorList`.  Uses a `Create` method to construct the result.
+    *   `ResultData.cs`:  Represents the data to be returned in case of success. Includes a `Create` method to map data from the `Info` model.
+    *   `Response.cs`:  Models the response from the external API, containing `ResponseResult`, `Status` and `Info`.
+    *   `ResponseResult.cs`:  Contains the `Data` and `Status` of the external API's `result`.
+    *   `Data.cs`: Contains `ResCode` and `ResMessage` from the external API.
+    *   `Status.cs`:  Represents the status information from the external API, including `StatusCode` and `Message`.
+    *   `Info.cs`:  Contains the `requestId` and `unSignedPdf` fields from the external API.
+
+*   **Shared:**
+    *   `MediatorConst.cs`: Defines constants, such as header keys and content types.
+    *   `RsCodeType.cs`: Defines an enumeration for result and error codes.
+
+*   **Mediator:**
+    *   `Mediator.cs`: Implements the `IMediator` interface, orchestrating the request/response flow and error handling.
+
+### 2. Workflow Implementation
+
+The `Mediator.cs` class implements the core logic for mediating the Promissory Guarantee Request.  It includes `MediateInFlow` and `MediateOutFlow` methods.
+
+#### 2.1 MediateInFlow
+
+The `MediateInFlow` method handles the inbound flow:
+
+1.  **Retrieve Token:** Extracts the `token` from the `DispatcherMessage`'s extra values. Throws an exception if the token is missing.
+2.  **Deserialize Input Request:** Deserializes the request body (converted to a string) into an `InputRequest` object using JSON deserialization.  Throws an exception if deserialization fails.
+3.  **Retrieve Configuration:** Uses `CommonHelper.GetConfig` to retrieve `terminalId`, `apiKey`, `pid`, and `clientInfo` from the `DispatcherMessage`.
+4.  **Transform to Output Request:**  Transforms the `InputRequest` to an `OutputRequest` using the `OutputRequest.Create()` method. Throws an exception if the transformation fails.
+5.  **Calculate Headers:** Calls the `CalculateHeader` method to construct and set the required headers using the retrieved values, including `token`, `pid`, `apiKey`, `terminalId`, `clientInfo`, and `Content-Type`. Headers are added using `HeadersHelper.AddHeaders`.
+6.  **Set Request Body and Metadata:** Sets the `SecondaryBodyBytes` of the `DispatcherMessage` to the JSON serialized `OutputRequest`. Also, sets the `ContentType` to `application/json` and `HttpMethod` to `Post`.
+7.  **Error Handling:**  Includes a `try-catch` block to handle exceptions during the process, logging errors using the provided `ILogger` and re-throwing the exception.
+
+#### 2.2 MediateOutFlow
+
+The `MediateOutFlow` method handles the outbound flow:
+
+1.  **Check for Empty Response:** Checks if the `EndPointResponse` is null or empty.  Throws an exception if it is.
+2.  **Deserialize Response:** Deserializes the `EndPointResponse` (assumed to be a JSON string) into a `Response` object. Throws an exception if deserialization fails.
+3.  **Determine Status:** Determines the status of the response. It prioritizes the inner status ( `response.Result?.Status ?? response.Status`), ensuring that the most granular status information is used.
+4.  **Configure Success Codes:** Retrieves the success codes from the configuration using `CommonHelper.GetConfig` and parses them into an array. Defaults to "200" and "201" if the configuration is missing.
+5.  **Handle Status and Data:** Determines the final result based on the response status and data, using the following logic:
+
+    *   **Missing Status:**  If the `innerStatus` is null, create a `Result` with an error message indicating a missing status.
+    *   **Success Status Code:**  If the `StatusCode` is in the configured success codes:
+        *   **Missing or Invalid Data:** If the `data` is null or the `ResCode` is missing, create a `Result` with an error message indicating invalid response data.
+        *   **Success (ResCode == "1"):** Creates a `Result` with `IsSuccess` set to true, the message from `data.ResMessage`, and the `ResultData` populated using the `Info` data (using the `ResultData.Create()` method).
+        *   **Known Error Code:** If the `ResCode` is not "1", retrieves a message associated with the error code using  `requestManager.GetThirdPartyResultMessagesOrSelectRsCode()` and creates a `Result` with the corresponding error message.
+    *   **Non-Success Status Code:** If the `StatusCode` is not a success code, create a `Result` with an error message from the `innerStatus.Message`.
+6.  **Set EndPointResponse:** Serializes the resulting `Result` to JSON and sets it as the `EndPointResponse` of the `DispatcherMessage`. Also, sets the `ContentType` to `application/json`.
+7.  **Error Handling:**  Includes a `try-catch` block to handle exceptions during the process, logging errors and re-throwing the exception.
+
+#### 2.3 CalculateHeader Method
+
+The `CalculateHeader` method constructs a dictionary of headers and adds them to the `DispatcherMessage` using the `HeadersHelper`.
+
+### 3. Key Classes and Methods
+
+*   **`InputRequest` and `OutputRequest`:** These classes define the structure of the request. The `OutputRequest.Create()` method transforms `InputRequest` to `OutputRequest`.
+*   **`ResultData`:**  The class holds the final data to be returned to the client upon successful processing. The `ResultData.Create()` method transforms the `Info` object to `ResultData`.
+*   **`Result`:** The main result class.  The `Result.Create()` method is used to construct the final structured response based on the API response and the processing outcome.
+*   **`Response`:**  Models the response from the external service.
+*   **`Mediator`:** The core class that implements the `IMediator` interface, orchestrating the entire process.
+*   **`HeadersHelper`:** Utility class to manage the headers.
+*   **`CommonHelper`:** Utility class to retrieve the configuration values.
+*   **`RsCodeType`:** Enum that specifies the result and error codes.
+
+### 4. Error Handling
+
+The mediator implements robust error handling:
+
+*   **Input Validation:** Validates the presence of required data in `MediateInFlow`.
+*   **Response Validation:** Validates the presence of required data in the response, including status and data.
+*   **Status Code Validation:** Compares the API's status code against a list of configured success codes.
+*   **Known Error Code Handling:**  Maps specific error codes from the external API to predefined error messages.
+*   **Fallback Mechanism:** Uses a custom message when a predefined error message is not found.
+*   **Exception Handling:** Uses `try-catch` blocks in both `MediateInFlow` and `MediateOutFlow` to catch and log exceptions, re-throwing them to ensure proper error propagation.
+*   **Logging:**  Uses an `ILogger` to log exceptions and potentially other relevant information during the mediation process.
+
+### 5.  External API Interaction
+
+The mediator interacts with the external API by:
+
+1.  Constructing an `OutputRequest` from the received `InputRequest`.
+2.  Setting HTTP headers, including authentication and content type.
+3.  Serializing the `OutputRequest` to JSON and setting it as the request body.
+4.  Receiving a JSON response from the external API.
+5.  Deserializing the JSON response into a `Response` object.
+6.  Processing the response, determining the success or failure, and extracting the necessary data.
+7.  Creating a `Result` object that encapsulates the final response structure.
+
+### 6. Conclusion
+
+This implementation provides a robust mediator component that effectively handles the Promissory Guarantee Request API interactions. It incorporates request transformation, response processing, error handling, and adherence to the specified project structure and requirements. The use of helpers, shared components, and well-defined models promotes code reusability, maintainability, and clarity.

@@ -1,0 +1,246 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BulkUpdateEnabledField
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Modal Id="modal_create_io_form" AV_Policy="@(Permission.ModuleApiInputOutputType.GetAccessKey(AccessMode.Create))">
+    <_InputOutputForm ModuleApiId="ModuleApiId" OnSuccess="OnSuccess" />
+</_Modal>
+
+<_Modal Id="modal_edit_io_form" AV_Policy="@(Permission.ModuleApiInputOutputType.GetAccessKey(AccessMode.Edit))">
+    <_InputOutputForm @ref="inputOutputFormComponent" ModuleApiId="ModuleApiId" OnSuccess="OnSuccess" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف ورودی/خروجی"
+        OnConfirm="ConfirmRemoveApiIO" />
+
+<_Card AV_Policy="@(Permission.ModuleApiInputOutputType.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست ورودی/خروجی سرویس">
+        <div class="card-toolbar">
+            <_ModalButton Id="modal_create_io_form" Class="btn btn-sm btn-primary">ثبت ورودی/خروجی جدید</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="@cardBodyId">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="inputoutputs"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<ApiInputOutputTypeDTO> args) =>OnKendoChangeState(args)"
+                     SelectionMode="@GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<ApiInputOutputTypeDTO> items) => OnSelectedRowsChanged(items))"
+                     SelectedItems="@selectedRows"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+                /
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+                رکورد‌های انتخابی
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <DetailTemplate>
+                @{
+                    var currItem = context as ApiInputOutputTypeDTO;
+                    <pre class="ltr">@currItem.Cs</pre>
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridCheckboxColumn Visible="@(inputoutputs.Count>0)" Width="50px" />
+                <GridColumn Field="BankName" Title="نام بانک" />
+                <GridColumn Field="IsOutput" Title="ورودی/خروجی">
+                    <Template>
+                        @{
+                            var currItem = context as ApiInputOutputTypeDTO;
+                            <div class="badge badge-light-primary">@(currItem.IsOutput ? "خروجی" : "ورودی")</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="Description" Title="توضیحات" />
+                <GridColumn Field="IsActive" Title="وضعیت">
+                    <Template>
+                        @{
+                            var currItem = context as ApiInputOutputTypeDTO;
+                            
+                            var themeColor = currItem.IsActive ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+                            <TelerikToggleButton Selected="@currItem.IsActive" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+                            if (currItem.IsActive)
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-success">فعال</span>
+                            }
+                            else
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-danger">غیر فعال</span>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            var currItem = context as ApiInputOutputTypeDTO;
+                            <_SelectButton Title="عملیات" TItem="ApiInputOutputTypeDTO">
+                                <_SelectButtonItem TItem="ApiInputOutputTypeDTO" Title="ویرایش" Data="currItem" OnClick="OnEditIO" AV_Policy="@(Permission.ModuleApiInputOutputType.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="ApiInputOutputTypeDTO" Title="حذف" Data="currItem" OnClick="OnDeleteIO" AV_Policy="@(Permission.ModuleApiInputOutputType.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    private string cardBodyId = "api_io_list_card";
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleApiId { get; set; }
+
+    private List<ApiInputOutputTypeDTO> inputoutputs = new();
+    private ApiInputOutputTypeDTO? selectedApiIO;
+    private _InputOutputForm? inputOutputFormComponent;
+    private _Alert deleteAlert;
+
+    private IEnumerable<ApiInputOutputTypeDTO> selectedRows = Enumerable.Empty<ApiInputOutputTypeDTO>();
+    private bool isEnableSelectedRecordsButtonEnabled;
+    private bool isDisableSelectedRecordsButtonEnabled;
+    private BulkUpdateEnabledFieldCommand<Guid> bulkUpdateEnabledCommand = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ApiInputOutputTypeDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var result = await apiInvoker.ExecuteAsync<List<ApiInputOutputTypeDTO>>(
+            RestMethod.GET,
+            $"/api/moduleApis/{ModuleApiId}/apiInputOutputTypes",
+            htmlElement: "#api_io_list_card");
+        if (result.IsSuccess)
+        {
+            inputoutputs = result.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    public async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_io_form", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#modal_edit_io_form", UITools.ModalState.Hide);
+
+        selectedApiIO = null;
+        await LoadData();
+    }
+
+    private void OnEditIO(ApiInputOutputTypeDTO io)
+    {
+        if (inputOutputFormComponent is not null)
+        {
+            selectedApiIO = io;
+            inputOutputFormComponent.PassData(io);
+            uiTools.ModalHandler("#modal_edit_io_form", UITools.ModalState.Show);
+        }
+    }
+
+    private void OnDeleteIO(ApiInputOutputTypeDTO io)
+    {
+        selectedApiIO = io;
+        deleteAlert.ShowAlert(description: $"آیا از حذف {(io.IsOutput ? "خروجی" : "ورودی")} بانک {io.BankName} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveApiIO()
+    {
+        var data = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"api/moduleApis/{ModuleApiId}/apiInputOutputTypes/{selectedApiIO.Guid}", htmlElement: "#api_io_list_card");
+        if (data)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"{(selectedApiIO.IsOutput ? "خروجی" : "ورودی")} بانک {selectedApiIO.BankName} با موفقیت حذف شد");
+            selectedApiIO = null;
+            await LoadData();
+        }
+    }
+
+    private void OnSelectedRowsChanged(IEnumerable<ApiInputOutputTypeDTO> items)
+    {
+        selectedRows = items;
+
+        if (items == null)
+            return;
+
+        AdaptToolbarEnableDisableButtonsStates();
+    }
+
+    private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+    {
+        var itemsToBeChanged = selectedRows.Where(x => x.IsActive == !enabled);
+
+        bulkUpdateEnabledCommand.Enabled = enabled;
+        bulkUpdateEnabledCommand.Ids = itemsToBeChanged.Select(x => x.Guid);
+
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/moduleApis/{ModuleApiId}/BulkUpdateInputOutputEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardBodyId}");
+        if (result.IsSuccess)
+        {
+            foreach (var item in itemsToBeChanged)
+                item.IsActive = enabled;
+
+            RefreshStates();
+        }
+    }
+
+    private async Task EnableToggleChanged(bool selected, ApiInputOutputTypeDTO item)
+    {
+        bulkUpdateEnabledCommand.Enabled = selected;
+        bulkUpdateEnabledCommand.Ids = [item.Guid];
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/moduleApis/{ModuleApiId}/BulkUpdateInputOutputEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardBodyId}");
+        if (result.IsSuccess)
+        {
+            item.IsActive = selected;
+
+            RefreshStates();
+        }
+    }
+
+    private void AdaptToolbarEnableDisableButtonsStates()
+    {
+        isDisableSelectedRecordsButtonEnabled = selectedRows.Any(x => x.IsActive);
+        isEnableSelectedRecordsButtonEnabled = selectedRows.Any(x => !x.IsActive);
+    }
+
+    private void RefreshStates()
+    {
+        AdaptToolbarEnableDisableButtonsStates();
+
+        uiTools.RefreshKT();
+        StateHasChanged();
+    }
+}

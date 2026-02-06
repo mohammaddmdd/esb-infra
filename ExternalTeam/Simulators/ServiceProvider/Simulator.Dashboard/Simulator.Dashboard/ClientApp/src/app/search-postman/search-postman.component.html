@@ -1,0 +1,23 @@
+<div class="row">
+  <div class="col-md-8"></div>
+  <div class="search-postman col-md-4">
+    <kendo-label class="k-form">
+      <kendo-textbox
+        [style.width.px]="450"
+        placeholder="Type your postman address here"
+        [clearButton]="true"
+      >
+        <ng-template kendoTextBoxPrefixTemplate>
+          <!--      <button kendoButton fillMode="clear" icon="zoom"></button>-->
+          <kendo-textbox-separator></kendo-textbox-separator>
+        </ng-template>
+        <ng-template kendoTextBoxSuffixTemplate>
+          <kendo-textbox-separator></kendo-textbox-separator>
+
+          <button kendoButton fillMode="clear" icon="zoom"></button>
+          <!--      <button kendoButton fillMode="clear" class="send-button">Send</button>-->
+        </ng-template>
+      </kendo-textbox>
+    </kendo-label>
+  </div>
+</div>

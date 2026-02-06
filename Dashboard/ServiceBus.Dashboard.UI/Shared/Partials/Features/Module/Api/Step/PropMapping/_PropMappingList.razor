@@ -1,0 +1,209 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Modal Id="@propMappingComponentCreateId" Title="ثبت نگاشت متغیر" AV_Policy="@(Permission.ModuleApiStepPropMapping.GetAccessKey(AccessMode.Create))">
+    <_PropMappingForm ModuleApiId="ModuleApiId" ModuleApiStepId="ModuleApiStepId" OnSuccess="OnSuccess" />
+</_Modal>
+
+<_Modal Id="@propMappingComponentEditId" Title="ویرایش نگاشت متغیر" AV_Policy="@(Permission.ModuleApiStepPropMapping.GetAccessKey(AccessMode.Edit))">
+    <_PropMappingForm @ref="propMappingFormComponent" ModuleApiId="ModuleApiId" ModuleApiStepId="ModuleApiStepId" OnSuccess="OnSuccess" />
+</_Modal>
+
+<_Modal Id="@propMappingComponentTestId" Title="تست نگاشت متغیر" AV_Policy="@(Permission.ModuleApiStepPropMapping.GetAccessKey(AccessMode.View))">
+    <_PropMappingRunner @ref="propMappingRunnerComponnet" ModuleApiId="ModuleApiId" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف نگاشت متغیر"
+        OnConfirm="ConfirmRemoveItem" />
+
+<_Card AV_Policy="@(Permission.ModuleApiStepPropMapping.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست نگاشت متغیرهای سرویس">
+        <div class="card-toolbar">
+            <_ModalButton Id="@propMappingComponentCreateId" Class="btn btn-sm btn-primary" AV_Policy="@(Permission.ModuleApiStepPropMapping.GetAccessKey(AccessMode.Create))">ثبت نگاشت متغیر</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="@propMappingComponentViewId">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="gridItems"
+                     Pageable="true"
+                     OnStateChanged="(GridStateEventArgs<ModuleApiPropMappingDto> args) =>OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <DetailTemplate>
+                @{
+                    var currItem = context as ModuleApiPropMappingDto;
+                    <div class="d-flex flex-wrap py-5">
+                        <div class="flex-equal me-5">
+                            <table class="table table-flush fw-semibold gy-1">
+                                <tbody>
+                                    <tr>
+                                        <td class="text-muted min-w-135px w-135px">جایگاه</td>
+                                        <td class="text-gray-800"><div class="ltr">@currItem.ValuePlace @(currItem.ContentType?.Length > 1 ? $"({currItem.ContentType})" : "")</div></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted min-w-135px w-135px">مسیر مقداردهی</td>
+                                        <td class="text-gray-800"><div class="ltr">@currItem.PropValuePaths</div></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridColumn Field="PropName" Title="نام متغیر">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiPropMappingDto;
+                            <div class="ltr">@($"@({currItem.PropName})")</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="ValuePlace" Title="جایگاه" TextAlign="ColumnTextAlign.Left">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiPropMappingDto;
+                            <div class="ltr">@currItem.ValuePlace @(currItem.ContentType?.Length > 1 ? $"({currItem.ContentType})" : "")</div>
+                        }
+                    </Template>
+                </GridColumn>
+                @*<GridColumn Field="PropValuePaths" Title="مسیر مقدار دهی" TextAlign="ColumnTextAlign.Left" />*@
+                <GridColumn Width="250px">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiPropMappingDto;
+                            if (currItem.ContentType == "application/json" || currItem.ContentType == "application/xml")
+                            {
+                                <button class="btn btn-sm btn-light btn-active-primary mx-1" @onclick="@(_=>OnRunTestItem(currItem))">اجرا</button>
+                            }
+
+                            <AV Policy="@(Permission.ModuleApiStepPropMapping.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEditItem(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.ModuleApiStepPropMapping.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDeleteItem(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleApiId { get; set; }
+    [Parameter] public Guid ModuleApiStepId { get; set; }
+
+    private List<ModuleApiPropMappingDto> gridItems = new();
+    private ModuleApiPropMappingDto? selectedItem;
+    private _PropMappingForm? propMappingFormComponent;
+    private _PropMappingRunner? propMappingRunnerComponnet;
+    private _Alert deleteAlert;
+
+    private string propMappingComponentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string propMappingComponentCreateId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string propMappingComponentEditId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string propMappingComponentTestId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ModuleApiPropMappingDto> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<List<ModuleApiPropMappingDto>>(
+            RestMethod.GET,
+            $"/api/moduleApis/{ModuleApiId}/GetModuleApiPropMappings/{ModuleApiStepId}",
+            htmlElement: $"#{propMappingComponentViewId}");
+        if (data.IsSuccess)
+        {
+            gridItems = data.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    public async void OnSuccess(ModuleApiPropMappingDto dto)
+    {
+        //uiTools.ModalHandler($"#{propMappingComponentCreateId}", UITools.ModalState.Hide);
+        uiTools.ModalHandler($"#{propMappingComponentEditId}", UITools.ModalState.Hide);
+
+        selectedItem = null;
+        await LoadData();
+    }
+
+    private void OnEditItem(ModuleApiPropMappingDto item)
+    {
+        if (propMappingFormComponent is not null)
+        {
+            propMappingFormComponent.SetData(item);
+            uiTools.ModalHandler($"#{propMappingComponentEditId}", UITools.ModalState.Show);
+        }
+    }
+
+    private void OnDeleteItem(ModuleApiPropMappingDto item)
+    {
+        selectedItem = item;
+        deleteAlert.ShowAlert(description: $"آیا از حذف نگاشت متغیر {selectedItem.PropName} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveItem()
+    {
+        //selectedItem = await uiTools.GetFromStorageAsync<ModuleApiPropMappingDto>(removeId);
+        var data = await apiInvoker.ExecuteAsync(
+            RestMethod.DELETE,
+            $"api/moduleapis/{ModuleApiId}/DeleteModuleApiPropMapping/{selectedItem.Id}",
+            htmlElement: $"#{propMappingComponentViewId}");
+        if (data)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"نگاشت متغیر {selectedItem.PropName} با موفقیت حذف شد");
+            selectedItem = null;
+            await LoadData();
+        }
+    }
+
+    private void OnRunTestItem(ModuleApiPropMappingDto item)
+    {
+        if (propMappingRunnerComponnet is not null)
+        {
+            propMappingRunnerComponnet.SetData(item);
+            uiTools.ModalHandler($"#{propMappingComponentTestId}", UITools.ModalState.Show);
+        }
+    }
+}

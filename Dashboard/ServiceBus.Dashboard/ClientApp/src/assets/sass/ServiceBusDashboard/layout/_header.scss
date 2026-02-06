@@ -1,0 +1,129 @@
+.master-page {
+  .main-header {
+    max-height: 100px;
+
+    .logo {
+      background-color: #3a6380;
+      color: #fff;
+      border-bottom: 0 solid transparent;
+      display: block;
+      width: 300px;
+      float: right;
+      height: 58px;
+      text-align: center;
+
+      span {
+        font-size: 18px;
+        font-weight: 500;
+        padding: 15px 0;
+        display: inline-block;
+      }
+    }
+
+    .navbar-top {
+      background-color: #577c96;
+      display: block;
+      width: calc(100% - 300px);
+      float: right;
+      height: 58px;
+
+      .header-menu {
+        position: relative;
+        padding-left: 25px;
+        margin-top: 20px;
+
+        .header-menu-item-logOut {
+          list-style: none;
+          padding: 0px 10px;
+          display: inline-block;
+
+          &:hover, &:focus {
+            color: #ec9595;
+          }
+        }
+
+        .header-menu-item-home {
+          list-style: none;
+          padding: 0px 10px;
+          display: inline-block;
+
+          &:hover, &:focus {
+            color: #ecd29f;
+          }
+        }
+
+        .header-menu-item-user {
+          list-style: none;
+          padding: 0px 10px;
+          display: inline-block;
+
+          &.glyphicon {
+            &.glyphicon-user {
+
+              &:hover, &:focus {
+                color: #a8e4e4;
+              }
+            }
+          }
+
+          ul {
+            &.user-management-container {
+              width: 150px;
+              z-index: 9000;
+              text-align: right;
+              background-color: #fcfdff;
+              top: 22px;
+              position: absolute;
+              box-shadow: 0px 0px 5px #2c2c2c;
+              font-family: "IRANSans_normal";
+              font-size: 11px;
+
+              li {
+                &.user-management-title {
+                  background-color: #27465d;
+                  padding: 12px 5px;
+                  color: #fff;
+                  cursor: default;
+
+                  &:hover, &:focus {
+                    color: #9fd0e8;
+                  }
+
+                  i {
+                    &.glyphicon {
+                      &.glyphicon-remove {
+                        padding: 0 6px;
+                        color: #fff;
+
+                        &:hover, &:focus {
+                          color: #e88984cf;
+                        }
+                      }
+                    }
+                  }
+
+                  span {
+                    padding-right: 10px;
+                  }
+                }
+
+                &.user-management-item {
+                  border-bottom: 1px solid #eee;
+                  padding: 13px;
+
+                  a {
+                    text-decoration: none;
+
+                    &:hover, &:focus {
+                      text-decoration: none;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

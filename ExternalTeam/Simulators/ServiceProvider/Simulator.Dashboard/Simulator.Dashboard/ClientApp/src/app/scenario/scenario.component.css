@@ -1,0 +1,92 @@
+kendo-label {
+  margin-bottom: 5px;
+}
+
+kendo-dropdownlist, kendo-numerictextbox {
+  padding-left: 0;
+}
+
+.close-alert {
+  float: right;
+  padding-top: 0;
+}
+
+
+kendo-breadcrumb{
+  background-color: #fff9e7;
+}
+
+module-name {
+  color: darkgray;
+  font-size: 13px;
+  padding-left: 30px;
+}
+.kendo-grid-btn {
+  color: #3a6380;
+  border: none;
+  background: transparent;
+}
+
+.k-breadcrumb {
+  border-color: rgb(254 243 213);
+  /*color: #424242;*/
+  /*background-color: #fef3d5;*/
+}
+
+main {
+  min-height: 75%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: 100%;
+}
+
+#success{
+  background:#03a679;
+  color:#f0f0f0;
+}
+
+#failure{
+  background:#ff3939;
+  color:#f0f0f0;
+}
+
+.notify{
+  position:absolute;
+  top:0;
+  width:93%;
+  height:0;
+  box-sizing:border-box;
+  color:white;
+  text-align:center;
+  background:rgba(0,0,0,.6);
+  overflow:hidden;
+  transition:height .7s;
+}
+
+#notifyType:before{
+  display:block;
+  margin-top:15px;
+
+}
+
+.active{
+  height:50px;
+}
+
+.success:before{
+  Content:"Success";
+}
+
+.header-position {
+  position: relative;
+  z-index: 1;
+}
+
+.scenario-title {
+  text-align: right;
+  padding-right: 2%;
+  font-family: arvo;
+}
+.scenario-grid{
+  position: relative;font-family: arvo;
+}

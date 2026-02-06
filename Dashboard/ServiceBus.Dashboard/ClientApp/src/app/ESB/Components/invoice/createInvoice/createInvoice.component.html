@@ -1,0 +1,193 @@
+<h4 class="title-page">صدور صورتحساب<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<form #form1="ngForm" data-toggle="validator" (ngSubmit)="onPreviewSubmit(form1)">
+
+  <div class="form-horizontal">
+    <div class="form-group col-md-6" *ngIf="invoicePreviewViewModel.isEdit">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">وضعیت </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <select id="clientState" name="clientState" class="form-control" [(ngModel)]="invoicePreviewViewModel.invoiceState"
+                [disabled]="!invoicePreviewViewModel.canSave">
+          <option *ngFor="let invoiceStateEnumModel of invoiceStates" [value]="invoiceStateEnumModel.id">{{invoiceStateEnumModel.name}}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group col-md-6" *ngIf="invoicePreviewViewModel.isEdit">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">شماره صورتحساب  </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <input type="text" class="form-control" id="invoice" name="invoice" #invoice="ngModel"
+               [disabled]="invoicePreviewViewModel.isEdit" [(ngModel)]="invoicePreviewViewModel.invoiceId" readonly="readonly">
+      </div>
+    </div>
+
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">نام کلاینت <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <kendo-combobox [data]="clientListFiltered" [textField]="'name'" [valueField]="'id'" [(ngModel)]="selectedClient"
+                        [ngClass]="{'mandatory-input-style':(form1.submitted && (selectedClient==undefined))}" [suggest]="true"
+                        name="clientInput" #clientInput="ngModel" [filterable]="true" required (filterChange)="handleClientFilter($event)"
+                        [disabled]="invoicePreviewViewModel.isEdit"
+                        class="form-control" style="width: 70%"></kendo-combobox>
+
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">نام مشتری <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <kendo-combobox [data]="customerListFiltered" [textField]="'name'" [valueField]="'id'" [(ngModel)]="selectedCustomer"
+                        [ngClass]="{'mandatory-input-style':(form1.submitted && selectedCustomer==undefined)}" [suggest]="true"
+                        name="customer" #customer="ngModel" [filterable]="true" required (filterChange)="handleCustomerFilter($event)"
+                        [disabled]="invoicePreviewViewModel.isEdit"
+                        (valueChange)="changeCustomer($event)"
+                        class="form-control" style="width: 70%"></kendo-combobox>
+
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">تا تاریخ <span class="star-mandatory-field">*</span> </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <dp-date-picker id="toDate" name="toDate" dir="rtl" [(ngModel)]="invoicePreviewViewModel.toDate" mode="day" placeholder="تا تاریخ"
+        style="width: 90%;" theme="dp-material" [config]="datePickerConfig" [disabled]="invoicePreviewViewModel.isEdit" required
+                        #toDate1="ngModel" [ngClass]="{'mandatory-input-style':(form1.submitted && !invoicePreviewViewModel.toDate && toDate1.touched)}"></dp-date-picker>
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">از تاریخ <span class="star-mandatory-field">*</span> </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <dp-date-picker id="fromDate" name="fromDate" dir="rtl" [(ngModel)]="invoicePreviewViewModel.fromDate" mode="day" placeholder="از تاریخ"
+                        theme="dp-material" [config]="datePickerConfig" [disabled]="invoicePreviewViewModel.isEdit" required
+                        #fromDate1="ngModel" [ngClass]="{'mandatory-input-style':(form1.submitted && !invoicePreviewViewModel.fromDate && fromDate1.touched)}">
+        </dp-date-picker>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="col-md-10 form-direction-elm">
+        <div *ngIf="!invoicePreviewViewModel.isEdit">
+          <button class="btn btn-primary"><span class="glyphicon glyphicon-eye-open"></span>نمایش</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="col-md-12" *ngIf="HasGetInvoiceAccess">
+  <div class="form-group clearfix">
+    <kendo-grid #grid class="k-rtl"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="createInvoice.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="ردیف" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="moduleName" title="نام ماژول" width="150">
+      </kendo-grid-column>
+      <kendo-grid-column field="apiName" title="نام سرویس" width="150">
+      </kendo-grid-column>
+      <kendo-grid-column field="fromDateText" title="از تاریخ" width="50" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.fromDate | jalali:'YYYY/MM/DD'}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="toDateText" title="تا تاریخ" width="50" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.toDate | jalali:'YYYY/MM/DD'}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="count" title="تعداد" width="50" [filterable]="false">
+      </kendo-grid-column>
+      <kendo-grid-column field="priceText" title="قیمت" width="50" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.price | number}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="priceTotalText" title="قیمت کل" [editable]="false" width="50" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.price *  dataItem.count | number}}
+        </ng-template>
+      </kendo-grid-column>
+    </kendo-grid>
+  </div>
+</div>
+
+<form #form2="ngForm" data-toggle="validator" (ngSubmit)="onInvoiceSubmit(form2)" *ngIf="HasSetStateAccess">
+  <div class="form-horizontal">
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">قیمت کل </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <input type="text" class="form-control" id="totalPrice" name="totalPrice" placeholder="قیمت کل" readonly="readonly" value="{{totalPrice | number}}" />
+        <span class="label-money">ريال</span>
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">قیمت محاسبه شده </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <input type="text" class="form-control" id="calculatedPrice" name="calculatedPrice" placeholder="قیمت محاسبه شده" readonly="readonly" value="{{calculatedPrice | number}}" />
+        <span class="label-money">ريال</span>
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">قیمت توافقی </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <input type="text" class="form-control" id="agreedPrice" name="agreedPrice1" placeholder="قیمت توافقی"
+               [disabled]="invoicePreviewViewModel.isEdit" [(ngModel)]="agreedPrice" #agreedPrice1="ngModel"
+               [ngClass]="{'mandatory-input-style':(form2.submitted && !agreedPrice1.valid && agreedPrice1.touched)}"
+               pattern="^(([0-9]\d*)|[0])$" required />
+        <span class="label-money">ريال</span>
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">درصد تخفیف </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <input type="text" class="form-control" id="discountPercent" name="discountPercent1" placeholder="درصد تخفیف"
+               [disabled]="invoicePreviewViewModel.isEdit" [(ngModel)]="discountPercent" #discountPercent1="ngModel"
+               [ngClass]="{'mandatory-input-style':(form2.submitted && !discountPercent1.valid && discountPercent1.touched)}"
+               pattern="^(100(\.0{1,2})?|[1-9]?\d(\.\d{1,2})?)$" />
+        <span class="label-money">ريال</span>
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <div class="col-md-12 col-md-pull-3 form-direction-elm" *ngIf="HasShowPreviewAccess && invoicePreviewViewModel.isEdit">
+        <button class="btn btn-primary" type="submit" (click)="showPreInvoice()"><span class="glyphicon glyphicon glyphicon-eye-open"></span>پیش فاکتور</button>
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <div class="col-md-12 col-md-pull-3 form-direction-elm" *ngIf="invoicePreviewViewModel.canSave">
+        <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+      </div>
+    </div>
+
+  </div>
+</form>
+
+
+

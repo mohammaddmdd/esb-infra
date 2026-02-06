@@ -1,0 +1,139 @@
+JobId: 5 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:  
+
+**Objective:**  
+Develop a mediator component for the Promissory Document Fetch API, which retrieves signed PDF documents based on the provided OpenAPI 3.0.3 specification. This mediator should handle request transformation, response validation, and error handling, ensuring a structured output for the client.
+
+**Technical Requirements:**  
+- Use the provided OpenAPI specification to define the request and response structures.
+- Implement a `Mediator.cs` component that orchestrates the request to the external API and processes the response.
+- Utilize helper classes (`HeadersHelper.cs`, `CommonHelper.cs`) for common operations.
+- Implement `Result` and `Response` classes as specified in the project structure, including `ResultData` with a Create method.
+- Incorporate the workflow summary for handling success and error scenarios, including status code validation, data evaluation, and mapping of error codes.
+- Use code search tool to explore implementation details.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Document Fetch API
+  description: Retrieves signed PDF documents related to various stages of a promissory note's lifecycle, including issuance, endorsement, guarantee, and settlement.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissoryDocumentFetch:
+    post:
+      summary: Fetch Promissory Document
+      operationId: fetchPromissoryDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - docType
+                - promissoryId
+              properties:
+                nationalNumber:
+                  type: string
+                  description: National ID of the guarantor or endorsee (optional)
+                docType:
+                  type: string
+                  description: Type of document to fetch (refer to document type table)
+                promissoryId:
+                  type: string
+                  description: Unique identifier of the promissory note
+                number:
+                  type: number
+                  description: Sequence number for gradual settlement documents (optional)
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code
+                          resMessage:
+                            type: string
+                            description: Response status message
+                          info:
+                            type: object
+                            description: Final response info
+                            properties:
+                              multiSignedPdf:
+                                type: string
+                                format: byte
+                                description: Base64-encoded signed PDF document
+                              count:
+                                type: number
+                                description: Total number of documents in gradual settlement (if applicable)
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                      message:
+                        type: string

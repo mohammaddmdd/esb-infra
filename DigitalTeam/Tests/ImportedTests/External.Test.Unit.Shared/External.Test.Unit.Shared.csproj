@@ -1,0 +1,218 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netcoreapp3.1</TargetFramework>
+		<Configurations>Debug;Release;MediatorPublish</Configurations>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Faker.Net" Version="1.5.138" />
+		<PackageReference Include="AutoMapper" Version="10.1.1" />
+		<PackageReference Include="EntityFramework" Version="6.4.4" />
+		<PackageReference Include="microsoft.extensions.caching.memory" Version="5.0.0" />
+		<PackageReference Include="microsoft.extensions.logging" Version="5.0.0" />
+		<PackageReference Include="Microsoft.Owin" Version="4.1.0" />
+		<PackageReference Include="moq" Version="4.14.4" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+		<PackageReference Include="Serilog" Version="2.10.1-dev-01343" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="4.0.1-dev-00874" />
+		<PackageReference Include="System.Configuration.ConfigurationManager" Version="5.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\..\ServiceBus.ApiGateway.Business\ServiceBus.ApiGateway.Business.csproj" />
+		<ProjectReference Include="..\..\..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+		<ProjectReference Include="..\..\..\..\ServiceBus.ApiGateway.Core.Infra\ServiceBus.ApiGateway.Core.Infra.csproj" />
+		<ProjectReference Include="..\..\..\..\ServiceBus.ApiGateway.Infra.DataContext.EF\ServiceBus.ApiGateway.Infra.DataContext.EF.csproj" />
+		<ProjectReference Include="..\..\..\..\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+		<ProjectReference Include="..\..\..\..\ServiceBus.ApiGateway.NewWebApi\ServiceBus.ApiGateway.NewWebApi.csproj" />
+		<ProjectReference Include="..\..\..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Compile Update="Resources\RsCodeResource.Designer.cs">
+	    <DependentUpon>RsCodeResource.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Ahkam.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Ahkam.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Chakad.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Chakad.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Cms.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Cms.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Core.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Core.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Diba.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Diba.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\GhvaminChangePinCard.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>GhvaminChangePinCard.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Hoda.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Hoda.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\IranTejarat.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>IranTejarat.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Pichak.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Pichak.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\PodNotinou.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>PodNotinou.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\PodTilin.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>PodTilin.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Samat.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Samat.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Sayah.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Sayah.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\SamaCheque.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>SamaCheque.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Ahkam.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Ahkam.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Sayah.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Sayah.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Sayah.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Sayah.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\Siagh.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Siagh.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\TosanPinValidate.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>TosanPinValidate.resx</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Update="Resources\RsCodeResource.resx">
+	    <LastGenOutput>RsCodeResource.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Ahkam.resx">
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Ahkam.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Ahkam.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Ahkam.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Chakad.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Chakad.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Cms.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Cms.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Core.resx">
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Core.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Diba.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Diba.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\GhvaminChangePinCard.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>GhvaminChangePinCard.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Hoda.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Hoda.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\IranTejarat.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>IranTejarat.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Pichak.resx">
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Pichak.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\PodNotinou.resx">
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	    <LastGenOutput>PodNotinou.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\PodTilin.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>PodTilin.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Samat.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Samat.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Sayah.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Sayah.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\SamaCheque.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>SamaCheque.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Ahkam.resx">
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Ahkam.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Sayah.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Sayah.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\Siagh.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Siagh.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\TosanPinValidate.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>TosanPinValidate.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,17 @@
+using Newtonsoft.Json;
+using Mediator.Ex.Sitaad.PromissoryPublishFinalize.Models.SubModels;
+
+namespace Mediator.Ex.Sitaad.PromissoryPublishFinalize.Models
+{
+    public class Response
+    {
+        [JsonProperty("result")]
+        public ResponseResult Result { get; set; }
+
+        [JsonProperty("status")]
+        public Status Status { get; set; }
+
+        [JsonProperty("info")]
+        public Info Info { get; set; }
+    }
+}

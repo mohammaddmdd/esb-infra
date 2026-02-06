@@ -1,0 +1,66 @@
+## Project Implementation Report: Mediator for API Specification
+
+This document summarizes the implementation of a mediator for the provided API specification, adhering to the specified project structure, technical requirements, and workflow.
+
+### 🛠️ Helpers
+
+*   **`HeadersHelper.cs`**:
+    *   Implements methods to add and manage HTTP headers.
+    *   `AddHeaders`: Adds multiple headers to a dictionary.
+    *   `AddHeader`: Adds or updates a single header.
+*   **`CommonHelper.cs`**:
+    *   Provides a method to retrieve configuration values from a `DispatcherMessage`, checking `StaticValues` and `ApiOptions`.
+    *   `GetConfig`: Retrieves configuration values based on the provided key.
+
+### 📐 Models
+
+*   **`InputRequest.cs`**: Defines the structure for incoming requests. This class contains properties for `BankGuaranteeNo`, `Date`, `Houre`, `Minute`, and `Second`.
+*   **`OutputRequest.cs`**:  Defines the structure for outgoing requests, mirroring the fields of the input request.  It includes a `Create` method to convert an `InputRequest` into an `OutputRequest`.
+*   **`ResponseResult.cs`**: Represents the structure of the `result` section within the API response, containing `Data` and `Status` properties.
+*   **`Data.cs`**: Represents the structure of the `data` section within the API response, including `ErrorCode`, `ErrorMessage`, and `Info` properties.
+*   **`Info.cs`**: Represents the structure of the `data` section within the API response, and is contained within `Data`, including `Result`, `BankGuaranteeNo`, and `Description` properties.
+*   **`Result.cs`**: Defines the structure of the final result returned to the client. It includes `RsCode`, `IsSuccess`, `Message`, `ResultData`, and `ErrorList` properties. It also has a `Create` method for easy instantiation.
+*   **`Response.cs`**: Represents the overall response structure from the external service. It contains `Result` and `Status` properties.
+*   **`ResultData.cs`**: Represents the structure of the `ResultData` within the `Result` class, corresponding to the `Info` from the external API response. It includes `Result`, `BankGuaranteeNo`, and `Description` properties.  It has a `Create` method.
+*   **`Status.cs`**: Represents the `status` section of the response, including `StatusCode` and `Message`.
+
+### 🔁 Shared
+
+*   **`MediatorConst.cs`**: Defines constants used throughout the mediator, such as content types, header keys (`API_KEY`, `X_Authorization`, `pid`), and a constant for success codes.
+*   **`RsCodeType.cs`**: Defines an enum for result codes, including `UnknownError`, `SuccessResult`, `WrongInputParameters`, and `InvalidServerResponse`.
+
+### 🧩 Mediator
+
+*   **`IMediator.cs`**: Defines the interface for the mediator, with `MediateInFlow` and `MediateOutFlow` methods.
+*   **`Mediator.cs`**: This class implements the `IMediator` interface and orchestrates the request and response handling.
+
+    *   **`MediateInFlow`**:
+        1.  Deserializes the `InputRequest` from the `dispatcherMessage.BodyBytes`.
+        2.  Creates the `OutputRequest` from the `InputRequest`.
+        3.  Retrieves configuration values for API key (`API_KEY`), package ID (`pid`), and authorization (`X_Authorization`) using `CommonHelper.GetConfig`.
+        4.  Adds the necessary headers to the `dispatcherMessage.Headers` using `HeadersHelper.AddHeaders`. These headers include `API_KEY`, `X-Authorization`,  `pid`, and `Content-Type`.
+        5.  Sets the `dispatcherMessage.SecondaryBodyBytes` to the serialized `OutputRequest` and sets the content type to `application/json`.
+        6.  Sets the `dispatcherMessage.HttpMethod` to "POST".
+    *   **`MediateOutFlow`**:
+        1.  Checks if `dispatcherMessage.EndPointResponse` is empty.
+        2.  Deserializes the response from the external service (`Response`).
+        3.  Calls `CreateResultFromResponse` to process the response and create a `Result` object.
+        4.  Serializes the `Result` to JSON and sets it to `dispatcherMessage.EndPointResponse`.
+        5.  Sets the `dispatcherMessage.ContentType` to `application/json`.
+    *   **`CreateResultFromResponse`**: This method implements the core logic for processing the response from the external API, as outlined in the Mediator Workflow Summary.
+        1.  Checks for the existence of the `status` in the response. If missing, it returns an `InvalidServerResponse` error.
+        2.  Validates the `statusCode` against a list of configured success codes (defaulting to "200", "201").
+        3.  Checks for the existence of the `data` in the response. If missing, it returns an `InvalidServerResponse` error.
+        4.  Handles success scenarios (`isSuccessStatus` and `data.ErrorCode == 1`): returns a success result with the `Info` data.
+        5.  Handles known error codes (`isSuccessStatus` and `data.ErrorCode != 1`): maps the `ErrorCode` to a predefined error message or uses `data.ErrorMessage`.
+        6.  Handles fallback scenarios (when `isSuccessStatus` is false): returns an `UnknownError` result with a message from the `status`.
+        7.  Handles any unhandled response scenarios (returns an `UnknownError`).
+
+### ✅ Workflow Adherence
+
+The implementation strictly follows the "Mediator Workflow Summary" for both InFlow and OutFlow.
+
+*   **InFlow:** The InFlow logic correctly parses the input, transforms the data for the external service, sets headers, sets the request body, and sets the HTTP method.
+*   **OutFlow:** The OutFlow logic correctly handles the response, validates the status, evaluates the data, and returns the appropriate Result based on the different scenarios described in the workflow.  The use of `CreateResultFromResponse` and its internal logic directly reflects the workflow's steps.
+
+This implementation fulfills all the requirements, ensuring the mediator correctly handles requests, responses, and data transformation according to the provided specifications.

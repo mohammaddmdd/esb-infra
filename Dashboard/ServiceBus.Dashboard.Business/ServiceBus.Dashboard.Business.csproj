@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity" />
+    <PackageReference Include="Microsoft.Extensions.Localization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+    <ProjectReference Include="..\ServiceBus.Dashboard.Api.SharedModel\ServiceBus.Dashboard.Api.SharedModel.csproj" />
+    <ProjectReference Include="..\ServiceBus.Dashboard.Core.Business\ServiceBus.Dashboard.Core.Business.csproj" />
+    <ProjectReference Include="..\ServiceBus.Dashboard.Infra.UserManagement\ServiceBus.Dashboard.Infra.UserManagement.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Properties\" />
+  </ItemGroup>
+
+</Project>

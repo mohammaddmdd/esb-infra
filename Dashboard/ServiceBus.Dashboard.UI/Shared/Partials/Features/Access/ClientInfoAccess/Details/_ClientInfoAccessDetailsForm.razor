@@ -1,0 +1,159 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Dashboard;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ClientInfoAccesses.Commands;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <label style=@CustomStyle>فرمت معتبر دسترسی: مقدار 1010000 تا 1013999 است</label>
+            </div>
+         </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="1011234",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="کد سرویس",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@editedAddedItem.Value"
+                             ValidationFor="@(()=>editedAddedItem.Value)" />
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+@code {
+
+    [Parameter] public ClientInfoAccessDTOV2 dto { get; set; } = new();
+    [Parameter] public StringPlaceHolder selectedItem { get; set; } = new();
+    [Parameter] public Action OnSubmit { get; set; }
+
+    private EditContext editContext;
+    private StringPlaceHolder editedAddedItem { get; set; } = new();
+    private const string HiddenStyle = @"display:none;color:red";
+    private const string visibleStyle = @"display:block;color:red";
+    private string CustomStyle { get; set; } = HiddenStyle;
+    private bool editMode = false; 
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(editedAddedItem);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (selectedItem != null && !string.IsNullOrEmpty(selectedItem.Value))
+        {
+            editedAddedItem.Value = selectedItem.Value;
+            editMode = true;
+        }
+        else
+        {
+            editedAddedItem = new();
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (!editContext.Validate())
+            return;
+
+        if (!Validate())
+        {
+            CustomStyle = visibleStyle;
+            return;
+        }
+
+        if(IsDuplicate())
+        {
+            uiTools.Notification(UITools.MessageType.Error, "کد سرویس تکراری است.");
+            return;
+        }
+
+        CustomStyle = HiddenStyle;
+
+        if (editMode)
+            await Edit();
+        else
+            await Add();
+
+        editedAddedItem = new();
+
+        if (OnSubmit is not null)
+            OnSubmit();
+    }
+
+    private bool IsDuplicate()
+    {
+        if (!editMode)
+            return dto.Accesses.Any(a => a.Value == editedAddedItem.Value);
+
+        if (dto.Accesses.Any(a => a.Value == editedAddedItem.Value) && editedAddedItem.Value != selectedItem.Value)
+            return true;
+
+        return false;
+    }
+
+
+    private async Task Add()
+    {
+        dto.Accesses.Add(editedAddedItem);
+        await Update();
+
+    }
+    private async Task Edit()
+    {
+        dto.Accesses = dto.Accesses.Except(dto.Accesses.Where(a => a.Value == selectedItem.Value).ToList()).ToList();
+        dto.Accesses.Add(editedAddedItem);
+
+        await Update();
+    }
+
+    private async Task Update()
+    {
+
+        var command = new UpdateClientInfoAccessV2Command()
+        {
+            Id = dto.Id,
+            Ip = dto.Ip,
+            Access = string.Join(",", dto.Accesses.Select(a => a.Value)),
+            GateType = dto.GateType,
+            UserName = dto.UserName
+        };
+
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/ClientInfoAccesses/V2", command);
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "عملیات با موفقیت انجام شد");
+        }
+    }
+
+
+    private bool Validate()
+    {
+        if (editedAddedItem.Value.Length != 7)
+            return false;
+
+        if (editedAddedItem.Value.Substring(0, 3).ToString() != "101")
+            return false;
+
+        if (!int.TryParse(editedAddedItem.Value.Substring(3,4).ToString(), out int access))
+            return false;
+        else if (access > 3999)
+            return false;
+
+        return true;
+    }
+}

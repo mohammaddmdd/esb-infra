@@ -1,0 +1,44 @@
+using System;
+using System.Collections.Generic;
+using ServiceBus.ApiGateway.Core.Business.MessageQueue;
+using Mediator.Ex.Sitaad.Safteh.GuaranteeRequest.Shared;
+
+namespace Mediator.Ex.Sitaad.Safteh.GuaranteeRequest.Helpers
+{
+    public static class HeadersHelper
+    {
+        /// <summary>
+        /// Adds or updates multiple headers in the DispatcherMessage's RequestHeaders.
+        /// </summary>
+        /// <param name="dispatcherMessage">The dispatcher message containing headers.</param>
+        /// <param name="keyValues">Dictionary of header key-value pairs to add/update.</param>
+        public static void AddHeaders(DispatcherMessage dispatcherMessage, Dictionary<string, string> keyValues)
+        {
+            if (dispatcherMessage == null || keyValues == null)
+                return;
+            foreach (var kvp in keyValues)
+            {
+                AddHeader(dispatcherMessage, kvp.Key, kvp.Value);
+            }
+        }
+
+        /// <summary>
+        /// Adds or updates a single header in the DispatcherMessage's RequestHeaders.
+        /// </summary>
+        /// <param name="dispatcherMessage">The dispatcher message containing headers.</param>
+        /// <param name="headerKey">Header key.</param>
+        /// <param name="headerValue">Header value.</param>
+        public static void AddHeader(DispatcherMessage dispatcherMessage, string headerKey, string headerValue)
+        {
+            if (dispatcherMessage == null || string.IsNullOrWhiteSpace(headerKey))
+                return;
+            if (dispatcherMessage.RequestHeaders == null)
+                dispatcherMessage.RequestHeaders = new Dictionary<string, string[]>();
+            var key = headerKey.Trim();
+            if (dispatcherMessage.RequestHeaders.ContainsKey(key))
+                dispatcherMessage.RequestHeaders[key] = new[] { headerValue };
+            else
+                dispatcherMessage.RequestHeaders.Add(key, new[] { headerValue });
+        }
+    }
+}

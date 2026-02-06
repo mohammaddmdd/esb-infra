@@ -1,0 +1,110 @@
+﻿@using Telerik.Blazor
+@using Telerik.Blazor.Components
+
+@typeparam TValue
+
+<div class="form-group">
+
+    <div class="multi-select-wrapper">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+            @if (!string.IsNullOrEmpty(SharedFiled?.Title))
+            {
+                <label class="form-control-label m-0">
+                    @SharedFiled?.Title
+                    @if (SharedFiled?.IsRequired == true)
+                    {
+                        <span class="text-danger">*</span>
+                    }
+                </label>
+            }
+            @if (ShowSelectAll)
+            {
+                <div class="form-check form-switch">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="selectAll_@(Guid.NewGuid())"
+                           @bind="IsAllSelected" />
+                    <label class="form-check-label me-2" for="selectAll_@(Guid.NewGuid())">انتخاب همه</label>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (!IsAllSelected)
+    {
+        <TelerikMultiSelect Data="@Items"
+                            ValueField="Key"
+                            TextField="Value"
+                            Class='@($"form-select form-control {(SharedFiled?.IsLTR == true ? "ltr" : "")}")'
+                            @bind-Value="@SelectedValues"
+                            OnChange="@OnMultiSelectChange"
+                            Placeholder="@SharedFiled?.Placeholder"
+                            ClearButton="true"
+                            Filterable="@Searchable"
+                            AutoClose="false"
+                            FilterOperator="@StringFilterOperator.Contains">
+        </TelerikMultiSelect>
+    }
+    else
+    {
+        <div class="alert alert-secondary py-2 px-3">
+            تمامی موارد انتخاب شده‌اند
+        </div>
+    }
+
+    <ValidationMessage For="@ValidationFor" class="invalid-feedback" />
+    @if (!string.IsNullOrEmpty(SharedFiled?.Description))
+    {
+        <span class="form-text text-muted">@SharedFiled.Description</span>
+    }
+
+</div>
+
+@code {
+    [Parameter] public ElementSharedFiled SharedFiled { get; set; } = new();
+    [Parameter] public List<KeyValuePair<TValue, string>> Items { get; set; } = new();
+    [Parameter] public bool Searchable { get; set; } = false;
+    [Parameter] public bool ShowSelectAll { get; set; } = false;
+    [Parameter] public EventCallback<List<TValue>> SelectedValuesChanged { get; set; }
+    [Parameter] public Action<List<TValue>>? OnMultiChange { get; set; }
+    [Parameter] public List<TValue> SelectedValues { get; set; } = new();
+    [CascadingParameter] private EditContext? EditContext { get; set; }
+    [Parameter, EditorRequired] public Expression<Func<List<TValue>>> ValidationFor { get; set; } = default!;
+    [Parameter] public bool InitialAllSelected { get; set; }
+    private bool _isAllSelected;
+
+    private async Task OnMultiSelectChange(object args)
+    {
+        await SelectedValuesChanged.InvokeAsync(SelectedValues);
+        if (EditContext != null)
+        {
+            EditContext.NotifyValidationStateChanged();
+            EditContext.Validate();
+        }
+        OnMultiChange?.Invoke(SelectedValues);
+    }
+
+    protected override void OnInitialized()
+    {
+        _isAllSelected = InitialAllSelected;
+        base.OnInitialized();
+    }
+
+    private bool IsAllSelected
+    {
+        get => _isAllSelected;
+        set
+        {
+            if (_isAllSelected != value)
+            {
+                _isAllSelected = value;
+                if (value && Items != null)
+                    SelectedValues = Items.Select(x => x.Key).ToList();
+                else
+                    SelectedValues = new List<TValue>();
+
+                OnMultiSelectChange(null).ConfigureAwait(false);
+            }
+        }
+    }
+}

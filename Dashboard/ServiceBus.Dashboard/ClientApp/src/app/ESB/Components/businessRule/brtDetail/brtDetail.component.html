@@ -1,0 +1,337 @@
+<h4 class="title-page"> تعریف مشخصات قانون
+  <span class="glyphicon glyphicon-stop"></span>
+</h4>
+
+
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()" (onModalYesConfirmClicked)="onYesConfirmClicked()" *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<div class="row">
+  <div class="col-md-12">
+    <div class="info-container">
+      <h5 class="title-info">اطلاعات قانون
+        <span class="glyphicon glyphicon-info-sign"></span>
+      </h5>
+      <div class="form-horizontal read-only-style">
+        <div class="form-group">
+          <label class="control-label col-md-2 col-md-push-10">:نام قانون </label>
+          <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+            {{businessRuleTemplate.title}}
+          </div>
+          <label class="control-label col-md-2 col-md-push-10">:نوع قانون </label>
+          <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+            {{businessRuleTemplate.ruleTypeText}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row" *ngIf="businessRuleTemplate.ruleType == 1">
+  <div class="col-md-12">
+    <div class="panel panel-default">
+      <div class="panel-body">
+        <div class="col-md-12" style="float: right; direction: rtl;">
+          تعریف ورودی های {{businessRuleTemplate.title}} :
+          <hr/>
+        </div>
+        <div class="table-section col-md-8 clearfix">
+          <kendo-grid #grid class="k-rtl" (edit)="propEditHandler($event)" (cancel)="propCancelHandler($event)" (save)="propSaveHandler($event)"
+            (remove)="propRemoveHandler($event)" [data]="propGridData" [pageSize]="propState.take" [skip]="propState.skip"
+            [sort]="propState.sort" [filter]="propState.filter" [sortable]="true" [filterable]="false" (dataStateChange)="propDataStateChange($event)"
+            [pageable]="{
+                          buttonCount: propKendoConsts.buttonCount,
+                          info: propKendoConsts.info,
+                          type: propKendoConsts.type,
+                          pageSizes: propKendoConsts.pageSizes,
+                          previousNext: propKendoConsts.previousNext
+                  }" (pageChange)="propPageChange($event)">
+            <kendo-grid-excel fileName="brtProps.xlsx"></kendo-grid-excel>
+            <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+              <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                {{rowIndex + 1}}
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="propName" title="نام " width="170">
+              <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+                <input [(ngModel)]="dataItem.propName" class="input-size" type="text" name="propName" required #propName="ngModel" [ngClass]="{'mandatory-input-style':(!propName.valid && propName.touched)}"
+                />
+                <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditModule" [errorProperty]="'propName'"></esb-serverMessageViewer>
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="propTitle" title="عنوان " width="170">
+              <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+                <input [(ngModel)]="dataItem.propTitle" class="input-size" type="text" name="propTitle" required #propTitle="ngModel" [ngClass]="{'mandatory-input-style':(!propTitle.valid && propTitle.touched)}"
+                />
+                <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditModule" [errorProperty]="'propTitle'"></esb-serverMessageViewer>
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="propType.name" title="نام نوع" width="170">
+              <ng-template kendoGridCellTemplate let-dataItem>
+                {{dataItem.propType.name}}
+              </ng-template>
+              <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+                <select [(ngModel)]="dataItem.propTypeId" class="input-size" name="propType_{{propType}}" #propType="ngModel">
+                  <option *ngFor="let propType of brtPropTypeList" [value]="propType.id">{{propType.name}}</option>
+                </select>
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-command-column width="100">
+              <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+                <button *ngIf="HasPropDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;"
+                  [title]="getLanguageManager().getDeleteText()"></button>
+                <button *ngIf="HasPropUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;"
+                  [title]="getLanguageManager().getEdit()"></button>
+                <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+                <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+              </ng-template>
+            </kendo-grid-command-column>
+          </kendo-grid>
+        </div>
+
+        <div class="col-md-4">
+          <form #form="ngForm" data-toggle="validator" (ngSubmit)="onBrtPropSubmit(form)" *ngIf="HasPropCreateAccess">
+            <div class="form-group col-md-12">
+              <div class="col-md-9">
+                <input tabindex="1" style="direction: rtl;text-align: right" [(ngModel)]="addBrtPropModel.propTitle" #propTitle="ngModel"
+                  [ngClass]="{'mandatory-input-style':(form.submitted && !propTitle.valid && propTitle.touched)}" id="propTitle"
+                  name="propTitle" required type="text" class="form-control" />
+                <span>
+                  <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetail" [errorProperty]="'propTitle'"></esb-serverMessageViewer>
+                </span>
+              </div>
+              <label class="control-label col-md-3">عنوان
+                <span class="star-mandatory-field">*</span>
+              </label>
+            </div>
+            <div class="form-group col-md-12">
+              <div class="col-md-9">
+                <input tabindex="2" style="direction: ltr;text-align: left" [(ngModel)]="addBrtPropModel.propName" #propName="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !propName.valid && propName.touched)}"
+                  id="propName" name="propName" required type="text" class="form-control" />
+                <span>
+                  <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetail" [errorProperty]=" 'propName' "></esb-serverMessageViewer>
+                </span>
+              </div>
+              <label class="control-label col-md-3">نام لاتین
+                <span class="star-mandatory-field">*</span>
+              </label>
+            </div>
+            <div class="form-group col-md-12">
+              <div class="col-md-9">
+                <select tabindex="3" name="propTypes" class="form-control" [(ngModel)]="addBrtPropModel.propTypeId" #propTypes="ngModel"
+                  [ngClass]="{'mandatory-input-style':(form.submitted && !propTypes.valid && propTypes.touched)}" required>
+                  <option *ngFor="let propType of brtPropTypeList" [value]="propType.id"> {{propType.name}}</option>
+                </select>
+              </div>
+              <label class="control-label col-md-3">نوع داده
+                <span class="star-mandatory-field">*</span>
+              </label>
+            </div>
+            <div class="form-group col-md-12">
+              <div class="col-md-12" style="text-align: center">
+                <button tabindex="4" class="btn btn-success" type="submit" style="text-align: center;margin: 0 auto;">
+                  افزودن
+                  <span class="glyphicon glyphicon-floppy-disk"></span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row" *ngIf="businessRuleTemplate.ruleType == 0 || businessRuleTemplate.ruleType == 3">
+  <div class="col-md-12">
+    <div class="panel panel-default">
+      <div class="panel-body">
+        <div class="col-md-12" style="float: right; direction: rtl;">
+          تعریف نوع های داده ای برای {{businessRuleTemplate.title}} :
+          <hr/>
+        </div>
+        <div class="col-md-6">
+          <div class="table-section col-md-12 clearfix">
+            <kendo-grid #grid class="k-rtl" (edit)="propTypeMapEditHandler($event)" (cancel)="propTypeMapCancelHandler($event)" (save)="propTypeMapSaveHandler($event)"
+              (remove)="propTypeMapRemoveHandler($event)" [data]="propTypeMapGridData" [pageSize]="propTypeMapState.take" [skip]="propTypeMapState.skip"
+              [sort]="propTypeMapState.sort" [filter]="propTypeMapState.filter" [sortable]="true" [filterable]="false" (dataStateChange)="propTypeMapDataStateChange($event)"
+              [pageable]="{
+                            buttonCount: propTypeMapKendoConsts.buttonCount,
+                            info: propTypeMapKendoConsts.info,
+                            type: propTypeMapKendoConsts.type,
+                            pageSizes: propTypeMapKendoConsts.pageSizes,
+                            previousNext: propTypeMapKendoConsts.previousNext
+                    }" (pageChange)="propTypeMapPageChange($event)">
+              <kendo-grid-excel fileName="brtPropTypeMaps.xlsx"></kendo-grid-excel>
+              <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  {{rowIndex + 1}}
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column field="propType.title" title="عنوان" width="170">
+                  <ng-template kendoGridCellTemplate let-dataItem>
+                    {{dataItem.propType.title}}
+                  </ng-template>                 
+                </kendo-grid-column>
+              <kendo-grid-column field="propType.name" title="نام نوع" width="170">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                  {{dataItem.propType.name}}
+                </ng-template>
+                <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+                  <select [(ngModel)]="dataItem.propTypeId" class="input-size" name="propType_{{propType}}" #propType="ngModel">
+                    <option *ngFor="let propType of brtPropTypeList" [value]="propType.id">{{propType.name}}</option>
+                  </select>
+                </ng-template>
+              </kendo-grid-column>            
+              <kendo-grid-command-column width="100">
+                <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+                  <button *ngIf="HasPropTypeMapDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;"
+                    [title]="getLanguageManager().getDeleteText()"></button>
+                  <button *ngIf="HasPropTypeMapUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;"
+                    [title]="getLanguageManager().getEdit()"></button>
+                  <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+                  <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+                </ng-template>
+              </kendo-grid-command-column>
+            </kendo-grid>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <br/>
+          <form #form="ngForm" data-toggle="validator" (ngSubmit)="onBrtPropTypeMapSubmit(form)" *ngIf="HasPropTypeMapCreateAccess">
+            <div class="form-group col-md-12">
+              <div class="col-md-9">
+                <select tabindex="4" name="propTypeMap" class="form-control" [(ngModel)]="addBrtPropTypeMapModel.propTypeId" #propTypeMap="ngModel"
+                  [ngClass]="{'mandatory-input-style':(form.submitted && !propTypeMap.valid && propTypeMap.touched)}" required>
+                  <option *ngFor="let propType of brtPropTypeList" [value]="propType.id"> {{propType.name}}</option>
+                </select>
+              </div>
+              <label class="control-label col-md-3">نوع داده ای
+                <span class="star-mandatory-field">*</span>
+              </label>
+            </div>
+            <div class="form-group col-md-12">
+              <div class="col-md-12" style="text-align: center">
+                <button tabindex="4" class="btn btn-success" type="submit" style="text-align: center;margin: 0 auto;">
+                  افزودن
+                  <span class="glyphicon glyphicon-floppy-disk"></span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-12">
+    <div class="panel panel-default">
+      <div class="panel-body">
+        <div class="col-md-12" style="float: right; direction: rtl;">
+          تعریف چرخه مدیاتور برای {{businessRuleTemplate.title}} :
+          <hr/>
+        </div>
+        <div class="col-md-12">
+          <form #form="ngForm" data-toggle="validator" (ngSubmit)="onBrtMediatorSubmit(form)" *ngIf="HasMediatorCreateAccess">
+            <div class="form-group col-md-4">
+              <div class=" form-direction-elm">
+                <button class="btn btn-success" type="submit">
+                  <span class="glyphicon glyphicon-floppy-disk"></span>افزودن مدیاتور</button>
+              </div>
+            </div>
+            <div class="form-group col-md-8">
+              <label class="control-label col-md-3 col-md-push-9"> مدیاتور
+                <span class="star-mandatory-field">*</span>
+              </label>
+              <div class="col-md-9 col-md-pull-3">
+                <kendo-combobox [data]="mediatorListFiltered" [textField]="'nameAndNameSpaceText'" [valueField]="'guid'" [(ngModel)]="brtMediatorSelected"
+                  [ngClass]="{'mandatory-input-style':(form.submitted && !mediatorId.valid && mediatorId.touched)}" [suggest]="true"
+                  [placeholder]="'انتخاب مدیاتور'" name="mediatorId" #mediatorId="ngModel" required [filterable]="true" (filterChange)="handleFilter($event)"
+                  class="form-control" style="width: 100%"></kendo-combobox>
+                <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetail" [errorProperty]="'mediatorId'"></esb-serverMessageViewer>
+              </div>
+            </div>
+          </form>
+        </div>
+        <br/>
+        <div class="col-md-12">
+          <div class="table-section col-md-12 clearfix">
+            <kendo-grid #grid class="k-rtl" (edit)="mediatorEditHandler($event)" (cancel)="mediatorCancelHandler($event)" (save)="mediatorSaveHandler($event)"
+              (remove)="mediatorRemoveHandler($event)" [data]="mediatorGridData" [pageSize]="mediatorState.take" [skip]="mediatorState.skip"
+              [sort]="mediatorState.sort" [filter]="mediatorState.filter" [sortable]="true" [filterable]="false" (dataStateChange)="mediatorDataStateChange($event)"
+              [pageable]="{
+                                  buttonCount: mediatorKendoConsts.buttonCount,
+                                  info: mediatorKendoConsts.info,
+                                  type: mediatorKendoConsts.type,
+                                  pageSizes: mediatorKendoConsts.pageSizes,
+                                  previousNext: mediatorKendoConsts.previousNext
+                          }" (pageChange)="mediatorPageChange($event)">
+
+              <kendo-grid-excel fileName="brtMediators.xlsx"></kendo-grid-excel>
+              <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  {{rowIndex + 1}}
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column [hidden]="true" field="mediatorId">
+                <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+                  <input [(ngModel)]="dataItem.mediatorId" class="input-size" type="text" name="mediatorId" required #mediatorId="ngModel"
+                    [ngClass]="{'mandatory-input-style':(!mediatorId.valid && mediatorId.touched)}" />
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column field="mediator.name" title="نام " width="150">
+              </kendo-grid-column>
+              <kendo-grid-column field="mediator.nameSpace" title="فضای نام" width="170">
+              </kendo-grid-column>
+              <!--<kendo-grid-column field="mediator.attachPath" title="آدرس سرویس " width="170">
+                </kendo-grid-column>-->
+              <kendo-grid-column field="mediator.requestTimeout" title="(ms) Timeout مدت زمان" width="150">
+              </kendo-grid-column>
+              <kendo-grid-column field="stepZoneTypeText" title="بستر ارتباطی " width="100" [filterable]="false">
+              </kendo-grid-column>
+              <kendo-grid-column field="stepSkipProviderErrors" title="عدم خطای سرویس‌دهنده" width="170" filter="boolean">
+                <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                  <label class="switch">
+                    <input [(ngModel)]="dataItem.mediator.stepSkipProviderErrors" name="stepSkipProviderErrors" type="checkbox" [disabled]="true"
+                    />
+                    <span class="slider round"></span>
+                  </label>
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column field="stepReversible" title="تراکنش برگشت‌ناپذیر" width="170" filter="boolean">
+                <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                  <label class="switch">
+                    <input [(ngModel)]="dataItem.mediator.stepReversible" name="stepReversible" type="checkbox" [disabled]="true" />
+                    <span class="slider round"></span>
+                  </label>
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column field="step" title="ترتیب" width="150">
+                <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+                  <input [(ngModel)]="dataItem.step" class="input-size" type="number" name="step" required #step="ngModel" [ngClass]="{'mandatory-input-style':(!step.valid && step.touched)}"
+                  />
+                  <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditApiStep" [errorProperty]="'step'"></esb-serverMessageViewer>
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-command-column width="100">
+                <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+                  <button *ngIf="HasMediatorDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;"
+                    [title]="getLanguageManager().getDeleteText()"></button>
+                  <button *ngIf="HasMediatorUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;"
+                    [title]="getLanguageManager().getEdit()"></button>
+                  <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+                  <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+                </ng-template>
+              </kendo-grid-command-column>
+            </kendo-grid>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

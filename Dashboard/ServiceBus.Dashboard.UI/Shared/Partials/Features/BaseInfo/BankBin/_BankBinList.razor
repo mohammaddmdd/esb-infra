@@ -1,0 +1,163 @@
+﻿@using Telerik.Blazor
+@using Telerik.SvgIcons
+@using Telerik.FontIcons
+@using Telerik.Blazor.Components;
+@using ServiceBus.Dashboard.Core.Business.Entities;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BankBins.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BankBins.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Models;
+
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+
+<_Modal Id="@($"modal_create_bankBin")" Title="ثبت پیشوند بانکی جدید (BIN)" AV_Policy="@(Permission.BaseInfo_BankBin.GetAccessKey(AccessMode.Create))">
+    <_BankBinForm OnSave="OnSaved" />
+</_Modal>
+
+<_Modal Id="@($"modal_edit_bankBin")" Title="ویرایش پیشوند بانک (BIN)" AV_Policy="@(Permission.BaseInfo_BankBin.GetAccessKey(AccessMode.Edit))">
+    <_BankBinForm @ref="bankBinForm" OnSave="OnSaved"></_BankBinForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف پیشوند بانکی"
+        OnConfirm="ConfirmRemoveBankBin" />
+
+<_Card Id="base_info_bankBin_list" AV_Policy="@(Permission.BaseInfo_BankBin.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست پیشوند بانک ها (BIN)">
+        <AuthorizeView Policy="@(Permission.BaseInfo_BankBin.GetAccessKey(AccessMode.View))">
+            <Authorized>
+                <div class="card-toolbar">
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modal_create_bankBin">ثبت پیشوند بانکی(BIN)</button>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+
+            </NotAuthorized>
+        </AuthorizeView>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="fetchBankBins"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="BinText" Title="پیشوند بانکی (BIN)" />
+                <GridColumn Field="FaName" Title="نام (فارسی)" />
+                <GridColumn Field="EnName" Title="نام (لاتین)" />
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            var currentItem = context as BankBinDTO;
+                            <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEditBankBin(currentItem))">ویرایش</button>
+                            <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currentItem))">حذف</button>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private BankBinDTO? selectedBankBin { get; set; }
+
+    private UpdateBankBinCommand updateBankBinCommand { get; set; }
+    private List<BankBinDTO> fetchBankBins = new List<BankBinDTO>();
+    private List<BankBinDTO> filterdBankBins = new List<BankBinDTO>();
+    PaginModel paginModel = new PaginModel();
+    private _BankBinForm? bankBinForm;
+    private _Alert? deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_BankBin.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        var result = await apiInvoker.ExecuteAsync<List<BankBinDTO>>(RestMethod.GET, $"/api/BankBin", htmlElement: "#base_info_bankBin_list");
+        if (result.IsSuccess)
+        {
+            fetchBankBins = result.Data;
+            paginModel.TotalCount = fetchBankBins.Count;
+            OnPagingChanged(paginModel);
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+    private async void OnPagingChanged(PaginModel paginModel)
+    {
+        filterdBankBins = fetchBankBins.Skip((paginModel.PageNo - 1) * paginModel.PageSize).Take(paginModel.PageSize).ToList();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<BankBinDTO> args) => uiTools.RefreshKT();
+
+    private void OnKendoChangeRow() => uiTools.RefreshKT();
+
+    private async void OnEditBankBin(BankBinDTO bankBin)
+    {
+        selectedBankBin = bankBin;
+        bankBinForm.SetModel(bankBin);
+        uiTools.ModalHandler("#modal_edit_bankBin", UITools.ModalState.Show);
+    }
+    private async void OnCreateBankBin()
+    {
+        uiTools.ModalHandler("#modal_create_bankBin", UITools.ModalState.Hide);
+        await LoadData();
+    }
+    private async void OnSaved()
+    {
+        if (selectedBankBin == null)
+            uiTools.ModalHandler("#modal_create_bankBin", UITools.ModalState.Hide);
+        else
+        {
+            uiTools.ModalHandler("#modal_edit_bankBin", UITools.ModalState.Hide);
+            selectedBankBin = null;
+        }
+
+        await LoadData();
+    }
+
+    private void OnDelete(BankBinDTO bankBin)
+    {
+        selectedBankBin = bankBin;
+        deleteAlert.ShowAlert(description: $"آیا از حذف پیشوند بانک (BIN) {bankBin.Bin} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveBankBin()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BankBin/{selectedBankBin.Id}", htmlElement: "#base_info_bankBin_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"پیشوند بانکی {selectedBankBin.Bin} با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedBankBin = null;
+    }
+
+}

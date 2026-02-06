@@ -1,0 +1,143 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_create_zone" Title="@zoneModalText" ModalSize="ModalSize.sm" AV_Policy="@(Permission.BaseInfo_Zone.GetAccessKey(AccessMode.Create))">
+    <_ZoneForm OnSuccess="OnCreated"></_ZoneForm>
+</_Modal>
+
+<_Modal Id="modal_edit_zone" Title="@zoneModalText" ModalSize="ModalSize.sm" AV_Policy="@(Permission.BaseInfo_Zone.GetAccessKey(AccessMode.Edit))">
+    <_ZoneForm OnSuccess="OnEdited" ZoneData="ZoneData" ZoneId="ZoneId"></_ZoneForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف زون"
+        OnConfirm="ConfirmRemoveQueueName" />
+
+<_Card Id="base_info_zone_list" AV_Policy="@(Permission.BaseInfo_Zone.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست زون‌ها">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_zone" AV_Policy="@(Permission.BaseInfo_Zone.GetAccessKey(AccessMode.Create))"> ثبت زون</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="zoneList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="QueueName" Title="نام صف" />
+
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            QueueExecutorZoneDto currItem = context as QueueExecutorZoneDto;
+
+                            <AV Policy="@(Permission.BaseInfo_Zone.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.BaseInfo_Zone.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<QueueExecutorZoneDto> zoneList = new();
+
+    private CreateQueueExecutorZone? ZoneData { get; set; }
+    private int? ZoneId { get; set; }
+    private string zoneModalText => ZoneId.HasValue ? "ویرایش زون" : "ثبت زون";
+    private _Alert? deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_Zone.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        ZoneData = null;
+        ZoneId = null;
+
+        var _zoneList = await apiInvoker.ExecuteAsync<List<QueueExecutorZoneDto>>(RestMethod.GET, "/api/QueueExecutorZone", htmlElement: "#base_info_zone_list");
+        if (_zoneList.IsSuccess)
+        {
+            zoneList = _zoneList.Data;
+            StateHasChanged();
+        }
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_zone", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_zone", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(QueueExecutorZoneDto zoneDto)
+    {
+        ZoneData = new CreateQueueExecutorZone() { QueueName = zoneDto.QueueName };
+        ZoneId = zoneDto.Id;
+        uiTools.ModalHandler("#modal_edit_zone", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(QueueExecutorZoneDto zoneDto)
+    {
+        ZoneData = new CreateQueueExecutorZone() { QueueName = zoneDto.QueueName };
+        ZoneId = zoneDto.Id;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف صف {ZoneData.QueueName} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveQueueName()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/QueueExecutorZone/{ZoneId}", htmlElement: "#base_info_zone_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"صف {ZoneData.QueueName} با موفقیت حذف شد");
+            await LoadData();
+        }
+        ZoneData = null;
+        ZoneId = null;
+    }
+}

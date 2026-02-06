@@ -1,0 +1,143 @@
+using System;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Mediator.Ex.FavaCar.Token.Models;
+using Mediator.Ex.FavaCar.Token.Shared;
+using Mediator.Ex.FavaCar.Token.Helpers;
+
+namespace Mediator.Ex.FavaCar.Token
+{
+    public class Mediator : IMediator
+    {
+        public async Task MediateInFlow(
+            DispatcherMessage dispatcherMessage,
+            ILogger logger,
+            IRequestManager requestManager,
+            IBackendCacheService cacheService)
+        {
+            var redisKeyName = MediatorConst.RedisKey;
+            var useCache = false;
+
+            try
+            {
+                if (dispatcherMessage.StaticValues.TryGetValue("Ex-FavaCar-RedisKeyName", out var extraKey))
+                    redisKeyName += extraKey;
+
+                dispatcherMessage.SetExtraValue("RedisKey", redisKeyName);
+
+                useCache = CommonHelper.GetConfigBool(dispatcherMessage.ApiOptions, MediatorConst.UseCacheKey);
+
+                if (useCache)
+                {
+                    var token = await cacheService.GetKey<string>(redisKeyName);
+                    if (string.IsNullOrEmpty(token))
+                    {
+                        await cacheService.GetLock(redisKeyName);
+                        token = await cacheService.GetKey<string>(redisKeyName);
+
+                        if (string.IsNullOrEmpty(token))
+                        {
+                            SendRequest(dispatcherMessage);
+                        }
+                        else
+                        {
+                            SetResultFromCache(dispatcherMessage, await requestManager.GetResultMessageByRsCode((int)RsCodeType.Success), token);
+                            await cacheService.ReleaseLock(redisKeyName);
+                        }
+                    }
+                    else
+                    {
+                        SetResultFromCache(dispatcherMessage, await requestManager.GetResultMessageByRsCode((int)RsCodeType.Success), token);
+                    }
+                }
+                else
+                {
+                    SendRequest(dispatcherMessage);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (useCache)
+                    await cacheService.ReleaseLock(redisKeyName);
+                logger.LogError(ex, "MediatorInFlow Exception: {Message}", ex.Message);
+                throw new MediatorException(ex.Message, (int)RsCodeType.GeneralError);
+            }
+        }
+
+        public async Task MediateOutFlow(
+            DispatcherMessage dispatcherMessage,
+            ILogger logger,
+            IRequestManager requestManager,
+            IBackendCacheService cacheService)
+        {
+            string redisKeyName = string.Empty;
+            bool useCache = false;
+
+            try
+            {
+                redisKeyName = dispatcherMessage.GetExtraValue<string>("RedisKey");
+                useCache = CommonHelper.GetConfigBool(dispatcherMessage.ApiOptions, MediatorConst.UseCacheKey);
+
+                if (string.IsNullOrWhiteSpace(dispatcherMessage.EndPointResponse))
+                    throw new MediatorException("FavaCarTokenResponseEmpty", (int)RsCodeType.GeneralError);
+
+                var response = Newtonsoft.Json.JsonConvert.DeserializeObject<Response>(dispatcherMessage.EndPointResponse);
+
+                if (response == null || !response.Success || response.Result == null || string.IsNullOrEmpty(response.Result.AccessToken))
+                    throw new MediatorException("FavaCarTokenResponseNull", (int)RsCodeType.GeneralError);
+
+                if (useCache)
+                {
+                    if (response.Result.ExpireInSeconds == null || response.Result.ExpireInSeconds == 0)
+                        throw new MediatorException("FavaCarExpireInSecondsNull", (int)RsCodeType.GeneralError);
+
+                    var decreaseCacheTokenTime = CommonHelper.GetConfigInt(dispatcherMessage.ApiOptions, MediatorConst.DecreaseCacheTokenTimeMinKey);
+                    var tokenExpiresIn = TimeSpan.FromSeconds(response.Result.ExpireInSeconds.GetValueOrDefault(0)) - TimeSpan.FromMinutes(decreaseCacheTokenTime);
+                    await cacheService.SetAsync(redisKeyName, dispatcherMessage.EndPointResponse, tokenExpiresIn);
+                }
+
+                dispatcherMessage.EndPointResponse = Newtonsoft.Json.JsonConvert.SerializeObject(
+                    Result.Create((int)RsCodeType.Success, "Success", true, ResultData.Create(response.Result)));
+                dispatcherMessage.SetExtraValue("FavaCarToken", $"Bearer {response.Result.AccessToken}");
+                dispatcherMessage.ContentType = "application/json";
+            }
+            catch (MediatorException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "MediatorOutFlow Exception: {Message}", ex.Message);
+                throw new MediatorException(ex.Message, (int)RsCodeType.GeneralError);
+            }
+            finally
+            {
+                if (useCache)
+                    await cacheService.ReleaseLock(redisKeyName);
+            }
+        }
+
+        #region Private Methods
+        private void SetResultFromCache(DispatcherMessage dispatcherMessage, Message message, string response)
+        {
+            var redisData = Newtonsoft.Json.JsonConvert.DeserializeObject<Response>(response);
+            dispatcherMessage.EndPointResponse = Newtonsoft.Json.JsonConvert.SerializeObject(
+                Result.Create((int)RsCodeType.Success, "Success", true, ResultData.Create(redisData.Result)));
+            dispatcherMessage.SetExtraValue("FavaCarToken", $"Bearer {redisData.Result.AccessToken}");
+            dispatcherMessage.IsPreMediationStep = true;
+            dispatcherMessage.ContentType = "application/json";
+        }
+
+        private void SendRequest(DispatcherMessage dispatcherMessage)
+        {
+            var outputRequest = OutputRequest.Set(
+                CommonHelper.GetConfigValue(dispatcherMessage.ApiOptions, MediatorConst.UserNameKey),
+                CommonHelper.GetConfigValue(dispatcherMessage.ApiOptions, MediatorConst.PasswordKey)
+            );
+            dispatcherMessage.SecondaryBodyBytes = System.Text.Encoding.UTF8.GetBytes(Newtonsoft.Json.JsonConvert.SerializeObject(outputRequest));
+            dispatcherMessage.HttpMethod = "POST";
+            dispatcherMessage.ContentType = "application/json";
+        }
+        #endregion
+    }
+}

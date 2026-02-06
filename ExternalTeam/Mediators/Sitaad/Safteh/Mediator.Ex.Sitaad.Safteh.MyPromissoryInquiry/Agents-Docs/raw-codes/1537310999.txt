@@ -1,0 +1,26 @@
+using System.Collections.Generic;
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.MyPromissoryInquiry.Models
+{
+    /// <summary>
+    /// The initial request object received from the client or frontend system.
+    /// </summary>
+    public class InputRequest
+    {
+        [JsonProperty("nationalNumber", Required = Required.Always)]
+        public string NationalNumber { get; set; }
+
+        [JsonProperty("role")]
+        public string Role { get; set; }
+
+        [JsonProperty("terminalId")]
+        public string TerminalId { get; set; }
+
+        [JsonProperty("page", Required = Required.Always)]
+        public int Page { get; set; }
+
+        [JsonProperty("size", Required = Required.Always)]
+        public int Size { get; set; }
+    }
+}

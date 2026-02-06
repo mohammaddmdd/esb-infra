@@ -1,0 +1,200 @@
+JobId: 5 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Develop a mediator component for the provided Promissory Endorsement Request API (openapi: 3.0.3) to orchestrate the request transformation and response handling, including error handling and data mapping, based on the given API specification, project structure, and workflow summary.
+
+**Technical Requirements:**
+- Use the provided API specification for the Promissory Endorsement Request API, including request parameters, and response structure, and headers.
+- Implement the mediator component based on the provided project structure, including the `Mediator.cs`, `ResultData.cs`, `Status` classes, and other relevant helpers and models.
+- Ensure the mediator component correctly handles the request transformation from the client or frontend system to the format required by the external API.
+- Implement comprehensive error handling, including checks for missing statuses, validation of status codes, evaluation of response data, mapping of known error codes, and fallback to custom messages.
+- Implement the expected workflow for both input and output, including the creation of `Result` and `Response` objects, and correct handling of success and failure scenarios.
+- Use the `CodeSearchPlugin_Search_Code` tool to explore existing implementation details and best practices within the codebase.
+
+**Technical Document:**
+- Implement `HeadersHelper.cs` to manage HTTP header operations based on the API specification.
+- Implement `CommonHelper.cs` to handle configuration parsing and value extraction.
+- Implement `ResponseResult` and `Data` models based on the structure of the external API's responses.
+- Implement `MediatorConst` and `RsCodeType` for constants and enum definitions.
+- Implement the core orchestration logic in `Mediator.cs` based on the `IMediator` interface. This should coordinate request transformation, interaction with the external API, and response handling, including the creation of `Result` and `Response` objects.
+- Implement `ResultData.cs` to represent the structured response from the external API, instantiating it via a Create method after receiving an API response of type Info.
+- Implement `Status` to contain metadata such as success/error codes and messages.
+- Implement the workflow summary as described in the Existing Structure, which must handle the conversion of InputRequest to OutputRequest, and from Response to Result.
+- The `Result` class should contain `RsCode`, `IsSuccess`, `Message`, `ResultData` (created via a method), and `ErrorList`.
+- The `Response` class should contain `Result`, including `Status` and `Data`, and must have a Create method.
+- Perform a retrieval-augmented generation (RAG) search for similar implementations or best practices for the mediator implementation, using the `CodeSearchPlugin_Search_Code` tool for code structure learning only.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Endorsement Request API
+  description: Registers an endorsement request for a promissory note, transferring ownership from the current holder to a new recipient.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissoryEndorsementRequest:
+    post:
+      summary: Submit Promissory Endorsement Request
+      operationId: submitPromissoryEndorsement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ownerNN
+                - ownerSanaCheck
+                - ownerCellphone
+                - ownerAccountNumber
+                - ownerAddress
+                - recipientType
+                - recipientNN
+                - recipientCellphone
+                - recipientFullName
+                - paymentPlace
+                - promissoryId
+              properties:
+                ownerNN:
+                  type: string
+                  description: National ID of the current promissory note holder
+                ownerSanaCheck:
+                  type: boolean
+                  description: Flag indicating whether the holder has a valid Sana judicial code
+                ownerCellphone:
+                  type: string
+                  description: Mobile number of the current holder
+                ownerAccountNumber:
+                  type: string
+                  description: IBAN (Sheba) of the current holder
+                ownerAddress:
+                  type: string
+                  minLength: 5
+                  maxLength: 200
+                  description: Residential address of the current holder
+                recipientType:
+                  type: string
+                  enum: [real, legal]
+                  description: Type of recipient (real or legal entity)
+                recipientNN:
+                  type: string
+                  description: National ID of the recipient
+                recipientCellphone:
+                  type: string
+                  description: Mobile number of the recipient
+                recipientFullName:
+                  type: string
+                  description: Full name of the recipient
+                paymentPlace:
+                  type: string
+                  minLength: 5
+                  maxLength: 200
+                  description: Place of payment
+                description:
+                  type: string
+                  maxLength: 200
+                  description: Optional description
+                promissoryId:
+                  type: string
+                  description: Unique identifier of the promissory note
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+            description: Identifier of the purchased API package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+            description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+            description: Token received from the authentication service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+            description: Broker-specific client information
+      responses:
+        '200':
+          description: Request processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Status code indicating success or specific error
+                          resMessage:
+                            type: string
+                            description: Message describing the result of the request
+                          info:
+                            type: object
+                            description: Detailed response information
+                            properties:
+                              requestId:
+                                type: string
+                                description: Unique request identifier
+                              unSignedPdf:
+                                type: string
+                                format: byte
+                                description: Base64-encoded unsigned PDF of the initial request
+                              clientName:
+                                type: string
+                                description: Requester's name in Persian
+                              enClientName:
+                                type: string
+                                description: Requester's name in English
+                              requestType:
+                                type: string
+                                description: Type of endorsement request
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                      message:
+                        type: string

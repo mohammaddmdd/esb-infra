@@ -1,0 +1,410 @@
+<div class="col-md-12">
+    <div class="row form-horizontal">
+      <form #form="ngForm" data-toggle="validator" (ngSubmit)="onSaveApi(form)" *ngIf="HasCreateAccess">
+        <div class="clearfix">
+
+          <esb-moduleViewer [notifier]="moduleNotifier" [moduleId]="aModuleId"></esb-moduleViewer>
+          <div class="col-md-12 clearfix">
+            <div class="info-container">
+              <hr />
+              <h5 class="title-info">اطلاعات سرویس<span class="glyphicon glyphicon-info-sign"></span></h5>
+              <div class="form-horizontal">
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">شناسه  <span class="star-mandatory-field">*</span></label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.operationId" required class="form-control"
+                           #addOperationId="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !addOperationId.valid && addOperationId.touched)}"
+                           name="addOperationId" type="text" />
+                  </div>
+                </div>
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">نام  <span class="star-mandatory-field">*</span></label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.name" required class="form-control"
+                           #addApiName="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !addApiName.valid && addApiName.touched)}"
+                           name="addApiName" type="text" />
+                  </div>
+                </div>
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">آدرس  <span class="star-mandatory-field">*</span></label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.path" [ngClass]="{'mandatory-input-style':(form.submitted && !addPath.valid && addPath.touched)}"
+                           #addPath="ngModel" required name="addPath" type="text" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group col-md-6">
+                  <!--<label class="control-label col-md-3 col-md-push-9">پارامترهای حساس </label>
+    <div class="col-md-9 col-md-pull-3">
+      <input [(ngModel)]="dataApiModel.noLogItems" class="form-control"
+             #addParameter="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !addParameter.valid && addParameter.touched)}"
+             name="addParameter" type="text" />
+    </div>-->
+                </div>
+
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">نوع  </label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <select name="methodTypes" [(ngModel)]="dataApiModel.methodType" class="form-control" #methodTypes="ngModel"
+                            [ngClass]="{'mandatory-input-style':(form.submitted && !methodTypes.valid && methodTypes.touched)}">
+                      <option *ngFor="let methodTypeEnum of MethodTypeEnum; let i = index" [value]="methodTypeEnum.id">{{methodTypeEnum.name}}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9"> بستر ارتباطی </label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <select [ngClass]="{'mandatory-input-style':(form.submitted && !apiZone.valid && apiZone.touched)}"
+                            [(ngModel)]="dataApiModel.zone" class="form-control" name="apiZone" #apiZone="ngModel">
+                      <option *ngFor="let enumItem of zoneTypeList" [value]="enumItem">{{enumItem}}</option>
+                    </select>
+                    <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailApiList" [errorProperty]="'zone'"></esb-serverMessageViewer>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">(ms) مدت زمان تایم اوت</label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.requestTimeout" class="form-control"
+                           #requestTimeout="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !requestTimeout.valid && requestTimeout.touched)}"
+                           name="requestTimeout" type="number" />
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6" *ngIf="moduleType == soapModuleType">
+                  <label class="control-label col-md-3 col-md-push-9">فعالیت ماژول <span [ngClass]="{'hiddenIcon': moduleType!=moduleStateSoap}" class="star-mandatory-field">*</span></label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.soapAction" [required]="moduleType==moduleStateSoap ? 'required' : null" class="form-control"
+                           #soapAction="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !soapAction.valid && soapAction.touched)}"
+                           name="soapAction" type="text" />
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">اعتبارسنجی درخواست بوسیله تایپ ورودی </label>
+                  <div class="col-md-9 col-md-pull-3 form-direction-elm">
+                    <label class="switch">
+                      <input [(ngModel)]="dataApiModel.validateRequestByInputType"
+                             name="validateRequestByInputType" class="form-control"
+                             type="checkbox" #executeMode="ngModel" />
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+                </div>
+
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">گام ها </label>
+                  <div class="col-md-9 col-md-pull-3 form-direction-elm">
+                    <label class="switch">
+                      <input [(ngModel)]="dataApiModel.executeMode"
+                             name="executeMode" class="form-control"
+                             type="checkbox" #executeMode="ngModel" />
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">برگشت تراکنش بدون اولویت</label>
+                  <div class="col-md-9 col-md-pull-3 form-direction-elm">
+                    <label class="switch">
+                      <input [(ngModel)]="dataApiModel.skipFailedReverse"
+                             name="skipFailedReverse" class="form-control"
+                             type="checkbox" #skipFailedReverse="ngModel" />
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">ارسال کوکی </label>
+                  <div class="col-md-9 col-md-pull-3 form-direction-elm">
+                    <label class="switch">
+                      <input [(ngModel)]="dataApiModel.isIgnoreCookie"
+                             name="isIgnoreCookie" class="form-control"
+                             type="checkbox" #isIgnoreCookie="ngModel" />
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">فعال </label>
+                  <div class="col-md-9 col-md-pull-3 form-direction-elm">
+                    <label class="switch">
+                      <input [(ngModel)]="dataApiModel.isEnabled"
+                             name="isEnabled" class="form-control"
+                             type="checkbox" #isEnabled="ngModel" />
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">کد خطا</label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.rsCodePath" class="form-control"
+                           #rsCodePath="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !rsCodePath.valid && rsCodePath.touched)}"
+                           name="rsCodePath" type="text" />
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">توضیحات </label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.description" [ngClass]="{'mandatory-input-style':(form.submitted && !description.valid && description.touched)}"
+                           #description="ngModel" name="description" type="text" class="form-control" />
+                  </div>
+                </div>
+
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9"> استراتژی تایید در صف </label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <select [ngClass]="{'mandatory-input-style':(form.submitted && !sendAckBeforeProcessUI.valid && sendAckBeforeProcessUI.touched)}"
+                            [(ngModel)]="dataApiModel.sendAckBeforeProcessUI" class="form-control" name="sendAckBeforeProcessUI" #sendAckBeforeProcessUI="ngModel">
+                      <option *ngFor="let enumItem of sendAckBeforeProcessUIList" [value]="enumItem.id">{{enumItem.name}}</option>
+                    </select>
+                    <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailApiList" [errorProperty]="'sendAckBeforeProcessUI'"></esb-serverMessageViewer>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">SameSession الگو </label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.sameSessionPattern" [ngClass]="{'mandatory-input-style':(form.submitted && !sameSessionPattern.valid && sameSessionPattern.touched)}"
+                           #sameSessionPattern="ngModel" name="sameSessionPattern" type="text" class="form-control" placeholder="0:3,4:8"/>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+
+          <div class="col-md-12 clearfix">
+            <div class="info-container">
+              <hr />
+              <h5 class="title-info">درخواست گروهی<span class="glyphicon glyphicon-info-sign"></span></h5>
+              <div class="form-horizontal">
+
+                <div class="form-group col-md-6"></div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9"> نحوه اجرا </label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <select [ngClass]="{'mandatory-input-style':(form.submitted && !runningStrategy.valid && runningStrategy.touched)}"
+                            [(ngModel)]="dataApiModel.runningStrategy" class="form-control" name="runningStrategy" #runningStrategy="ngModel">
+                      <option *ngFor="let enumItem of runningStrategyList" [value]="enumItem.id">{{enumItem.name}}</option>
+                    </select>
+                    <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailApiList" [errorProperty]="'runningStrategy'"></esb-serverMessageViewer>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9"> حداکثر تعداد </label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.maxCountInGroupServices" class="form-control"
+                           #maxCountInGroupServices="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !maxCountInGroupServices.valid && maxCountInGroupServices.touched)}"
+                           name="maxCountInGroupServices" type="number" min="1" value="1"/>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9"> آخرین تکرار </label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.lastIterationMediatorIndex" class="form-control"
+                           #lastIterationMediatorIndex="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !requestTimeout.valid && requestTimeout.touched)}"
+                           name="lastIterationMediatorIndex" type="number" />
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">فعال سازی ریورس</label>
+                  <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+                    <label class="switch">
+                      <input [(ngModel)]="dataApiModel.enableTransactionReverseGroup"
+                             name="enableTransactionReverseGroup" class="form-control"
+                             type="checkbox" #enableTransactionReverseGroup="ngModel" />
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">دسته بندی اجرا</label>
+                  <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+                    <label class="switch">
+                      <input [(ngModel)]="dataApiModel.enableTransactionGroup"
+                             name="enableTransactionGroup" class="form-control"
+                             type="checkbox" #enableTransactionGroup="ngModel" />
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9"> شرایط برگشت </label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <select [ngClass]="{'mandatory-input-style':(form.submitted && !reverseGroupConfig.valid && reverseGroupConfig.touched)}"
+                            [disabled]="!dataApiModel.enableTransactionReverseGroup" [required]="dataApiModel.enableTransactionReverseGroup"
+                            [(ngModel)]="dataApiModel.reverseGroupConfig" class="form-control" name="reverseGroupConfig" #reverseGroupConfig="ngModel">
+                      <option *ngFor="let enumItem of reverseGroupConfigList" [value]="enumItem.id">{{enumItem.name}}</option>
+                    </select>
+                    <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailApiList" [errorProperty]="'reverseGroupConfig'"></esb-serverMessageViewer>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">تعداد در هر دسته </label>
+                  <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+                    <input [(ngModel)]="dataApiModel.countTransactionGroup" class="form-control" [disabled]="!dataApiModel.enableTransactionGroup" [required]="dataApiModel.enableTransactionGroup"
+                           #countTransactionGroup="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !countTransactionGroup.valid && countTransactionGroup.touched)}"
+                           name="countTransactionGroup" type="number" min="1" [value]="1"/>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-12 clearfix">
+            <div class="info-container">
+              <hr />
+              <h5 class="title-info">کشینگ سرویس<span class="glyphicon glyphicon-info-sign"></span></h5>
+              <div class="form-horizontal">
+
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">زمان انقضاء </label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.cacheExpireTime" class="form-control" [disabled]="!dataApiModel.enableCaching" [required]="dataApiModel.enableCaching" placeholder="1y 1M 1W 1d 1H 1m 1s 1ms :الگو"
+                           #cacheExpireTimeParam="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !cacheExpireTimeParam.valid && cacheExpireTimeParam.touched)}"
+                           name="cacheExpireTimeParam" type="text" />
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">فعال </label>
+                  <div class="col-md-9 col-md-pull-3 form-direction-elm">
+                    <label class="switch">
+                      <input [(ngModel)]="dataApiModel.enableCaching"
+                             name="enableCaching" class="form-control"
+                             type="checkbox" #addApiEnabled="ngModel" />
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">  </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">کلید </label>
+                  <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+                    <input [(ngModel)]="dataApiModel.cacheId" class="form-control" [disabled]="!dataApiModel.enableCaching" [required]="dataApiModel.enableCaching"
+                           #cacheParam="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !cacheParam.valid && cacheParam.touched)}"
+                           name="cacheParam" type="text" />
+                    <span class="refresh-button glyphicon glyphicon-refresh" (click)="onGenerateGuid(dataApiModel)" title="CacheId تولید"></span>
+                  </div>
+                </div>
+
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">اعتبارسنجی پاسخ </label>
+                  <div class="col-md-9 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.cacheValidResponse" class="form-control" [disabled]="!dataApiModel.enableCaching" [required]="dataApiModel.enableCaching" placeholder="(&quot;IsSuccess&quot;:true&&RsCode:0) :الگو"
+                           #cacheValidResponseParam="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !cacheValidResponseParam.valid && cacheValidResponseParam.touched)}"
+                           name="cacheValidResponseParam" type="text" />
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-12 clearfix">
+            <div class="info-container">
+              <hr />
+              <h5 class="title-info">CircuitBreaker<span class="glyphicon glyphicon-info-sign"></span></h5>
+              <div class="form-horizontal">
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">CircuitBreaker الگو</label>
+                  <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+                    <input [(ngModel)]="dataApiModel.circuitBreakerFailingHttpStatusCodes" class="form-control" [disabled]="!dataApiModel.isCircuitBreakerActive"
+                           #circuitBreakerFailingHttpStatusCodes="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !circuitBreakerFailingHttpStatusCodes.valid && circuitBreakerFailingHttpStatusCodes.touched)}"
+                           placeholder="503:507,405:407,515"
+                           name="circuitBreakerFailingHttpStatusCodes" type="text" />
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">فعال </label>
+                  <div class="col-md-9 col-md-pull-3 form-direction-elm">
+                    <label class="switch">
+                      <input [(ngModel)]="dataApiModel.isCircuitBreakerActive"
+                             name="isCircuitBreakerActive" class="form-control"
+                             type="checkbox" #isCircuitBreakerActive="ngModel" />
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">  </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9">تایم جهت اتصال مجدد</label>
+                  <div class="col-md-9 col-xs-8 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds" class="form-control" [disabled]="!dataApiModel.isCircuitBreakerActive"
+                           #circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds.valid && circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds.touched)}"
+                           name="circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds" type="text" />
+                  </div>
+                </div>
+
+                <div class="form-group col-md-6">
+                  <label class="control-label col-md-3 col-md-push-9 form-direction-elm">تعداد تلاش برای اتصال</label>
+                  <div class="col-md-9 col-xs-8 col-md-pull-3">
+                    <input [(ngModel)]="dataApiModel.circuitBreakerFailureTreshholdOnClosedState" class="form-control" [disabled]="!dataApiModel.isCircuitBreakerActive"
+                           #circuitBreakerFailureTreshholdOnClosedState="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !circuitBreakerFailureTreshholdOnClosedState.valid && circuitBreakerFailureTreshholdOnClosedState.touched)}"
+                           name="circuitBreakerFailureTreshholdOnClosedState" type="text" />
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+
+          <div class="form-group col-md-6" hidden>
+            <label class="control-label col-md-3 col-md-push-9"> فضای نام مدیاتور</label>
+            <div class="col-md-9 col-md-pull-3">
+              <input [(ngModel)]="dataApiModel.mediatorNamespace" class="form-control"
+                     #mediatorNamespace="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !mediatorNamespace.valid && mediatorNamespace.touched)}"
+                     name="mediatorNamespace" type="text" />
+            </div>
+          </div>
+
+          <div class="form-group col-md-6" hidden>
+            <label class="control-label col-md-3 col-md-push-9">برگشت ناپذیرها </label>
+            <div class="col-md-9 col-md-pull-3">
+              <input [(ngModel)]="dataApiModel.irreversibleMediator" class="form-control"
+                     #irreversibleMediator="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !irreversibleMediator.valid && irreversibleMediator.touched)}"
+                     name="irreversibleMediator" type="text" />
+            </div>
+          </div>
+
+          <!--<div class="form-group col-md-6" *ngIf="moduleModel.moduleType == soapModuleType"></div>-->
+        </div>
+        <div class="form-group">
+          <div class="col-md-10 form-direction-elm">
+            <button type="submit" class="btn btn-success"><span class="glyphicon glyphicon-{{ dataApiModel.EntityStatus == 2 ? 'floppy-disk' : 'plus' }}"></span>{{ dataApiModel.EntityStatus == 2 ? 'ویرایش' : 'ثبت' }}</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>

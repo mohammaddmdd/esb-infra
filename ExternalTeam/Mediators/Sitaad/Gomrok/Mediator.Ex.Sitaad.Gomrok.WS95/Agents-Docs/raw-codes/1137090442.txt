@@ -1,0 +1,9 @@
+// Status.cs
+namespace Mediator.Ex.Sitaad.Gomrok.WS95.Models
+{
+    public class Status
+    {
+        public int StatusCode { get; set; }
+        public string Message { get; set; }
+    }
+}

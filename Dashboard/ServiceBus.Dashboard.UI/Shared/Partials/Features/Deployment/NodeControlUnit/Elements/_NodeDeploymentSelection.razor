@@ -1,0 +1,224 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.ObjectStorage.Models
+@using ServiceBus.ApiGateway.Dashboard.Feature.Deployment
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Deployment.NCU.Analytics
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject UITools uiTools
+
+<div class="notice d-flex bg-light-primary rounded border-primary border border-dashed p-6">
+    <div class="d-flex flex-stack flex-grow-1">
+        <div class="fw-semibold">
+            <div class="fs-6 text-gray-700">
+                نسخه گذاری برای نود @NodeDetail?.NodeKey
+            </div>
+        </div>
+    </div>
+</div>
+<ul class="nav nav-tabs nav-fill mb-3" id="ex1" role="tablist">
+    <li class="nav-item" role="presentation">
+        <a data-mdb-tab-init
+           class="nav-link @(activeTab == "version"?"active":"")"
+           @onclick="@(()=>OnChangeTab("version"))"
+           role="tab"
+           aria-selected="true">انتخاب اپلیکیشن</a>
+    </li>
+    <li class="nav-item" role="presentation">
+        <a data-mdb-tab-init
+           class="nav-link @(activeTab == "setting"?"active":"")"
+           @onclick="@(()=>OnChangeTab("setting"))"
+           role="tab"
+           aria-selected="false">انتخاب تنظیمات</a>
+    </li>
+</ul>
+<div class="tab-content" id="deployment_box">
+    @if (activeTab == "version")
+    {
+        <div class="tab-pane fade show active"
+             role="tabpanel"
+             aria-labelledby="ex2-tab-1">
+            <TelerikGrid Data="gridAppItems"
+                         FilterMode="@GridFilterMode.FilterRow"
+                         Resizable="true"
+                         SelectionMode="@GridSelectionMode.Single"
+                         SelectedItemsChanged="@((IEnumerable<ObjectItem> items)=>OnAppSelectedRow(items))"
+                         SelectedItems="@selectedAppItems">
+                <GridToolBarTemplate>
+                    <select class="form-control" @onchange="OnPublishFilesChange">
+                        <option value="" selected>همه</option>
+                        @foreach (var item in nexusPathList)
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>
+                </GridToolBarTemplate>
+                <GridColumns>
+                    <GridCheckboxColumn />
+                    <GridColumn Width="10rem" Field="UpdateAt" Title="زمان ویرایش" TextAlign="ColumnTextAlign.Left" />
+                    @* <GridColumn Width="10rem" Field="_FileSize" Title="اندازه(bytes)" TextAlign="ColumnTextAlign.Left" /> *@
+                    <GridColumn Width="40rem" Field="Filename" Title="نام فایل" TextAlign="ColumnTextAlign.Left" />
+                    <GridColumn Width="10rem" Field="Path" Title="مسیر" TextAlign="ColumnTextAlign.Left" />
+                </GridColumns>
+            </TelerikGrid>
+        </div>
+    }
+    else if (activeTab == "setting")
+    {
+        <div class="tab-pane fade show active"
+             id="ex2-tabs-2"
+             role="tabpanel"
+             aria-labelledby="ex2-tab-2">
+            <TelerikGrid Data="gridSettingItems"
+                         FilterMode="@GridFilterMode.FilterRow"
+                         Resizable="true"
+                         SelectionMode="@GridSelectionMode.Single"
+                         SelectedItemsChanged="@((IEnumerable<ObjectItem> items)=>OnSettingSelectedRow(items))"
+                         SelectedItems="@selectedSettingItems">
+                <GridToolBarTemplate>
+                    <select class="form-control" @onchange="OnPublishFilesChange">
+                        <option value="" selected>همه</option>
+                        @foreach (var item in nexusPathList)
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>
+                </GridToolBarTemplate>
+                <GridColumns>
+                    <GridCheckboxColumn />
+                    <GridColumn Width="10rem" Field="UpdateAt" Title="زمان ویرایش" TextAlign="ColumnTextAlign.Left" />
+                    @* <GridColumn Width="10rem" Field="_FileSize" Title="اندازه(bytes)" TextAlign="ColumnTextAlign.Left" /> *@
+                    <GridColumn Width="40rem" Field="Filename" Title="نام فایل" TextAlign="ColumnTextAlign.Left" />
+                    <GridColumn Width="10rem" Field="Path" Title="مسیر" TextAlign="ColumnTextAlign.Left" />
+                </GridColumns>
+            </TelerikGrid>
+        </div>
+    }
+</div>
+
+<div class="card-footer d-flex justify-content-end mt-4">
+    <button type="button" @onclick="OnStartPublish" class="btn btn-success fw-semibold">شروع</button>
+</div>
+
+@code {
+    [Parameter] public NodeDetailDto NodeDetail { get; set; }
+    [Parameter] public IApiInvoker apiInvoker { get; set; }
+
+    private string activeTab = "version";
+    private List<ObjectItem> gridAppItems = new();
+    private List<ObjectItem> selectedAppItems = new();
+    private List<ObjectItem> gridSettingItems = new();
+    private List<ObjectItem> selectedSettingItems = new();
+    private PublishModel publishModel = new();
+    private string nexusPath;
+    private List<string> nexusPathList = new();
+
+    protected override Task OnParametersSetAsync()
+    {
+        StateHasChanged();
+        OnChangeTab(activeTab);
+        gridAppItems = new();
+        selectedAppItems = new();
+        gridSettingItems = new();
+        selectedSettingItems = new();
+        return base.OnParametersSetAsync();
+    }
+
+    private void OnAppSelectedRow(IEnumerable<ObjectItem> selecteds)
+    {
+        selectedAppItems = selecteds.ToList();
+    }
+
+    private void OnSettingSelectedRow(IEnumerable<ObjectItem> selecteds)
+    {
+        selectedSettingItems = selecteds.ToList();
+    }
+
+    private async void OnChangeTab(string tab)
+    {
+        activeTab = tab;
+        StateHasChanged();
+        await GetPathList();
+        if (activeTab == "version")
+        {
+            await GetPublishApps();
+        }
+        else if (activeTab == "setting")
+        {
+            await GetPublishSettings();
+        }
+    }
+
+    public async void OnShowModal()
+    {
+        OnChangeTab(activeTab);
+    }
+
+    public async void OnPublishFilesChange(ChangeEventArgs e)
+    {
+        nexusPath = (string)e.Value;
+
+        await GetPublishApps();
+        await GetPublishSettings();
+    }
+
+    private async Task GetPublishApps()
+    {
+        var result = await apiInvoker.ExecuteAsync<List<ObjectItem>>(
+            RestMethod.GET,
+            $"/api/Deployment/search-from-nexus-app?path={nexusPath}&nodeType={NodeDetail?.NodeType}",
+            "#deployment_box");
+        if (result.IsSuccess)
+        {
+            gridAppItems = new();
+            gridAppItems.AddRange(result.Data);
+            StateHasChanged();
+        }
+    }
+
+    private async Task GetPublishSettings()
+    {
+        var result = await apiInvoker.ExecuteAsync<List<ObjectItem>>(
+            RestMethod.GET,
+            $"/api/Deployment/search-from-nexus-setting?path={nexusPath}&nodeType={NodeDetail?.NodeType}",
+            "#deployment_box");
+        if (result.IsSuccess)
+        {
+            gridSettingItems = new();
+            gridSettingItems.AddRange(result.Data);
+            StateHasChanged();
+        }
+    }
+
+    public async Task GetPathList()
+    {
+        var result = await apiInvoker.ExecuteAsync<List<string>>(
+            RestMethod.GET,
+            "/api/Deployment/get-path-list-from-nexus",
+            "#deployment_box");
+        if (result.IsSuccess)
+        {
+            nexusPathList = new();
+            nexusPathList.AddRange(result.Data);
+            StateHasChanged();
+        }
+    }
+
+    public async void OnStartPublish()
+    {
+        if (selectedAppItems.Count != 1 && selectedSettingItems.Count != 1)
+        {
+            uiTools.Notification(UITools.MessageType.Error, $"اپلیکیشن یا تنظیمات میبایست انتخاب شده باشد", "خطا در پابلیش");
+            return;
+        }
+
+        // if (!NodeDetail.ProcessingLocked)
+        // {
+        //     uiTools.Notification(UITools.MessageType.Error, $"نود {NodeDetail.NodeKey} فعال و در حال پردازش میباشد.", "خطا در پابلیش");
+        //     return;
+        // }
+
+        uiTools.RedirectTo(PageUrl.Deployment_VersioningOverviewUrl(NodeDetail.NodeKey, selectedAppItems.FirstOrDefault()?.Filename, selectedSettingItems.FirstOrDefault()?.Filename, selectedAppItems.FirstOrDefault()?.Id, selectedSettingItems.FirstOrDefault()?.Id), true);
+    }
+}

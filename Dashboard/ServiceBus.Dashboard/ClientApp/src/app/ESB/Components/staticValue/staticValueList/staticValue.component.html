@@ -1,0 +1,135 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">لیست مقادیر ثابت<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="row" *ngIf="tableNameFromUrl=='client'">
+  <div class="col-md-12">
+    <div class="info-container">
+      <h5 class="title-info">اطلاعات کلاینت<span class="glyphicon glyphicon-info-sign"></span></h5>
+      <div class="form-horizontal read-only-style">
+        <div class="form-group">
+          <label class="control-label col-md-2 col-md-push-10">:نام </label>
+          <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+            {{clientName}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<esb-moduleViewer *ngIf="tableNameFromUrl=='module'" [notifier]="moduleNotifier" [moduleId]="idFromUrl"></esb-moduleViewer>
+<esb-apiViewer *ngIf="tableNameFromUrl=='moduleApi'" [notifier]="apiNotifier" [apiId]="idFromUrl"></esb-apiViewer>
+<esb-SubscriptionViewer *ngIf="tableNameFromUrl=='subscription'" [notifier]="subscriptionNotifier" [subscriptionId]="idFromUrl"></esb-SubscriptionViewer>
+
+<div class="filter-table clearfix" *ngIf="HasCreateAccess">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onStaticValueSubmit(form)">
+    <div class="form-horizontal">
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-xs-4 col-md-push-9">مقدار </label>
+          <div class="col-md-9 col-xs-8 col-md-pull-3 form-direction-elm">
+            <input tabindex="2" [(ngModel)]="addStaticValueModel.value"
+                   class="form-control" type="text" name="staticValueValue" [ngClass]="{'mandatory-input-style':(form.submitted && !staticValueValue.valid && staticValueValue.touched)}"
+                   #staticValueValue="ngModel" />
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">نام   <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !staticValueName.valid && staticValueName.touched)}" [(ngModel)]="addStaticValueModel.name"
+                   class="form-control" type="text" required name="staticValueName" #staticValueName="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailStaticValue" [errorProperty]="'name'"></esb-serverMessageViewer>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group col-md-6">
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">توضیحات </label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !staticValueDescription.valid && staticValueDescription.touched)}" [(ngModel)]="addStaticValueModel.description"
+                   class="form-control" type="text" name="staticValueDescription" #staticValueDescription="ngModel" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="row">
+
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="staticValue.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="name" title="نام" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.name" class="input-size" type="text" name="name"
+                 required #name="ngModel" [ngClass]="{'mandatory-input-style':(!name.valid && name.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditStaticValue" [errorProperty]="'name'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="value" title="مقدار " width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.value" class="input-size" type="text" name="value"
+                  #value="ngModel" [ngClass]="{'mandatory-input-style':(!value.valid && value.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="description" title="توضیحات" width="170">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.description" class="input-size" type="text" name="description"
+                 #description="ngModel" [ngClass]="{'mandatory-input-style':(!description.valid && description.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+    <grid-context-menu [for]="grid"></grid-context-menu>
+  </div>
+</div>

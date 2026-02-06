@@ -1,0 +1,322 @@
+<div class="row" style="margin-top: 2vh;">
+
+  <div class="col-md-12">
+    <div class="col-md-12">
+      <div class="col-md-12">
+        <div class="form-group col-md-12"></div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width: 40%;">کلید هدر</th>
+              <th style="width: 50%;">مقدار هدر</th>
+              <th style="width: 10%;"></th>
+            </tr>
+
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of ModuleApiDataMappingOperation.headers;">
+              <td style="width: 40%;">{{item.key}}</td>
+              <td style="width: 50%;">{{item.value}}</td>
+              <td style="width: 10%;"><input type="button" class="btn btn-danger" value="-" (click)="onDelHeader(item)" /></td>
+            </tr>
+            <tr>
+              <td style="width: 40%;"><input type="text" class="form-control" placeholder="key" [(ngModel)]="ModuleApiDataMappingHeader.key" /></td>
+              <td style="width: 50%;"><input type="text" class="form-control" placeholder="value" [(ngModel)]="ModuleApiDataMappingHeader.value" /></td>
+              <td style="width: 10%;"><input type="button" class="btn btn-success" value="+" (click)="onAddHeader()" /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="col-md-12">
+
+  <!-- <input class="form-control" [(ngModel)]="ModuleApiDataMappingOperation.id" type="hidden" /> -->
+  <input class="form-control" [(ngModel)]="ModuleApiDataMappingOperation.moduleApiStepId" type="hidden" />
+
+  <div class="form-group col-md-12">
+    <label class="control-label col-md-1 col-md-push-11">نام گام مدیاتور</label>
+    <div class="col-md-11 col-md-pull-1">
+      <input type="text" tabindex="1" class="form-control" [(ngModel)]="ModuleApiDataMappingOperation.moduleApiStepName">
+    </div>
+  </div>
+
+  <div class="form-group col-md-12">
+    <label class="control-label col-md-1 col-md-push-11">آدرس سرویس</label>
+    <div class="col-md-11 col-md-pull-1">
+      <input type="text" tabindex="2" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiDataMappingOperation.moduleApiStepServiceAddress">
+    </div>
+  </div>
+
+  <div class="form-group col-md-4">
+    <label class="control-label col-md-4 col-md-push-8" *ngIf="ModuleApiDataMappingOperation.mappingArea=='ResponseBody'">کد وضعیت Http <span class="star-mandatory-field">*</span></label>
+    <div class="col-md-8 col-md-pull-4" *ngIf="ModuleApiDataMappingOperation.mappingArea=='ResponseBody'">
+      <input type="text" tabindex="3" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiDataMappingOperation.httpStatusCode"/>
+    </div>
+  </div>
+
+  <div class="form-group col-md-4">
+    <label class="control-label col-md-4 col-md-push-8">نوع محتوا</label>
+    <div class="col-md-8 col-md-pull-4">
+      <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="ModuleApiDataMappingOperation.contentType" />
+    </div>
+  </div>
+  
+  <div class="form-group col-md-4">
+    <label class="control-label col-md-4 col-md-push-8">محدوده مقداردهی <span class="star-mandatory-field">*</span></label>
+    <div class="col-md-8 col-md-pull-4">
+      <select tabindex="5" class="form-control" style="text-align: left;" [(ngModel)]="ModuleApiDataMappingOperation.mappingArea">
+        <option *ngFor="let enumItem of ModuleApiDataMappingAreaList" [value]="enumItem.name">{{enumItem.name}}</option>
+      </select>
+    </div>
+  </div>
+  
+  <div class="col-md-12" *ngIf="ModuleApiDataMappingOperation.mappingArea=='UrlEncodedParam'">
+    <div class="form-group col-md-12"></div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th style="width: 40%;">کلید پارامتر</th>
+          <th style="width: 50%;">مقدار پارامتر</th>
+          <th style="width: 10%;"></th>
+        </tr>
+
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of ModuleApiDataMappingOperation.encodeParams;">
+          <td style="width: 40%;">{{item.key}}</td>
+          <td style="width: 50%;">{{item.value}}</td>
+          <td style="width: 10%;"><input type="button" class="btn btn-danger" value="-" (click)="onDelEncodeParam(item)" /></td>
+        </tr>
+        <tr>
+          <td style="width: 40%;"><input type="text" class="form-control" placeholder="key" [(ngModel)]="ModuleApiDataMappingEncodeParam.key" /></td>
+          <td style="width: 50%;"><input type="text" class="form-control" placeholder="value" [(ngModel)]="ModuleApiDataMappingEncodeParam.value" /></td>
+          <td style="width: 10%;"><input type="button" class="btn btn-success" value="+" (click)="onAddEncodeParam()" /></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col-md-12" style="padding-bottom: 15px;" *ngIf="ModuleApiDataMappingOperation.mappingArea=='ResponseBody' || ModuleApiDataMappingOperation.mappingArea=='BodyByte' || ModuleApiDataMappingOperation.mappingArea=='UrlEncodedParamString'">
+    <div class="col-md-4"></div>
+    <div class="col-md-2">
+      <!-- <input class="btn btn-info btn-block" tabindex="7" style="text-align: center; color: aliceblue;" type="button" value="افزودن متغیر به محتوا" onclick="insertAtCursorById('txt_content_api_step','prop_value_api_step')" /> -->
+      <input class="btn btn-info btn-block" tabindex="7" style="text-align: center; color: aliceblue;" type="button" value="افزودن متغیر به محتوا" (click)="addSelectedParamToInput()" />
+    </div>
+    <div class="col-md-6" style="padding-right: 15px;">
+      <select tabindex="1" class="form-control" tabindex="6" style="text-align: left;" id="prop_value_api_step" [(ngModel)]="ModuleApiDataMappingOperation.tempParam">
+        <option *ngFor="let enumIt of ModuleApiParamList" [value]="enumIt.name">{{enumIt.name}}</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group col-md-12" *ngIf="ModuleApiDataMappingOperation.mappingArea=='ResponseBody' || ModuleApiDataMappingOperation.mappingArea=='BodyByte' || ModuleApiDataMappingOperation.mappingArea=='UrlEncodedParamString'">
+    <div class="input-group">
+      <textarea id="txt_content_api_step" class="form-control" tabindex="8" style="text-align: left;" rows="15" [(ngModel)]="ModuleApiDataMappingOperation.content"></textarea>
+      <span class="input-group-addon">محتوا <span class="star-mandatory-field">*</span></span>
+    </div>
+  </div>
+
+  <div class="form-group col-md-12" *ngIf="ModuleApiDataMappingOperation.mappingArea=='QueueRequest'">
+    <div class="col-md-12" style="padding-left: 80px;">
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">Content</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="queueRequestMapping.Content" />
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">ConnectionUriString</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="queueRequestMapping.ConnectionUriString" />
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">IsAsync</label>
+        <div class="col-md-8 col-md-pull-4">
+          <select tabindex="1" class="form-control" style="text-align: left;" [(ngModel)]="queueRequestMapping.IsAsync">
+            <option value="false">false</option>
+            <option value="true">true</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+    <div class="col-md-12" style="padding-left: 80px;">
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">WriteQueue</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="queueRequestMapping.WriteQueue" />
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">ReadQueue</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="queueRequestMapping.ReadQueue" />
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">RequestTimeout</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="queueRequestMapping.RequestTimeout" />
+        </div>
+      </div>
+
+    </div>
+    <div class="col-md-12" style="padding-left: 80px;">
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">ExtraData</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="queueRequestMapping.ExtraData" />
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">UserName</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="queueRequestMapping.UserName" />
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">Password</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="queueRequestMapping.Password" />
+        </div>
+      </div>
+
+    </div>
+    <div class="col-md-12" style="padding-left: 80px;">
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">Priority</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="queueRequestMapping.Priority" />
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">Acknowledgement</label>
+        <div class="col-md-8 col-md-pull-4">
+          <select tabindex="1" class="form-control" style="text-align: left;" [(ngModel)]="queueRequestMapping.AcknowledgementMode">
+            <option *ngFor="let item of acknowledgementModeList" [value]="item.id">{{item.name}}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">SendNmsReplyTo</label>
+        <div class="col-md-8 col-md-pull-4">
+          <select tabindex="1" class="form-control" style="text-align: left;" [(ngModel)]="queueRequestMapping.SendNmsReplyTo">
+            <option value="false">false</option>
+            <option value="true">true</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="form-group col-md-12" *ngIf="ModuleApiDataMappingOperation.mappingArea=='DbRequest'">
+    <div class="col-md-12" style="padding-left: 80px;">
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">OrmType</label>
+        <div class="col-md-8 col-md-pull-4">
+          <select tabindex="1" class="form-control" style="text-align: left;" [(ngModel)]="dbRequestMapping.OrmType">
+            <option value=""></option>
+            <option value="dapper">Dapper</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">ConnectionName</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="dbRequestMapping.ConnectionName" />
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">DbKind</label>
+        <div class="col-md-8 col-md-pull-4">
+          <select tabindex="1" class="form-control" style="text-align: left;" [(ngModel)]="dbRequestMapping.DbKind">
+            <option value="SQL">Sql</option>
+            <option value="Oracle">Oracle</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+    <div class="col-md-12" style="padding-left: 80px;">
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">ConnectionString</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="dbRequestMapping.ConnectionString" />
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">CommandType</label>
+        <div class="col-md-8 col-md-pull-4">
+          <select tabindex="1" class="form-control" style="text-align: left;" [(ngModel)]="dbRequestMapping.CommandType">
+            <option value="1">Text</option>
+            <option value="4">StoredProcedure</option>
+            <option value="512">TableDirect</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">CommandOperator</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="dbRequestMapping.CommandOperator" />
+        </div>
+      </div>
+
+    </div>
+    <div class="col-md-12" style="padding-left: 80px;">
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">CommandText</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="dbRequestMapping.CommandText" />
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8">TimeOut</label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="dbRequestMapping.TimeOut" />
+        </div>
+      </div>
+
+      <!-- <div class="form-group col-md-4">
+        <label class="control-label col-md-4 col-md-push-8"></label>
+        <div class="col-md-8 col-md-pull-4">
+          <input type="text" tabindex="3" class="form-control" style="text-align: left" [(ngModel)]="dbRequestMapping" />
+        </div>
+      </div> -->
+
+    </div>
+  </div>
+
+</div>
+
+<div class="col-md-12">
+  <div class="form-group col-md-12">
+    <div class="col-md-12">
+      <input class="form-control btn btn-success btn-block" tabindex="9" style="text-align: center; color: aliceblue;" type="button"
+        value="ذخیره" (click)="onSaveModuleApiDataMapping()" />
+    </div>
+  </div>
+</div>

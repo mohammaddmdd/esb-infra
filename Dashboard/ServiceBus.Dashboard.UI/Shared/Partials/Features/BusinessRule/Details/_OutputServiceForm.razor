@@ -1,0 +1,155 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Card>
+    <_CardHeader Title="قوانین خروجی" />
+    <_CardBody>
+        <EditForm EditContext="editContext" OnSubmit="OnSave" id="@componentViewId">
+            <DataAnnotationsValidator />
+
+            <div class="form-group row mb-4">
+                <div class="col-lg-12">
+                    <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="بدنه درخواست",
+                                    IsRequired=true,
+                                    IsLTR=true,
+                                    Description="با انتخاب هر آیتم به مقادیر زیر افزوده میگردد"
+                                })"
+                              Items="bodyItems"
+                              TValue="string"
+                              OnChange="OnBodyItemChange"
+                              @bind-Value="@inputPath"
+                              ValidationFor="@(()=>inputPath)" />
+                </div>
+                <div class="col-lg-2">
+                </div>
+            </div>
+            <div class="form-group row mb-4">
+                <div class="col-lg-12">
+                    <InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                        Title="فیلد های خروجی انتخاب شده",
+                                        Description="جدا سازی با کاما",
+                                        IsLTR=true
+                                     })"
+                                     @bind-Value="@command.Items"
+                                     ValidationFor="@(()=>command.Items)" />
+                </div>
+            </div>
+            <div class="form-group row mb-4">
+                <div class="col-lg-3">
+                    <SwitchKt Title="شامل نباشد" @bind-Value="command.IsBlackList" />
+                </div>
+            </div>
+            <div class="d-flex justify-content-end mt-4">
+                <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+            </div>
+        </EditForm>
+    </_CardBody>
+</_Card>
+@code {
+    [Parameter] public BusinessRuleEntity BusinessRuleEntityType { get; set; }
+    [Parameter] public int BusinessRuleEntityId { get; set; }
+    [Parameter] public Guid BusinessRuleId { get; set; }
+    [Parameter] public Action OnSuccess { get; set; }
+
+    private BusinessRuleOutputCommand command = new();
+    private EditContext editContext;
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private List<KeyValuePair<string, string>> bodyItems { get; set; } = new();
+    private string inputPath;
+
+    protected override Task OnInitializedAsync()
+    {
+        ResetForm();
+        return base.OnInitializedAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        int moduleApiId = 0;
+        if (BusinessRuleEntityType == BusinessRuleEntity.Subscription)
+        {
+            var moduleApiResult = await apiInvoker.ExecuteAsync<int>(RestMethod.GET, $"/api/SubscriptionApis/{BusinessRuleEntityId}/moduleApiId", htmlElement: $"#{componentViewId}");
+            if (moduleApiResult.IsSuccess)
+                moduleApiId = moduleApiResult.Data;
+        }
+        else
+            moduleApiId = BusinessRuleEntityId;
+
+        var dataInputs = await apiInvoker.ExecuteAsync<List<AssemblyBasicInfoModel>>(RestMethod.GET, $"/api/moduleApis/{moduleApiId}/apiOutputTypes", htmlElement: $"#{componentViewId}");
+        if (dataInputs.IsSuccess)
+        {
+            bodyItems.AddRangeNotNull(dataInputs.Data?.Select(m => new KeyValuePair<string, string>(m.Path, $"{m.Path}:{m.Type}")));
+        }
+
+
+        var data = await apiInvoker.ExecuteAsync<BusinessRuleOutputDto>(RestMethod.GET, $"/api/BusinessRules/RuleOutput/{BusinessRuleId}", htmlElement: $"#{componentViewId}");
+        if (data.IsSuccess)
+        {
+            if (data.Data is not null)
+            {
+                command.Id = data.Data.Id;
+                command.Items = data.Data.Items;
+                command.IsBlackList = data.Data.IsBlackList;
+            }
+        }
+    }
+
+    private void ResetForm()
+    {
+        command = new();
+        editContext = new EditContext(command);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    private string GetAccessKey(AccessMode accessMode) =>
+       BusinessRuleEntityType == BusinessRuleEntity.ModuleApi ?
+       Permission.ModuleApiBusinessRule_Output.GetAccessKey(accessMode) :
+       Permission.ModuleApiSubscriptionBusinessRule_Output.GetAccessKey(accessMode);
+
+    private void OnBodyItemChange(string val)
+    {
+        if (command.Items != null)
+        {
+            var splited = command.Items.Split(",");
+            if (splited.Count() > 0 && !splited.Any(m => m == val))
+                command.Items += $"{val},";
+        }
+        else
+            command.Items += $"{val},";
+    }
+
+    private async void OnSave()
+    {
+        command.BrId = BusinessRuleId;
+        if (BusinessRuleEntityType == BusinessRuleEntity.Subscription)
+            command.SubscriptionApiId = BusinessRuleEntityId;
+        else if (BusinessRuleEntityType == BusinessRuleEntity.ModuleApi)
+            command.ModuleApiId = BusinessRuleEntityId;
+        else
+            throw new Exception("نا متعبر");
+
+        if (bodyItems.Count == 0)
+        { 
+            await uiTools.Notification(UITools.MessageType.Error, "تایپ ورودی خروجی موجود نیست یا غیر فعال است.");
+            return;
+        }
+
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            var data = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/BusinessRules/InsertOrUpdateRuleOutput", command, htmlElement: $"#{componentViewId}");
+            if (data)
+            {
+                await uiTools.Notification(UITools.MessageType.Success, $"تغییرات قانون خروجی با موفقیت اعمال شد");
+                ResetForm();
+
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+        }
+    }
+}

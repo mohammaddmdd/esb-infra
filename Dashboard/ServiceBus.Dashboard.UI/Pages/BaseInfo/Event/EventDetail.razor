@@ -1,0 +1,11 @@
+﻿@attribute [Route(PageUrl.Event_EventDetail)]
+@attribute [Authorize]
+
+<PageTitle>جزئیات رویداد</PageTitle>
+
+<ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.Event._EventDetail EventBusTopicId="@EventBusTopicId" />
+
+@code {
+    [Parameter] public Guid EventBusTopicId { get; set; }
+}
+

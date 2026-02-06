@@ -1,0 +1,173 @@
+<main style="overflow-y: hidden">
+  <div class="notify"><span id="notifyType" class=""></span></div>
+  <legend class="k-form-legend">
+    <div class="row header-position">
+      <app-header class="col-md-10"></app-header>
+    </div>
+    <div class="row">
+      <div class="col-md-10">
+        <kendo-breadcrumb
+          [items]="items"
+          (itemClick)="onItemClick($event)"
+        ></kendo-breadcrumb>
+        <module-name [simulatorState]="simulatorState"></module-name>
+      </div>
+      <h3 class="col-md-2 api-title">Apis</h3>
+    </div>
+  </legend>
+  <kendo-grid class="api-grid"
+              (add)="addHandler()"
+              (dataStateChange)="onStateChange($event)"
+              (edit)="editHandler($event)"
+              (remove)="removeHandler($event)"
+              [data]="view"
+              [sort]="gridState.sort"
+              [sortable]="true"
+              [filterable]="true"
+              [kendoGridBinding]="selectedApi"
+              [pageSize]="pageSize"
+              [skip]="skip"
+              [pageable]="{
+                buttonCount: buttonCount,
+                info: info,
+                type: type,
+                pageSizes: pageSizes,
+                previousNext: previousNext,
+                 position: position
+              }"
+              (pageChange)="pageChange($event)"
+  >
+    <ng-template kendoGridToolbarTemplate >
+      <button kendoGridAddCommand class="k-button k-primary" >
+        Add new api
+      </button>
+
+      <button kendoButton class="k-button k-primary" (click)="importHandler()">
+        Import new api
+      </button>
+      <button kendoButton class="k-button k-primary" (click)="exportHandler()">
+        Export apis
+      </button>
+    </ng-template>
+    <kendo-grid-column [width]="55" title="#">
+      <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+        {{rowIndex + 1}}
+      </ng-template>
+    </kendo-grid-column>
+
+
+    <kendo-grid-column [width]="55">
+      <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+        <span *ngIf="dataItem.role==0" class="k-icon k-i-globe-outline" role="presentation"></span>
+      </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="name" title="Name">
+      <ng-template kendoGridEditTemplate class="kendoGridEditBg" let-dataItem="dataItem">
+        <input
+          [(ngModel)]="dataItem.name"
+          class="k-textbox"
+          id="name" kendoGridFocusable
+          name="name"
+          required
+        />
+      </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="contentType" title="Content Type">
+      <ng-template kendoGridEditTemplate let-dataItem="dataItem" class="kendoGridEditBg">
+
+        <kendo-dropdownlist
+          #contentType
+          [(ngModel)]="dataItem.contentType"
+          [data]="contentTypes"
+          id="contentType"
+          kendoGridFocusable
+          name="contentType"
+        ></kendo-dropdownlist>
+      </ng-template>
+    </kendo-grid-column>
+
+    <kendo-grid-column editor="boolean" field="state" title="State">
+      <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+        <input
+          [(ngModel)]="dataItem.state"
+          id="state" kendoGridFocusable
+          name="state"
+          type="checkbox"
+        />
+      </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="path" title="Path">
+      <ng-template kendoGridEditTemplate let-dataItem="dataItem" class="kendoGridEditBg">
+        <input
+          [(ngModel)]="dataItem.path"
+          class="k-textbox"
+          id="path" kendoGridFocusable
+          name="path"
+          required
+        />
+      </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="httpMethod" title="Http Method">
+      <ng-template kendoGridEditTemplate let-dataItem="dataItem" class="kendoGridEditBg">
+        <kendo-dropdownlist
+          [(ngModel)]="dataItem.httpMethod"
+          [data]="httpMethods"
+          id="httpMethod"
+          kendoGridFocusable name="httpMethod"
+        ></kendo-dropdownlist>
+      </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="executeMode" title="Execute Mode">
+      <ng-template kendoGridEditTemplate let-dataItem="dataItem" class="kendoGridEditBg">
+        <kendo-dropdownlist
+          [(ngModel)]="dataItem.executeMode"
+          [data]="executeModes"
+          id="executeMode"
+          kendoGridFocusable name="executeMode"
+        ></kendo-dropdownlist>
+      </ng-template>
+    </kendo-grid-column>
+
+    <kendo-grid-command-column [width]="190" title="">
+      <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-isNew="isNew">
+        <button type="button"
+                (click)="downloadPostman(dataItem.id,dataItem.name)"
+                title="postman file"
+                class="k-button-icon k-button kendo-grid-btn kendo-grid-btn"
+                dir="ltr">
+          <span class="k-icon k-i-download" role="presentation"></span>
+        </button>
+        <button (click)="routeApi(dataItem.moduleId,dataItem.id)"
+                class="k-button-icon k-button kendo-grid-btn kendo-grid-btn"
+                dir="ltr"
+                title="scenario"
+                type="button">
+          <span class="k-icon k-i-js" role="presentation"></span>
+        </button>
+        <button class="kendo-grid-btn"
+                icon="{{currentUserRole=='0'||currentUserRole!='0'&&dataItem.role != 0?'edit':'eye'}}"
+                kendoGridEditCommand
+                title="{{currentUserRole=='0'||currentUserRole!='0'&&dataItem.role != 0?'edit':'show'}}"
+                type="button"
+        ></button>
+        <button class="kendo-grid-btn" *ngIf="currentUserRole=='0'||currentUserRole!='0'&&dataItem.role != 0"
+                icon="delete"
+                kendoGridRemoveCommand
+                title="remove"
+                type="button">
+
+        </button>
+      </ng-template>
+    </kendo-grid-command-column>
+  </kendo-grid>
+
+  <kendo-grid-edit-form
+    [model]="editDataItem"
+    [isNew]="isNew"
+    (save)="saveHandler($event)"
+    (cancel)="cancelHandler()"
+  >
+  </kendo-grid-edit-form>
+</main>
+<dotin-footer></dotin-footer>
+

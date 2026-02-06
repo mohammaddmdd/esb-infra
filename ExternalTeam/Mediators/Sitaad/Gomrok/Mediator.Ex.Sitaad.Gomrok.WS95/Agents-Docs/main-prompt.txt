@@ -1,0 +1,163 @@
+JobId: 4 
+ --------
+ SearchTag: Mediators.New.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Implement a mediator for the provided OpenAPI specification to handle requests and responses, ensuring the structure and flow match the provided examples and adhere to the specified data models and helper classes.
+
+**Technical Requirements:**
+- Implement all models, including nested structures, within the `Models`, `SubModels`, and `Shared` folders.
+- Implement `HeadersHelper` and `CommonHelper` classes to handle header operations and shared logic.
+- Implement the mediator with both inflow and outflow, ensuring the structure and flow are identical to the provided mediator sample.
+- Use a code search tool to explore implementation details as needed.
+```
+**Documents:**
+```yaml
+openapi: 3.0.0
+info:
+  title: c-ws95 API
+  version: "1.0.0"
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/mimtgovir/gwGomrokCustomerPortalV3NIX
+paths:
+  /c-ws95:
+    post:
+      summary: Retrieves bank guarantee information.
+      operationId: getBankGuaranteeInfo
+      parameters:
+        - in: header
+          name: pid
+          schema:
+            type: string
+          required: true
+          description: Package identifier.
+        - in: header
+          name: X_Authorization
+          schema:
+            type: string
+          required: true
+          description: Authorization header.
+        - in: header
+          name: API_KEY
+          schema:
+            type: string
+          required: true
+          description: API key for system security.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bankGuaranteeNo:
+                  type: string
+                  description: Bank guarantee number.
+              required:
+                - bankGuaranteeNo
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          errorCode:
+                            type: integer
+                            description: Error code.
+                          errorMessage:
+                            type: string
+                            description: Error message.
+                          data:
+                            type: object
+                            properties:
+                              result:
+                                type: boolean
+                                description: Inquiry response.
+                              description:
+                                type: string
+                                description: Description.
+                            required:
+                              - result
+                              - description
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            description: Status code.
+                    required:
+                      - data
+                      - status
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        description: Status code.
+                      message:
+                        type: string
+                        description: Status message.
+                    required:
+                      - statusCode
+                      - message
+                required:
+                  - result
+                  - status
+        '400':
+          description: Bad Request.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            description: Status code.
+                          message:
+                            type: string
+                            description: Status message.
+                        required:
+                          - statusCode
+                          - message
+                    required:
+                      - status
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        description: Status code.
+                      message:
+                        type: string
+                        description: Status message.
+                    required:
+                      - statusCode
+                      - message
+                required:
+                  - result
+                  - status
+        '401':
+          description: Unauthorized.
+          content: {}
+        '500':
+          description: Internal Server Error.
+          content: {}
+```

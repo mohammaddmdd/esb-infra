@@ -1,0 +1,51 @@
+﻿{
+  "Serilog": {
+    "Using": [ "Serilog.Sinks.Async" ],
+    "MinimumLevel": {
+      "Default": "Debug",
+      "Override": {
+        "Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware": "Warning",
+        "Microsoft.AspNetCore": "Warning"
+      }
+    },
+    "WriteTo": [
+      {
+        "Name": "Async",
+        "Args": {
+          "configure": [
+            {
+              "Name": "File",
+              "Args": {
+                "path": "D:\\Logs\\EndVersion\\DashboardUI\\Commons\\Common.log",
+                "rollingInterval": "Hour",
+                "outputTemplate": "---- {Level:u3} ---- {Timestamp:yyyy-MM-dd HH:mm:ss.fff} - RId {RequestId} ---- {SourceContext} ==> {Message:lj}{NewLine}",
+                "fileSizeLimitBytes": 524288000,
+                "buffered": false,
+                "retainedFileCountLimit": null,
+                "rollOnFileSizeLimit": true,
+                "flushToDiskInterval": null,
+                "restrictedToMinimumLevel": "Verbose"
+              }
+            },
+            {
+              "Name": "File",
+              "Args": {
+                "path": "D:\\Logs\\EndVersion\\DashboardUI\\Errors\\Error.log",
+                "rollingInterval": "Hour",
+                "outputTemplate": "---- {Level:u3} ---- {Timestamp:yyyy-MM-dd HH:mm:ss.fff} - RId {RequestId} ---- {SourceContext} ==> {Message:lj}{NewLine}{Exception:lj}",
+                "fileSizeLimitBytes": 524288000,
+                "buffered": false,
+                "retainedFileCountLimit": null,
+                "rollOnFileSizeLimit": true,
+                "flushToDiskInterval": null,
+                "restrictedToMinimumLevel": "Error"
+              }
+            }
+          ],
+          "bufferSize": 10000,
+          "blockWhenFull": true
+        }
+      }
+    ]
+  }
+}

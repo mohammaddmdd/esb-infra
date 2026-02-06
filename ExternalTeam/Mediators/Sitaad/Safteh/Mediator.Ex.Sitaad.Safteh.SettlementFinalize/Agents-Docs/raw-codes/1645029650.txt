@@ -1,0 +1,17 @@
+using System.ComponentModel;
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.SettlementFinalize.Models
+{
+    public class InputRequest
+    {
+        [JsonProperty("ownerNN", Required = Required.Always)]
+        public string OwnerNN { get; set; }
+
+        [JsonProperty("settlementAmount", Required = Required.Always)]
+        public decimal SettlementAmount { get; set; }
+
+        [JsonProperty("promissoryId", Required = Required.Always)]
+        public string PromissoryId { get; set; }
+    }
+}

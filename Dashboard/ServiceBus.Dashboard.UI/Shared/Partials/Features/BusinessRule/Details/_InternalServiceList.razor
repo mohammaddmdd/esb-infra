@@ -1,0 +1,200 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف قانون داخلی"
+        OnConfirm="ConfirmRemove" />
+
+<_Modal Id="@componentCreateId" Title="ثبت قانون داخلی" AV_Policy="@(GetAccessKey(AccessMode.Create))">
+    <_InternalServiceForm @ref="internalServiceFormComponent" BusinessRuleId="@BusinessRuleId" OnSuccess="OnChangeInternalService" />
+</_Modal>
+
+<_Card Class="mt-6" AV_Policy="@(GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست قوانین داخلی">
+        <div class="card-toolbar">
+            <_ModalButton Id="@componentCreateId" Class="btn btn-sm btn-primary" AV_Policy="@(GetAccessKey(AccessMode.Create))">ثبت قانون داخلی</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="@componentViewId">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="gridItems"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<BusinessRuleItemDtoInternalModel> args) =>OnKendoChangeState(args)"
+                     
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridColumns>
+                <GridColumn Title="مکان ورودی">
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleItemDtoInternalModel;
+                            <span>@currItem.InputPlace.ToDescriptionString()</span>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="InputSelectorString" Title="نام ورودی" >
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleItemDtoInternalModel;
+                            if (currItem.InputPlace == ApiGateway.Core.Business.Enums.InputPlace.Body)
+                            {
+                                <span>@currItem.InputSelectorString.GetInputOutputFullNameWarning(fetchData.Inputs)</span>
+                            }
+                            else
+                            {
+                                <span>@currItem.InputSelectorString</span>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="Operator.TypeTitle" Title="نوع ورودی" />
+                <GridColumn Field="Operator.TypeName" Title="جنس ورودی" />
+                <GridColumn Field="Operator.Title" Title="عملگر" />
+                <GridColumn Field="IsMandetory" Title="اجباری">
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleItemDtoInternalModel;
+                            <StateView IsTrue="@(currItem.IsMandetory)" />
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="IsActive" Title="فعال">
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleItemDtoInternalModel;
+                            <StateView IsTrue="@(currItem.IsActive)" />
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn>
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleItemDtoInternalModel;
+                            <AV Policy="@(GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public BusinessRuleEntity BusinessRuleEntityType { get; set; }
+    [Parameter] public int BusinessRuleEntityId { get; set; }
+    [Parameter] public Guid BusinessRuleId { get; set; }
+
+    private List<BusinessRuleItemDtoInternalModel> gridItems = new();
+    private BusinessRuleInternalDTO? fetchData;
+    private _Alert? deleteAlert;
+    private _InternalServiceForm? internalServiceFormComponent;
+    private BusinessRuleItemDtoInternalModel selectedRow;
+
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string componentCreateId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string componentEditId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<BusinessRuleItemDtoInternalModel> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnRowRenderHandler(GridRowRenderEventArgs args)
+    {
+        var item = args.Item as BusinessRuleItemDtoInternalModel;
+    }
+
+    private string GetAccessKey(AccessMode accessMode) =>
+        BusinessRuleEntityType == BusinessRuleEntity.ModuleApi ?
+        Permission.ModuleApiBusinessRule_Internal.GetAccessKey(accessMode) :
+        Permission.ModuleApiSubscriptionBusinessRule_Internal.GetAccessKey(accessMode);
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<BusinessRuleInternalDTO>(
+            RestMethod.GET,
+            $"/api/BusinessRules/BusinessRuleItems/{BusinessRuleId}",
+            htmlElement: $"#{componentViewId}");
+        if (data.IsSuccess)
+        {
+            fetchData = data.Data;
+            gridItems = data.Data.Items.ToList();
+            internalServiceFormComponent.SetData(fetchData);
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async void OnChangeInternalService()
+    {
+        await LoadData();
+        uiTools.ModalHandler($"#{componentCreateId}", UITools.ModalState.Hide);
+    }
+
+    private async void OnEdit(BusinessRuleItemDtoInternalModel model)
+    {
+        if (internalServiceFormComponent is not null)
+        {
+            if (model.InputPlace == ApiGateway.Core.Business.Enums.InputPlace.Body &&
+                string.IsNullOrEmpty(model.InputSelectorString.GetInputOutputFullName(fetchData.Inputs)))
+            {
+                await uiTools.Notification(UITools.MessageType.Error, "تایپ ورودی خروجی موجود نیست یا غیر فعال است.");
+                return;
+            }
+
+            internalServiceFormComponent.SetData(fetchData, model);
+            uiTools.ModalHandler($"#{componentCreateId}", UITools.ModalState.Show);
+        }
+    }
+
+    private void OnDelete(BusinessRuleItemDtoInternalModel model)
+    {
+        selectedRow = model;
+        deleteAlert.ShowAlert(description: $"آیا از حذف {model.InputSelectorString} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemove()
+    {
+        var data = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BusinessRules/DeleteRuleItem/{selectedRow.Guid.Value}/{BusinessRuleId}", htmlElement: $"#{componentViewId}");
+        if (data)
+        {
+            await uiTools.Notification(UITools.MessageType.Success, $"قانون داخلی {selectedRow.InputSelectorString} با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedRow = null;
+    }
+}

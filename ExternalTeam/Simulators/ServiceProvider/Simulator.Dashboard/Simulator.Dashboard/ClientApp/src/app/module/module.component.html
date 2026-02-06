@@ -1,0 +1,142 @@
+<main>
+  <div class="notify"><span id="notifyType" class=""></span></div>
+  <form novalidate #myForm="ngForm">
+    <legend class="k-form-legend">
+
+      <div class="row header-position">
+        <app-header class="col-md-9"></app-header>
+
+        <app-search-api class="col-md-2"></app-search-api>
+      </div>
+    </legend>
+    <div class="row" style="padding-bottom: 20px;padding-left: 2%">
+      <div class="col-md-10">
+        <div class="row">
+          <app-generate-simulation class="col-md-6"
+                                   (generateSimulationEvent)="refreshModules($event)"></app-generate-simulation>
+          <!--          <app-generate-simulation class="col-md-6"></app-generate-simulation>-->
+        </div>
+        <!--          <kendo-breadcrumb-->
+        <!--            [items]="items"-->
+        <!--          ></kendo-breadcrumb>-->
+      </div>
+      <h3 class="col-md-2 module-title">Modules</h3>
+    </div>
+
+
+    <kendo-grid #grid class="module-grid"
+                (add)="addHandler($event)"
+                (save)="saveHandler($event)"
+                (edit)="editHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="modules"
+                [kendoGridBinding]="modules "
+                [kendoGridTemplateEditing]="createNewModule"
+                [navigable]="true"
+                [pageSize]="pageSize"
+                [skip]="skip"
+                [pageable]="{
+                buttonCount: buttonCount,
+                info: info,
+                type: type,
+                pageSizes: pageSizes,
+                previousNext: previousNext,
+                 position: position
+              }"
+                (pageChange)="pageChange($event)"
+                [sortable]="true"
+                [filterable]="true"
+    >
+      <ng-template kendoGridToolbarTemplate>
+        <button kendoGridAddCommand type="button" class="newModuleBtn k-button k-primary" icon="add">New module</button>
+      </ng-template>
+      <kendo-grid-column [width]="55" title="#">
+        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column [width]="55">
+        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+          <span *ngIf="dataItem.role==0" class="k-icon k-i-globe-outline" role="presentation"></span>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column
+        field="name"
+        title="Name"
+        [filterable]="true">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input
+            [(ngModel)]="dataItem.name"
+            field="name"
+            kendoGridFocusable
+            name="name"
+            class="k-textbox"
+            id="name"
+            required
+          />
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column
+        field="state"
+        title="State"
+        [filterable]="true">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <kendo-dropdownlist
+            [data]="states"
+            name="state"
+            id="state"
+            [(ngModel)]="dataItem.state"
+            class="col-md-8"
+          ></kendo-dropdownlist>
+
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column
+        field="description"
+        editor="text"
+        title="Description">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input
+            [(ngModel)]="dataItem.description"
+            kendoGridFocusable
+            name="description"
+            id="description"
+            class="k-textbox"
+          />
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column [width]="150">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem="dataItem">
+          <button
+            type="button" [routerLink]="['../modules', dataItem.id]"
+            title="api"
+            class="k-button-icon k-button kendo-grid-btn" dir="ltr">
+            <span class="k-icon k-i-inherited" role="presentation"></span>
+          </button>
+
+          <button kendoGridEditCommand *ngIf="currentUserRole=='0'||this.currentUserRole!='0'&&dataItem.role != 0"
+                  class="kendo-grid-btn"
+                  title="edit"
+                  type="button"
+                  icon="edit">
+          </button>
+          <button kendoGridRemoveCommand *ngIf="currentUserRole=='0'||this.currentUserRole!='0'&&dataItem.role != 0"
+                  type="button"
+                  title="remove"
+                  icon="delete"
+                  class="kendo-grid-btn">
+          </button>
+          <button kendoGridSaveCommand type="button" [disabled]="myForm.invalid==true" class="accept-btn">
+            <span class="k-icon k-i-checkmark" role="presentation"></span>
+          </button>
+          <button kendoGridCancelCommand class="cancel-btn" type="button">
+            <span class="k-icon k-i-close" role="presentation"></span>
+          </button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </form>
+</main>
+<dotin-footer></dotin-footer>

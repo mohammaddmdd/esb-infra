@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FakeItEasy" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ApiGateway\ServiceBus.ApiGateway.Business\ServiceBus.ApiGateway.Business.csproj" />
+    <ProjectReference Include="..\..\ApiGateway\Tests\ServiceBus.ApiGateway.NewWebApi.Tests.Infrastructure\ServiceBus.ApiGateway.NewWebApi.Tests.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Dashboard\ServiceBus.Dashboard.Core.Business\ServiceBus.Dashboard.Core.Business.csproj" />
+   
+  </ItemGroup>
+
+</Project>

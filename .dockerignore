@@ -1,0 +1,47 @@
+# build artifacts
+**/bin/
+**/obj/
+**/hostsettings.json
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# git
+.git/
+.gitignore
+scripts/
+*.ps1
+
+# tests (در صورت عدم نیاز)
+tests/
+Test/
+TestForm
+**/*.Tests/
+
+# docs
+docs/
+*.md
+
+# docker
+docker-compose.yml
+Dockerfile*
+
+# node / frontend
+**/node_modules/
+**/dist/
+Dashboard/ServiceBus.Dashboard/
+
+# mediators
+ExternalTeam/
+InternalTeam/
+DigitalTeam/
+CoreBanking/
+MediatorProjects/
+MediatorTests/
+
+SignTestSample/
+Simulator/
+UnitTest.Infrastructure/

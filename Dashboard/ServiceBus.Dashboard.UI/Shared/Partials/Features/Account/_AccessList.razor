@@ -1,0 +1,309 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Customers.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Roles.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Security;
+@using System.Security.Claims
+
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject IJSRuntime jsRuntime;
+
+<div class="d-flex flex-column flex-md-row rounded">
+    <ul class="nav nav-tabs nav-pills flex-row border-0 flex-md-column me-5 mb-3 mb-md-0 fs-6 min-w-lg-200px">
+        @foreach (var group in Permissions.Select(m => m.AccessGroupType).Distinct().ToList())
+        {
+            <li class="nav-item w-100 me-0 mb-md-2">
+                <a class="nav-link w-100 btn btn-flex btn-active-light-info" data-bs-toggle="tab" href="#kt_vtab_pane_@group.ToString()" @onclick='@(()=>OnChangeTab("kt_vtab_pane_"+group.ToString()))'>
+                    <span class="svg-icon fs-2"><svg>...</svg></span>
+                    <span class="d-flex flex-column align-items-start">
+                        <span class="fs-4 fw-bold">@group.ToDescriptionString()</span>
+                        @*<span class="fs-7">Description</span>*@
+                    </span>
+                </a>
+            </li>
+        }
+        @* <li class="nav-item w-100 me-0 mb-md-2">
+        <a class="nav-link w-100 active btn btn-flex btn-active-light-success" data-bs-toggle="tab" href="#kt_vtab_pane_4">
+        <span class="svg-icon fs-2"><svg>...</svg></span>
+        <span class="d-flex flex-column align-items-start">
+        <span class="fs-4 fw-bold">Link 1</span>
+        <span class="fs-7">Description</span>
+        </span>
+        </a>
+        </li>
+
+        <li class="nav-item w-100 me-0 mb-md-2">
+        <a class="nav-link w-100 btn btn-flex btn-active-light-info" data-bs-toggle="tab" href="#kt_vtab_pane_5">
+        <span class="svg-icon fs-2"><svg>...</svg></span>
+        <span class="d-flex flex-column align-items-start">
+        <span class="fs-4 fw-bold">Link 2</span>
+        <span class="fs-7">Description</span>
+        </span>
+        </a>
+        </li>
+        <li class="nav-item w-100">
+        <a class="nav-link w-100 btn btn-flex btn-active-light-danger" data-bs-toggle="tab" href="#kt_vtab_pane_6">
+        <span class="svg-icon fs-2"><svg>...</svg></span>
+        <span class="d-flex flex-column align-items-start">
+        <span class="fs-4 fw-bold">Link 3</span>
+        <span class="fs-7">Description</span>
+        </span>
+        </a>
+        </li>*@
+    </ul>
+
+    <div class="tab-content" id="AccessTabContent">
+        @foreach (var group in Permissions.Select(m => m.AccessGroupType).Distinct().ToList())
+        {
+            <div class='tab-pane fade @(activeTab=="kt_vtab_pane_"+group.ToString()?"show active":"")' id="kt_vtab_pane_@group.ToString()" role="tabpanel">
+                <div class="fv-row">
+                    <label class="fs-5 fw-bold form-label mb-2" style="cursor:pointer" @onclick="@(()=>{SetGroupSelect(group);})">دسترسی‌ها</label>
+                    <div class="table-responsive">
+                        <table class="table align-middle table-row-dashed fs-6 gy-5">
+                            <tbody class="text-gray-600 fw-semibold">
+                                @*<tr>
+                            <td class="text-gray-800">
+                            Administrator Access
+                            <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Allows a full access to the system"></i>
+                            </td>
+                            <td>
+                            <label class="form-check form-check-sm form-check-custom form-check-solid me-9">
+                            <input class="form-check-input" type="checkbox" value="" id="kt_roles_select_all" />
+                            <span class="form-check-label" for="kt_roles_select_all">انتخاب همه</span>
+                            </label>
+                            </td>
+                            </tr>*@
+                                @foreach (var item in Permissions.Where(m => m.AccessGroupType == group).OrderBy(m => m.AccessType).ToList())
+                                {
+                                    <tr>
+                                        <td class="text-gray-800" style="cursor:pointer" @onclick="@(()=>{SetGroupSelect(group,item);})">@item.Value</td>
+                                        <td>
+                                            @if (item.AccessType == AccessType.CRUD)
+                                            {
+                                                <div class="d-flex">
+                                                    <label class="form-check form-check-custom form-check-solid me-5 me-lg-20">
+                                                        <input class="form-check-input" disabled="@(IsDisabled(item.GetAccessKey(AccessMode.View)))" type="checkbox" @onchange="@((e)=>AccessChanged(e,item.GetAccessKey(AccessMode.View)))" checked="@(HasAccess(item.GetAccessKey(AccessMode.View)))" />
+                                                        <span class="form-check-label">مشاهده</span>
+                                                    </label>
+                                                    <label class="form-check form-check-custom form-check-solid me-5 me-lg-20">
+                                                        <input class="form-check-input" disabled="@IsDisabled(item.GetAccessKey(AccessMode.Create))" type="checkbox" @onchange="@((e)=>AccessChanged(e,item.GetAccessKey(AccessMode.Create)))" checked="@(HasAccess(item.GetAccessKey(AccessMode.Create)))" />
+                                                        <span class="form-check-label">ایجاد</span>
+                                                    </label>
+                                                    <label class="form-check form-check-custom form-check-solid me-5 me-lg-20">
+                                                        <input class="form-check-input" disabled="@IsDisabled(item.GetAccessKey(AccessMode.Edit))" type="checkbox" @onchange="@((e)=>AccessChanged(e,item.GetAccessKey(AccessMode.Edit)))" checked="@(HasAccess(item.GetAccessKey(AccessMode.Edit)))" />
+                                                        <span class="form-check-label">ویرایش</span>
+                                                    </label>
+                                                    <label class="form-check form-check-custom form-check-solid">
+                                                        <input class="form-check-input" disabled="@IsDisabled(item.GetAccessKey(AccessMode.Delete))" type="checkbox" @onchange="@((e)=>AccessChanged(e,item.GetAccessKey(AccessMode.Delete)))" checked="@(HasAccess(item.GetAccessKey(AccessMode.Delete)))" />
+                                                        <span class="form-check-label">حذف</span>
+                                                    </label>
+                                                </div>
+                                            }
+                                            else if (item.AccessType == AccessType.RU)
+                                            {
+                                                <div class="d-flex">
+                                                    <label class="form-check form-check-custom form-check-solid me-5 me-lg-20">
+                                                        <input class="form-check-input" disabled="@IsDisabled(item.GetAccessKey(AccessMode.View))" type="checkbox" @onchange="@((e)=>AccessChanged(e,item.GetAccessKey(AccessMode.View)))" checked="@(HasAccess(item.GetAccessKey(AccessMode.View)))" />
+                                                        <span class="form-check-label">مشاهده</span>
+                                                    </label>
+                                                    <label class="form-check form-check-custom form-check-solid me-5 me-lg-20">
+                                                        <input class="form-check-input" disabled="@IsDisabled(item.GetAccessKey(AccessMode.Edit))" type="checkbox" @onchange="@((e)=>AccessChanged(e,item.GetAccessKey(AccessMode.Edit)))" checked="@(HasAccess(item.GetAccessKey(AccessMode.Edit)))" />
+                                                        <span class="form-check-label">عملیات</span>
+                                                    </label>
+                                                </div>
+                                            }
+                                            else if (item.AccessType == AccessType.Specific)
+                                            {
+                                                <div class="d-flex">
+                                                    <label class="form-check form-check-custom form-check-solid me-5 me-lg-20">
+                                                        <input class="form-check-input" disabled="@IsDisabled(item.GetAccessKey(AccessMode.View))" type="checkbox" @onchange="@((e)=>AccessChanged(e,item.GetAccessKey(AccessMode.View)))" checked="@(HasAccess(item.GetAccessKey(AccessMode.View)))" />
+                                                        <span class="form-check-label">فعال</span>
+                                                    </label>
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        }
+
+        @*<div class="tab-pane fade show active" id="kt_vtab_pane_6" role="tabpanel">
+        ...aasad
+        </div>
+        <div class="tab-pane fade" id="kt_vtab_pane_5" role="tabpanel">
+        ...aaaaaaaaaaaaaaaaaaaaaaaaaaa
+        </div>*@
+    </div>
+</div>
+
+@if (!IsViewMode)
+{
+    <AV Policy="@(Permission.User_Access.GetAccessKey(AccessMode.Edit))">
+        <div class="card-footer d-flex justify-content-end py-2">
+            <button class="btn btn-success" @onclick="OnSave">ذخیره</button>
+        </div>
+    </AV>
+}
+
+
+
+@code {
+    [Parameter] public List<string> Claims { get; set; } = new();
+    [Parameter] public PageMode AccessPageMode { get; set; }
+    [Parameter] public string ActiveTab { get { return activeTab; } set { activeTab = value; } }
+    /// <summary>
+    /// set roleName or userId
+    /// </summary>
+    [Parameter] public string Identity { get; set; }
+    [Parameter] public Action<object> OnAfterSave { get; set; }
+    [Parameter] public bool IsViewMode { get; set; } = false;
+
+    private List<Permission> Permissions = new();
+    private List<string> AvailableClaims = new();
+
+    public enum PageMode
+    {
+        User,
+        Role
+    }
+
+    private string activeTab;
+
+    private void OnChangeTab(string tab)
+    {
+        activeTab = tab;
+    }
+
+    //private string GetAccessKey(AccessGroupType group, string key, AccessType accessType, string accessMode) => $"{group.ToString()}:{key}_{accessType.ToString()}_{accessMode}";
+
+    private bool HasAccess(string accessKey) => Claims.Any(m => m == accessKey);
+    private bool IsDisabled(string accessKey) => !AvailableClaims.Any(m => m == accessKey);
+
+    private void AccessChanged(ChangeEventArgs e, string accessKey)
+    {
+        var val = (bool)e.Value;
+        var hasAcc = Claims.Any(m => m == accessKey);
+        if (val && !hasAcc)
+            Claims.Add(accessKey);
+        else if (!val && hasAcc)
+            Claims.RemoveAll(m => m == accessKey);
+    }
+
+    private void SetGroupSelect(AccessGroupType accessGroupType, Permission? permission = null)
+    {
+        var selecteds = Permissions.Where(m => m.AccessGroupType == accessGroupType && (permission == null || m.Key == permission.Key));
+        foreach (var item in selecteds)
+        {
+            if (item.AccessType == AccessType.CRUD)
+            {
+                if (Claims.Any(m => m == item.GetAccessKey(AccessMode.Delete)) &&
+                    Claims.Any(m => m == item.GetAccessKey(AccessMode.View)) &&
+                    Claims.Any(m => m == item.GetAccessKey(AccessMode.Edit)) &&
+                    Claims.Any(m => m == item.GetAccessKey(AccessMode.Delete)))
+                {
+                    Claims.Remove(item.GetAccessKey(AccessMode.Create));
+                    Claims.Remove(item.GetAccessKey(AccessMode.View));
+                    Claims.Remove(item.GetAccessKey(AccessMode.Edit));
+                    Claims.Remove(item.GetAccessKey(AccessMode.Delete));
+                }
+                else
+                {
+                    if (!Claims.Any(m => m == item.GetAccessKey(AccessMode.Create)) && !IsDisabled(item.GetAccessKey(AccessMode.Create)))
+                        Claims.Add(item.GetAccessKey(AccessMode.Create));
+                    if (!Claims.Any(m => m == item.GetAccessKey(AccessMode.View)) && !IsDisabled(item.GetAccessKey(AccessMode.View)))
+                        Claims.Add(item.GetAccessKey(AccessMode.View));
+                    if (!Claims.Any(m => m == item.GetAccessKey(AccessMode.Edit)) && !IsDisabled(item.GetAccessKey(AccessMode.Edit)))
+                        Claims.Add(item.GetAccessKey(AccessMode.Edit));
+                    if (!Claims.Any(m => m == item.GetAccessKey(AccessMode.Delete)) && !IsDisabled(item.GetAccessKey(AccessMode.Delete)))
+                        Claims.Add(item.GetAccessKey(AccessMode.Delete));
+                }
+
+            }
+            else if (item.AccessType == AccessType.RU)
+            {
+                if (Claims.Any(m => m == item.GetAccessKey(AccessMode.View)) &&
+                    Claims.Any(m => m == item.GetAccessKey(AccessMode.Edit)))
+                {
+                    Claims.Remove(item.GetAccessKey(AccessMode.View));
+                    Claims.Remove(item.GetAccessKey(AccessMode.Edit));
+                }
+                else
+                {
+                    if (!Claims.Any(m => m == item.GetAccessKey(AccessMode.View)) && !IsDisabled(item.GetAccessKey(AccessMode.View)))
+                        Claims.Add(item.GetAccessKey(AccessMode.View));
+                    if (!Claims.Any(m => m == item.GetAccessKey(AccessMode.Edit)) && !IsDisabled(item.GetAccessKey(AccessMode.Edit)))
+                        Claims.Add(item.GetAccessKey(AccessMode.Edit));
+                }
+            }
+            else if (item.AccessType == AccessType.Specific)
+            {
+                if (Claims.Any(m => m == item.GetAccessKey(AccessMode.View)))
+                {
+                    Claims.Remove(item.GetAccessKey(AccessMode.View));
+                }
+                else if (!Claims.Any(m => m == item.GetAccessKey(AccessMode.View)) && !IsDisabled(item.GetAccessKey(AccessMode.View)))
+                    Claims.Add(item.GetAccessKey(AccessMode.View));
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        var apiResultPersisions = await apiInvoker.ExecuteAsync<List<Permission>>(RestMethod.GET, "/api/Accounts/getavailableaccess");
+        var apiResultClaims = await apiInvoker.ExecuteAsync<List<string>>(RestMethod.GET, "/api/Accounts/GetAvailableClaims");
+        if (apiResultPersisions.IsSuccess && apiResultClaims.IsSuccess)
+        {
+            Permissions = apiResultPersisions.Data;
+            AvailableClaims = apiResultClaims.Data;
+            StateHasChanged();
+        }
+    }
+
+    public void ChangeState()
+    {
+        StateHasChanged();
+    }
+
+    private async void OnSave()
+    {
+        if (AccessPageMode != null)
+        {
+            if (AccessPageMode == PageMode.User)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/Accounts/addclaims", new CreateUserClaimCommand { UserId = int.Parse(Identity), Claims = Claims });
+
+                if (isOk)
+                {
+                    if (OnAfterSave is not null)
+                        OnAfterSave(Claims);
+
+                    Claims.Clear();
+                }
+            }
+            else if (AccessPageMode == PageMode.Role)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/Roles/addclaims", new CreateRoleClaimCommand { RoleName = Identity, Claims = Claims });
+
+                if (isOk)
+                {
+                    if (OnAfterSave is not null)
+                        OnAfterSave(Claims);
+
+                    Claims.Clear();
+                }
+            }
+        }
+    }
+}

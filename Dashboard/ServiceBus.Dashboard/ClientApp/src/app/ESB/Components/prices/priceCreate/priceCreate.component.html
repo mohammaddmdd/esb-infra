@@ -1,0 +1,109 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">قیمت گذاری سرویس <span class="glyphicon glyphicon-stop"></span></h4>
+<form #form="ngForm" data-toggle="validator" (ngSubmit)="createPrice(form)">
+
+  <div class="form-horizontal">
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9">نام کلاینت </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <input name="clientName" class="form-control" [(ngModel)]="priceViewMode.clientName" disabled />
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9">نام مشتری </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <input name="customerName" class="form-control" [(ngModel)]="priceViewMode.customerName" disabled />
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9">نام سرویس </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <input name="serviceName" class="form-control" [(ngModel)]="priceViewMode.serviceName" disabled />
+      </div>
+    </div>
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9">نام ماژول </label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <input name="moduleName" class="form-control" [(ngModel)]="priceViewMode.moduleName" disabled />
+      </div>
+    </div>
+
+
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9">قیمت <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <input name="price" type="number" class="form-control" [(ngModel)]="createModel.price"
+               [ngClass]="{'mandatory-input-style':(form.submitted && !price1.valid && price1.touched)}"
+               #price1="ngModel" pattern="^([1-9][0-9]*(\.[0-9]+)?|0\.[0-9]*[1-9][0-9]*)$" required />
+      </div>
+    </div>
+    
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">از تاریخ <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <dp-date-picker id="fromDate" name="fromDate" dir="rtl" [(ngModel)]="fromDate" mode="day" placeholder="از تاریخ"
+                        theme="dp-material" [config]="datePickerConfig" #fromDate1="ngModel" required
+                        [ngClass]="{'mandatory-input-style':(form.submitted && !fromDate && fromDate1.touched)}"></dp-date-picker>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="col-md-10 form-direction-elm">
+        <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="col-md-12">
+  <div class="form-group clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="false"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="priceCreate.xlsx"></kendo-grid-excel>
+      <kendo-grid-column class="k-rtl" field="rowNumber" title="ردیف" width="100" [editable]="false" [filterable]="false">
+      </kendo-grid-column>
+      <kendo-grid-column field="fromDateText" title="از تاریخ" [editable]="false" width="350" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.fromDate | jalali:'YYYY/MM/DD'}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="price" title="قیمت" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.price | number}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column width="250">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" title="حذف"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </div>
+</div>

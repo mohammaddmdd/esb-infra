@@ -1,0 +1,270 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BulkUpdateEnabledField
+@using ServiceBus.Dashboard.Feature.Customers.Models
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Customers.Commands
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_create_customer" Title="@customerModalText" ModalSize="ModalSize.sm" AV_Policy="@(Permission.Clients_Customer.GetAccessKey(AccessMode.Create))">
+    <_CustomerForm OnSuccess="OnCreated" ></_CustomerForm>
+</_Modal>
+
+<_Modal Id="modal_edit_customer" Title="@customerModalText" ModalSize="ModalSize.sm" AV_Policy="@(Permission.Clients_Customer.GetAccessKey(AccessMode.Edit))">
+    <_CustomerForm OnSuccess="OnEdited" CustomerData="SelectedCustomerData" CustomerId="CustomerId"></_CustomerForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف مشتری"
+        OnConfirm="ConfirmRemoveCustomer" />
+
+
+
+<_Card Id="@cardId" AV_Policy="@(Permission.Clients_Customer.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست مشتریان">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_customer" AV_Policy="@(Permission.Clients_Customer.GetAccessKey(AccessMode.Create))"> ثبت مشتری</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="customerList"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<CustomerDTO> args) =>OnKendoChangeState(args)"
+                     SelectionMode="@GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<CustomerDTO> items) => OnSelectedRowsChanged(items))"
+                     SelectedItems="@selectedRows"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+                /
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+                رکورد‌های انتخابی
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridCheckboxColumn Visible="@(customerList.Count>0)" Width="50px" />
+                <GridColumn Field="Name" Title="نام">
+                    <Template>
+                        @{
+                            CustomerDTO item = context as CustomerDTO;
+                            <a href="@PageUrl.Clients_CustomerClientListUrl(item.Id)">@item.Name</a>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="تاریخ ثبت">
+                    <Template>
+                        @{
+                            CustomerDTO item = context as CustomerDTO;
+                            <div class="ltr">@item.RegisterDate.ToShamsiDateTime()</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="IsEnabled" Title="فعال">
+                    <Template>
+                        @{
+                            CustomerDTO currItem = context as CustomerDTO;
+
+                            var themeColor = currItem.IsEnabled ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+                            <TelerikToggleButton Selected="@currItem.IsEnabled" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+                            if (currItem.IsEnabled)
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-success">فعال</span>
+                            }
+                            else
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-danger">غیر فعال</span>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            CustomerDTO currItem = context as CustomerDTO;
+                            <_SelectButton Title="عملیات" TItem="CustomerDTO">
+                                <_SelectButtonItem TItem="CustomerDTO" Title="کلاینت ها" Data="currItem" OnClick="@(_=>{uiTools.RedirectTo(PageUrl.Clients_CustomerClientListUrl(currItem.Id));})" AV_Policy="@(Permission.Clients_Client.GetAccessKey(AccessMode.View))" />
+                                <_SelectButtonItem TItem="CustomerDTO" Title="ویرایش" Data="currItem" OnClick="@(_=> OnEdit(currItem))" AV_Policy="@(Permission.Clients_Customer.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="CustomerDTO" Title="حذف" Data="currItem" OnClick="@(_=> OnDelete(currItem))" AV_Policy="@(Permission.Clients_Customer.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+
+
+@code {
+    private string cardId = "clients_customer_list";
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<CustomerDTO> customerList = new();
+
+    private UpdateCustomerCommand? SelectedCustomerData { get; set; }
+    private int? CustomerId { get; set; }
+    private string customerModalText => CustomerId.HasValue ? "ویرایش مشتری" : "ثبت مشتری";
+
+    private _Alert deleteAlert;
+
+    private IEnumerable<CustomerDTO> selectedRows = Enumerable.Empty<CustomerDTO>();
+    private bool isEnableSelectedRecordsButtonEnabled;
+    private bool isDisableSelectedRecordsButtonEnabled;
+    private BulkUpdateEnabledFieldCommand<int> bulkUpdateEnabledCommand = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Clients_Customer.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        SelectedCustomerData = new();
+        CustomerId = null;
+
+        var _customerList = await apiInvoker.ExecuteAsync<List<CustomerDTO>>(RestMethod.GET, "/api/Customers", htmlElement: "#clients_customer_list");
+        if (_customerList.IsSuccess)
+        {
+            customerList = _customerList.Data;
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_customer", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_customer", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(CustomerDTO customerDTO)
+    {
+        SelectedCustomerData = new UpdateCustomerCommand()
+            {
+                Name = customerDTO.Name,
+                IsEnabled = customerDTO.IsEnabled,
+            };
+        CustomerId = customerDTO.Id;
+        uiTools.ModalHandler("#modal_edit_customer", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(CustomerDTO customerDTO)
+    {
+        SelectedCustomerData = new UpdateCustomerCommand()
+            {
+                Name = customerDTO.Name,
+                IsEnabled = customerDTO.IsEnabled,
+            };
+        CustomerId = customerDTO.Id;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف مشتری  {SelectedCustomerData.Name} اطمینان دارید؟");
+    }
+
+
+    private async void ConfirmRemoveCustomer()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/Customers/{CustomerId}", htmlElement: "#clients_customer_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"مشتری {SelectedCustomerData.Name} با موفقیت حذف شد");
+            await LoadData();
+        }
+        SelectedCustomerData = new();
+        CustomerId = null;
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<CustomerDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnSelectedRowsChanged(IEnumerable<CustomerDTO> items)
+    {
+        selectedRows = items;
+
+        if (items == null)
+            return;
+
+        AdaptToolbarEnableDisableButtonsStates();
+    }
+
+    private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+    {
+        var itemsToBeChanged = selectedRows.Where(x => x.IsEnabled == !enabled);
+
+        bulkUpdateEnabledCommand.Enabled = enabled;
+        bulkUpdateEnabledCommand.Ids = itemsToBeChanged.Select(x => x.Id);
+
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Customers/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardId}");
+        if (result.IsSuccess)
+        {
+            foreach (var item in itemsToBeChanged)
+                item.IsEnabled = enabled;
+
+            RefreshStates();
+        }
+    }
+
+    private async Task EnableToggleChanged(bool selected, CustomerDTO item)
+    {
+        bulkUpdateEnabledCommand.Enabled = selected;
+        bulkUpdateEnabledCommand.Ids = [item.Id];
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Customers/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardId}");
+        if (result.IsSuccess)
+        {
+            item.IsEnabled = selected;
+
+            RefreshStates();
+        }
+    }
+
+    private void AdaptToolbarEnableDisableButtonsStates()
+    {
+        isDisableSelectedRecordsButtonEnabled = selectedRows.Any(x => x.IsEnabled);
+        isEnableSelectedRecordsButtonEnabled = selectedRows.Any(x => !x.IsEnabled);
+    }
+
+    private void RefreshStates()
+    {
+        AdaptToolbarEnableDisableButtonsStates();
+
+        uiTools.RefreshKT();
+        StateHasChanged();
+    }
+}

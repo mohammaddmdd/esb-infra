@@ -1,0 +1,89 @@
+.table {
+  direction: rtl;
+}
+
+table.table > thead > tr > th {
+  border: none;
+  color: #73a2bd;
+  text-align: center;
+  font-weight: bold;
+  vertical-align: middle;
+  background-color: #ece6e6;
+  direction: rtl;
+}
+
+table.table > tbody > tr > td {
+  direction: ltr;
+  text-align: center;
+  max-width: 400px;
+  word-break: break-word;
+}
+
+table.table > tbody > tr > td input {
+  margin: auto;
+}
+
+table.table > tbody > tr > td .switch span {
+  cursor: not-allowed;
+}
+
+.filter-table {
+  margin-bottom: 35px;
+  margin-top: 15px;
+}
+
+.table-input {
+  border-radius: 5px;
+  border: 1px #dcd7d7 solid;
+  padding: 5px 5px;
+  max-width: 150px;
+  text-align: left;
+  height: 30px;
+  text-align: center;
+}
+
+table.table > thead > tr > th > div > select.table-input {
+  margin-top: 5px !important;
+}
+
+.add-tr-table {
+  float: right;
+  width: 99.95%;
+  padding: 11px 15px;
+  background-color: rgba(26, 188, 156, .1);
+  border: 1px solid #ececec;
+  border-top: none;
+}
+
+.add-tr-table .addClient {
+  color: #27ae60;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  display: block;
+  text-align: right;
+}
+
+.table > thead > tr > th, .table > thead > tr > td, .table > tbody > tr > th, .table > tbody > tr > td, .table > tfoot > tr > th, .table > tfoot > tr > td {
+  vertical-align: middle !important;
+}
+
+select {
+  height: 31px;
+}
+
+.small-input {
+  width: 70px;
+}
+
+@media screen and (max-width:1524px) {
+  .table-input {
+    max-width: 100px;
+  }
+}
+
+@media screen and (max-width:1270px) {
+  .table-input {
+    max-width: 80px;
+  }
+}

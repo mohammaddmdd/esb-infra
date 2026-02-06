@@ -1,0 +1,227 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Model;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ClientBusinessRuleAccesses.Commands;
+
+@inject IJSRuntime jsRuntime;
+@using ServiceBus.Dashboard.Feature.ClientBusinessRuleAccesses.Models;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components;
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+
+
+<_Modal Id="modal_create_clientBusinessRuleAccess" Title="@clientBusinessRuleAccessModalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.Clients_ClientBusinessRuleAccess.GetAccessKey(AccessMode.Create))">
+    <_ClientBusinessRuleAccessForm OnSuccess="OnSuccess"  ClientId="@ClientId"></_ClientBusinessRuleAccessForm>
+</_Modal>
+
+<_Modal Id="modal_edit_clientBusinessRuleAccess"  Title="@clientBusinessRuleAccessModalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.Clients_ClientBusinessRuleAccess.GetAccessKey(AccessMode.Edit))">
+    <_ClientBusinessRuleAccessForm OnSuccess="OnSuccess" @ref="clientBusinessRuleAccessForm" ClientBusinessRuleAccessId="@SelectedClientBusinessRuleAccessId" ClientId="@ClientId"></_ClientBusinessRuleAccessForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف کلاینتهای تابعه"
+        OnConfirm="ConfirmRemoveClientBusinessRuleAccess" />
+
+
+<_Card Id="clientBusinessRuleAccess_list" AV_Policy="@(Permission.Clients_ClientBusinessRuleAccess.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست کلاینتهای تابعه">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_clientBusinessRuleAccess" AV_Policy="@(Permission.Clients_ClientBusinessRuleAccess.GetAccessKey(AccessMode.Create))"> ثبت کلاینت تابعه</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="clientBusinessRuleAccessList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="Child.CustomerName" Title="نام مشتری" />
+                <GridColumn Field="Child.Name" Title="نام کلاینت" />
+                <GridColumn Field="CanCreate" Title="ایجاد؟">
+                    <Template>
+                        @{
+                            ClientBusinessRuleAccessDTO item = context as ClientBusinessRuleAccessDTO;
+                            if (item.CanCreate)
+                            {
+                                <div class="badge badge-light-success">فعال</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">غیر فعال</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="CanRead" Title="خواندن؟">
+                    <Template>
+                        @{
+                            ClientBusinessRuleAccessDTO item = context as ClientBusinessRuleAccessDTO;
+                            if (item.CanRead)
+                            {
+                                <div class="badge badge-light-success">فعال</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">غیر فعال</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="CanUpdate" Title="اصلاح؟">
+                    <Template>
+                        @{
+                            ClientBusinessRuleAccessDTO item = context as ClientBusinessRuleAccessDTO;
+                            if (item.CanUpdate)
+                            {
+                                <div class="badge badge-light-success">فعال</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">غیر فعال</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="CanUpdateMetaData" Title="اصلاح متادیتا؟">
+                    <Template>
+                        @{
+                            ClientBusinessRuleAccessDTO item = context as ClientBusinessRuleAccessDTO;
+                            if (item.CanUpdateMetaData)
+                            {
+                                <div class="badge badge-light-success">فعال</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">غیر فعال</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="CanDelete" Title="حذف؟">
+                    <Template>
+                        @{
+                            ClientBusinessRuleAccessDTO item = context as ClientBusinessRuleAccessDTO;
+                            if (item.CanDelete)
+                            {
+                                <div class="badge badge-light-success">فعال</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">غیر فعال</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+
+
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            ClientBusinessRuleAccessDTO currItem = context as ClientBusinessRuleAccessDTO;
+
+                            <AV Policy="@(Permission.Clients_ClientBusinessRuleAccess.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.Clients_ClientBusinessRuleAccess.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ClientId { get; set; }
+
+
+    private List<ClientBusinessRuleAccessDTO> clientBusinessRuleAccessList = new();
+    private ClientBusinessRuleAccessDTO? currentClientBusinessRuleAccessDTO { get; set; }
+    private Guid? SelectedClientBusinessRuleAccessId { get; set; }
+    private string clientBusinessRuleAccessModalText => (SelectedClientBusinessRuleAccessId.HasValue ? " ویرایش کلاینت تابعه " : " ثبت کلاینت تابعه "); 
+    private _Alert deleteAlert;
+    private _ClientBusinessRuleAccessForm? clientBusinessRuleAccessForm;
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Clients_ClientBusinessRuleAccess.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        SelectedClientBusinessRuleAccessId = null;
+        currentClientBusinessRuleAccessDTO = new();
+
+        var _clientBusinessRuleAccess = await apiInvoker.ExecuteAsync<List<ClientBusinessRuleAccessDTO>>(RestMethod.GET, $"/api/ClientBusinessRuleAccesses/{ClientId}", htmlElement: "#clientBusinessRuleAccess_list");
+        if (_clientBusinessRuleAccess.IsSuccess)
+        {
+            clientBusinessRuleAccessList = _clientBusinessRuleAccess.Data;
+            StateHasChanged();
+        }
+    }
+
+    private async void ConfirmRemoveClientBusinessRuleAccess()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/ClientBusinessRuleAccesses/{SelectedClientBusinessRuleAccessId}", htmlElement: "#clientBusinessRuleAccess_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"کلاینت تابعه  {currentClientBusinessRuleAccessDTO?.Child.Name} با موفقیت حذف شد");
+            await LoadData();
+        }
+        currentClientBusinessRuleAccessDTO = new();
+        SelectedClientBusinessRuleAccessId = null;
+    }
+
+
+    public async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_clientBusinessRuleAccess", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#modal_edit_clientBusinessRuleAccess", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(ClientBusinessRuleAccessDTO clientBusinessRuleAccessDTO)
+    {
+
+        SelectedClientBusinessRuleAccessId = clientBusinessRuleAccessDTO.Id;
+        clientBusinessRuleAccessForm.SetClient(clientBusinessRuleAccessDTO);
+        uiTools.ModalHandler("#modal_edit_clientBusinessRuleAccess", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(ClientBusinessRuleAccessDTO clientBusinessRuleAccessDTO)
+    {
+
+        currentClientBusinessRuleAccessDTO = clientBusinessRuleAccessDTO;
+        SelectedClientBusinessRuleAccessId = clientBusinessRuleAccessDTO.Id;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف کلاینت تابعه {clientBusinessRuleAccessDTO?.Child.Name} اطمینان دارید؟");
+    }
+
+
+}

@@ -1,0 +1,458 @@
+﻿@using ServiceBus.Dashboard.Feature.Clients.Models
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Commands
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Customers.Commands
+@using ServiceBus.Dashboard.Feature.Customers.Models
+@using ServiceBus.ApiGateway.Core.Business.DashboardModels;
+
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                            Disabled= clientId.HasValue,
+                            IsRequired=true,
+                            Title="نام مشتری"
+                            })"
+                          Items="@customerList"
+                          TValue="int?"
+                          @bind-Value="@customerId"
+                          ValidationFor="@(()=>customerId)" />
+
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateClient.Name"
+                             ValidationFor="@(()=>updateClient.Name)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="شناسه",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="شناسه",
+                                    IsLTR=true,
+                                    ActionOnClick=(()=>{updateClient.ApiKey = Guid.NewGuid().ToString();}),
+                                    ActionIcon="bi bi-arrow-repeat fs-2x"
+
+                                })"
+                             @bind-Value="@updateClient.ApiKey"
+                             ValidationFor="@(()=>updateClient.ApiKey)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="شماره مشتری",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="شماره مشتری",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateClient.Nickname"
+                             ValidationFor="@(()=>updateClient.Nickname)" />
+            </div>
+        </div>
+
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="کلید عمومی رمزگذاری",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="کلید عمومی رمزگذاری",
+                                    IsLTR=true,
+                                    ActionOnClick=(()=>{Upload(1);}),
+                                    ActionIcon="bi bi-upload fs-2x"
+                                })"
+                             @bind-Value="@updateClient.CryptographyResponsePublicKey"
+                             ValidationFor="@(()=>updateClient.CryptographyResponsePublicKey)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="کلید عمومی امضای دیجیتال",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="کلید عمومی امضای دیجیتال",
+                                    IsLTR=true,
+                                    ActionOnClick=(()=>{Upload(2);}),
+                                    ActionIcon="bi bi-upload fs-2x"
+                                })"
+                             @bind-Value="@updateClient.PublicKey"
+                             ValidationFor="@(()=>updateClient.PublicKey)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="حساب های مجاز",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="حساب های مجاز",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateClient.ValidAccounts"
+                             ValidationFor="@(()=>updateClient.ValidAccounts)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="کد سازمان",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="کد سازمان",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateClient.OrganizationCode"
+                             ValidationFor="@(()=>updateClient.OrganizationCode)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="CIF رمز لاگین",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="CIF رمز لاگین",
+                                    IsLTR=true,
+                                    ActionOnClick=(()=>{OnSHA1(1);}),
+                                    ActionIcon="bi bi-key fs-2x"
+
+                                })"
+                             @bind-Value="@updateClient.Password"
+                             ValidationFor="@(()=>updateClient.Password)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="CIF رمز استاتیک",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="CIF رمز استاتیک",
+                                    IsLTR=true,
+                                    ActionOnClick=(()=>{OnSHA1(2);}),
+                                    ActionIcon="bi bi-key fs-2x"
+
+                                })"
+                             @bind-Value="@updateClient.CifStaticPassword"
+                             ValidationFor="@(()=>updateClient.CifStaticPassword)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="CInfo نام کاربری",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="CInfo نام کاربری",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateClient.BasicAuthUsername"
+                             ValidationFor="@(()=>updateClient.BasicAuthUsername)" />
+            </div>
+
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="CInfo رمز عبور",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="CInfo رمز عبور",
+                                    IsLTR=true,
+                                    ActionOnClick=(()=>{OnSHA1(3);}),
+                                    ActionIcon="bi bi-key fs-2x"
+
+                                })"
+                             @bind-Value="@updateClient.BasicAuthPassword"
+                             ValidationFor="@(()=>updateClient.BasicAuthPassword)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نوع درگاه",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="نوع درگاه",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateClient.BasicAuthGateType"
+                             ValidationFor="@(()=>updateClient.BasicAuthGateType)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="شاخص درگاه",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="شاخص درگاه",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateClient.BasicAuthGateIndex"
+                             ValidationFor="@(()=>updateClient.BasicAuthGateIndex)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="شماره موبایل",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="شماره موبایل",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateClient.MobileNumber"
+                             ValidationFor="@(()=>updateClient.MobileNumber)" />
+            </div>
+            <div class="col-lg-6">
+                <SwitchKt Title="فعال" @bind-Value="@updateClient.IsEnabled"></SwitchKt>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public bool? IsEdit { get; set; }
+    [Parameter] public _Alert? SmsAlert { get; set; }
+
+
+    private List<KeyValuePair<int?, string>> customerList { get; set; } = new();
+    private int? clientId = null;
+    private int? customerId = null;
+    private UpdateClientCommand updateClient = new();
+    public bool IsEditable => IsEdit.HasValue && IsEdit.Value;
+    private int uploadIndex = 1;
+    private bool sendSms = false;
+
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(updateClient);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        await LoadData();
+    }
+
+    public void SetModel(ClientDTO clientData)
+    {
+        if (clientData is not null)
+        {
+            updateClient.Name = clientData.Name;
+            updateClient.ApiKey = clientData.ApiKey;
+            updateClient.Nickname = clientData.Nickname;
+            updateClient.CryptographyResponsePublicKey = clientData.CryptographyResponsePublicKey;
+            updateClient.PublicKey = clientData.PublicKey;
+            updateClient.ValidAccounts = clientData.ValidAccounts;
+            updateClient.OrganizationCode = clientData.OrganizationCode;
+            updateClient.SSOClientId = clientData.SSOClientId;
+            updateClient.Password = clientData.Password;
+            updateClient.CifStaticPassword = clientData.CIFStaticPassword;
+            updateClient.BasicAuthUsername = clientData.BasicAuthUsername;
+            updateClient.BasicAuthPassword = clientData.BasicAuthPassword;
+            updateClient.MobileNumber = clientData.MobileNumber;
+            updateClient.BasicAuthGateType = clientData.BasicAuthGateType;
+            updateClient.BasicAuthGateIndex = clientData.BasicAuthGateIndex;
+            updateClient.IsEnabled = clientData.IsEnabled;
+            clientId = clientData.Id;
+            customerId = clientData.CustomerId;
+            StateHasChanged();
+        }
+    }
+
+    public void SetUpLoadModel(string file)
+    {
+        if (file is not null)
+        {
+            if (uploadIndex == 1)
+                updateClient.CryptographyResponsePublicKey = file;
+            else
+                updateClient.PublicKey = file;
+        }
+    }
+
+
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (clientId.HasValue)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/Clients/{clientId.Value}", updateClient);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "کلاینت با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+
+                    ClearData();
+                }
+            }
+            else
+            {
+                var bankName = uiTools.GetConfigValue("BankName");
+                if (bankName == null)
+                    throw new Exception("Bankname not found in setting.");
+
+                if (bankName.ToLower() == "Sepah".ToLower() && SmsAlert != null)
+                {
+                    uiTools.ModalHandler("#modal_create_client", UITools.ModalState.Hide);
+                    SmsAlert.ShowAlert(description: $"آیا پیامک ارسال شود؟");
+                }
+                else
+                {
+                    SaveData();
+                }
+            }
+        }
+    }
+
+
+    private async void OnSHA1(int number)
+    {
+        var textCommand = new TextCommand();
+
+        switch (number)
+        {
+            case 1: textCommand.Text = updateClient.Password; break;
+            case 2: textCommand.Text = updateClient.CifStaticPassword; break;
+            case 3: textCommand.Text = updateClient.BasicAuthPassword; break;
+            default:
+                textCommand.Text = updateClient.Password; break;
+        }
+
+        var encryptRsa = await apiInvoker.ExecuteAsync<string>(RestMethod.POST, $"/api/Customers/SHA1", textCommand);
+        if (encryptRsa.IsSuccess)
+        {
+
+            switch (number)
+            {
+                case 1: updateClient.Password = encryptRsa.Data; break;
+                case 2: updateClient.CifStaticPassword = encryptRsa.Data; break;
+                case 3: updateClient.BasicAuthPassword = encryptRsa.Data; break;
+                default:
+                    updateClient.Password = encryptRsa.Data; break;
+            }
+
+            StateHasChanged();
+        }
+    }
+
+
+    private async void Upload(int number)
+    {
+        uploadIndex = number;
+        uiTools.ModalHandler("#modal_select_file_key", UITools.ModalState.Show);
+        uiTools.ModalHandler("#modal_create_client", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#modal_edit_client", UITools.ModalState.Hide);
+
+    }
+
+    private async Task LoadData()
+    {
+        var elemenName = "#modal_create_client";
+        if (clientId.HasValue)
+            elemenName = "#modal_edit_client";
+
+        var _customerList = await apiInvoker.ExecuteAsync<List<CustomerDTO>>(RestMethod.GET, "/api/Customers");//, htmlElement: elemenName);
+        if (_customerList.IsSuccess)
+        {
+            customerList = _customerList.Data.Select(s => new KeyValuePair<int?, string>
+            (
+                s.Id,
+                s.Name
+            )).ToList();
+
+            StateHasChanged();
+        }
+    }
+
+
+    private async void SaveData()
+    {
+        var clientUpdateModels = new List<ClientUpdateModel>();
+        clientUpdateModels.Add(new ClientUpdateModel
+            {
+                //public int Id { get; set; }
+                Name = updateClient.Name,
+                ApiKey = updateClient.ApiKey,
+                PublicKey = updateClient.PublicKey,
+                CryptographyResponsePublicKey = updateClient.CryptographyResponsePublicKey,
+                IsEnabled = updateClient.IsEnabled,
+                EntityStatus = EntityStatus.Added,
+                Nickname = updateClient.Nickname,
+                Password = updateClient.Password,
+                PasswordMain = updateClient.Password,
+                ValidAccounts = updateClient.ValidAccounts,
+                OrganizationCode = updateClient.OrganizationCode,
+                SSOClientId = updateClient.SSOClientId,
+                MobileNumber = updateClient.MobileNumber,
+                CIFStaticPassword = updateClient.CifStaticPassword,
+                CIFStaticPasswordMain = updateClient.CifStaticPassword,
+                BasicAuthUsername = updateClient.BasicAuthUsername,
+                BasicAuthPassword = updateClient.BasicAuthPassword,
+                BasicAuthPasswordMain = updateClient.BasicAuthPassword,
+                BasicAuthGateIndex = updateClient.BasicAuthGateIndex,
+                BasicAuthGateType = updateClient.BasicAuthGateType,
+            });
+        if (customerId == null)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "مشتری انتخاب نشده است.");
+            return;
+        }
+
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/Customers/{customerId}/{sendSms}/clients", clientUpdateModels);
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "کلاینت با موفقیت اضافه شد");
+            if (OnSuccess is not null)
+                OnSuccess();
+
+            ClearData();
+        }
+        else
+        {
+            if (IsEditable)
+                uiTools.ModalHandler("#modal_edit_client", UITools.ModalState.Show);
+            else
+                uiTools.ModalHandler("#modal_create_client", UITools.ModalState.Show);
+
+        }
+
+    }
+
+    private void ClearData()
+    {
+        updateClient = new();
+        clientId = null;
+        sendSms = false;
+    }
+
+    public void ConfirmSendSms(bool _sendSms)
+    {
+        sendSms = _sendSms;
+        SaveData();
+    }
+
+
+}

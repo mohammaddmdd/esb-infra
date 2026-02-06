@@ -1,0 +1,27 @@
+﻿@inject UITools uiTools
+@page "/SSOClientReturn"
+
+@*
+    This Page is for test and can be deleted  
+*@
+
+<PageTitle>برگشت از SSOClient</PageTitle>
+
+
+<button class="btn btn-sm btn-light btn-danger" @onclick="@OnSSOClient">Client</button>
+
+
+@code {
+
+    private void OnSSOClient()
+    {
+        var returnUrl = "ssoclient?clientid=80ece57e-937b-41b8-9bb7-f66321a64c88&clientname=alireza";
+        var parts = returnUrl.Split("-");
+        parts[1] = Random.Shared.Next(1001, 9999).ToString();
+        returnUrl = string.Join("-", parts);
+        returnUrl += parts[1];
+        uiTools.RedirectTo(returnUrl);
+
+        StateHasChanged();
+    }
+}

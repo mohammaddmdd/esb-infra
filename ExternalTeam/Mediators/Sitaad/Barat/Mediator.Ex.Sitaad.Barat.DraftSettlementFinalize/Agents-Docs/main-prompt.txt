@@ -1,0 +1,210 @@
+JobId: 3 
+ --------
+ SearchTag: Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Implement a mediator for the provided DraftSettlementFinalize API, ensuring proper request handling, response parsing, and error management based on the provided API specification and existing project structure. This includes creating models for requests and responses, implementing helper classes for headers and common operations, and orchestrating the mediator workflow to transform requests, interact with the external API, and format responses.
+
+**Technical Requirements:**
+-   **Models Implementation**: Create all necessary models, submodels and shared entities based on the OpenAPI specification and existing project structure.
+-   **Helper Implementation**: Implement `HeadersHelper` to manage HTTP header operations and `CommonHelper` for shared logic.
+-   **Mediator Implementation**: Implement the mediator with the exact inflow and outflow, request transformation, response handling, and error mapping logic as described in the provided Mediator Workflow Summary.
+-   **Code Search**: Use the code search tool to find similar implementations or best practices for the mediator pattern and related components.
+
+**Technical Document:**
+
+**1.  Models:**
+
+*   **InputRequest**: Define the structure for the incoming request, mirroring the `requestBody` of the OpenAPI specification.
+    *   `requestId`: `string` - Request identifier.
+    *   `signedPdf`: `string` - Signed PDF in base64 format.
+*   **OutputRequest**: This will be a converted version of the `InputRequest`, tailored for the external API. The exact structure will depend on the external API requirements.
+*   **Response**:  Represents the response from the external service. It must have a `Result` property.
+    *   `Result`:
+        *   `Data`:  Contains the business data.
+            *   `resCode`: `string` - Response status code.
+            *   `resMessage`: `string` - Response status message.
+        *   `Status`: Contains the status information.
+            *   `statusCode`: `integer` - Status code.
+            *   `message`: `string` - Status message.
+*   **Result**: The final structured response returned to the client.
+    *   `RsCode`: Numeric result code.
+    *   `IsSuccess`: Indicates success or failure.
+    *   `Message`: Human-readable message.
+    *   `ResultData`: Represents the data to be returned in case of a successful operation. This will contain the result of the external API call and will be created using the Create method.
+    *   `ErrorList`:  (Optional) List of errors.
+*   **Status**:  Encapsulates the status information.
+    *   `statusCode`: `integer` - Status code.
+    *   `message`: `string` - Status message.
+*   **MediatorConst**: This class will contain constants like keys and other constant variables.
+*   **RsCodeType**: This enum will hold the different result and error codes.
+
+**2.  Helpers:**
+
+*   **HeadersHelper.cs**: This class will contain methods to manage HTTP headers.  It will handle setting the required headers as defined in the OpenAPI specification (e.g., `Content-Type`, `API_KEY`, `pid`, `terminalId`, `token`, `clientInfo`).
+*   **CommonHelper.cs**:  This class will contain shared logic, such as configuration parsing and value extraction.
+
+**3.  Mediator Implementation:**
+
+*   **Mediator.cs**: This class implements the `IMediator` interface and orchestrates the core logic.
+    *   **InFlow:**
+        1.  Receive `InputRequest`.
+        2.  Check if a status exists. If missing, return a generic error.
+        3.  Validate status code against configured success codes (e.g., "200").
+        4.  Evaluate response data. If missing, return an error.
+        5.  Handle success (`ResponseCode == "1"`): Return a success result with a message and data.
+        6.  Handle known error codes: Map the response code to a predefined error message.
+        7.  Fallback to custom message if no predefined error message is found.
+        8.  Handle non-success status codes: Map the status code to an error message.
+        9.  Finalize the result: Serialize and store the result for the client response.
+    *   **OutFlow:**
+        1.  Receive the `Response` from the external service.
+        2.  Check if `status` exists. If missing, return a generic error.
+        3.  Validate `statusCode` against configured success codes.
+        4.  Evaluate response `data`. If missing or invalid, return an error.
+        5.  Handle success (`ResponseCode == "1"`): return success result with message and data.
+        6.  Handle known error codes: map response code to the predefined error message.
+        7.  Fallback to a custom message if no predefined one is found.
+        8.  Handle non-success status codes: map status code to error message.
+        9.  Finalize result: Serialize and store the result for client response.
+    *   Implement the Create Method in `ResultData` and `ResponseResult`
+
+```
+**Documents:**
+```yaml
+openapi: 3.0.0
+info:
+  title: DraftSettlementFinalize API
+  version: "1.0"
+paths:
+  /b2b/client/apim/v1/eghtesadodarai/gwBaratNIX/DraftSettlementFinalize:
+    post:
+      summary: Completes the settlement of an electronic bill.
+      description: Completes the settlement of an electronic bill.
+      operationId: draftSettlementFinalize
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestId:
+                  type: string
+                  description: Request identifier.
+                signedPdf:
+                  type: string
+                  description: Signed PDF in base64 format.
+              required:
+                - requestId
+                - signedPdf
+      parameters:
+        - in: header
+          name: Content-Type
+          schema:
+            type: string
+            default: application/json
+          required: true
+          description: Content type.
+        - in: header
+          name: API_KEY
+          schema:
+            type: string
+          required: true
+          description: API key for system security.
+        - in: header
+          name: pid
+          schema:
+            type: string
+          required: true
+          description: Package identifier.
+        - in: header
+          name: terminalId
+          schema:
+            type: number
+          required: true
+          description: Broker's unique identifier.
+        - in: header
+          name: token
+          schema:
+            type: string
+          required: true
+          description: Token received from the web service.
+        - in: header
+          name: clientInfo
+          schema:
+            type: string
+          required: true
+          description: Broker information string.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code.
+                          resMessage:
+                            type: string
+                            description: Response status message.
+                        required:
+                          - resCode
+                          - resMessage
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            description: Status code.
+                          message:
+                            type: string
+                            description: Status message.
+                        required:
+                          - statusCode
+                          - message
+                    required:
+                      - data
+                      - status
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        description: Status code.
+                      message:
+                        type: string
+                        description: Status message.
+                    required:
+                      - statusCode
+                      - message
+                required:
+                  - result
+                  - status
+        '400':
+          description: Bad Request
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal Server Error
+      security:
+        - API_Key: []
+components:
+  securitySchemes:
+    API_Key:
+      type: apiKey
+      in: header
+      name: API_KEY
+```

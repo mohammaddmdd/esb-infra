@@ -1,0 +1,43 @@
+// Helpers/HeadersHelper.cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ServiceBus.ApiGateway.Core.Business.MessageQueue;
+
+namespace Mediator.Ex.Sitaad.Barat.PublishRequestInquiry.Helpers
+{
+    public static class HeadersHelper
+    {
+        /// <summary>
+        /// Adds multiple headers to the dispatcher message, using project conventions (RequestHeaders, string[] values, case-insensitive keys).
+        /// </summary>
+        public static void AddHeaders(DispatcherMessage dispatcherMessage, Dictionary<string, string> headers)
+        {
+            if (dispatcherMessage == null || headers == null)
+                return;
+
+            foreach (var header in headers)
+            {
+                AddHeader(dispatcherMessage, header.Key, header.Value);
+            }
+        }
+
+        /// <summary>
+        /// Adds a single header to the dispatcher message, ensuring case-insensitive key handling and string[] value.
+        /// </summary>
+        public static void AddHeader(DispatcherMessage dispatcherMessage, string headerKey, string headerValue)
+        {
+            if (dispatcherMessage == null || string.IsNullOrWhiteSpace(headerKey))
+                return;
+
+            // Remove any existing header with the same key (case-insensitive)
+            var existingKey = dispatcherMessage.RequestHeaders.Keys
+                .FirstOrDefault(k => k.Equals(headerKey, StringComparison.OrdinalIgnoreCase));
+            if (existingKey != null)
+            {
+                dispatcherMessage.RequestHeaders.Remove(existingKey);
+            }
+            dispatcherMessage.RequestHeaders[headerKey] = new string[] { headerValue };
+        }
+    }
+}

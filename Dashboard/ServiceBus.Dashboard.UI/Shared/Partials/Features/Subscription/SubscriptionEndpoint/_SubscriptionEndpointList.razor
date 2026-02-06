@@ -1,0 +1,277 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Model;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_edit_subscription_endpoint" Title="ویرایش آدرس ماژول" ModalSize="ModalSize.sm" AV_Policy="@(Permission.Subscriptions_SubscriptionEndPointList.GetAccessKey(AccessMode.Edit))">
+    <_SubscriptionEndpointForm @ref="subscriptionEndpointForm" OnSuccess="OnSuccess" SubscriptionId="SubscriptionId"></_SubscriptionEndpointForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف محدودیت آدرس ماژول"
+        OnConfirm="ConfirmRemoveSubscriptionEndPoint" />
+
+<_Card Id="@cardId" AV_Policy="@(Permission.Subscriptions_SubscriptionEndPointList.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست محدودیت آدرس های ماژول">
+        <div class="card-toolbar">
+        </div>
+    </_CardHeader>
+    <_CardBody>
+
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="subscriptionEndpointList"
+                     Pageable="true"
+                     OnStateChanged="(GridStateEventArgs<SubscriptionEndpointSelectDTO> args) =>OnKendoChangeState(args)"
+                     SelectionMode="@GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<SubscriptionEndpointSelectDTO> items) => OnSelectedRowsChanged(items))"
+                     SelectedItems="@selectedRows"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+                /
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+                رکورد‌های انتخابی
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridCheckboxColumn Visible="@(subscriptionEndpointList.Count>0)" Width="50px" />
+                <GridColumn Field="ModuleEndpoint.Url" Title="آدرس ماژول" Width="250px"></GridColumn>
+                <GridColumn Field="SubscriptionEndpoint.IsActive" Title="فعال" Width="100px">
+                    <Template>
+                        @{
+                            SubscriptionEndpointSelectDTO currItem = context as SubscriptionEndpointSelectDTO;
+
+                            var themeColor = currItem.SubscriptionEndpoint.IsActive ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+                            <TelerikToggleButton Selected="@currItem.SubscriptionEndpoint.IsActive" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+                            if (currItem.SubscriptionEndpoint != null && currItem.SubscriptionEndpoint.IsActive)
+							{
+								<span style="margin-right:5px" class="badge badge-light-success">فعال</span>
+							}
+							else
+							{
+								<span style="margin-right:5px" class="badge badge-light-danger">غیر فعال</span>
+							}
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            SubscriptionEndpointSelectDTO currItem = context as SubscriptionEndpointSelectDTO;
+                            <_SelectButton Title="عملیات" TItem="SubscriptionEndpointSelectDTO">
+                                <_SelectButtonItem TItem="SubscriptionEndpointSelectDTO" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.Subscriptions_SubscriptionEndPointList.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="SubscriptionEndpointSelectDTO" Title="حذف" Data="currItem" OnClick="OnDelete" AV_Policy="@(Permission.Subscriptions_SubscriptionEndPointList.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+
+            </GridColumns>
+        </TelerikGrid>
+        _
+    </_CardBody>
+</_Card>
+
+
+@code {
+    private string cardId = "subscription_endpoint_list";
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int SubscriptionId { get; set; }
+
+    private List<SubscriptionEndpointSelectDTO> subscriptionEndpointList = new();
+
+    private _SubscriptionEndpointForm? subscriptionEndpointForm;
+
+    private SubscriptionEndpointSelectDTO? selectedSubscriptionEndPoint { get; set; }
+    private _Alert? deleteAlert;
+    private IEnumerable<SubscriptionEndpointSelectDTO> selectedRows = Enumerable.Empty<SubscriptionEndpointSelectDTO>();
+    private bool isEnableSelectedRecordsButtonEnabled;
+    private bool isDisableSelectedRecordsButtonEnabled;
+    private UpdateSubscriptionEndpointsCommand subscriptionEndpointsCommand = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Subscriptions_SubscriptionEndPointList.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<SubscriptionEndpointSelectDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        selectedRows = Enumerable.Empty<SubscriptionEndpointSelectDTO>();
+
+        var data = await apiInvoker.ExecuteAsync<List<SubscriptionEndpointSelectDTO>>(RestMethod.GET, $"api/subscriptions/{SubscriptionId}/endpointsv2", htmlElement: "#card_module_api_list");
+        if (data.IsSuccess)
+        {
+            subscriptionEndpointList = new();
+            subscriptionEndpointList = data.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_edit_subscription_endpoint", UITools.ModalState.Hide);
+
+        await LoadData();
+    }
+
+    private void OnEdit(SubscriptionEndpointSelectDTO subscriptionApi)
+    {
+        if (subscriptionApi is not null)
+        {
+            subscriptionEndpointForm.SetModel(subscriptionApi);
+            uiTools.ModalHandler("#modal_edit_subscription_endpoint", UITools.ModalState.Show);
+        }
+    }
+
+    private void OnDelete(SubscriptionEndpointSelectDTO subscriptionApi)
+    {
+        if (subscriptionApi.SubscriptionEndpoint == null && subscriptionApi.ModuleEndpoint != null)
+        {
+            uiTools.Notification(UITools.MessageType.Warning, $"برای حذف به فرم ماژول مراجعه فرمایید.");
+            return; 
+        }
+
+        selectedSubscriptionEndPoint = subscriptionApi;
+        deleteAlert.ShowAlert(description: $"آیا از حذف آدرس {subscriptionApi.SubscriptionEndpoint.SubscriptionEndpointId} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveSubscriptionEndPoint()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/Subscriptions/{selectedSubscriptionEndPoint.SubscriptionEndpoint.SubscriptionEndpointId}/endpoints", htmlElement: "#card_module_api_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"آدرس {selectedSubscriptionEndPoint.SubscriptionEndpoint.SubscriptionEndpointId} با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedSubscriptionEndPoint = null;
+    }
+
+    private void OnSelectedRowsChanged(IEnumerable<SubscriptionEndpointSelectDTO> items)
+    {
+        selectedRows = items;
+
+        if (items == null)
+            return;
+
+        AdaptToolbarEnableDisableButtonsStates();
+    }
+
+    private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+    {
+        var itemsToBeToggled = selectedRows.Where(x => x.SubscriptionEndpoint.IsActive == !enabled).ToList();
+
+        foreach (var item in itemsToBeToggled)
+            item.SubscriptionEndpoint.IsActive = enabled;
+
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Subscriptions/{SubscriptionId}/endpoints", CreateUpdateModel(itemsToBeToggled), htmlElement: $"#{cardId}");
+        if (result.IsSuccess)
+        {
+            foreach (var item in itemsToBeToggled)
+                item.SubscriptionEndpoint.IsActive = enabled;
+
+            await LoadData();
+
+            RefreshStates();
+        }
+        else
+        {
+            foreach (var item in itemsToBeToggled)
+                item.SubscriptionEndpoint.IsActive = !enabled;
+        }
+    }
+
+    private async Task EnableToggleChanged(bool selected, SubscriptionEndpointSelectDTO item)
+    {
+        item.SubscriptionEndpoint.IsActive = selected;
+
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Subscriptions/{SubscriptionId}/endpoints", CreateUpdateModel(new() { item }), htmlElement: $"#{cardId}");
+        if (result.IsSuccess)
+        {
+            await LoadData();
+
+            RefreshStates();
+        }
+        else
+        {
+            item.SubscriptionEndpoint.IsActive = !selected;
+        }
+    }
+
+    private void AdaptToolbarEnableDisableButtonsStates()
+    {
+        isDisableSelectedRecordsButtonEnabled = selectedRows.Any(x => x.SubscriptionEndpoint.IsActive);
+        isEnableSelectedRecordsButtonEnabled = selectedRows.Any(x => !x.SubscriptionEndpoint.IsActive);
+    }
+
+    private void RefreshStates()
+    {
+        AdaptToolbarEnableDisableButtonsStates();
+
+        uiTools.RefreshKT();
+        StateHasChanged();
+    }
+
+    private UpdateSubscriptionEndpointsCommand CreateUpdateModel(List<SubscriptionEndpointSelectDTO> items)
+    {
+        subscriptionEndpointsCommand = new();
+
+        foreach (var item in items)
+        {
+            if (item.SubscriptionEndpoint.SubscriptionEndpointId == 0)
+            {
+                subscriptionEndpointsCommand.AddSubscriptionEndpoints.Add(new SubscriptionEndpointAddDTO
+                    {
+                        Order = 1,
+                        Weight = 1,
+                        ModuleEndpointId = item.ModuleEndpoint.Id
+                    });
+            }
+            else
+            {
+                subscriptionEndpointsCommand.UpdateSubscriptionEndpoints.Add(new SubscriptionEndpointUpdateDTO
+                    {
+                        Weight = item.SubscriptionEndpoint.Weight,
+                        Order = item.SubscriptionEndpoint.Order,
+                        SubscriptionEndpointId = item.SubscriptionEndpoint.SubscriptionEndpointId,
+                        IsActive = item.SubscriptionEndpoint.IsActive
+                    });
+            }
+        }
+
+        return subscriptionEndpointsCommand;
+    }
+}
+ -

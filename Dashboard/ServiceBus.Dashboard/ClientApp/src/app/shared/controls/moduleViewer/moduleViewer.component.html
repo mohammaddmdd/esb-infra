@@ -1,0 +1,28 @@
+<div class="col-md-12 clearfix">
+  <div class="info-container">
+    <h5 class="title-info">اطلاعات ماژول<span class="glyphicon glyphicon-info-sign"></span></h5>
+    <br />
+    <div class="form-horizontal read-only-style col-md-11">
+      <div class="form-group  control-label col-md-3" *ngIf="!isModuleRestful(moduleModel)">
+        {{moduleModel.soapTargetNamespace}}
+        <label class="control-label">:فضای نام ماژول</label>
+      </div>
+      <div class="form-group  control-label col-md-3" *ngIf="isModuleRestful(moduleModel)">
+      </div>
+      <div class="form-group  control-label col-md-3" *ngIf="moduleModel.moduleSection">
+        {{moduleModel.moduleSection}}
+        <label class="control-label">:گروه ماژول</label>
+      </div>
+      <div class="form-group  control-label col-md-3" *ngIf="!moduleModel.moduleSection">
+      </div>
+      <div class="form-group control-label col-md-3 form-direction-elm">
+        {{getModuleTypeName(moduleModel.moduleType)}}
+        <label class="control-label">:نوع ماژول</label>
+      </div>
+      <div class="form-group control-label col-md-3 form-direction-elm">
+        {{moduleModel.name}}
+        <label class="control-label">:نام ماژول</label>
+      </div>
+    </div>
+  </div>
+</div>

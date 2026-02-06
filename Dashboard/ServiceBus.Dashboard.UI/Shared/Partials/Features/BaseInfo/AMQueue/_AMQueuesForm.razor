@@ -1,0 +1,437 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.AMQueues.Command;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="صف ورودی",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="صف ورودی",
+                                    IsLTR=true
+                                })"
+                @bind-Value="@createAMQueueCommand.InBondQueueName"
+                ValidationFor="@(()=>createAMQueueCommand.InBondQueueName)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="صف خروجی",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="صف خروجی",
+                                    IsLTR=true
+                                })"
+                @bind-Value="@createAMQueueCommand.OutBondQueueName"
+                ValidationFor="@(()=>createAMQueueCommand.OutBondQueueName)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Placeholder="انتخاب نشده",
+                                    Title="انتخاب صف ورودی"
+                                })"
+                Items="@configList"
+                TValue="string"
+                @bind-Value="@createAMQueueCommand.InEndPointAddress"
+                ValidationFor="@(()=>createAMQueueCommand.InEndPointAddress)" />
+            </div>
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Placeholder="انتخاب نشده",
+                                    Title="انتخاب صف خروجی"
+                                })"
+                EmptyValue="@("")"
+                Items="@configList"
+                TValue="string"
+                @bind-Value="@createAMQueueCommand.OutEndPointAddress"
+                ValidationFor="@(()=>createAMQueueCommand.OutEndPointAddress)" />
+            </div>
+        </div>
+
+        @*         <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="آدرس ورودی",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="آدرس ورودی",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createAMQueueCommand.InEndPointAddress"
+                             ValidationFor="@(()=>createAMQueueCommand.InEndPointAddress)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="آدرس خروجی",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="آدرس خروجی",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createAMQueueCommand.OutEndPointAddress"
+                             ValidationFor="@(()=>createAMQueueCommand.OutEndPointAddress)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="کاربر ورودی",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="کاربر ورودی",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createAMQueueCommand.InUserName"
+                             ValidationFor="@(()=>createAMQueueCommand.InUserName)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="کاربر خروجی",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="کاربر خروجی",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createAMQueueCommand.OutUserName"
+                             ValidationFor="@(()=>createAMQueueCommand.OutUserName)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="رمز ورودی",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="رمز ورودی",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createAMQueueCommand.InPassword"
+                             ValidationFor="@(()=>createAMQueueCommand.InPassword)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="رمز خروجی",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="رمز خروجی",
+                                    IsLTR=false
+                                })"
+                             @bind-Value="@createAMQueueCommand.OutPassword"
+                             ValidationFor="@(()=>createAMQueueCommand.OutPassword)" />
+            </div>
+        </div> *@
+
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="ارتباط ورودی و خروجی",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="ارتباط ورودی و خروجی",
+                                    IsLTR=true
+                                })"
+                @bind-Value="@createAMQueueCommand.CorrellationName"
+                ValidationFor="@(()=>createAMQueueCommand.CorrellationName)" />
+            </div>
+            <div class="col-lg-6">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="تعداد کانسیومرهای صف",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    IsLTR=true,
+                                    Placeholder="1"
+                                                })"
+                @bind-Value="@createAMQueueCommand.ConcurrentConsumerCount"
+                ValidationFor="@(()=>createAMQueueCommand.ConcurrentConsumerCount)" />
+            </div>
+
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نوع تایید"
+                                })"
+                Items="@ackMode"
+                TValue="ServiceBus.ApiGateway.Core.Business.Enums.AckMode"
+                @bind-Value="@createAMQueueCommand.AcknowledgementMode"
+                ValidationFor="@(()=>createAMQueueCommand.AcknowledgementMode)" />
+            </div>
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="استراتژی تایید"
+                                })"
+                Items="@acknowledgementStrategy"
+                TValue="ServiceBus.ApiGateway.Core.Business.Enums.AcknowledgementStrategy"
+                @bind-Value="@createAMQueueCommand.AcknowledgementStrategy"
+                ValidationFor="@(()=>createAMQueueCommand.AcknowledgementStrategy)" />
+            </div>
+        </div>
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نوع تحویل پیام"
+                                })"
+                Items="@messageDeliveryMode"
+                TValue="ServiceBus.ApiGateway.Core.Business.Enums.MessageDeliveryMode"
+                @bind-Value="@createAMQueueCommand.MsgDeliveryMode"
+                ValidationFor="@(()=>createAMQueueCommand.MsgDeliveryMode)" />
+            </div>
+            <div class="col-lg-6">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="بازه چک ورودی",
+                                    Description="میلی ثانیه",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    IsLTR=true,
+                                    Placeholder="100"
+                                                })"
+                @bind-Value="@createAMQueueCommand.MaxIncomingRequestCheckingInterval"
+                ValidationFor="@(()=>createAMQueueCommand.MaxIncomingRequestCheckingInterval)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-3">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="حداکثر درخواست ورودی",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    IsLTR=true,
+                                     Placeholder="100"
+                                                })"
+                @bind-Value="@createAMQueueCommand.MaxIncomingRequestCount"
+                ValidationFor="@(()=>createAMQueueCommand.MaxIncomingRequestCount)" />
+            </div>
+
+             <div class="col-lg-3">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="Mz",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="زون اجرا کننده",
+                                    IsLTR=true
+                                })"
+                @bind-Value="@createAMQueueCommand.ExecutorZone"
+                ValidationFor="@(()=>createAMQueueCommand.ExecutorZone)" />
+            </div>
+
+            <div class="col-lg-2">
+                <SwitchKt Title="فعال" @bind-Value="@createAMQueueCommand.Enabled"></SwitchKt>
+            </div>
+            <div class="col-lg-2">
+                <SwitchKt Title="ایجاد کانسیومر Dlq" @bind-Value="@createAMQueueCommand.EnableDlqConsumer"></SwitchKt>
+                
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-2">
+                <SwitchKt Title="گروهی" @bind-Value="@createAMQueueCommand.IsBatch"></SwitchKt>
+            </div>
+            <div class="col-lg-2">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="حداکثر تعداد",
+                                    Disabled=!createAMQueueCommand.IsBatch,
+                                    IsLTR=true,
+                                    Placeholder="1"
+                                                })"
+                @bind-Value="@createAMQueueCommand.MaxCount"
+                ValidationFor="@(()=>createAMQueueCommand.MaxCount)" />
+            </div>
+            <div class="col-lg-2">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="حداکثر مدت",
+                                    Description="میلی ثانیه",
+                                    Disabled=!createAMQueueCommand.IsBatch,
+                                    IsLTR=true,
+                                    Placeholder="1"
+                                                })"
+                @bind-Value="@createAMQueueCommand.MaxTime"
+                ValidationFor="@(()=>createAMQueueCommand.MaxTime)" />
+            </div>
+
+             <div class="col-lg-2">
+                <SwitchKt Title="دوبله‌گیری" @bind-Value="@createAMQueueCommand.EnableCheckingDuplicateMsg"></SwitchKt>
+            </div>
+            <div class="col-lg-4">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                                         Title="بازه چک دوبله‌گیری",
+                                                         Description="میلی ثانیه",
+                                                         Disabled=!createAMQueueCommand.EnableCheckingDuplicateMsg,
+                                                    })"
+                @bind-Value="@createAMQueueCommand.DuplicateMsgCheckingInterval"
+                ValidationFor="@(()=>createAMQueueCommand.DuplicateMsgCheckingInterval)" />
+            </div>
+        </div>
+
+
+        <div class="form-group row mb-4">
+            
+            <div class="col-lg-6">
+
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public CreateAMQueueCommand? AMQueueData { get; set; }
+    [Parameter] public Guid? AMQueueId { get; set; }
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.AckMode, string>> ackMode { get; set; } = new List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.AckMode, string>>();
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.AcknowledgementStrategy, string>> acknowledgementStrategy { get; set; } = new List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.AcknowledgementStrategy, string>>();
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.MessageDeliveryMode, string>> messageDeliveryMode { get; set; } = new List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.MessageDeliveryMode, string>>();
+    private List<KeyValuePair<string, string>> configList { get; set; } = new();
+
+    private CreateAMQueueCommand createAMQueueCommand = new();
+    private EditContext editContext;
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createAMQueueCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+        ackMode.AddRange(CommonTools.GetEnumLists<ApiGateway.Core.Business.Enums.AckMode>().Select(m => new KeyValuePair<ApiGateway.Core.Business.Enums.AckMode, string>(m.Key, m.Value)).ToList());
+        acknowledgementStrategy.AddRange(CommonTools.GetEnumLists<ApiGateway.Core.Business.Enums.AcknowledgementStrategy>().Select(m => new KeyValuePair<ApiGateway.Core.Business.Enums.AcknowledgementStrategy, string>(m.Key, m.Value)).ToList());
+        messageDeliveryMode.AddRange(CommonTools.GetEnumLists<ApiGateway.Core.Business.Enums.MessageDeliveryMode>().Select(m => new KeyValuePair<ApiGateway.Core.Business.Enums.MessageDeliveryMode, string>(m.Key, m.Value)).ToList());
+
+        var pathConfig = await apiInvoker.ExecuteAsync<List<string>>(RestMethod.GET, "/api/InfraAppSettings/GetChildsAppsettings?configName=/GlobalConfig/IOQueues");
+        if (pathConfig.IsSuccess)
+            configList.AddRange(pathConfig.Data.Select(m => new KeyValuePair<string, string>(m, m)));
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (AMQueueData != null && AMQueueId.HasValue)
+        {
+
+            createAMQueueCommand.InBondQueueName = AMQueueData.InBondQueueName;
+            createAMQueueCommand.OutBondQueueName = AMQueueData.OutBondQueueName;
+            createAMQueueCommand.CorrellationName = AMQueueData.CorrellationName;
+            createAMQueueCommand.InEndPointAddress = AMQueueData.InEndPointAddress;
+            createAMQueueCommand.OutEndPointAddress = AMQueueData.OutEndPointAddress;
+            createAMQueueCommand.ConcurrentConsumerCount = AMQueueData.ConcurrentConsumerCount;
+            createAMQueueCommand.Enabled = AMQueueData.Enabled;
+            createAMQueueCommand.InUserName = AMQueueData.InUserName;
+            createAMQueueCommand.InPassword = AMQueueData.InPassword;
+            createAMQueueCommand.OutUserName = AMQueueData.OutUserName;
+            createAMQueueCommand.OutPassword = AMQueueData.OutPassword;
+            createAMQueueCommand.MaxIncomingRequestCheckingInterval = AMQueueData.MaxIncomingRequestCheckingInterval;
+            createAMQueueCommand.MaxIncomingRequestCount = AMQueueData.MaxIncomingRequestCount;
+            createAMQueueCommand.IsBatch = AMQueueData.IsBatch;
+            createAMQueueCommand.MsgDeliveryMode = AMQueueData.MsgDeliveryMode;
+            createAMQueueCommand.EnableDlqConsumer = AMQueueData.EnableDlqConsumer;
+            createAMQueueCommand.AcknowledgementStrategy = AMQueueData.AcknowledgementStrategy;
+            createAMQueueCommand.MaxCount = AMQueueData.MaxCount;
+            createAMQueueCommand.MaxTime = AMQueueData.MaxTime;
+            createAMQueueCommand.AcknowledgementMode = AMQueueData.AcknowledgementMode;
+            createAMQueueCommand.EnableCheckingDuplicateMsg = AMQueueData.EnableCheckingDuplicateMsg;
+            createAMQueueCommand.DuplicateMsgCheckingInterval = AMQueueData.DuplicateMsgCheckingInterval;
+            createAMQueueCommand.ExecutorZone = AMQueueData.ExecutorZone;
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (AMQueueData != null && AMQueueId.HasValue)
+            {
+                var updateCommand = new UpdateAMQueueCommand()
+                    {
+                        InBondQueueName = createAMQueueCommand.InBondQueueName,
+                        OutBondQueueName = createAMQueueCommand.OutBondQueueName,
+                        CorrellationName = createAMQueueCommand.CorrellationName,
+                        InEndPointAddress = createAMQueueCommand.InEndPointAddress,
+                        OutEndPointAddress = createAMQueueCommand.OutEndPointAddress,
+                        ConcurrentConsumerCount = createAMQueueCommand.ConcurrentConsumerCount,
+                        Enabled = createAMQueueCommand.Enabled,
+                        InUserName = createAMQueueCommand.InUserName,
+                        InPassword = createAMQueueCommand.InPassword,
+                        OutUserName = createAMQueueCommand.OutUserName,
+                        OutPassword = createAMQueueCommand.OutPassword,
+                        MaxIncomingRequestCheckingInterval = createAMQueueCommand.MaxIncomingRequestCheckingInterval,
+                        MaxIncomingRequestCount = createAMQueueCommand.MaxIncomingRequestCount,
+                        IsBatch = createAMQueueCommand.IsBatch,
+                        MsgDeliveryMode = createAMQueueCommand.MsgDeliveryMode,
+                        AcknowledgementStrategy = createAMQueueCommand.AcknowledgementStrategy,
+                        EnableDlqConsumer = createAMQueueCommand.EnableDlqConsumer,
+                        MaxCount = createAMQueueCommand.MaxCount,
+                        MaxTime = createAMQueueCommand.MaxTime,
+                        AcknowledgementMode = createAMQueueCommand.AcknowledgementMode,
+                        Guid = (Guid)AMQueueId,
+                        EnableCheckingDuplicateMsg = createAMQueueCommand.EnableCheckingDuplicateMsg,
+                        DuplicateMsgCheckingInterval = createAMQueueCommand.DuplicateMsgCheckingInterval,
+                        ExecutorZone= createAMQueueCommand.ExecutorZone
+                    };
+
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/aMQueues", updateCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "صف با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/aMQueues", createAMQueueCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "صف با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            createAMQueueCommand.InBondQueueName = null;
+            createAMQueueCommand.OutBondQueueName = null;
+            createAMQueueCommand.CorrellationName = null;
+            createAMQueueCommand.InEndPointAddress = null;
+            createAMQueueCommand.OutEndPointAddress = null;
+            createAMQueueCommand.ConcurrentConsumerCount = 1;
+            createAMQueueCommand.Enabled = false;
+            createAMQueueCommand.InUserName = null;
+            createAMQueueCommand.InPassword = null;
+            createAMQueueCommand.OutUserName = null;
+            createAMQueueCommand.OutPassword = null;
+            createAMQueueCommand.MaxIncomingRequestCheckingInterval = 100;
+            createAMQueueCommand.MaxIncomingRequestCount = 100;
+            createAMQueueCommand.IsBatch = false;
+            createAMQueueCommand.AcknowledgementMode = 0;
+            createAMQueueCommand.AcknowledgementStrategy = 0;
+            createAMQueueCommand.MsgDeliveryMode = 0;
+            createAMQueueCommand.MaxCount = 1;
+            createAMQueueCommand.MaxTime = 1;
+            createAMQueueCommand.EnableDlqConsumer = false;
+            createAMQueueCommand.EnableCheckingDuplicateMsg = false;
+            createAMQueueCommand.DuplicateMsgCheckingInterval = 0;
+            createAMQueueCommand.ExecutorZone = null;
+            AMQueueData = null;
+            AMQueueId = null;
+
+        }
+    }
+}

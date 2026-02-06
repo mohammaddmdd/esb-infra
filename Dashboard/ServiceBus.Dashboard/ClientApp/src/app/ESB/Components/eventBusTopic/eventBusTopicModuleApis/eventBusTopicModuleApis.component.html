@@ -1,0 +1,293 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<h4 class="title-page">جزئیات رویداد<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+
+<div class="col-md-12 clearfix">
+  <div class="filter-table clearfix">
+    <div class="info-container">
+      <h5 class="title-info">اطلاعات رویداد<span class="glyphicon glyphicon-info-sign"></span></h5>
+      <div class="form-horizontal read-only-style">
+        <div class="form-group">
+          <label class="control-label col-md-2 col-md-push-10">:نام </label>
+          <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+            {{eventBusTopicModel.name}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form #form="ngForm" data-toggle="validator" (ngSubmit)="onEventBusTopicModuleApisSubmit(form)" *ngIf="HasCreateAccess">
+      <div class="form-horizontal">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">استراتژی تایید <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <select [ngClass]="{'mandatory-input-style':(form.submitted && !acknowledgementStrategy.valid && acknowledgementStrategy.touched)}"
+                    [(ngModel)]="addeventBusTopicModuleApisModel.acknowledgementStrategy" class="form-control" name="acknowledgementStrategy"
+                    #acknowledgementStrategy="ngModel" required>
+              <option *ngFor="let item of acknowledgementStrategyList" [value]="item.id">{{item.name}}</option>
+            </select>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailEventBusTopicModuleApis" [errorProperty]="'acknowledgementStrategy'"></esb-serverMessageViewer>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">Api<span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <kendo-combobox [data]="moduleApiListFiltered" [textField]="'moduleNameAndApiNameAndOperationId'" [valueField]="'id'" [(ngModel)]="moduleApiSelected"
+                            [suggest]="true"
+                            [placeholder]="'انتخاب سرویس'" name="moduleApiId" moduleApiId="ngModel" required [filterable]="true" (filterChange)="handleModuleApiFilter($event)"
+                            class="form-control" style="width: 100%"></kendo-combobox>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">استراتژی پردازش <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <select [ngClass]="{'mandatory-input-style':(form.submitted && !processStrategy.valid && processStrategy.touched)}"
+                    [(ngModel)]="addeventBusTopicModuleApisModel.processStrategy" class="form-control" name="processStrategy"
+                    #processStrategy="ngModel" required>
+              <option *ngFor="let item of processStrategyList" [value]="item.id">{{item.name}}</option>
+            </select>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailEventBusTopicModuleApis" [errorProperty]="'processStrategy'"></esb-serverMessageViewer>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">مدیاتور</label>
+          <div class="col-md-9 col-md-pull-3">
+            <kendo-combobox [data]="mediatorListFiltered" [textField]="'nameAndNameSpaceText'" [valueField]="'guid'" [(ngModel)]="mediatorSelected"
+                            [suggest]="true"
+                            [placeholder]="'انتخاب مدیاتور'" name="mediatorId" #mediatorId="ngModel" [filterable]="true" (filterChange)="handleMediatorFilter($event)"
+                            class="form-control" style="width: 100%"></kendo-combobox>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">گروهی ؟ </label>
+          <div class="col-md-9 col-md-pull-3 form-direction-elm">
+            <label class="switch">
+              <input [(ngModel)]="addeventBusTopicModuleApisModel.isBatch " name="isBatch" class="table-input" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> حداکثر تعداد همزمان<span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !maxConcurrentRequest.valid && maxConcurrentRequest.touched)}" [(ngModel)]="addeventBusTopicModuleApisModel.maxConcurrentRequest"
+                   required class="form-control" type="number" name="maxConcurrentRequest" #maxConcurrentRequest="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailEventBusTopicModuleApis" [errorProperty]="'maxConcurrentRequest'"></esb-serverMessageViewer>
+          </div>
+        </div>
+
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">(ms) حداکثر مدت</label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !maxBatchTime.valid && maxBatchTime.touched)}" [(ngModel)]="addeventBusTopicModuleApisModel.maxBatchTime"
+                   [required]="addeventBusTopicModuleApisModel.isBatch ? 'required' : null" class="form-control" type="number" name="maxBatchTime" #maxBatchTime="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailEventBusTopicModuleApis" [errorProperty]="'maxBatchTime'"></esb-serverMessageViewer>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> حداکثر تعداد</label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !maxBatchCount.valid && maxBatchCount.touched)}" [(ngModel)]="addeventBusTopicModuleApisModel.maxBatchCount"
+                   [required]="addeventBusTopicModuleApisModel.isBatch ? 'required' : null" class="form-control" type="number" name="maxBatchCount" #maxBatchCount="ngModel"/>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailEventBusTopicModuleApis" [errorProperty]="'maxBatchCount'"></esb-serverMessageViewer>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">فعال </label>
+          <div class="col-md-9 col-md-pull-3 form-direction-elm">
+            <label class="switch">
+              <input [(ngModel)]="addeventBusTopicModuleApisModel.isActive" name="isAcvtive" class="table-input" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> GroupId <span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !groupId.valid && groupId.touched)}" [(ngModel)]="addeventBusTopicModuleApisModel.groupId"
+                   [required]="true" class="form-control" type="text" name="groupId" #groupId="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailEventBusTopicModuleApis" [errorProperty]="'groupId'"></esb-serverMessageViewer>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+        </div>
+
+        <div class="form-group col-md-6">
+          <div class="col-md-10 form-direction-elm">
+            <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+          </div>
+        </div>
+
+
+      </div>
+    </form>
+  </div>
+
+  <div class="col-md-12">
+    <div class="table-section clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  (edit)="editHandler($event)"
+                  (cancel)="cancelHandler($event)"
+                  (save)="saveHandler($event)"
+                  (remove)="removeHandler($event)"
+                  [data]="gridData"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="dataStateChange($event)"
+                  [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                  (pageChange)="pageChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="EventBusTopicModuleApi.xlsx"></kendo-grid-excel>
+        <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="moduleName" title="نام ماژول" [editable]="false" width="100">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            {{dataItem.moduleName}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="operationId" title="شناسه سرویس" [editable]="false" width="100">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            {{dataItem.operationId}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="apiName" title="نام سرویس" [editable]="false" width="100">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            {{dataItem.apiName}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="mediatorName" title="نام مدیاتور" [editable]="false"width="150">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            {{dataItem.mediatorName}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="mediatorNameSpace" title="فضای نام مدیاتور" [editable]="false" width="200">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            {{dataItem.mediatorNameSpace}}
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="acknowledgementStrategyText" title="استراتژی تایید" width="100" [filterable]="false">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <select [(ngModel)]="dataItem.acknowledgementStrategy" class="input-size"
+                    name="acknowledgementStrategy" acknowledgementStrategy="ngModel" required>
+              <option *ngFor="let item of acknowledgementStrategyList" [value]="item.id">{{item.name}}</option>
+            </select>
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="processStrategyText" title="استراتژی پردازش" width="100" [filterable]="false">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <select [(ngModel)]="dataItem.processStrategy" class="input-size"
+                    name="processStrategy" processStrategy="ngModel" required>
+              <option *ngFor="let item of processStrategyList" [value]="item.id">{{item.name}}</option>
+            </select>
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="maxConcurrentRequest" title="حداکثر تعداد همزمان"  width="100">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.maxConcurrentRequest" class="input-size" type="number" name="maxConcurrentRequest"
+                   required #maxConcurrentRequest="ngModel" [ngClass]="{'mandatory-input-style':(!maxConcurrentRequest.valid && maxConcurrentRequest.touched)}" />
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditEventBusTopicModuleApis" [errorProperty]="'maxConcurrentRequest'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="isBatch" title="گروهی؟" width="100" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isBatch" name="isBatch" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isBatch" kendoGridFocusable name="isBatch" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="maxBatchCount" title="حداکثر تعداد" width="100">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.maxBatchCount" class="input-size" type="number" name="maxBatchCount"
+                   #maxBatchCount="ngModel" [ngClass]="{'mandatory-input-style':(!maxBatchCount.valid && maxBatchCount.touched)}" />
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditEventBusTopicModuleApis" [errorProperty]="'maxBatchCount'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="maxBatchTime" title="حداکثر مدت" width="100">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.maxBatchTime" class="input-size" type="number" name="maxBatchTime"
+                   #maxBatchTime="ngModel" [ngClass]="{'mandatory-input-style':(!maxBatchTime.valid && maxBatchTime.touched)}" />
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditEventBusTopicModuleApis" [errorProperty]="'maxBatchTime'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="groupId" title="GroupId" width="150">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.groupId" class="input-size" type="text" name="groupId"
+                   #groupId="ngModel" [ngClass]="{'mandatory-input-style':(!groupId.valid && groupId.touched)}" [required]="true"/>
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditEventBusTopicModuleApis" [errorProperty]="'groupId'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+
+
+        <kendo-grid-column field="isActive" title="فعال" width="100" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isActive" name="isActive" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isActive" kendoGridFocusable name="isActive" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-command-column width="100">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+            <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+            <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+            <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+    </div>
+  </div>
+</div>
+
+
+
+

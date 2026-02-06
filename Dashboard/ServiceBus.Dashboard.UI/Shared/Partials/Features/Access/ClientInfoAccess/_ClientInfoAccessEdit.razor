@@ -1,0 +1,151 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ClientInfoAccesses.Commands;
+@using ServiceBus.Dashboard.Feature.ClientInfoAccesses.Models;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Model;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using System.Net;
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="@editContext" OnSubmit="OnSubmit">
+	<DataAnnotationsValidator />
+	<div class="form-group row mb-4">
+		<div class="col-lg-6">
+			<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                    Placeholder="نام کاربر",
+                    Disabled=false,
+                    IsRequired=true,
+                    Title="نام کاربر"
+                })"
+				@bind-Value="@editDto.UserName"
+				ValidationFor="@(()=>editDto.UserName)" />
+		</div>
+		<div class="col-lg-6">
+			<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نوع درگاه",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نوع درگاه"
+                                })"
+						 @bind-Value="@editDto.GateType"
+						 ValidationFor="@(()=>editDto.GateType)" />
+		</div>
+	</div>
+	 
+    <ServiceBus.Dashboard.UI.Shared.Components.IPRange._IpRangeComponent 
+        @ref="componentRef"     
+        ipStart="@ipStart" 
+        ipEnd="@ipEnd"
+		isActiveDateTimesVisible = "false"
+		showIpEnd="@IsInCreateMode" 
+		/>
+
+	<div class="card-footer d-flex justify-content-end">
+		<button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+	</div>
+</EditForm>
+
+@code {
+
+	[Parameter] public ClientInfoAccessDTO editDto { get; set; } = new();
+	[Parameter] public Action OnSave { get; set; }
+	public string ipStart { get; set; } = string.Empty;
+	public string ipEnd = string.Empty;
+	private bool IsInCreateMode => editDto == null || editDto.Id == 0;
+	private ServiceBus.Dashboard.UI.Shared.Components.IPRange._IpRangeComponent? componentRef;
+	private IEnumerable<TextCommand> selectedItems = Enumerable.Empty<TextCommand>();
+	private EditContext editContext;
+	
+	protected override async Task OnInitializedAsync()
+	{
+		editContext = new EditContext(editDto);
+		editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+	}
+
+	protected override Task OnParametersSetAsync()
+	{
+		if (!IsInCreateMode)
+		{
+			ipStart = editDto.Ip;
+		}
+
+		return base.OnParametersSetAsync();
+	}
+
+	private async void OnSubmit()
+	{
+		if (IsInCreateMode)
+		{
+			if (string.IsNullOrEmpty(editDto.UserName) || componentRef.ipInfoList.Count == 0)
+				return;
+
+			var createCommands = new List<CreateClientInfoAccessCommand>();
+			componentRef.ipInfoList.ForEach(ipInfo =>
+			{
+				createCommands.Add(new CreateClientInfoAccessCommand
+					{
+						Ip = ipInfo.IpAddress,
+						GateType = editDto.GateType,
+						UserName = editDto.UserName,
+						IpActiveFrom = ipInfo.ActiveFrom?.ToDateTime(default),
+						IpActiveTo = ipInfo.ActiveUntil?.ToDateTime(default)
+					});
+			});
+
+
+			var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/ClientInfoAccesses", createCommands);
+			if (isOk)
+			{
+				uiTools.Notification(UITools.MessageType.Success, "ثبت با موفقیت انجام شد");
+				if (OnSave is not null)
+					OnSave();
+
+				ClearData();
+			}
+
+			componentRef.ipInfoList = new();
+
+		}
+		else
+		{
+			if (string.IsNullOrEmpty(componentRef.ipStart) || !componentRef.IsValidIP(componentRef.ipStart))
+			{
+				uiTools.Notification(UITools.MessageType.Error, "آیپی خالی است یا فرمت آن نامعتبر است. ");
+				return;
+			}
+
+			var command = new UpdateClientInfoAccessCommand()
+				{
+					Id = editDto.Id,
+					Ip = componentRef.ipStart,
+					Access = editDto.Access,
+					GateType = editDto.GateType,
+					UserName = editDto.UserName
+				};
+
+			var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/ClientInfoAccesses", command);
+			if (isOk)
+			{
+				uiTools.Notification(UITools.MessageType.Success, "ویرایش با موفقیت انجام شد");
+				if (OnSave is not null)
+					OnSave();
+			
+				ClearData();
+			}
+		}
+
+	}
+	private void ClearData()
+	{
+		editDto = new();
+		ipStart = string.Empty;
+		ipEnd = string.Empty;
+		componentRef.ipStart = string.Empty;
+		componentRef.ipEnd = string.Empty;
+	}
+
+}

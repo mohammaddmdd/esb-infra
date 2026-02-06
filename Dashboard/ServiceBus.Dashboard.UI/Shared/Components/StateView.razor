@@ -1,0 +1,22 @@
+﻿@if (IsTrue.HasValue)
+{
+    if (IsTrue.Value)
+    {
+        <div class="badge badge-light-success">@TrueSring</div>
+    }
+    else
+    {
+        <div class="badge badge-light-danger">@FalseSring</div>
+    }
+}
+else
+{
+    <div class="badge badge-light-warning">---</div>
+}
+
+
+@code {
+    [Parameter] public bool? IsTrue { get; set; }
+    [Parameter] public string TrueSring { get; set; } = "فعال";
+    [Parameter] public string FalseSring { get; set; } = "غیرفعال";
+}

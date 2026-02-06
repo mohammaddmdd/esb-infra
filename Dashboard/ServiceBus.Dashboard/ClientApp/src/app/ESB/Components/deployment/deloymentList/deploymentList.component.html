@@ -1,0 +1,210 @@
+<h4 class="title-page">
+  استقرار
+  <span class="glyphicon glyphicon-stop"></span>
+</h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="col-md-12">
+
+  <div class="col-md-8">
+    <div class="table-section clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  [data]="gridData" [pageSize]="state.take" [skip]="state.skip"
+                  [sort]="state.sort" [filter]="state.filter" [sortable]="true" [filterable]="true" (dataStateChange)="dataStateChange($event)"
+                  [selectable]="selectableSettings" kendoGridSelectBy="name" [selectedKeys]="selectedMediators"
+                  [pageable]="{
+                          buttonCount: kendoConsts.buttonCount,
+                          info: kendoConsts.info,
+                          type: kendoConsts.type,
+                          pageSizes: kendoConsts.pageSizes,
+                          previousNext: kendoConsts.previousNext
+                  }" (pageChange)="pageChange($event)">
+        <kendo-grid-checkbox-column width="10">
+          <ng-template let-dataItem>
+            <input id="dataItem.name">
+            <label class="k-checkbox-label" for="dataItem.name"></label>
+          </ng-template>
+        </kendo-grid-checkbox-column>
+        <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="10">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="name" title="نام مدیاتور " width="100" class="k-text-left">
+        </kendo-grid-column>
+      </kendo-grid>
+
+      <div class="form-group col-md-12">
+        <div class="col-md-12" style="text-align: center">
+          <button class="btn btn-primary" (click)="goToSource()" [disabled]="!HasAllStepAccess">Source</button>
+          <button class="btn btn-primary" (click)="copyProjects()" [disabled]="!HasAllStepAccess">Copy</button>
+          <button class="btn btn-primary" (click)="goToDest()" [disabled]="!HasAllStepAccess">Dest</button>
+          <button class="btn btn-primary" (click)="pasteProjects()" [disabled]="!HasAllStepAccess">Paste</button>
+          <button class="btn btn-primary" (click)="addToSolution()" [disabled]="!HasAllStepAccess">AddToSolution</button>
+          <button class="btn btn-primary" (click)="version()" [disabled]="!HasAllStepAccess">Version</button>
+          <button class="btn btn-primary" (click)="appSetting()" [disabled]="!HasAllStepAccess">AppSetting</button>
+          <button class="btn btn-primary" (click)="build()" [disabled]="!HasAllStepAccess">Build</button>
+          <button class="btn btn-primary" (click)="pushAll()" [disabled]="!HasPushAllAccess">Push</button>
+          <button class="btn btn-primary" (click)="allStep()" [disabled]="!HasAllStepAccess">AllStep</button>
+        </div>
+      </div>
+
+      <div class="col-md-12">
+        <div class="row form-horizontal separated-part" style="height: 250px;">
+          <div style="text-align: center;">
+            عملیات مدیریت مدیاتور در دیتابیس
+          </div>
+
+          <div class="col-md-12">
+            <div class="row" style="padding: 10px 30px 0 30px;">
+              <button class="btn btn-warning form-control" style="direction: rtl;" type="button" (click)="resetMediatorsVersion()">
+                <span class="glyphicon glyphicon-refresh"></span> ریست کردن ورژن مدیاتور ها </button>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="row" style="padding: 10px 30px 0 30px;">
+              <input type="file" class="form-control" #dllfile name="dllfile" (change)="uploadDllFile(dllfile.files)"/>
+            </div>
+            <div class="row" style="padding: 10px 30px 0 30px;">
+              <button class="btn btn-success form-control" style="direction: rtl;" type="button" (click)="importZipedDllsToDb()">
+                <span class="glyphicon glyphicon-open"></span> ذخیره در دیتابیس از فایل انتخابی (import)</button>
+            </div>
+          </div>
+          
+          <div class="col-md-6">
+            <div class="row" style="padding: 10px 30px 0 30px;">
+              <button class="btn btn-primary form-control" style="direction: rtl;" type="button" (click)="exportZipedDllsFromExportPath()">
+                <span class="glyphicon glyphicon-download-alt"></span> دانلود از dll های تولید شده (export)</button>
+            </div>
+            <div class="row" style="padding: 10px 30px 0 30px;">
+              <button class="btn btn-success form-control" style="direction: rtl;" type="button" (click)="saveDllsToDbFromExportPath()">
+                <span class="glyphicon glyphicon-floppy-disk"></span> انتقال به دیتابیس از dll های تولید شده</button>  
+            </div>
+          </div>       
+          
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="col-md-4">
+    <br />
+    <form #form="ngForm" data-toggle="validator">
+      <div class="form-group col-md-12">
+        <div class="col-md-9">
+          <kendo-combobox [data]="sourceFiltered" [(ngModel)]="sourceSelected"
+                          [ngClass]="{'mandatory-input-style':(form.submitted && !source.valid && source.touched)}" [suggest]="true"
+                          [placeholder]="'SourceBranch'" name="source" #source="ngModel" required [filterable]="true" (filterChange)="handleSourceFilter($event)"
+                          class="form-control" style="width: 100%"></kendo-combobox>
+          <span>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetail" [errorProperty]="'title'"></esb-serverMessageViewer>
+          </span>
+        </div>
+        <label class="control-label col-md-3">
+          برنچ مبدا
+          <span class="star-mandatory-field">*</span>
+        </label>
+      </div>
+      <div class="form-group col-md-12">
+        <div class="col-md-9">
+          <kendo-combobox [data]="destFiltered" [(ngModel)]="destSelected"
+                          [ngClass]="{'mandatory-input-style':(form.submitted && !dest.valid && dest.touched)}" [suggest]="true"
+                          [placeholder]="'DestBranch'" name="dest" #dest="ngModel" required [filterable]="true" (filterChange)="handleDestFilter($event)"
+                          class="form-control" style="width: 100%"></kendo-combobox>
+          <span>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetail" [errorProperty]=" 'prop_name' "></esb-serverMessageViewer>
+          </span>
+        </div>
+        <label class="control-label col-md-3">
+          برنچ مقصد
+          <span class="star-mandatory-field">*</span>
+        </label>
+      </div>
+      <div class="form-group col-md-12">
+        <div class="col-md-9">
+          <kendo-combobox [data]="cpuCountFiltered" [(ngModel)]="cpuCountSelected"
+                          [ngClass]="{'mandatory-input-style':(form.submitted && !cpuCount.valid && cpuCount.touched)}" [suggest]="true"
+                          [placeholder]="'cpuCount'" name="cpuCount" #cpuCount="ngModel" required [filterable]="true" (filterChange)="handleCpuCountFilter($event)"
+                          class="form-control" style="width: 100%"></kendo-combobox>
+          <span>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetail" [errorProperty]=" 'prop_name' "></esb-serverMessageViewer>
+          </span>
+        </div>
+        <label class="control-label col-md-3">
+          CPU تعداد
+          <span class="star-mandatory-field">*</span>
+        </label>
+
+      </div>
+
+      <div class="form-group col-md-12">
+        <div class="col-md-9">
+          <input [(ngModel)]="password" #apassword="ngModel" 
+                 [ngClass]="{'mandatory-input-style':(form.submitted && !apassword.valid && apassword.touched)}"
+                 id="#apassword" name="#apassword" type="password" class="form-control" />
+        </div>
+        <label class="control-label col-md-3">
+          رمز گیت
+        </label>
+      </div>
+
+
+      <div class="form-group col-md-12">
+        <div class="col-md-9">
+          <input type="checkbox" [(ngModel)]="withRestore" id="withRestore" name="withRestore" style="float: right; direction: rtl;">
+        </div>
+        <label class="control-label col-md-3">
+          بازگردانی پکیجها
+        </label>
+      </div>
+
+      <div class="form-group col-md-12">
+        <div class="col-md-12" style="text-align: center">
+          <button class="btn btn-primary" (click)="getBranchList()">Get Branches</button>
+          <button class="btn btn-primary" (click)="getUpdated()">Get Updated</button>
+          <button class="btn btn-primary" (click)="getAll()">Get All</button>
+          <button class="btn btn-primary" (click)="getExcluded()">Get Excluded</button>
+          <button class="btn btn-danger" (click)="cleanGit()">Clean Git</button>
+        </div>
+      </div>
+      <div class="form-group col-md-12">
+        <div class="panel-body">
+          <div class="col-md-12" style="float: right; direction: rtl;">
+            عملیات برای همه : (بر اساس برنچ مقصد انجام میگیرد)
+            <hr />
+          </div>
+
+          <div class="col-md-12" style="text-align: center">
+            <input type="checkbox" [(ngModel)]="isSettings" id="settings" name="settings">
+            <label>Settings</label>
+            <input type="checkbox" [(ngModel)]="isVersion" id="version" name="version">
+            <label>Version</label>
+            <input type="checkbox" [(ngModel)]="isBuild" id="build" name="build">
+            <label>Build</label>
+            <button class="btn btn-info" (click)="applyAll()" [disabled]="!HasApplyAllAccess">AppyAll</button>
+            <button class="btn btn-info" (click)="pushAll()" [disabled]="!HasPushAllAccess">Push</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+<div class="col-md-12">
+  <div class="panel panel-default">
+    <textarea [(ngModel)]="inPut" class="form-control" type="text" id="inPutName" name="inPutName"
+              #inPutName="ngModel" style="width:100%;max-width: 100%;text-align: left;direction: ltr" rows="3"></textarea>
+
+  </div>
+  <div class="panel panel-default">
+    <textarea [(ngModel)]="outPut" class="form-control" type="text" id="outPutName" name="outPutName"
+              #outPutName="ngModel" style="width:100%;max-width: 100%;text-align: left;direction: ltr" rows="15"></textarea>
+
+  </div>
+
+</div>
+
+<div class="row" style="display:none">
+</div>

@@ -1,0 +1,48 @@
+﻿using Newtonsoft.Json;
+
+namespace Digital.Test.Unit.Mediators.Pod.Notinou.ProfileEventsActivation.Models
+{
+    internal class InputRequestTest
+    {
+        /// <summary>
+        ///شناسه اصلی پروفایل کاربر
+        /// </summary>
+        public string PrimaryId { get; set; }
+
+        /// <summary>
+        ///نوع شناسه اصلی پروفایل کاربر
+        /// </summary>
+        public string PrimaryIdType { get; set; }
+
+        /// <summary>
+        /// صاحب کسب و کار
+        /// </summary>
+        public bool? Owner { get; set; }
+
+        /// <summary>
+        /// شناسه ثانویه
+        /// </summary>
+        public string SecondaryId { get; set; }
+
+        /// <summary>
+        /// نوع شناسه ثانویه
+        /// </summary>
+        public string SecondaryIdType { get; set; }
+
+        /// <summary>
+        /// شناسه رویداد
+        /// </summary>
+        public long? EventId { get; set; }
+
+        /// <summary>
+        /// وضعیت فعال یا غیر فعال بودن رویداد
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public bool Active { get; set; }
+
+        /// <summary>
+        /// نام دسته بندی رویداد
+        /// </summary>
+        public string EventCategoryName { get; set; }
+    }
+}

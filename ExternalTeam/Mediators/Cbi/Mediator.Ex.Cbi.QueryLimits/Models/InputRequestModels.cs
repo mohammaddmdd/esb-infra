@@ -1,0 +1,32 @@
+﻿using Newtonsoft.Json;
+using ServiceBus.ApiGateway.Core.Business.Helper;
+
+namespace Mediator.Ex.Cbi.QueryLimits.Models
+{
+    public class InputRequest
+    {
+        /// <summary>
+        /// میزان وجه تسهیلات به ریال
+        /// </summary>
+        
+        public string Amount { get; set; }
+        
+        /// <summary>
+        /// نوع شخص
+        /// شخص حقیقی: عدد 1 - شخص حقوقی: عدد 2
+        /// </summary>
+        
+        public string CustomerType { get; set; }
+
+        /// <summary>
+        /// شماره ملی شخص حقیقی یا شناسه ملی شخص حقوقی
+        /// </summary>
+       
+        public string NationalIdOrLegalId { get; set; }
+        
+        /// <summary>
+        /// تاریخ تولد شخص حقیقی یا تاریخ ثبت شخص حقوقی
+        /// </summary>
+        public string BirthDateOrRegisterDate { get; set; }
+    }
+}

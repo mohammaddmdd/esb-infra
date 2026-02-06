@@ -1,0 +1,60 @@
+﻿@using ServiceBus.Dashboard.Feature.EventBusTopics.Models;
+<div class="d-flex flex-wrap py-5">
+    <!--begin::Col-->
+    <div class="flex-equal me-5">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">استراتژی تایید</td>
+                    <td class="text-gray-800">@EventBusTopic.AcknowledgementStrategy</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">استراتژی پردازش</td>
+                    <td class="text-gray-800">@EventBusTopic.ProcessStrategy.</td>
+                </tr>
+               <tr>
+                    <td class="text-muted min-w-135px w-135px">حداکثر تعداد همزمان</td>
+                    <td class="text-gray-800">@EventBusTopic.MaxConcurrentRequest</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">گروهی؟</td>
+                    <td class="text-gray-800">@(EventBusTopic.IsBatch ? "فعال" : "غیر فعال")</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نام مدیاتور</td>
+                    <td class="text-gray-800">@EventBusTopic.MediatorName</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+    <!--begin::Col-->
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">حداکثر تعداد</td>
+                    <td class="text-gray-800">@EventBusTopic.MaxBatchCount</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">حداکثر مدت</td>
+                    <td class="text-gray-800">@EventBusTopic.MaxBatchTime</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">GroupId</td>
+                    <td class="text-gray-800">@EventBusTopic.GroupId</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">فعال</td>
+                    <td class="text-gray-800">@(EventBusTopic.IsActive ? "فعال" : "غیر فعال")</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+</div>
+@code {
+    [Parameter] public EventBusTopicModuleApiDTO EventBusTopic { get; set; }
+}
+

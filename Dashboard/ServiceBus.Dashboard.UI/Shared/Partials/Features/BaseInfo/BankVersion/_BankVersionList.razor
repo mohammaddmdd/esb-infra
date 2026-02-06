@@ -1,0 +1,169 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BankVersion.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BankVersion.Models;
+@using Telerik.Blazor
+@using Telerik.SvgIcons
+@using Telerik.FontIcons
+@using Telerik.Blazor.Components;
+@using ServiceBus.Dashboard.Core.Business.Entities;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Models;
+
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+
+<_Modal Id="@($"modal_create_bankVersion")" Title="ثبت نسخه فصلی" AV_Policy="@(Permission.BaseInfo_BankVersion.GetAccessKey(AccessMode.Create))">
+    <_BankVersionForm OnSave="OnSaved" />
+</_Modal>
+
+<_Modal Id="@($"modal_edit_bankVersion")" Title="ویرایش نسخه فصلی" AV_Policy="@(Permission.BaseInfo_BankVersion.GetAccessKey(AccessMode.Edit))">
+    <_BankVersionForm @ref="bankVersionForm" OnSave="OnSaved"></_BankVersionForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف نسخه بانکی"
+        OnConfirm="ConfirmRemoveBankVersion" />
+
+<_Card Id="base_info_bankVersion_list" AV_Policy="@(Permission.BaseInfo_BankVersion.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست نسخه بانک ها">
+        <AuthorizeView Policy="@(Permission.BaseInfo_BankVersion.GetAccessKey(AccessMode.View))">
+            <Authorized>
+                <div class="card-toolbar">
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modal_create_bankVersion">ثبت نسخه بانکی</button>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+
+            </NotAuthorized>
+        </AuthorizeView>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="fetchBankVersions"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="Bank_Name" Title="نام بانک" />
+                <GridColumn Field="Using_Version" Title="ورژن" />
+                <GridColumn Field="Description" Title="توضیحات" />
+                <GridColumn Title="تاریخ ایجاد">
+                    <Template>
+                        @{
+                            var currentItem = context as BankVersionDTO;
+                            <div class="ltr">@currentItem.InsertDate?.ToShamsiDateTime()</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            var currentItem = context as BankVersionDTO;
+                            <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEditBankVersion(currentItem))">ویرایش</button>
+                            <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currentItem))">حذف</button>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private BankVersionDTO? selectedBankVersion { get; set; }
+
+    private UpdateBankVersionCommand updateBankVersionCommand { get; set; }
+    private List<BankVersionDTO> fetchBankVersions = new List<BankVersionDTO>();
+    private List<BankVersionDTO> filterdBankVersions = new List<BankVersionDTO>();
+    PaginModel paginModel = new PaginModel();
+    private _BankVersionForm? bankVersionForm;
+    private _Alert? deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_BankVersion.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        var result = await apiInvoker.ExecuteAsync<List<BankVersionDTO>>(RestMethod.GET, $"/api/BankVersion", htmlElement: "#base_info_bankVersion_list");
+        if (result.IsSuccess)
+        {
+            fetchBankVersions = result.Data;
+            paginModel.TotalCount = fetchBankVersions.Count;
+            OnPagingChanged(paginModel);
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+    private async void OnPagingChanged(PaginModel paginModel)
+    {
+        filterdBankVersions = fetchBankVersions.Skip((paginModel.PageNo - 1) * paginModel.PageSize).Take(paginModel.PageSize).ToList();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<BankVersionDTO> args) => uiTools.RefreshKT();
+
+    private void OnKendoChangeRow() => uiTools.RefreshKT();
+
+    private async void OnEditBankVersion(BankVersionDTO bankVersion)
+    {
+        selectedBankVersion = bankVersion;
+        bankVersionForm.SetModel(bankVersion);
+        uiTools.ModalHandler("#modal_edit_bankVersion", UITools.ModalState.Show);
+    }
+    private async void OnCreateBankVersion()
+    {
+        uiTools.ModalHandler("#modal_create_bankVersion", UITools.ModalState.Hide);
+        await LoadData();
+    }
+    private async void OnSaved()
+    {
+        if (selectedBankVersion == null)
+            uiTools.ModalHandler("#modal_create_bankVersion", UITools.ModalState.Hide);
+        else
+        {
+            uiTools.ModalHandler("#modal_edit_bankVersion", UITools.ModalState.Hide);
+            selectedBankVersion = null;
+        }
+
+        await LoadData();
+    }
+
+    private void OnDelete(BankVersionDTO bankVersion)
+    {
+        selectedBankVersion = bankVersion;
+        deleteAlert.ShowAlert(description: $"آیا از حذف نسخه بانک {bankVersion.Bank_Name} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveBankVersion()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BankVersion/{selectedBankVersion.Id}", htmlElement: "#base_info_bankVersion_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"نسخه بانکی {selectedBankVersion.Bank_Name} با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedBankVersion = null;
+    }
+
+}

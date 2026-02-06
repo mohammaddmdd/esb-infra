@@ -1,0 +1,96 @@
+﻿@using ServiceBus.Dashboard.Feature.Customers.Models
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Customers.Commands
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام مشتری",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@updateCustomer.Name"
+                             ValidationFor="@(()=>updateCustomer.Name)" />
+            </div>
+            <div class="col-lg-12">
+                <SwitchKt Title="فعال" @bind-Value="@updateCustomer.IsEnabled"></SwitchKt>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public UpdateCustomerCommand? CustomerData { get; set; }
+    [Parameter] public int? CustomerId { get; set; }
+
+    private UpdateCustomerCommand updateCustomer = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(updateCustomer);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (CustomerData != null && CustomerId.HasValue)
+        {
+            updateCustomer.Name = CustomerData.Name;
+            updateCustomer.IsEnabled = CustomerData.IsEnabled;
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (CustomerData != null && CustomerId.HasValue)
+            {
+                updateCustomer.CustomerId = CustomerId.Value;
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/Customers", updateCustomer);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "مشتری با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+
+                    ClearData();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/Customers", updateCustomer);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "مشتری با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+
+                    ClearData();
+                }
+            }
+        }
+    }
+
+    private void ClearData()
+    {
+        updateCustomer = new();
+        CustomerData = new();
+        CustomerId = null;
+    }
+}

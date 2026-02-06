@@ -1,0 +1,134 @@
+// Mediator.cs
+using System;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+using Microsoft.Extensions.Logging;
+using Models;
+using Models.SubModels;
+using Shared;
+using Helpers;
+using Extensions;
+
+// Assume these interfaces are defined elsewhere in the project or imported from a shared library
+// public interface IMediator { Task MediateInFlow(...); Task MediateOutFlow(...); }
+// public interface IDispatcherMessage { ... }
+// public interface IRequestManager { ... }
+// public interface IBackendCacheService { ... }
+
+public class Mediator : IMediator
+{
+    public async Task MediateInFlow(IDispatcherMessage dispatcherMessage, ILogger logger, IRequestManager requestManager, IBackendCacheService cacheService)
+    {
+        try
+        {
+            // 1. Deserialize and validate input
+            var inputRequest = dispatcherMessage.BodyBytes.ConvertToString().JsonDeserialize<InputRequest>();
+            if (inputRequest == null || inputRequest.PIDNO.IsNullOrWhiteSpace())
+                throw new MediatorException("PIDNO is required", (int)RsCodeTypes.WrongInputParameters);
+
+            // 2. Map to OutputRequest
+            var outputRequest = OutputRequest.Create(inputRequest);
+            dispatcherMessage.SecondaryBodyBytes = outputRequest.ToSafeJson().ConvertToBytes();
+            dispatcherMessage.HttpMethod = "POST"; // Or HttpMethodType.Post if enum is available
+            dispatcherMessage.ContentType = MediatorConst.JsonContentType;
+
+            // 3. Add headers
+            CalculateHeader(dispatcherMessage);
+        }
+        catch (MediatorException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger?.LogError(ex, "MediatorInFlow Exception: {Message}", ex.Message);
+            throw new MediatorException(ex.Message, (int)RsCodeTypes.UnknownError);
+        }
+    }
+
+    public async Task MediateOutFlow(IDispatcherMessage dispatcherMessage, ILogger logger, IRequestManager requestManager, IBackendCacheService cacheService)
+    {
+        try
+        {
+            // 1. Validate response
+            if (dispatcherMessage.EndPointResponse.IsNullOrWhiteSpace())
+                throw new MediatorException("VEC API response is empty", (int)RsCodeTypes.InvalidServerResponse);
+
+            // 2. Deserialize response
+            var response = dispatcherMessage.EndPointResponse.JsonDeserialize<Response>();
+            if (response == null)
+                throw new MediatorException("VEC API response is null", (int)RsCodeTypes.InvalidServerResponse);
+
+            // 3. Determine result code/message
+            Message message;
+            if (response.Result != null && response.Result.Count > 0)
+            {
+                message = await requestManager.GetResultMessageByRsCode((int)RsCodeTypes.SuccessResult);
+            }
+            else if (response.Result == null || response.Result.Count == 0)
+            {
+                message = await requestManager.GetResultMessageByRsCode((int)RsCodeTypes.NoPersonFound);
+            }
+            else
+            {
+                message = await requestManager.GetResultMessageByRsCode((int)RsCodeTypes.InvalidServerResponse);
+            }
+
+            // 4. Map to Result
+            var result = Result.Set(response, message);
+            dispatcherMessage.EndPointResponse = result.ToSafeJson();
+            dispatcherMessage.ContentType = MediatorConst.JsonContentType;
+        }
+        catch (MediatorException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger?.LogError(ex, "MediatorOutFlow Exception: {Message}", ex.Message);
+            throw new MediatorException(ex.Message, (int)RsCodeTypes.UnknownError);
+        }
+    }
+
+    #region PrivateMethod
+
+    private static void CalculateHeader(IDispatcherMessage dispatcherMessage)
+    {
+        // Retrieve credentials from ApiOptions or configuration
+        var username = dispatcherMessage.ApiOptions[MediatorConst.UsernameHeader];
+        var password = dispatcherMessage.ApiOptions[MediatorConst.PasswordHeader];
+        var token = dispatcherMessage.ApiOptions[MediatorConst.TokenHeader];
+        // Optionally: var cookie = dispatcherMessage.ApiOptions[MediatorConst.CookieHeader];
+
+        var authorization = $"{MediatorConst.BasicScheme} {Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"{username}:{password}"))}";
+
+        var headers = new Dictionary<string, string>
+        {
+            { MediatorConst.AuthorizationHeader, authorization },
+            { MediatorConst.TokenHeader, token }
+            // Optionally add cookie or other headers as needed
+        };
+
+        HeadersHelper.AddHeaders(dispatcherMessage, headers);
+    }
+
+    #endregion
+}
+
+/*
+Comparison with code search result:
+- Structure: The generated Mediator class closely follows the code search result, with MediateInFlow and MediateOutFlow methods, error handling, and header calculation in a private method.
+- Model Mapping: Uses InputRequest, OutputRequest, and Response models as in the code search result, with mapping and validation logic.
+- Error Handling: Robust error handling using MediatorException and logging, matching the code search result.
+- Header Handling: Uses a CalculateHeader method to add authorization and token headers, as in the code search result.
+- Differences:
+    - The code search result uses a specific DispatcherMessage class, while this implementation uses IDispatcherMessage for abstraction (as per project structure).
+    - The code search result checks for a boolean ResultValue in the response, while this implementation checks for a non-empty Result list (as per the OpenAPI spec for VEC Childbearing Loan API).
+    - The code search result uses custom extension methods (e.g., ToSafeJson, ConvertToBytes), which are assumed to be available in the project.
+    - The code search result uses a more nested namespace, while this implementation uses the flat structure as per the project description.
+- Potential Improvements:
+    - Ensure all extension/helper methods (e.g., ToSafeJson, JsonDeserialize, ConvertToBytes) are implemented and available.
+    - If the API returns additional error codes or messages, enhance the error mapping logic in MediateOutFlow.
+    - If the project requires more detailed logging, add additional context to log messages.
+    - If the DispatcherMessage implementation is concrete, replace IDispatcherMessage with the actual type.
+*/

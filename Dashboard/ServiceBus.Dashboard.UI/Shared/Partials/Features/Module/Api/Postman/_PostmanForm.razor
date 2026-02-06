@@ -1,0 +1,186 @@
+﻿@using Newtonsoft.Json;
+@using Newtonsoft.Json.Linq;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Postman.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Postman.Models;
+@using ServiceBus.Dashboard.Feature.Banks.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="modal_form_postman_item">
+    <DataAnnotationsValidator />
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=true,
+                                    Title="عنوان"
+                                })"
+            @bind-Value="@postmanItemCommand.Title"
+                         ValidationFor="@(()=>postmanItemCommand.Title)" />
+        </div>
+
+        <div class="col-lg-6">
+            <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                                        Title="Accept-Version",
+                                                            IsRequired=false
+                                                    })"
+            @bind-Value="@postmanItemCommand.AcceptVersion"
+                           ValidationFor="@(()=>postmanItemCommand.AcceptVersion)" />
+        </div>
+
+        <div class="col-lg-12">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=false,
+                                    Title="توضیحات"
+                                })"
+            @bind-Value="@postmanItemCommand.Description"
+                         ValidationFor="@(()=>postmanItemCommand.Description)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-12">
+            <InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="Postman Body",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                             Rows="33" ,
+            @bind-Value="@postmanItemCommand.ItemBody"
+                             ValidationFor="@(()=>postmanItemCommand.ItemBody)" />
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <a class="btn btn-sm btn-danger mx-1" @onclick="CloseModal">بستن</a>
+        <a class="btn btn-sm btn-info mx-1" @onclick="FormatJson">Format Json</a>
+        <button type="submit" class="btn btn-sm btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public int ModuleApiId { get; set; }
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    private CreateModuleApiPostmanItemCommand postmanItemCommand = new CreateModuleApiPostmanItemCommand();
+    private EditContext editContext;
+    private long? postmanItemId;
+    public bool isEditMode = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(postmanItemCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    public void PassData(ModuleApiPostmanItemDTO postmanItemDto)
+    {
+        postmanItemId = postmanItemDto.Id;
+        postmanItemCommand.Title = postmanItemDto.Title;
+        postmanItemCommand.ItemBody = JsonConvert.SerializeObject(JsonConvert.DeserializeObject(postmanItemDto.ItemBody), Formatting.Indented);
+        postmanItemCommand.Description = postmanItemDto.Description;
+        postmanItemCommand.AcceptVersion = postmanItemDto.AcceptVersion;
+
+        StateHasChanged();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+
+        if (editContext.Validate())
+        {
+            if (IsInvalidJson(postmanItemCommand.ItemBody))
+            {
+                await uiTools.Notification(UITools.MessageType.Error, "فرمت json معتبر نمی باشد");
+                return;
+            }
+
+            isEditMode = postmanItemId != null && postmanItemId != 0;
+
+            bool data;
+            if (isEditMode)
+                data = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/moduleApiPostman/item/{postmanItemId}", postmanItemCommand, htmlElement: "#modal_form_postman_item");
+            else
+            {
+                if (postmanItemCommand.AcceptVersion == null)
+                    postmanItemCommand.AcceptVersion = 7;
+
+                data = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/moduleApiPostman/{ModuleApiId}/item", postmanItemCommand, htmlElement: "#modal_form_postman_item"); 
+            }
+
+            if (data)
+            {
+                if (isEditMode)
+                    await uiTools.Notification(UITools.MessageType.Success, "postman با موفقیت ویرایش شد");
+                else
+                    await uiTools.Notification(UITools.MessageType.Success, "postman جدید با موفقیت ثبت شد");
+
+                if (OnSuccess is not null)
+                    OnSuccess();
+
+                postmanItemCommand = new();
+            }
+        }
+    }
+
+    protected async void FormatJson()
+    {
+        var itemBody = postmanItemCommand.ItemBody;
+
+        if (IsInvalidJson(itemBody))
+        {
+            await uiTools.Notification(UITools.MessageType.Error, "فرمت json معتبر نمی باشد");
+            return;
+        }
+
+        if (HasMoreThanOneJsonItem(itemBody))
+        {
+            await uiTools.Notification(UITools.MessageType.Error, "json فقط باید یک item داشته باشد");
+            return;
+        }
+
+        postmanItemCommand.ItemBody = JsonConvert.SerializeObject(JsonConvert.DeserializeObject(itemBody), Formatting.Indented);
+    }
+
+    private static bool IsInvalidJson(string jsonText)
+    {
+        if (string.IsNullOrWhiteSpace(jsonText))
+            return true;
+
+        jsonText = jsonText.Trim();
+        if ((jsonText.StartsWith("{") && jsonText.EndsWith("}")) ||
+            (jsonText.StartsWith("[") && jsonText.EndsWith("]")))
+        {
+            try
+            {
+                var jToken = JToken.Parse(jsonText);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                return true;
+            }
+        }
+        else
+        {
+            return true;
+        }
+    }
+
+    private static bool HasMoreThanOneJsonItem(string itemBody)
+    {
+        if (JToken.Parse(itemBody)?.First?.Path == "name")
+            return false;
+        else
+            return true;
+    }
+
+    public void CloseModal()
+    {
+        if (isEditMode)
+            uiTools.ModalHandler("#modal_edit_postman_form", UITools.ModalState.Hide);
+        else
+            uiTools.ModalHandler("#modal_create_postman_form", UITools.ModalState.Hide);
+    }
+}

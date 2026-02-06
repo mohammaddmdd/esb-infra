@@ -1,0 +1,27 @@
+using Newtonsoft.Json;
+using System.Collections.Generic;
+
+namespace Mediator.Ex.Sitaad.Safteh.MyPromissoryInquiry.Models.SubModels
+{
+    /// <summary>
+    /// Represents the expected structured response from the external API (same as Info).
+    /// </summary>
+    public class ResultData
+    {
+        [JsonProperty("list")]
+        public List<Info> List { get; set; }
+
+        [JsonProperty("count")]
+        public int Count { get; set; }
+
+        public static ResultData Create(Info info)
+        {
+            if (info == null) return null;
+            return new ResultData
+            {
+                List = info.List,
+                Count = info.Count
+            };
+        }
+    }
+}

@@ -1,0 +1,77 @@
+﻿using System;
+using System.Xml.Serialization;
+using System.Collections.Generic;
+
+namespace Mediator.In.Core.ViewDDCOInfo.Models
+{
+    [XmlRoot(ElementName = "com.fanap.business.directdebit.valueobjects.model.DDCOViewInfoVO")]
+    public class DDCOViewInfoVO {
+		[XmlElement(ElementName = "transactionIdentification")]
+    public string TransactionIdentification { get; set; }
+    [XmlElement(ElementName = "messageId")]
+    public string MessageId { get; set; }
+    [XmlElement(ElementName = "endToEndId")]
+    public string EndToEndId { get; set; }
+    [XmlElement(ElementName = "creditorName")]
+    public string CreditorName { get; set; }
+    [XmlElement(ElementName = "creditorBank")]
+    public string CreditorBank { get; set; }
+    [XmlElement(ElementName = "creditorIban")]
+    public string CreditorIban { get; set; }
+    [XmlElement(ElementName = "creditorId")]
+    public string CreditorId { get; set; }
+    [XmlElement(ElementName = "creditorBranchId")]
+    public string CreditorBranchId { get; set; }
+    [XmlElement(ElementName = "debtorName")]
+    public string DebtorName { get; set; }
+    [XmlElement(ElementName = "debtorBank")]
+    public string DebtorBank { get; set; }
+    [XmlElement(ElementName = "debtorIban")]
+    public string DebtorIban { get; set; }
+    [XmlElement(ElementName = "debtorId")]
+    public string DebtorId { get; set; }
+    [XmlElement(ElementName = "debtorBranchId")]
+    public string DebtorBranchId { get; set; }
+    [XmlElement(ElementName = "amount")]
+    public string Amount { get; set; }
+    [XmlElement(ElementName = "requestCollectionDate")]
+    public string RequestCollectionDate { get; set; }
+    [XmlElement(ElementName = "transferMoneyBillNumber")]
+    public string TransferMoneyBillNumber { get; set; }
+    [XmlElement(ElementName = "Currency")]
+    public string Currency { get; set; }
+    [XmlElement(ElementName = "preNotificationDate")]
+    public string PreNotificationDate { get; set; }
+    [XmlElement(ElementName = "preNotificationId")]
+    public string PreNotificationId { get; set; }
+    [XmlElement(ElementName = "purposeCode")]
+    public string PurposeCode { get; set; }
+    [XmlElement(ElementName = "referredDocNumber")]
+    public string ReferredDocNumber { get; set; }
+    [XmlElement(ElementName = "additionalInformation")]
+    public string AdditionalInformation { get; set; }
+    [XmlElement(ElementName = "dueDate")]
+    public string DueDate { get; set; }
+    [XmlElement(ElementName = "dueTime")]
+    public string DueTime { get; set; }
+    [XmlElement(ElementName = "state")]
+    public string State { get; set; }
+    [XmlElement(ElementName = "mandateRequestId")]
+    public string MandateRequestId { get; set; }
+    [XmlElement(ElementName = "rsCode")]
+    public string RsCode { get; set; }
+    [XmlElement(ElementName = "transactionCode")]
+    public string TransactionCode { get; set; }
+    [XmlElement(ElementName = "otherValues")]
+    public string OtherValues { get; set; }
+    [XmlElement(ElementName = "errorMessage")]
+    public string ErrorMessage { get; set; }
+    [XmlElement(ElementName = "responseTimeMillis")]
+    public string ResponseTimeMillis { get; set; }
+    [XmlElement(ElementName = "requestDateTime")]
+    public string RequestDateTime { get; set; }
+    [XmlElement(ElementName = "responseDateTime")]
+    public string ResponseDateTime { get; set; }
+}
+}
+  

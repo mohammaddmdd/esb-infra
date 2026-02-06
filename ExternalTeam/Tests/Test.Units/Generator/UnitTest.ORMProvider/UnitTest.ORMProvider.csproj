@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="DbTypes\Sql\Interfaces\**" />
+    <Compile Remove="DbTypes\Sql\Models\**" />
+    <EmbeddedResource Remove="DbTypes\Sql\Interfaces\**" />
+    <EmbeddedResource Remove="DbTypes\Sql\Models\**" />
+    <None Remove="DbTypes\Sql\Interfaces\**" />
+    <None Remove="DbTypes\Sql\Models\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.0.90" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="3.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="7.0.0" />
+  </ItemGroup>
+
+</Project>

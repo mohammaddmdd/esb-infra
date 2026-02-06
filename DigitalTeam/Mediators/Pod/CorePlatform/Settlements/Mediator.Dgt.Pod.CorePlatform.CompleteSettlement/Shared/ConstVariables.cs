@@ -1,0 +1,31 @@
+﻿namespace Mediator.Dgt.Pod.CorePlatform.CompleteSettlement.Shared
+{
+    public class ConstVariables
+    {
+        public const string ContentTypeApplicationJson = "application/json";
+
+        public const string MediatorExceptionCheckInputTrxIdOrBTM = "CheckInputTrxIdOrBTM";
+
+        public const string TransactionIdPropertyName = "TransactionId";
+
+        public const string PrefixRequest = "REQUEST";
+
+        public const string TokenIssuer = "_token_issuer_";
+
+        public const string Token = "_token_";
+
+        public const string CorePlatformSource = "DgtPodCorePlatformSource";
+
+        public const string ResultDateTimeFormat = "yyyy/MM/dd HH:mm:ss.fff";
+
+        public const string ResultDateFormat = "yyyy/MM/dd";
+
+        public const string IsBranch = "IsBranch";
+
+        public const string SourceDescription = "SourceDescription";
+
+        public const string PodTokenByDotinToken = "PodTokenByDotinToken";
+
+        public const string ToolCode = "ToolCode";
+    }
+}

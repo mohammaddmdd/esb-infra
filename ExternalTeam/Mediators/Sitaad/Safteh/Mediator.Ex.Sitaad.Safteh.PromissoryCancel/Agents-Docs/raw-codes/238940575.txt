@@ -1,0 +1,17 @@
+namespace Mediator.Ex.Sitaad.Safteh.PromissoryCancel.Helpers
+{
+    // This helper handles configuration extraction and common operations for DispatcherMessage
+    public static class CommonHelper
+    {
+        // Retrieves a configuration value from DispatcherMessage using MediatorConst keys
+        public static string GetConfig(DispatcherMessage dispatcherMessage, string configName)
+        {
+            if (dispatcherMessage == null || string.IsNullOrWhiteSpace(configName)) return null;
+            if (dispatcherMessage.StaticValues != null && dispatcherMessage.StaticValues.TryGetValue(configName, out var configValue) && !string.IsNullOrWhiteSpace(configValue))
+                return configValue;
+            if (dispatcherMessage.ApiOptions != null && dispatcherMessage.ApiOptions.TryGetValue(configName, out var apiConfigValue))
+                return apiConfigValue;
+            return null;
+        }
+    }
+}

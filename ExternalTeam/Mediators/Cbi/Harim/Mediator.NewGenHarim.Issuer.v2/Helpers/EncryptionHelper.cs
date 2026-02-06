@@ -1,0 +1,165 @@
+﻿using ServiceBus.ApiGateway.Core.Business.LogExtensions;
+using ServiceBus.ApiGateway.Core.Business.Exceptions;
+using ServiceBus.ApiGateway.Core.Infra.Cryptography;
+using Org.BouncyCastle.Crypto.Encodings;
+using Org.BouncyCastle.Crypto.Engines;
+using Org.BouncyCastle.Crypto.Digests;
+using System.Security.Cryptography;
+using Microsoft.Extensions.Logging;
+using Org.BouncyCastle.OpenSsl;
+using Org.BouncyCastle.Crypto;
+using System.Text;
+
+namespace Mediator.NewGenHarim.Issuer.v2.Helpers
+{
+    public class EncryptionHelper
+    {
+        #region AES
+
+        public static EncOtpRequestData EncryptAes(byte[] dataToEncrypt, string pemRsaPublicKey, ILogger logger)
+        {
+            try
+            {
+                var key = CreateRandomKeyByteArray(16);
+                var iv = CreateRandomKeyByteArray(16);
+
+                using var aes = new AesCryptoServiceProvider { Key = key, IV = iv, Padding = PaddingMode.PKCS7 };
+                using var memoryStream = new MemoryStream();
+                using var cryptoStream = new CryptoStream(memoryStream, aes.CreateEncryptor(), CryptoStreamMode.Write);
+                cryptoStream.Write(dataToEncrypt, 0, dataToEncrypt.Length);
+                cryptoStream.FlushFinalBlock();
+
+                return new EncOtpRequestData()
+                {
+                    encryptedKey = ByteArrayToHex(EncryptRsa(key, pemRsaPublicKey, logger)),
+                    iv = ByteArrayToHex(iv),
+                    encryptedData = ByteArrayToHex(memoryStream.ToArray())
+                };
+            }
+            catch (Exception ex)
+            {
+                logger.MediatorInFlowCatch(ex.Message, ex);
+                throw new MediatorException("EncryptAesExc", 3900);
+            }
+        }
+
+        public static byte[] DecryptAes(EncOtpRequestData envelope, string pemRsaPrivateKey, ILogger logger)
+        {
+            try
+            {
+                var data = HexToByteArray(envelope.encryptedData);
+                var iv = HexToByteArray(envelope.iv);
+                var key = HexToByteArray(envelope.encryptedKey);
+                var decKey = DecryptRsa(key, pemRsaPrivateKey, logger);
+
+                using var aes = new AesCryptoServiceProvider { Key = decKey, IV = iv };
+                using var memoryStream = new MemoryStream();
+                using var cryptoStream = new CryptoStream(memoryStream, aes.CreateDecryptor(), CryptoStreamMode.Write);
+                cryptoStream.Write(data, 0, data.Length);
+                cryptoStream.FlushFinalBlock();
+                return memoryStream.ToArray();
+            }
+            catch (Exception ex)
+            {
+                logger.MediatorInFlowCatch(ex.Message, ex);
+                throw new MediatorException("DecryptAesExc", 3901);
+            }
+        }
+
+        #endregion
+
+        #region RSA
+
+        static public byte[] DecryptRsa(byte[] DataToDecrypt, string pemRsaPrivateKey, ILogger logger)
+        {
+            try
+            {
+                const string KEY_HEADER = "-----BEGIN RSA PRIVATE KEY-----\n";
+                const string KEY_FOOTER = "\n-----END RSA PRIVATE KEY-----";
+
+                var decryptor = CreateOaepEncoding(pemRsaPrivateKey, KEY_HEADER, KEY_FOOTER, out PemReader pemReader);
+                var rsaPub = (AsymmetricCipherKeyPair)pemReader.ReadObject();
+                decryptor.Init(false, rsaPub.Private);
+                var plain = decryptor.ProcessBlock(DataToDecrypt, 0, DataToDecrypt.Length);
+                return plain;
+            }
+            catch (Exception ex)
+            {
+                logger.MediatorInFlowCatch(ex.Message, ex);
+                throw new MediatorException("DecryptRsaExc", 3901);
+            }
+        }
+
+        static public byte[] EncryptRsa(byte[] DataToEncrypt, string pemRsaPublicKey, ILogger logger)
+        {
+            try
+            {
+                const string KEY_HEADER = "-----BEGIN PUBLIC KEY-----\n";
+                const string KEY_FOOTER = "\n-----END PUBLIC KEY-----";
+
+                var encryptor = CreateOaepEncoding(pemRsaPublicKey, KEY_HEADER, KEY_FOOTER, out PemReader pemReader);
+                var rsaPub = (AsymmetricKeyParameter)pemReader.ReadObject();
+                encryptor.Init(true, rsaPub);
+                var cipher = encryptor.ProcessBlock(DataToEncrypt, 0, DataToEncrypt.Length);
+                return cipher;
+            }
+            catch (Exception ex)
+            {
+                logger.MediatorInFlowCatch(ex.Message, ex);
+                throw new MediatorException("EncryptRsaExc", 3900);
+            }
+        }
+
+        #endregion
+
+        #region PrivateMethods
+
+        private static List<string> SplitByLength(string str, int maxLength)
+        {
+            int index = 0;
+            var strArray = new List<string>();
+            while (index + maxLength < str.Length)
+            {
+                strArray.Add(str.Substring(index, maxLength));
+                index += maxLength;
+            }
+            strArray.Add(str.Substring(index));
+            return strArray;
+        }
+
+        public static byte[] HexToByteArray(string hex)
+        {
+            hex = hex.Replace("-", "");
+            var raw = new byte[hex.Length / 2];
+            for (var i = 0; i < raw.Length; i++)
+                raw[i] = Convert.ToByte(hex.Substring(i * 2, 2), 16);
+            return raw;
+        }
+
+        private static byte[] CreateRandomKeyByteArray(int length)
+        {
+            using var randomNumberGenerator = new RNGCryptoServiceProvider();
+            var randomNumber = new byte[length];
+            randomNumberGenerator.GetBytes(randomNumber);
+            return randomNumber;
+        }
+
+        public static string ByteArrayToHex(byte[] bytes)
+        {
+            var hexString = new StringBuilder(bytes.Length * 2);
+            foreach (var item in bytes)
+                hexString.Append(item.ToString("X2"));
+
+            return hexString.ToString().ToUpper();
+        }
+
+        private static OaepEncoding CreateOaepEncoding(string pemRsaPublicKey, string KEY_HEADER, string KEY_FOOTER, out PemReader pemReader)
+        {
+            var tr = new StringReader(KEY_HEADER + string.Join("\n", SplitByLength(pemRsaPublicKey, 64)) + KEY_FOOTER);
+            pemReader = new PemReader(tr);
+            return new OaepEncoding(new RsaEngine(), new Sha256Digest(), new Sha1Digest(), null);
+        }
+
+        #endregion
+    }
+}

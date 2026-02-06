@@ -1,0 +1,42 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="WSDLTest.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="WSDLTest_MCIService_Service" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://10.10.20.1:55555/ucpayment/service.wsdl</Value>
+    </Setting>
+    <Setting Name="WSDLTest_News_Service" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://npn.rrk.ir/Service.asmx</Value>
+    </Setting>
+    <Setting Name="WSDLTest_ir_ebanksepah_ib_AccountManagerWebService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">https://ib.ebanksepah.ir:443/BranchGateWebService/AccountManagerWebService</Value>
+    </Setting>
+    <Setting Name="WSDLTest_ASManagerWebService_ASManagerWebService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">https://ib.ebanksepah.ir/BranchGateWebService/ASManagerWebService</Value>
+    </Setting>
+    <Setting Name="WSDLTest_SepahWebServiceGate_SepahWebServiceGate" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">https://ib.ebanksepah.ir/ws/SepahWebServiceGate</Value>
+    </Setting>
+    <Setting Name="WSDLTest_CardManagerWebService_CardManagerWebService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">https://ib.ebanksepah.ir/BranchGateWebService/CardManagerWebService</Value>
+    </Setting>
+    <Setting Name="WSDLTest_TransferManagerWebService_TransferManagerWebService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">https://ib.ebanksepah.ir/BranchGateWebService/TransferManagerWebService</Value>
+    </Setting>
+    <Setting Name="WSDLTest_CIFManagerWebService_CIFManagerWebService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">https://ib.ebanksepah.ir/BranchGateWebService/CIFManagerWebService</Value>
+    </Setting>
+    <Setting Name="WSDLTest_CreditsManagerWebService_CreditsManagerWebService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">https://ib.ebanksepah.ir/BranchGateWebService/CreditsManagerWebService</Value>
+    </Setting>
+    <Setting Name="WSDLTest_SepahFinancialWebServiceGate_SepahFinancialWebServiceGate" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://localhost:12000/ws/SepahFinancialWebServiceGate</Value>
+    </Setting>
+    <Setting Name="WSDLTest_AccountManagerWebService1_AccountManagerWebService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">https://ib.ebanksepah.ir/BranchGateWebService/AccountManagerWebService</Value>
+    </Setting>
+    <Setting Name="WSDLTest_CommonManagerWebService_CommonManagerWebService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">https://ib.ebanksepah.ir/BranchGateWebService/CommonManagerWebService</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  
+
+  <ItemGroup>
+    <Compile Remove="DbTypes\Sql\**" />
+    <EmbeddedResource Remove="DbTypes\Sql\**" />
+    <None Remove="DbTypes\Sql\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="DbTypes\Sql\SqlHandler.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="MySql.Data" />
+    <PackageReference Include="Oracle.ManagedDataAccess.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="DbTypes\MySql\Models\" />
+    <Folder Include="DbTypes\MySql\Interfaces\" />
+    <Folder Include="DbTypes\Sql\Interfaces\" />
+    <Folder Include="DbTypes\Sql\Models\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+  </ItemGroup>
+
+</Project>

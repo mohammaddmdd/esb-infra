@@ -1,0 +1,63 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Models;
+<div class="d-flex flex-wrap py-5">
+    <!--begin::Col-->
+    <div class="flex-equal me-5">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">عنوان</td>
+                    <td class="text-gray-800">@Mediator.Name</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">فضای نام</td>
+                    <td class="text-gray-800">@Mediator.NameSpace</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">سرویس دهنده</td>
+                    <td class="text-gray-800">@Mediator.EndpointAddressName (@Mediator.EndpointAddressPath)</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">آدرس سرویس</td>
+                    <td class="text-gray-800">@Mediator.AttachPath</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">مدت زمان انقضا</td>
+                    <td class="text-gray-800">@Mediator.RequestTimeout</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+    <!--begin::Col-->
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">ورژن</td>
+                    <td class="text-gray-800">@Mediator.UsingVersion</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">بستر ارتباطی</td>
+                    <td class="text-gray-800">@Mediator.Zone</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">عدم خطای سرویس دهنده</td>
+                    <td class="text-gray-800"><StateView IsTrue="Mediator.SkipProviderErrors" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">تراکنش برگشت ناپذیر</td>
+                    <td class="text-gray-800"><StateView IsTrue="Mediator.Reversible" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نوع مدیاتور</td>
+                    <td class="text-gray-800">@(((ServiceBus.ApiGateway.Core.Business.Enums.MediatorType)Mediator.MediatorType).ToDescriptionString())</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+</div>
+
+@code {
+    [Parameter] public MediatorDTO Mediator { get; set; }
+}

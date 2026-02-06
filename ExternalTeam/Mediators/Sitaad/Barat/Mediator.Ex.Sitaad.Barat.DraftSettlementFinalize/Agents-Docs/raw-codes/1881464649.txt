@@ -1,0 +1,41 @@
+// CommonHelper.cs
+using System;
+using System.Collections.Generic;
+
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Helpers
+{
+    /// <summary>
+    /// Provides shared logic such as configuration parsing and value extraction.
+    /// </summary>
+    public static class CommonHelper
+    {
+        /// <summary>
+        /// Retrieves a configuration value from the provided dictionaries, prioritizing static values.
+        /// </summary>
+        /// <param name="staticValues">A dictionary of static configuration values.</param>
+        /// <param name="apiOptions">A dictionary of API options or fallback configuration values.</param>
+        /// <param name="configName">The name of the configuration key to retrieve.</param>
+        /// <returns>The configuration value if found; otherwise, null.</returns>
+        public static string GetConfig(IDictionary<string, string> staticValues, IDictionary<string, string> apiOptions, string configName)
+        {
+            if (staticValues != null && staticValues.TryGetValue(configName, out var configValue) && !string.IsNullOrWhiteSpace(configValue))
+                return configValue;
+            if (apiOptions != null && apiOptions.TryGetValue(configName, out var apiOptionValue) && !string.IsNullOrWhiteSpace(apiOptionValue))
+                return apiOptionValue;
+            return null;
+        }
+
+        /// <summary>
+        /// Safely extracts a value from a dictionary by key.
+        /// </summary>
+        /// <param name="source">The dictionary to extract from.</param>
+        /// <param name="key">The key to look up.</param>
+        /// <returns>The value if found; otherwise, null.</returns>
+        public static string ExtractValue(IDictionary<string, string> source, string key)
+        {
+            if (source != null && source.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value))
+                return value;
+            return null;
+        }
+    }
+}

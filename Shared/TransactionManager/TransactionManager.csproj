@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="7.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ApiGateway\BTM\BTM.ApplicationService.Temp\BTM.ApplicationService.Temp.csproj" />
+    <ProjectReference Include="..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+    <ProjectReference Include="..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Infra\ServiceBus.ApiGateway.Core.Infra.csproj" />
+    <ProjectReference Include="..\ServiceBus.ORMProvider\ServiceBus.ORMProvider.csproj" />
+  </ItemGroup>
+
+</Project>

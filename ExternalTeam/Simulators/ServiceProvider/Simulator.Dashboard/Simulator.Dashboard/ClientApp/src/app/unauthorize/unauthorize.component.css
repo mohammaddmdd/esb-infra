@@ -1,0 +1,9 @@
+.bg {
+  object-fit: contain;
+  background-image: url('src\assets\images\401-Unauthorize.png');
+  background-color: white;
+  height: 100%;
+  /*width:100%;*/
+  background-position: center;
+  background-repeat: no-repeat;
+}

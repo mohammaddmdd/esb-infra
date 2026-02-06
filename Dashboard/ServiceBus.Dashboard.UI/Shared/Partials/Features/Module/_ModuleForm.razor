@@ -1,0 +1,222 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.UI.Infra;
+@using ServiceBus.Dashboard.UI.Shared.Components.Elements;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Models;
+
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+
+<EditForm EditContext="@editContext" OnSubmit="HandleSubmit" class="form">
+    <DataAnnotationsValidator />
+
+    <!--begin::Card body-->
+    <div class="card-body p-9">
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام ماژول",
+                                    Description="یک نام یکتا برای ماژول وارد نمایید",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام ماژول"
+                                })"
+                             @bind-Value="@createModuleCommand.Name"
+                             ValidationFor="@(()=>createModuleCommand.Name)" />
+            </div>
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نوع ماژول"
+                                })"
+                          Items="@moduleTypes"
+                          TValue="ServiceBus.ApiGateway.Core.Business.Enums.ModuleType"
+                          @bind-Value="@createModuleCommand.ModuleType"
+                          ValidationFor="@(()=>createModuleCommand.ModuleType)" />
+            </div>
+        </div>
+
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Description="گروه ماژول",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="گروه ماژول"
+                                })"
+                             @bind-Value="@createModuleCommand.ModuleSection"
+                             ValidationFor="@(()=>createModuleCommand.ModuleSection)" />
+            </div>
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=createModuleCommand.ModuleType!=ServiceBus.ApiGateway.Core.Business.Enums.ModuleType.Soap,
+                                    IsRequired=false,
+                                    Title="ESB شیوه سرویس دهی"
+                                })"
+                          Items="@esbConnections"
+                          TValue="ServiceBus.ApiGateway.Core.Business.Enums.ESBConnectionType"
+                          @bind-Value="@createModuleCommand.ESBConnectionType"
+                          ValidationFor="@(()=>createModuleCommand.ESBConnectionType)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="شیوه احراز هویت",
+                                    HasEmptyItem=true,
+                                    Placeholder="لطفا یک آیتم انتخاب نمایید"
+                                })"
+                          Items="@authTypes"
+                          TValue="string"
+                          EmptyValue="string.Empty"
+                          @bind-Value="@createModuleCommand.AuthenticationSchema"
+                          ValidationFor="@(()=>createModuleCommand.AuthenticationSchema)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="module name space",
+                                    IsLTR=true,
+                                    Disabled=(createModuleCommand.ModuleType!=ServiceBus.ApiGateway.Core.Business.Enums.ModuleType.Soap ||
+                                        createModuleCommand.ESBConnectionType==ApiGateway.Core.Business.Enums.ESBConnectionType.PassThrough),
+                                    IsRequired=false,
+                                    Title="فضای نام ماژول"
+                                    })"
+                             @bind-Value="@createModuleCommand.SoapTargetNamespace"
+                             ValidationFor="@(()=>createModuleCommand.SoapTargetNamespace)" />
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <div class="col-lg-6">
+                <SwitchKt Title="فعال" @bind-Value="@createModuleCommand.IsEnabled"></SwitchKt>
+            </div>
+            <div class="col-lg-6">
+                <SwitchKt Title="بافر فایل های بزرگ" @bind-Value="@createModuleCommand.BufferBigSizeReq"></SwitchKt>
+            </div>
+        </div>
+    </div>
+    <!--end::Card body-->
+    <!--begin::Card footer-->
+    <div class="card-footer d-flex justify-content-end py-6 px-9">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+    <!--end::Card footer-->
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSave { get; set; }
+    private ModuleDTO? moduleData;
+
+    private CreateModuleCommand createModuleCommand = new() { IsEnabled = true };
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.ModuleType, string>> moduleTypes { get; set; } = new List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.ModuleType, string>>();
+    private List<KeyValuePair<string, string>> authTypes { get; set; } = new List<KeyValuePair<string, string>>();
+    private List<KeyValuePair<ApiGateway.Core.Business.Enums.ESBConnectionType, string>> esbConnections { get; set; } = new List<KeyValuePair<ApiGateway.Core.Business.Enums.ESBConnectionType, string>>();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createModuleCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        esbConnections.AddRange(CommonTools.GetEnumLists<ApiGateway.Core.Business.Enums.ESBConnectionType>().Select(m => new KeyValuePair<ApiGateway.Core.Business.Enums.ESBConnectionType, string>(m.Key, m.Value)).ToList());
+        moduleTypes.AddRange(CommonTools.GetEnumLists<ApiGateway.Core.Business.Enums.ModuleType>().Select(m => new KeyValuePair<ApiGateway.Core.Business.Enums.ModuleType, string>(m.Key, m.Value)).ToList());
+    }
+
+    public void SetModel(ModuleDTO moduleData)
+    {
+        if (moduleData is not null)
+        {
+            this.moduleData = moduleData;
+            //createModuleCommand = new CreateModuleCommand
+            //    {
+            createModuleCommand.AuthenticationSchema = moduleData.AuthenticationSchema;
+            createModuleCommand.ESBConnectionType = moduleData.ESBConnectionType;
+            createModuleCommand.IsEnabled = moduleData.IsEnabled;
+            createModuleCommand.ModuleSection = moduleData.ModuleSection;
+            createModuleCommand.ModuleType = moduleData.ModuleType == ModuleTypeEunm.Restful ? ApiGateway.Core.Business.Enums.ModuleType.Restful : ApiGateway.Core.Business.Enums.ModuleType.Soap;
+            createModuleCommand.Name = moduleData.Name;
+            createModuleCommand.SoapTargetNamespace = moduleData.SoapTargetNamespace;
+            createModuleCommand.BufferBigSizeReq = moduleData.BufferBigSizeReq;
+            //};
+
+            StateHasChanged();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var authService = await apiInvoker.ExecuteAsync<List<MediatorDTO>>(RestMethod.GET, $"/api/mediators/withMediatorType/{2}");
+            if (authService.IsSuccess)
+                foreach (var item in authService.Data)
+                    authTypes.Add(new KeyValuePair<string, string>(item.NameSpace, item.Name));
+        }
+    }
+
+    private async void HandleSubmit()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (moduleData is null)
+            {
+                if (createModuleCommand.AuthenticationSchema.ToLower() == "mediator.authentication.noauth" && !(await accessManager.IsAccess(Permission.ModuleAuthentication_NoAuth.GetAccessKey(AccessMode.View))))
+                {
+                    uiTools.Notification(UITools.MessageType.Warning, $"شما دسترسی جهت انتخاب احراز هویت به NoAuth ندارید");
+                    return;
+                }
+
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/modules", createModuleCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, $"ماژول {createModuleCommand.ModuleSection} با موفقیت ایجاد شد");
+                    if (OnSave is not null)
+                        OnSave();
+                }
+                createModuleCommand = new();
+                moduleData = null;
+            }
+            else
+            {
+                var updateModule = new UpdateModuleCommand
+                    {
+                        Id = moduleData.Id,
+                        AuthenticationSchema = createModuleCommand.AuthenticationSchema,
+                        ESBConnectionType = createModuleCommand.ESBConnectionType,
+                        IsEnabled = createModuleCommand.IsEnabled,
+                        ModuleSection = createModuleCommand.ModuleSection,
+                        ModuleType = createModuleCommand.ModuleType,
+                        Name = createModuleCommand.Name,
+                        SoapTargetNamespace = createModuleCommand.SoapTargetNamespace,
+                        BufferBigSizeReq = createModuleCommand.BufferBigSizeReq
+                    };
+
+                if (updateModule.AuthenticationSchema.ToLower() == "mediator.authentication.noauth" && moduleData.AuthenticationSchema.ToLower() != "mediator.authentication.noauth" && !(await accessManager.IsAccess(Permission.ModuleAuthentication_NoAuth.GetAccessKey(AccessMode.View))))
+                {
+                    uiTools.Notification(UITools.MessageType.Warning, $"شما دسترسی جهت انتخاب احراز هویت به NoAuth ندارید");
+                    return;
+                }
+
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/modules", updateModule);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, $"ماژول {updateModule.ModuleSection} با موفقیت ویرایش شد");
+                    if (OnSave is not null)
+                        OnSave();
+
+                    createModuleCommand = new();
+                    moduleData = null;
+                }
+            }
+
+        }
+    }
+}

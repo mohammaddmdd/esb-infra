@@ -1,0 +1,42 @@
+﻿@attribute [Route(PageUrl.Mediator_MediatorList)]
+@attribute [Route(PageUrl.Mediator_MediatorList + "/{mediatorSection}")]
+@attribute [Route(PageUrl.Mediator_MediatorList + "/{mediatorSection}/{mediatorNamespace}")]
+@attribute [Authorize]
+
+<PageTitle>لیست مدیاتورها</PageTitle>
+
+
+<_Card Class="mb-6" Id="module_detail_card">
+    <_CardBody>
+        <ul class="nav nav-stretch nav-line-tabs nav-line-tabs-2x border-transparent fs-5 fw-bold">
+            <li class="nav-item mt-2">
+                <a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(string.IsNullOrWhiteSpace(MediatorSection)?"active":"")" @onclick="@(_=>SectionChange(""))">مدیاتورها</a>
+            </li>
+            <li class="nav-item mt-2">
+                <a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(MediatorSection=="service"?"active":"")" @onclick="@(_=>SectionChange("service"))">سرویس‌های مرتبط</a>
+            </li>
+        </ul>
+    </_CardBody>
+</_Card>
+
+@if (string.IsNullOrWhiteSpace(MediatorSection))
+{
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Mediator._MediatorList />
+}
+else if (MediatorSection == "service")
+{
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Mediator.Api._MediatorApiList MediatorNamespace="@mediatorNamespace" />
+}
+
+
+@code {
+    [Parameter] public string? MediatorSection { get; set; }
+    [Parameter] public string? mediatorNamespace { get; set; }
+
+    private void SectionChange(string section)
+    {
+        MediatorSection = section;
+        StateHasChanged();
+        //uiTools.RedirectTo($"{PageUrl.Module_ModuleOverviewUrl(ModuleId)}/{section}");
+    }
+}

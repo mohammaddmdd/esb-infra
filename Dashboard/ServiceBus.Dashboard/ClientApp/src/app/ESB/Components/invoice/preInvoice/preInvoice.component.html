@@ -1,0 +1,206 @@
+<h4 class="title-page">فاکتور صورتحساب<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="printContainer">
+  <span class="glyphicon glyphicon-print" title="چاپ" (click)="doPrint()"></span>
+</div>
+<body id="printSectionId">
+  <div class="col-md-12 clearfix">
+    <h5 class="title-info">نمایش پیش فاکتور<span class="glyphicon glyphicon-info-sign"></span></h5>
+    <div class="form-horizontal read-only-style">
+      <div class="form-group pre-factor">
+        <div class="form-group col-xs-6">
+          <label class="control-label col-xs-6 col-xs-push-9">وضعیت:</label>
+          <div class="col-xs-6 col-xs-pull-3 form-direction-elm label-content">
+            <div>{{invoice.invoiceState | invoiceStatePipe}}</div> 
+          </div>
+        </div>
+        <div class="form-group col-xs-6">
+          <label class="control-label col-xs-6 col-xs-push-9">شماره صورتحساب:</label>
+          <div class="col-xs-6 col-xs-pull-3 form-direction-elm label-content">
+            <div> {{invoice.id}}</div>        
+          </div>
+        </div>
+        <div class="form-group col-xs-6">
+          <label class="control-label col-xs-6 col-xs-push-9">مشتری:</label>
+          <div class="col-xs-6 col-xs-pull-3 form-direction-elm label-content">
+            <div>{{invoice.customerName}}</div>          
+          </div>
+        </div>
+        <div class="form-group col-xs-6">
+          <label class="control-label col-xs-6 col-xs-push-9">کلاینت:</label>
+          <div class="col-xs-6 col-xs-pull-3 form-direction-elm label-content">
+            <div>{{invoice.clientName}}</div>          
+          </div>
+        </div>
+        <div class="form-group col-xs-6">
+          <label class="control-label col-xs-6 col-xs-push-9">از تاریخ:</label>
+          <div class="col-xs-6 col-xs-pull-3 form-direction-elm label-content">
+            <div>{{invoice.fromDate | jalali}}</div>
+          </div>
+        </div>
+        <div class="form-group col-xs-6">
+          <label class="control-label col-xs-6 col-xs-push-9">تا تاریخ:</label>
+          <div class="col-xs-6 col-xs-pull-3 form-direction-elm label-content">
+            <div>{{invoice.toDate | jalali}}</div>       
+          </div>
+        </div>
+      </div>
+      <div class="col-md-12">
+        <div class="form-group clearfix">
+          <kendo-grid #grid class="k-rtl"
+                      [data]="gridData"
+                      [pageSize]="state.take"
+                      [skip]="state.skip"
+                      [sort]="state.sort"
+                      [sortable]="true"
+                      (dataStateChange)="dataStateChange($event)"
+                      [pageable]="false"
+                      (pageChange)="pageChange($event)">
+            <ng-template kendoGridToolbarTemplate>
+              <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+            </ng-template>
+            <kendo-grid-excel fileName="preInvoice.xlsx"></kendo-grid-excel>
+            <kendo-grid-column title="ردیف" width="30">
+              <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                {{rowIndex + 1}}
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="moduleName" title="نام ماژول" width="150">
+            </kendo-grid-column>
+            <kendo-grid-column field="apiName" title="نام سرویس" width="150">
+            </kendo-grid-column>
+            <kendo-grid-column field="fromDateText" title="از تاریخ" width="100" [filterable]="false">
+              <ng-template kendoGridCellTemplate let-dataItem>
+                {{dataItem.fromDate | jalali:'YYYY/MM/DD'}}
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="toDateText" title="تا تاریخ" width="100" [filterable]="false">
+              <ng-template kendoGridCellTemplate let-dataItem>
+                {{dataItem.toDate | jalali:'YYYY/MM/DD'}}
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="count" title="تعداد" width="100" [filterable]="false">
+            </kendo-grid-column>
+            <kendo-grid-column field="priceText" title="قیمت" width="100" [filterable]="false">
+              <ng-template kendoGridCellTemplate let-dataItem>
+                {{dataItem.price | number}}
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="priceTotalText" title="قیمت کل" [editable]="false" width="100" [filterable]="false">
+              <ng-template kendoGridCellTemplate let-dataItem>
+                {{dataItem.price *  dataItem.count | number}}
+              </ng-template>
+            </kendo-grid-column>
+
+          </kendo-grid>
+        </div>
+      </div>
+
+      <!--<div class="form-group" style="display : none">
+        <table class="table table-condensed">
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>نام ماژول</th>
+              <th>نام سرویس</th>
+              <th>از تاریخ</th>
+              <th>تا تاریخ</th>
+              <th>تعداد</th>
+              <th>قیمت</th>
+              <th>قیمت کل</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="invoice.items">
+            <ng-template ngFor let-item [ngForOf]="invoice.items" let-i="index">
+              <tr>
+                <td [attr.rowspan]="item.prices.length+1">{{i+1}}</td>
+
+                <td [attr.rowspan]="item.prices.length+1">
+                  <div>
+                    {{item.moduleName}}
+                  </div>
+                </td>
+
+                <td [attr.rowspan]="item.prices.length+1">
+                  <div>
+                    {{item.apiName}}
+                  </div>
+                </td>
+              </tr>
+
+              <tr *ngFor="let price of item.prices">
+
+                <td>
+                  <div>
+                    {{price.fromDate | jalali}}
+                  </div>
+                </td>
+
+                <td>
+                  <div>
+                    {{price.toDate | jalali}}
+                  </div>
+                </td>
+
+                <td>
+                  <div>
+                    {{price.count}}
+                  </div>
+                </td>
+
+                <td>
+                  <div>
+                    {{price.price | number}}
+                  </div>
+                </td>
+
+                <td>
+                  <div>
+                    {{price.count * price.price | number}}
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+            <tr>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td>{{calculatedTotalPrice}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>-->
+
+      <div class="form-group pre-factor">
+        <div class="form-group col-xs-6">
+          <label class="control-label col-xs-6 col-xs-push-9">قیمت کل:</label>
+          <div class="col-xs-6 col-xs-pull-3 form-direction-elm label-content">
+            {{invoice.totalCost | number }}
+          </div>
+        </div>
+        <div class="form-group col-xs-6">
+          <label class="control-label col-xs-6 col-xs-push-9">قیمت محاسبه شده:</label>
+          <div class="col-xs-6 col-xs-pull-3 form-direction-elm label-content">
+            {{calculatedPrice | number}}
+          </div>
+        </div>
+        <div class="form-group col-xs-6">
+          <label class="control-label col-xs-6 col-xs-push-9">قیمت توافقی:</label>
+          <div class="col-xs-6 col-xs-pull-3 form-direction-elm label-content">
+            {{invoice.agreedCost | number}}
+          </div>
+        </div>
+        <div class="form-group col-xs-6">
+          <label class="control-label col-xs-6 col-xs-push-9">درصد تخفیف:</label>
+          <div class="col-xs-6 col-xs-pull-3 form-direction-elm label-content">
+            {{invoice.discount}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>

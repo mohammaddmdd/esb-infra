@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="IBMMQDotnetClient" />
+    <PackageReference Include="IBMXMSDotnetClient" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Infra\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+  </ItemGroup>
+
+</Project>

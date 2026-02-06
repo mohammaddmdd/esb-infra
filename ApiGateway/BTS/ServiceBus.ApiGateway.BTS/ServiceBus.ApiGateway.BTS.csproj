@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Apache.NMS" />
+    <PackageReference Include="Apache.NMS.ActiveMQ" />
+    <PackageReference Include="Common.Logging" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Common" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+	<PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+    <!--<PackageReference Include="NETStandard.Library" />-->
+	  <PackageReference Include="System.Collections" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="hostsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\ServiceBus.JobProvider\ServiceBus.JobProvider.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+    <ProjectReference Include="..\..\BTM\BTM.ApplicationService.Temp\BTM.ApplicationService.Temp.csproj" />
+    <ProjectReference Include="..\..\Infra\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+    <ProjectReference Include="..\..\ServiceBus.ApiGateway.ExternalRequestHandler\ServiceBus.ApiGateway.ExternalRequestHandler.csproj" />
+    <ProjectReference Include="..\ServiceBus.ApiGateway.BTS.Config\ServiceBus.ApiGateway.BTS.Config.csproj" />
+    <ProjectReference Include="..\ServiceBus.ApiGateway.BTS.Contracts\ServiceBus.ApiGateway.BTS.Contracts.csproj" />
+  </ItemGroup>
+</Project>
+

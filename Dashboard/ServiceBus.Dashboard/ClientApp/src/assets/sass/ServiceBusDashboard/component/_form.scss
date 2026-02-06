@@ -1,0 +1,49 @@
+.form-group .form-control {
+  border: 1px solid #e5e6e7;
+  border-radius: 1px;
+  transition: border-color 0.15s ease-in-out 0s, box-shadow 0.15s ease-in-out 0s;
+  box-shadow: none;
+  font-size: 13px;
+  color: #838383;
+  float: right;
+  text-align: right;
+  position: relative;
+  z-index: 1;
+  padding: 4px 12px;
+  margin-left: 5px;
+}
+
+.form-group .control-label {
+  text-align: left !important;
+  color: #73879C;
+  font-size: 12px;
+}
+
+.form-horizontal {
+  margin: 35px 0;
+}
+
+.form-direction-elm {
+  text-align: right;
+}
+
+.label-content {
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.read-only-style {
+  border: 1px solid #e5ecf1;
+  padding: 10px 20px;
+  border-top: 0;
+  margin: 20px 27px;
+  background-color: #fdfdfd;
+}
+
+input[type=number] {
+  text-align: left !important;
+}
+
+.pre-factor .form-group .control-label {
+  direction: rtl;
+}

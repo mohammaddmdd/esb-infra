@@ -1,0 +1,27 @@
+.k-form {
+  overflow-x: hidden;
+}
+
+input[type='text'] {
+  width: 100%;
+}
+
+.k-inline-checkbox {
+  display: inline-flex;
+}
+
+.k-dialog-close {
+  display: none !important;
+}
+
+.information-span {
+  background-color: white;
+  border-color: white;
+  background-image: none;
+  padding-top: 0
+}
+
+.grid-font {
+  position: relative;
+  font-family: arvo;
+}

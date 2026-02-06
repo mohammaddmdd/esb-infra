@@ -1,0 +1,123 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="modal_form_api_regex">
+    <DataAnnotationsValidator />
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="ورودی لاگ"
+                                })"
+                      Items="@mediatorLogPorts"
+                      TValue="MediatorLogPort"
+                      @bind-Value="@mediatorRegex.LogPort"
+                      ValidationFor="@(()=>mediatorRegex.LogPort)" />
+        </div>
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="الگو عبارت با قاعده",
+                                    Disabled=(mediatorRegex.Guid != null && mediatorRegex.Guid != Guid.Empty)
+                                })"
+                      Items="@regexes"
+                      TValue="Guid"
+                      @bind-Value="@mediatorRegex.RegexRollId"
+                      ValidationFor="@(()=>mediatorRegex.RegexRollId)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="پارامتر حساس",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@mediatorRegex.RegexInput"
+                         ValidationFor="@(()=>mediatorRegex.RegexInput)" />
+        </div>
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="پارامتر جایگزین",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@mediatorRegex.ReplacePattern"
+                         ValidationFor="@(()=>mediatorRegex.ReplacePattern)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <SwitchKt Title="فعال" @bind-Value="@mediatorRegex.IsActive"></SwitchKt>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Guid MediatorId { get; set; }
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    private List<KeyValuePair<MediatorLogPort, string>> mediatorLogPorts { get; set; } = new();
+    private List<KeyValuePair<Guid, string>> regexes { get; set; } = new();
+    private UpdateMediatorRegexCommand mediatorRegex = new() { LogPort = MediatorLogPort.HttpRequestBody };
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(mediatorRegex);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        mediatorLogPorts.AddRange(CommonTools.GetEnumLists<MediatorLogPort>().Select(m => new KeyValuePair<MediatorLogPort, string>(m.Key, m.Value)).ToList());
+
+        var regexData = await apiInvoker.ExecuteAsync<List<RegexRollDTO>>(RestMethod.GET, "/api/regexRolls");
+        if (regexData.IsSuccess)
+            regexes.AddRange(regexData.Data.Select(m => new KeyValuePair<Guid, string>(m.Guid, $"{m.Name} -> {m.Description}")));
+    }
+
+    public void PassData(MediatorRegexDTO apiRegexDTO)
+    {
+        mediatorRegex.MediatorId = MediatorId;
+        mediatorRegex.IsActive = apiRegexDTO.IsActive;
+        mediatorRegex.LogPort = apiRegexDTO.LogPort;
+        mediatorRegex.RegexInput = apiRegexDTO.RegexInput;
+        mediatorRegex.RegexRollId = apiRegexDTO.RegexRollId;
+        mediatorRegex.ReplacePattern = apiRegexDTO.ReplacePattern;
+        mediatorRegex.Guid = apiRegexDTO.Guid;
+
+        StateHasChanged();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        mediatorRegex.MediatorId = MediatorId;
+
+        if (editContext.Validate())
+        {
+            bool isEditMode = mediatorRegex.Guid != null && mediatorRegex.Guid != Guid.Empty;
+
+            var data = await apiInvoker.ExecuteAsync(
+                isEditMode ? RestMethod.PUT : RestMethod.POST,
+                $"/api/mediators/{MediatorId}/regexs",
+                mediatorRegex,
+                htmlElement: "#modal_form_api_regex");
+            if (data)
+            {
+                if (isEditMode)
+                    await uiTools.Notification(UITools.MessageType.Success, "عبارت با قاعده با موفقیت ویرایش شد");
+                else
+                    await uiTools.Notification(UITools.MessageType.Success, "عبارت با قاعده جدید با موفقیت ثبت شد");
+
+                if (OnSuccess is not null)
+                    OnSuccess();
+
+                mediatorRegex = new() { LogPort = MediatorLogPort.HttpRequestBody };
+            }
+        }
+    }
+
+}

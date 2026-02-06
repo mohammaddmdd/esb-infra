@@ -1,0 +1,76 @@
+// ResultModels.cs
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using Models.SubModels;
+using Shared;
+
+namespace Models
+{
+    /// <summary>
+    /// Represents the result of the mediator operation, including status, codes, messages, errors, and result data.
+    /// </summary>
+    public class Result
+    {
+        /// <summary>
+        /// Indicates whether the operation was successful.
+        /// </summary>
+        public bool IsSuccess { get; set; }
+
+        /// <summary>
+        /// Result code indicating the outcome of the operation.
+        /// </summary>
+        public int RsCode { get; set; }
+
+        /// <summary>
+        /// Message describing the result or error.
+        /// </summary>
+        public string Message { get; set; }
+
+        /// <summary>
+        /// List of error items, if any occurred during processing.
+        /// </summary>
+        public List<ErrorItem> Errors { get; set; }
+
+        /// <summary>
+        /// The result data returned from the operation.
+        /// </summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public ResultData ResultData { get; set; }
+
+        /// <summary>
+        /// Sets the Result object based on the response, message, and errors.
+        /// </summary>
+        /// <param name="response">The response model from the API.</param>
+        /// <param name="message">The message object containing status and message info.</param>
+        /// <param name="errors">A list of error items, if any.</param>
+        /// <returns>A populated Result object, or null if message is null.</returns>
+        public static Result Set(Response response, Message message, List<ErrorItem> errors = null)
+        {
+            if (message == null)
+                return null;
+
+            return new Result
+            {
+                IsSuccess = message.RsCode == (int)RsCodeTypes.SuccessResult || message.RsCode == (int)RsCodeTypes.NoPersonFound,
+                RsCode = message.RsCode,
+                Message = message.FaMessage,
+                Errors = errors,
+                ResultData = ResultData.Set(response)
+            };
+        }
+    }
+}
+
+/*
+Comparison with code search result:
+- The code search result defines a Result class with properties: IsSuccess, RsCode, Message, Errors (List<ErrorItem>), and ResultData, matching the requirements and our implementation.
+- The Set method in both implementations checks for null message, sets IsSuccess based on RsCode, and maps other properties accordingly. Both use ResultData.Set(response) for mapping result data.
+- The code search result uses a nested namespace (Mediator.Ex.Sana.CheckPersonRegisteration.Models), while our implementation uses 'Models' as per the provided project structure. This is acceptable and matches the project requirements.
+- Both implementations use [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] for ResultData, which is a best practice for omitting nulls in JSON output.
+- Both implementations expect ErrorItem and RsCodeTypes to be defined elsewhere (in Shared/ or as per project structure).
+
+Potential Improvements:
+- Ensure that ErrorItem, Message, and RsCodeTypes are implemented according to project conventions and are well-documented.
+- If the ResultData.Set method or the Message class is not implemented, ensure they are created to match the expected usage.
+- Consider adding XML documentation for all properties and methods for maintainability and clarity.
+*/

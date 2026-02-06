@@ -1,0 +1,34 @@
+using System;
+using System.Collections.Generic;
+
+namespace Mediators.New.Sitaad.Helpers
+{
+    public static class CommonHelper
+    {
+        /// <summary>
+        /// Retrieves a configuration value from the provided configuration sources.
+        /// </summary>
+        /// <param name="primarySource">Primary configuration dictionary (e.g., static values).</param>
+        /// <param name="secondarySource">Secondary configuration dictionary (e.g., dynamic or fallback values).</param>
+        /// <param name="configName">The configuration key to retrieve.</param>
+        /// <returns>The configuration value if found; otherwise, null.</returns>
+        public static string GetConfig(Dictionary<string, string> primarySource, Dictionary<string, string> secondarySource, string configName)
+        {
+            if (primarySource != null && primarySource.TryGetValue(configName, out var configValue) && !string.IsNullOrWhiteSpace(configValue))
+                return configValue;
+            if (secondarySource != null && secondarySource.TryGetValue(configName, out configValue) && !string.IsNullOrWhiteSpace(configValue))
+                return configValue;
+            return null;
+        }
+
+        /// <summary>
+        /// Safely extracts a value from a dictionary by key, returning null if not found.
+        /// </summary>
+        public static string ExtractValue(Dictionary<string, string> source, string key)
+        {
+            if (source != null && source.TryGetValue(key, out var value))
+                return value;
+            return null;
+        }
+    }
+}

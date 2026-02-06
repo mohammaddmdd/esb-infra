@@ -1,0 +1,141 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.RegexRolls.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.RegexRolls.Command;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_create_regexRoll" Title="@regexRollModalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_RegexRoll.GetAccessKey(AccessMode.Create))">
+    <_RegexRollForm OnSuccess="OnCreated"></_RegexRollForm>
+</_Modal>
+
+<_Modal Id="modal_edit_regexRoll" Title="@regexRollModalText" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_RegexRoll.GetAccessKey(AccessMode.Edit))">
+    <_RegexRollForm OnSuccess="OnEdited" RegexRollData="RegexRollData" RegexRollGuid="RegexRollGuid"></_RegexRollForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف عبارت با قاعده"
+        OnConfirm="ConfirmRemoveRegexRoll" />
+
+<_Card Id="base_info_regexRoll_list" AV_Policy="@(Permission.BaseInfo_RegexRoll.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست عبارات با قاعده">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_regexRoll" AV_Policy="@(Permission.BaseInfo_RegexRoll.GetAccessKey(AccessMode.Create))"> ثبت عبارت با قاعده</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="regexRollList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="Name" Title="نام" TextAlign="ColumnTextAlign.Left"/>
+                <GridColumn Field="Pattern" Title="الگو" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="Description" Title="توضیحات" />
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            RegexRollDTO currItem = context as RegexRollDTO;
+                            <AV Policy="@(Permission.BaseInfo_RegexRoll.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.BaseInfo_RegexRoll.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<RegexRollDTO> regexRollList = new();
+
+    private UpdateRegexRollCommand? RegexRollData { get; set; }
+    private Guid? RegexRollGuid { get; set; }
+    private string regexRollModalText => RegexRollGuid.HasValue ? "ویرایش عبارت با قاعده" : "ثبت عبارت با قاعده";
+    private _Alert? deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_RegexRoll.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        RegexRollData = null;
+        RegexRollGuid = null;
+
+        var _regexRollList = await apiInvoker.ExecuteAsync<List<RegexRollDTO>>(RestMethod.GET, "/api/RegexRolls", htmlElement: "#base_info_regexRoll_list");
+        if (_regexRollList.IsSuccess)
+        {
+            regexRollList = _regexRollList.Data;
+            StateHasChanged();
+        }
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_regexRoll", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_regexRoll", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(RegexRollDTO regexRollDto)
+    {
+        RegexRollData = new UpdateRegexRollCommand() { Guid = regexRollDto.Guid, Name = regexRollDto.Name, Pattern = regexRollDto.Pattern, Description = regexRollDto.Description };
+        RegexRollGuid = regexRollDto.Guid;
+        uiTools.ModalHandler("#modal_edit_regexRoll", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(RegexRollDTO regexRollDto)
+    {
+        RegexRollData = new UpdateRegexRollCommand() { Name = regexRollDto.Name };
+        RegexRollGuid = regexRollDto.Guid;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف عبارت با قاعده {RegexRollData.Name} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveRegexRoll()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/RegexRolls/{RegexRollGuid}", htmlElement: "#base_info_regexRoll_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"عبارات با قاعده {RegexRollData.Name} با موفقیت حذف شد");
+            await LoadData();
+        }
+
+        RegexRollData = null;
+        RegexRollGuid = null;
+    }
+}

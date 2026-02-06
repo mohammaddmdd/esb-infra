@@ -1,0 +1,62 @@
+﻿@using System.Linq.Expressions
+@typeparam TValue
+@inherits InputBase<TValue>
+
+
+<div class="form-group">
+    <label class="form-control-label">
+        @SharedFiled.Title
+        @if (SharedFiled.IsRequired)
+        {
+            <span class="text-danger">*</span>
+        }
+    </label>
+    @if (typeof(TValue) == typeof(int) || typeof(TValue) == typeof(int?) || typeof(TValue) == typeof(long) || typeof(TValue) == typeof(long?))
+    {
+        <InputNumber type="@SharedFiled.Type" class='@($"form-control {(SharedFiled.IsLTR ? "ltr" : "")}")' placeholder="@SharedFiled.Placeholder" disabled="@SharedFiled.Disabled" Value="@CurrentValue" ValueChanged="OnInputValueChange" TValue="TValue" ValueExpression="ValidationFor" />
+    }
+    @*else
+    {
+        <InputNumber type="@SharedFiled.Type" class='@($"form-control {(SharedFiled.IsLTR ? "ltr" : "")}")' placeholder="@SharedFiled.Placeholder" disabled="@SharedFiled.Disabled" Value="@CurrentValue" ValueChanged="OnInputValueChange" TValue="TValue" ValueExpression="ValidationFor" />        
+    }*@
+    @* else if (typeof(TValue) == typeof(string))
+    {
+    <InputText type="@SharedFiled.Type" class='@($"form-control {(SharedFiled.IsLTR ? "ltr" : "")}")' placeholder="@SharedFiled.Placeholder" disabled="@SharedFiled.Disabled" Value="@CurrentValue" ValueChanged="OnInputValueChange" ValueExpression="ValidationFor" />
+    }*@
+
+    <ValidationMessage For="@ValidationFor" class="invalid-feedback"></ValidationMessage>
+    @if (SharedFiled.Description.Length > 0)
+    {
+        <span class="form-text text-muted">@SharedFiled.Description</span>
+    }
+</div>
+
+
+@code {
+    [Parameter] public ElementSharedFiled SharedFiled { get; set; } = new();
+    [Parameter, EditorRequired] public Expression<Func<TValue>> ValidationFor { get; set; } = default!;
+    [CascadingParameter] private EditContext EditContext { get; set; }
+
+
+    protected override bool TryParseValueFromString(string value, out TValue result, out string validationErrorMessage)
+    {
+        validationErrorMessage = null;
+        try
+        {
+            result = (TValue)Convert.ChangeType(value, typeof(TValue));
+            return true;
+        }
+        catch
+        {
+            result = default;
+            return false;
+        }
+    }
+
+    private void OnInputValueChange(TValue value)
+    {
+        CurrentValue = value;
+        EditContext.NotifyValidationStateChanged();
+        EditContext.Validate();
+    }
+}

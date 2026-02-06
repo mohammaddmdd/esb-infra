@@ -1,0 +1,17 @@
+using Newtonsoft.Json;
+using System.ComponentModel;
+
+namespace Mediator.Ex.Sitaad.Barat.PublishRequestInquiry.Models
+{
+    public class InputRequest
+    {
+        [Description("رشته ی شامل اطلاعات کارگزار")]
+        public string ClientInfo { get; set; }
+
+        [Description(" شماره/شناسه ملی فرد مورد نظر  ")]
+        public string NationalNumber { get; set; }
+
+        [Description("شناسه یکتای 13 رقمی درخواست")]
+        public string RequestId { get; set; }
+    }
+}

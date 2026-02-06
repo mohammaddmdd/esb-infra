@@ -1,0 +1,28 @@
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.PromissoryCancel.Models
+{
+    public class ResultData
+    {
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+        [JsonProperty("unSignedPdf")]
+        public string UnSignedPdf { get; set; }
+        [JsonProperty("message")]
+        public string Message { get; set; }
+        [JsonProperty("requestDTO")]
+        public object RequestDTO { get; set; }
+
+        public static ResultData Create(Info info)
+        {
+            if (info == null) return null;
+            return new ResultData
+            {
+                RequestId = info.RequestId,
+                UnSignedPdf = info.UnSignedPdf,
+                Message = info.Message,
+                RequestDTO = info.RequestDTO
+            };
+        }
+    }
+}

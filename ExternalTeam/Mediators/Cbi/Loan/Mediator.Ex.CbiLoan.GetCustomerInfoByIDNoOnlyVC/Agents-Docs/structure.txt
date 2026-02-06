@@ -1,0 +1,17 @@
+Project Structure:
+
+├── Mediator.cs                                  // Implements the IMediator interface to process and mediate requests.
+├── Extensions/
+│   └── CommonExtension.cs                       // Provides extension methods for common operations, like checking if a string is a digit.
+├── Helpers/
+│   └── HeadersHelper.cs                         // Contains helper methods for adding headers to a dispatcher message.
+├── Models/
+│   ├── InputRequestModels.cs                    // Defines the InputRequest model for incoming requests.
+│   ├── OutputRequestModels.cs                   // Defines the OutputRequest model for outgoing requests and includes a Create method (usually same as input request).
+│   ├── ResponseModels.cs                        // Defines the Response model for the responses the api http request response.
+│   ├── ResultModels.cs                          // Defines the Result model for the results.
+│   └── SubModels/
+│       └── ResultDataModel.cs                   // Defines the ResultData model for the result data.
+└── Shared/
+    ├── MediatorConst.cs                         // Defines constants used throughout the mediator.
+    └── RsCodeTypes.cs                           // Defines an enum for different states

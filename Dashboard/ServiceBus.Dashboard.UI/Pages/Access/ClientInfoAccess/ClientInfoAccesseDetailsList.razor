@@ -1,0 +1,12 @@
+﻿@attribute [Route(PageUrl.Access_ClientInfoAccessDetailsList)]
+@attribute [Authorize]
+
+<ServiceBus.Dashboard.UI.Shared.Partials.Features.Access.ClientInfoAccess.Details._ClientInfoAccessDetailsList Id="@Id" UserName="@Username" IP="@IP" GateType="@Gatetype" />
+
+@code {
+
+	[Parameter] public int? Id { get; set; }
+	[Parameter] public string? Username { get; set; }
+	[Parameter] public string? IP { get; set; }
+	[Parameter] public string? Gatetype { get; set; }
+}

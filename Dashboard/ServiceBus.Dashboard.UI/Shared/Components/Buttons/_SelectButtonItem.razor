@@ -1,0 +1,36 @@
+﻿@inject AccessManager accessManager
+@typeparam TItem
+
+<AV Policy="@AV_Policy">
+    @if (ChildContent != null)
+        @ChildContent
+
+    </AV>
+
+
+    @code {
+    [CascadingParameter] private _SelectButton<TItem> SelectButton { get; set; }
+    [Parameter] public string AV_Policy { get; set; }
+    [Parameter] public string Title { get; set; }
+    [Parameter] public Action<TItem> OnClick { get; set; }
+    [Parameter] public TItem Data { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (SelectButton == null)
+            throw new ArgumentNullException();
+
+        if (await (accessManager.IsAccess(AV_Policy)))
+            SelectButton.AddItem((Title, OnClick, Data));
+    }
+
+    //protected override Task OnParametersSetAsync()
+    //{
+    //    if (SelectButton == null)
+    //        throw new ArgumentNullException();
+
+    //    if (await(accessManager.IsAccess(AV_Policy)))
+    //        SelectButton.AddItem((Title, OnClick, Data));
+    //}
+}

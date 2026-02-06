@@ -1,0 +1,169 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+
+<_Card Class="mt-6" AV_Policy="@GetAccessKey(AccessMode.View)">
+    <_CardHeader Title="لیست قوانین سرویس محور">
+    </_CardHeader>
+    <_CardBody Id="card_header_component_list">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="gridItems"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<BusinessRuleTemplatePropServiceModel> args) =>OnKendoChangeState(args)"
+                     
+                     OnRowRender="OnRowRenderHandler"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <DetailTemplate>
+                @{
+                    var currItem = context as BusinessRuleTemplatePropServiceModel;
+                    <_ServiceOrientedForm 
+                        BusinessRuleEntityType="@BusinessRuleEntityType" 
+                        BusinessRuleEntityId="@BusinessRuleEntityId" 
+                        BusinessRuleId="BusinessRuleId" 
+                        BusinessRuleService="@fetchData" 
+                        BusinessRulePropItem="@currItem" 
+                        OnSuccess="OnChangeServiceOriented" />
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridColumn Field="Title" Title="نام ورودی">
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleTemplatePropServiceModel;
+                            if (currItem.Item == null)
+                            {
+                                <span>@currItem.Title @(currItem.Item is null ? $" (نیاز به تکمیل)" : "")</span>
+                            }
+                            else
+                            {
+                                if (currItem.Item.InputPlace == ApiGateway.Core.Business.Enums.InputPlace.Body)
+                                {
+                                    <span>@currItem.Title @(string.IsNullOrEmpty(currItem.Item.InputSelectorString.GetInputOutputFullName(fetchData.Inputs)) ? "(تایپ ورودی خروجی موجود نیست یا غیر فعال است.)" : "")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>@currItem.Title </span>
+                                }
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="Name" Title="نام متغیر" />
+                <GridColumn Field="TypeTitle" Title="نوع ورودی" />
+                <GridColumn Field="TypeName" Title="جنس ورودی" />
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public BusinessRuleEntity BusinessRuleEntityType { get; set; }
+    [Parameter] public int BusinessRuleEntityId { get; set; }
+    [Parameter] public Guid BusinessRuleId { get; set; }
+
+    private List<BusinessRuleTemplatePropServiceModel> gridItems = new();
+    private BusinessRuleServiceDTO? fetchData;
+    private _Alert? deleteAlert;
+
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string componentCreateId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string componentEditId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<BusinessRuleTemplatePropServiceModel> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnRowRenderHandler(GridRowRenderEventArgs args)
+    {
+        var item = args.Item as BusinessRuleTemplatePropServiceModel;
+
+        args.Class = item.Item is null ? "bg-warning text-white" : "";
+    }
+
+    private string GetAccessKey(AccessMode accessMode) =>
+       BusinessRuleEntityType == BusinessRuleEntity.ModuleApi ?
+       Permission.ModuleApiBusinessRule_ServiceOriented.GetAccessKey(accessMode) :
+       Permission.ModuleApiSubscriptionBusinessRule_ServiceOriented.GetAccessKey(accessMode);
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<BusinessRuleServiceDTO>(
+            RestMethod.GET,
+            $"/api/BusinessRules/BusinessRuleItems/{BusinessRuleId}",
+            htmlElement: $"#{componentViewId}");
+        if (data.IsSuccess)
+        {
+            fetchData = data.Data;
+            gridItems = data.Data.Props.ToList();
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async void OnChangeServiceOriented()
+    {
+        await LoadData();
+    }
+
+    //private void OnEdit(BusinessRuleBaseDTO item)
+    //{
+    //    if (businessRuleFormComponent is not null)
+    //    {
+    //        businessRuleFormComponent.SetData(item);
+    //        uiTools.ModalHandler($"#{componentEditId}", UITools.ModalState.Show);
+    //    }
+    //}
+
+    //private async void OnEdited()
+    //{
+    //    uiTools.ModalHandler($"#{componentEditId}", UITools.ModalState.Hide);
+    //    await LoadData();
+    //}
+
+    //private void OnDelete(BusinessRuleBaseDTO item)
+    //{
+    //    selectedRule = item;
+    //    deleteAlert.ShowAlert(description: $"آیا از حذف قانون {item.Title} اطمینان دارید؟");
+    //}
+
+    //private async void ConfirmRemove()
+    //{
+    //    var data = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BusinessRules/DeleteRuleMap/{selectedRule.BrtId}");
+    //    if (data)
+    //    {
+    //        await uiTools.Notification(UITools.MessageType.Success, $"قانون {selectedRule.Title} با موفقیت حذف شد");
+    //        await LoadData();
+    //    }
+    //    selectedRule = null;
+    //}
+}

@@ -1,0 +1,93 @@
+<h4 class="title-page">مقایسه سرویسهای ماژول<span class="glyphicon glyphicon-stop"></span></h4>
+
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="col-md-12">
+  <div class="table-section clearfix form-horizontal">
+    <!--<div class="form-group">
+      <div class="search-box">
+        <div class="col-md-7 col-md-push-5 input-group">
+          <span class="input-group-addon">
+            <i class="glyphicon glyphicon-search"></i>
+          </span>
+          <input type="text" class="form-control" (input)="searchOnTable()" placeholder="... جستجو" [(ngModel)]="searchInput" />
+        </div>
+      </div>
+    </div>-->
+    <div class="col-md-12">
+      <div class="form-group clearfix">
+        <kendo-grid #grid class="k-rtl" id="myGrid"
+                    [data]="gridData"
+                    [pageSize]="state.take"
+                    [skip]="state.skip"
+                    [sort]="state.sort"
+                    [filter]="state.filter"
+                    [sortable]="true"
+                    [filterable]="true"
+                    (dataStateChange)="dataStateChange($event)"
+                    (cellClick)="cellClickHandler($event)"
+                    [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                    }"
+                    (pageChange)="pageChange($event)">
+          <ng-template kendoGridToolbarTemplate>
+            <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+          </ng-template>
+          <kendo-grid-excel fileName="compare.xlsx"></kendo-grid-excel>
+          <kendo-grid-column title="ردیف" width="50">
+            <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+              {{rowIndex + 1}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="operationId" title="شناسه سرویس">
+          </kendo-grid-column>
+
+          <kendo-grid-column field="oldApiString" title="سرویس قدیم">
+          </kendo-grid-column>
+
+          <kendo-grid-column field="newApiString" title="سرویس جدید">
+          </kendo-grid-column>
+
+          <kendo-grid-column field="stateText" title="وضعیت">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              {{getStateName(dataItem.state)}}
+            </ng-template>
+          </kendo-grid-column>
+
+          <kendo-grid-column field="isSelected" filter="boolean" [sortable]="false">
+            <ng-template kendoGridHeaderTemplate>
+              <span class="is-active-lable">انتخاب</span>
+              <label class="containerCheckBox editable-entry">
+                <input type="checkbox" [checked]="isSelectedAllToggled" (change)="isSelectedAllToggle()" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+            <ng-template kendoGridCellTemplate let-dataItem>
+              <label class="containerCheckBox editable-entry">
+                <input [(ngModel)]="dataItem.isSelected" name="isSelected{{rowIndex}}" class="table-input" type="checkbox"
+                       [disabled]="true" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+              <label class="containerCheckBox editable-entry">
+                <input [(ngModel)]="dataItem.isSelected" kendoGridFocusable name="isSelected{{rowIndex}}" class="table-input" type="checkbox" />
+                <span class="checkmark"></span>
+              </label>
+            </ng-template>
+          </kendo-grid-column>
+        </kendo-grid>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="form-group">
+  <div class="col-md-10 form-direction-elm">
+    <button type="button" (click)="submitAll()" class="btn btn-success"><span class="glyphicon glyphicon-floppy-disk"></span>ثبت</button>
+  </div>
+</div>
+
+

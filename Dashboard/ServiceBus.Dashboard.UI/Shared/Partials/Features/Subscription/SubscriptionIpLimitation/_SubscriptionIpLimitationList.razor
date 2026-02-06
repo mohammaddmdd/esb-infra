@@ -1,0 +1,155 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Model;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+
+<_Modal Id="modal_create_subscription_ip_limitation" Title="ثبت محدودیت‌ آی پی" ModalSize="ModalSize.lg" AV_Policy="@(Permission.Subscriptions_SubscriptionIpLimitationList.GetAccessKey(AccessMode.Create))">
+    <_SubscriptionIpLimitationForm OnSuccess="OnSuccess" SubscriptionId="SubscriptionId"></_SubscriptionIpLimitationForm>
+</_Modal>
+
+<_Modal Id="modal_edit_subscription_ip_limitation" Title="ویرایش محدودیت‌ آی پی" ModalSize="ModalSize.lg" AV_Policy="@(Permission.Subscriptions_SubscriptionIpLimitationList.GetAccessKey(AccessMode.Edit))">
+    <_SubscriptionIpLimitationForm @ref="subscriptionIpLimitationForm" OnSuccess="OnSuccess" SubscriptionId="SubscriptionId"></_SubscriptionIpLimitationForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف محدودیت‌ آی پی"
+        OnConfirm="ConfirmRemoveSubscriptionIpLimitation" />
+
+<_Card Id="subscription_api_list" AV_Policy="@(Permission.Subscriptions_SubscriptionIpLimitationList.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست محدودیت‌های آی پی">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_subscription_ip_limitation" AV_Policy="@(Permission.Subscriptions_SubscriptionIpLimitationList.GetAccessKey(AccessMode.Create))"> ثبت دسترسی</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="subscriptionIpLimitationList"
+                     Pageable="true"
+                     OnStateChanged="(GridStateEventArgs<SubscriptionIpLimitationDTO> args) =>OnKendoChangeState(args)"
+                     
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+			<GridToolBarTemplate>
+				<GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+			</GridToolBarTemplate>
+			<GridExport>
+				<GridExcelExport FileName="export" AllPages="true" />
+			</GridExport>
+            <GridColumns>
+                <GridColumn Field="FromIpAddress" Title="آی پی از" Width="250px"></GridColumn>
+                <GridColumn Field="ToIpAddress" Title="آی پی تا" Width="250px"></GridColumn>
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            SubscriptionIpLimitationDTO currItem = context as SubscriptionIpLimitationDTO;
+                            <_SelectButton Title="عملیات" TItem="SubscriptionIpLimitationDTO">
+                                <_SelectButtonItem TItem="SubscriptionIpLimitationDTO" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.Subscriptions_SubscriptionIpLimitationList.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="SubscriptionIpLimitationDTO" Title="حذف" Data="currItem" OnClick="OnDeleteSubscriptionIpLimitation" AV_Policy="@(Permission.Subscriptions_SubscriptionIpLimitationList.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+
+            </GridColumns>
+        </TelerikGrid>
+
+    </_CardBody>
+</_Card>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int SubscriptionId { get; set; }
+
+    private List<SubscriptionIpLimitationDTO> subscriptionIpLimitationList = new();
+    private _SubscriptionIpLimitationForm? subscriptionIpLimitationForm;
+    private int SubscriptionIpLimitationId { get; set; }
+
+    private _Alert deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Subscriptions_SubscriptionIpLimitationList.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<SubscriptionIpLimitationDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<List<SubscriptionIpLimitationDTO>>(RestMethod.GET, $"api/subscriptions/{SubscriptionId}/IpLimitation", htmlElement: "#card_module_api_list");
+        if (data.IsSuccess)
+        {
+            subscriptionIpLimitationList = new();
+            subscriptionIpLimitationList = data.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private void OnEdit(SubscriptionIpLimitationDTO subscriptionIpLimitation)
+    {
+        if (subscriptionIpLimitation is not null)
+        {
+            subscriptionIpLimitationForm.SetModel(subscriptionIpLimitation);
+            uiTools.ModalHandler("#modal_edit_subscription_ip_limitation", UITools.ModalState.Show);
+        }
+    }
+
+
+    private async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_subscription_ip_limitation", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#modal_edit_subscription_ip_limitation", UITools.ModalState.Hide);
+
+        await LoadData();
+    }
+
+    private void OnDeleteSubscriptionIpLimitation(SubscriptionIpLimitationDTO subscription)
+    {
+        SubscriptionIpLimitationId = subscription.SubscriptionIpLimitationId;
+        deleteAlert.ShowAlert(description: $"آیا از حذف محدودیت‌ آی پی اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveSubscriptionIpLimitation()
+    {
+        var model = new UpdateSubscriptionIpLimitationsUpdateCommand();
+        model.DeletedIpLimitationIds.Add(SubscriptionIpLimitationId);
+
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"api/subscriptions/{SubscriptionId}/IpLimitation", model);
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"محدودیت‌ آی پی با موفقیت حذف شد");
+            await LoadData();
+        }
+        SubscriptionIpLimitationId = 0;
+        model = new();
+    }
+
+}

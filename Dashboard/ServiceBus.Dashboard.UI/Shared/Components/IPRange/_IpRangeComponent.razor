@@ -1,0 +1,422 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Model;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using System.Net;
+@using System.Globalization
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext">
+    <div class="form-group row mb-4">
+        <div class="col-lg-@(showIpEnd?"6":"12")">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="آیپی",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title= showIpEnd ? "آیپی کلاینت از" : "آیپی کلاینت",
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@ipStart"
+                         ValidationFor="@(()=>ipStart)" />
+
+
+        </div>
+        @if (showIpEnd)
+        {
+
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+											Placeholder="آیپی",
+											Disabled=false,
+											IsRequired=false,
+											Title="آیپی کلاینت تا",
+											IsLTR=true,
+											ActionOnClick=(()=>{FillList();}),
+											ActionIcon="bi bi-plus fs-2x"
+
+										})"
+                             @bind-Value="@ipEnd"
+                             ValidationFor="@(()=>ipEnd)" />
+            </div>
+
+            <div class="form-group row mb-4">
+                <div class="col-lg-6">
+                    <span>فعال از تاریخ:</span>
+                    <PersianDatePicker @bind-Value="registerNewIpRangeActiveFromPersian"
+                                       Visible="true"
+                                       Disabled="false"
+                                       CalendarType="Blazor.PersianDatePicker.Calendar.SingleModeJalali"
+                                       DigitType="DigitType.Persian"
+                                       DateFormat="DateFormat.yyyy_slash_MM_slash_dd"
+                                       MinDateSetOnToday="false"
+                                       Placeholder="انتخاب تاریخ شروع"
+                                       CssClass="form-control"
+                                       OnChange="OnRegisterNewIpRangeActiveFromCalendarChange" />
+                </div>
+
+                <div class="col-lg-6">
+                    <span>فعال تا تاریخ:</span>
+                    <PersianDatePicker @bind-Value="registerNewIpRangeActiveUntilPersian"
+                                       Visible="true"
+                                       Disabled="false"
+                                       CalendarType="Blazor.PersianDatePicker.Calendar.SingleModeJalali"
+                                       DigitType="DigitType.Persian"
+                                       DateFormat="DateFormat.yyyy_slash_MM_slash_dd"
+                                       MinDateSetOnToday="false"
+                                       Placeholder="انتخاب تاریخ پایان"
+                                       CssClass="form-control"
+                                       OnChange="OnRegisterNewIpRangeActiveUntilCalendarChange" />
+                </div>
+            </div>
+        }
+        else
+        {
+            @if (isActiveDateTimesVisible)
+            {
+                <div>
+                    <br />
+                    <span>فعال از تاریخ:</span>
+                    <PersianDatePicker @bind-Value="activeFromPersian"
+                                       Visible="true"
+                                       Disabled="false"
+                                       CalendarType="Blazor.PersianDatePicker.Calendar.SingleModeJalali"
+                                       DigitType="DigitType.Persian"
+                                       DateFormat="DateFormat.yyyy_slash_MM_slash_dd"
+                                       MinDateSetOnToday="false"
+                                       Placeholder="انتخاب تاریخ شروع"
+                                       CssClass="form-control"
+                                       OnClear="OnActiveFromClear"
+                                       OnChange="OnActiveFromCalendarChange" />
+                    <br />
+                    <span>فعال تا تاریخ:</span>
+                    <PersianDatePicker @bind-Value="activeUntilPersian"
+                                       Visible="true"
+                                       Disabled="false"
+                                       CalendarType="Blazor.PersianDatePicker.Calendar.SingleModeJalali"
+                                       DigitType="DigitType.Persian"
+                                       DateFormat="DateFormat.yyyy_slash_MM_slash_dd"
+                                       MinDateSetOnToday="false"
+                                       Placeholder="انتخاب تاریخ پایان"
+                                       CssClass="form-control"
+                                       OnClear="OnActiveUntilClear"
+                                       OnChange="OnActiveUntilCalendarChange" />
+                </div>
+            }
+        }
+        <div class="form-group row mb-4">
+            @if (showIpEnd)
+            {
+                <div class="col-lg-12">
+                    <TelerikGrid Resizable="true" Data="ipInfoList"
+                                 SelectionMode="@GridSelectionMode.Multiple"
+                                 SelectedItemsChanged="@((IEnumerable<ClientIpViewModel> items)=>OnSelectedRow(items))"
+                                 SelectedItems="@selectedItems"
+                                 Pageable="true"
+                                 Sortable="true"
+                                 FilterMode="@GridFilterMode.FilterRow"
+                                 @ref="@GridRef">
+
+                        <GridToolBarTemplate>
+                            <button type="button" class="btn btn-sm btn-danger" @onclick="OnDeleteSelectedIps">حذف آیپی‌های انتخابی</button>
+                        </GridToolBarTemplate>
+
+                        <GridColumns>
+                            <GridCheckboxColumn Visible="@(ipInfoList.Count>0)" />
+                            <GridColumn Width="150px" Field="@nameof(ClientIpViewModel.IpAddress)" Title="آیپی" />
+
+                            @if (isActiveDateTimesVisible)
+                            {
+                                <GridColumn Width="200px" Field="@nameof(ClientIpViewModel.ActiveFrom)" Filterable="false" Title="فعال‌سازی از تاریخ:">
+                                    <Template Context="gridContext">
+                                        <PersianDatePicker @bind-Value="((ClientIpViewModel)gridContext).ActiveFromPersian"
+                                                           Visible="true"
+                                                           Disabled="false"
+                                                           CalendarType="Blazor.PersianDatePicker.Calendar.SingleModeJalali"
+                                                           DigitType="DigitType.Persian"
+                                                           DateFormat="DateFormat.yyyy_slash_MM_slash_dd"
+                                                           MinDateSetOnToday="false"
+                                                           Placeholder="انتخاب تاریخ شروع"
+                                                           CssClass="form-control" />
+                                    </Template>
+                                </GridColumn>
+                                <GridColumn Width="200px" Field="@nameof(ClientIpViewModel.ActiveUntil)" Filterable="false" Title="فعال‌سازی تا تاریخ:">
+                                    <Template Context="gridContext">
+                                        <PersianDatePicker @bind-Value="((ClientIpViewModel)gridContext).ActiveUntilPersian"
+                                                           Visible="true"
+                                                           Disabled="false"
+                                                           CalendarType="Blazor.PersianDatePicker.Calendar.SingleModeJalali"
+                                                           DigitType="DigitType.Persian"
+                                                           DateFormat="DateFormat.yyyy_slash_MM_slash_dd"
+                                                           MinDateSetOnToday="false"
+                                                           Placeholder="انتخاب تاریخ پایان"
+                                                           CssClass="form-control" />
+                                    </Template>
+                                </GridColumn>
+                            }
+                            <GridColumn Width="100px" Resizable="true">
+                                <Template Context="myContext">
+                                    @{
+                                        var currItem = myContext as ClientIpViewModel;
+                                        <AV>
+                                            <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDeleteIp(currItem))">حذف</button>
+                                        </AV>
+                                    }
+                                </Template>
+                            </GridColumn>
+                        </GridColumns>
+
+                    </TelerikGrid>
+                </div>
+            }
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private string activeFromPersian;
+    private string activeUntilPersian;
+    private string registerNewIpRangeActiveFromPersian;
+    private DateTime? registerNewIpRangeActiveFrom;
+    private string registerNewIpRangeActiveUntilPersian;
+    private DateTime? registerNewIpRangeActiveUntil;
+    public List<ClientIpViewModel> ipInfoList = new();
+
+    [Parameter]
+    public string ipStart
+    {
+        get;
+        set;
+    } = string.Empty;
+
+    [Parameter] public string ipEnd { get; set; } = string.Empty;
+    [Parameter] public bool showIpEnd { get; set; } = false;
+    [Parameter] public Action OnAddIpList { get; set; }
+    [Parameter] public bool isActiveDateTimesVisible { get; set; } = true;
+
+    //When user edits the ip row from _ClientIpList page, so it's the single item value
+    [Parameter] public DateTime? activeFrom { get; set; }
+
+    //When user edits the ip row from _ClientIpList page, so it's the single item value
+    [Parameter] public DateTime? activeUntil { get; set; }
+
+    private EditContext editContext;
+    private string? placeholder { get; set; } = string.Empty;
+    private IEnumerable<ClientIpViewModel> selectedItems = Enumerable.Empty<ClientIpViewModel>();
+    private TelerikGrid<ClientIpViewModel> GridRef { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            ipInfoList = new();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(placeholder);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        activeFromPersian = activeFrom?.ToShamsiDate();
+        activeUntilPersian = activeUntil?.ToShamsiDate();
+    }
+
+    private void OnSelectedRow(IEnumerable<ClientIpViewModel> items)
+    {
+        selectedItems = items;
+    }
+
+    private void OnDeleteSelectedIps()
+    {
+        if (selectedItems.Count() == 0)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "لیست آیپی ها خالی است");
+            return;
+        }
+
+        foreach (var item in selectedItems)
+        {
+            ipInfoList.Remove(item);
+        }
+        ipInfoList = ipInfoList.ToList();
+        selectedItems = Enumerable.Empty<ClientIpViewModel>();
+        StateHasChanged();
+    }
+
+
+    private void OnDeleteIp(ClientIpViewModel model)
+    {
+        ipInfoList.Remove(model);
+        ipInfoList = ipInfoList.ToList();
+        StateHasChanged();
+    }
+
+    private void OnActiveFromCalendarChange(string date)
+    {
+        activeFrom = activeFromPersian?.ConvertPersianDateToDateTime();
+    }
+
+    private void OnActiveUntilCalendarChange(string date)
+    {
+        activeUntil = activeUntilPersian?.ConvertPersianDateToDateTime();
+    }
+
+    private void OnRegisterNewIpRangeActiveFromCalendarChange()
+    {
+        registerNewIpRangeActiveFrom = registerNewIpRangeActiveFromPersian?.ConvertPersianDateToDateTime();
+    }
+
+    private void OnRegisterNewIpRangeActiveUntilCalendarChange()
+    {
+        registerNewIpRangeActiveUntil = registerNewIpRangeActiveUntilPersian?.ConvertPersianDateToDateTime();
+    }
+
+    private void OnActiveFromClear()
+    {
+        activeFromPersian = null;
+        activeFrom = null;
+    }
+
+    private void OnActiveUntilClear()
+    {
+        activeUntilPersian = null;
+        activeUntil = null;
+    }
+
+    public async Task FillList()
+    {
+        if (string.IsNullOrEmpty(ipStart) || !IsValidIP(ipStart))
+        {
+            uiTools.Notification(UITools.MessageType.Error, "آیپی کلاینت از، خالی است یا فرمت آن نادرست میباشد");
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(ipEnd) && !IsValidIP(ipEnd))
+        {
+            uiTools.Notification(UITools.MessageType.Error, "فرمت آیپی کلاینت تا نادرست میباشد");
+            return;
+        }
+
+        List<string> rangeIpList = new List<string>();
+        if (string.IsNullOrEmpty(ipEnd))
+            rangeIpList.Add(ipStart);
+        else
+        {
+            rangeIpList = IpRangeCalculation(ipEnd, ipStart, rangeIpList);
+        }
+
+        List<ClientIpViewModel> tempList = ipInfoList;
+        foreach (var item in rangeIpList)
+        {
+            if (ipInfoList.FirstOrDefault(x => x.IpAddress == item) != null)
+            {
+                uiTools.Notification(UITools.MessageType.Warning, $"(`این ip({item}) در لیست وجود دارد.");
+                return;
+            }
+            else
+            {
+                ipInfoList.Add(new ClientIpViewModel { IpAddress = item });
+            }
+        }
+        ipInfoList = ipInfoList.ToList();
+
+        FillAllRowsDatesFromRegisterNewIpRangeInputs();
+
+        StateHasChanged();
+
+        ResetData();
+
+        editContext.NotifyValidationStateChanged();
+        if (OnAddIpList is not null)
+            OnAddIpList();
+    }
+
+    private List<string> IpRangeCalculation(string endIp, string currentIp, List<string> rangeIps)
+    {
+        if (currentIp == endIp)
+        {
+            rangeIps.Add(currentIp);
+            return rangeIps;
+        }
+
+        rangeIps.Add(currentIp);
+        var plusedIp = IpPlusCalculation(currentIp);
+        rangeIps = IpRangeCalculation(endIp, plusedIp, rangeIps);
+        return rangeIps;
+    }
+
+    private string IpPlusCalculation(string ip)
+    {
+        var splited = ip.Split(".");
+        var part1 = int.Parse(splited[0]);
+        var part2 = int.Parse(splited[1]);
+        var part3 = int.Parse(splited[2]);
+        var part4 = int.Parse(splited[3]);
+        if (part4 < 255)
+            return $"{part1}.{part2}.{part3}.{part4 + 1}";
+        else if (part3 < 255)
+            return $"{part1}.{part2}.{part3 + 1}.{1}";
+        else if (part2 < 255)
+            return $"{part1}.{part2 + 1}.{1}.{1}";
+        else if (part1 < 255)
+            return $"{part1 + 1}.{1}.{1}.${1}";
+        else
+            return ip;
+    }
+
+    public bool IsValidIP(string ipAddress)
+    {
+        ////Match pattern for IP address
+        //string Pattern = @"^([1-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])(\.([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])){3}$";
+        ////Regular Expression object
+        //Regex check = new Regex(Pattern);
+
+        ////check to make sure an ip address was provided
+        //if (string.IsNullOrEmpty(ipAddress))
+        //    //returns false if IP is not provided
+        //    return false;
+        //else
+        //    //Matching the pattern
+        //    return (ipAddress == "::1" || check.IsMatch(ipAddress, 0));
+
+        if (string.IsNullOrEmpty(ipAddress))
+            return true;
+        else
+            return (ipAddress == "::1" || IPAddress.TryParse(ipAddress, out _));
+    }
+
+    private void FillAllRowsDatesFromRegisterNewIpRangeInputs()
+    {
+        if (registerNewIpRangeActiveFrom.HasValue || registerNewIpRangeActiveUntil.HasValue)
+        {
+            ipInfoList.ForEach(x =>
+            {
+                if (registerNewIpRangeActiveFrom.HasValue)
+                {
+                    x.ActiveFrom = DateOnly.FromDateTime(registerNewIpRangeActiveFrom.Value);
+                }
+
+                if (registerNewIpRangeActiveUntil.HasValue)
+                {
+                    x.ActiveUntil = DateOnly.FromDateTime(registerNewIpRangeActiveUntil.Value);
+                }
+            });
+        }
+    }
+
+    private void ResetData()
+    {
+        ipStart = null;
+        ipEnd = null;
+        registerNewIpRangeActiveFromPersian = null;
+        registerNewIpRangeActiveUntilPersian = null;
+    }
+}

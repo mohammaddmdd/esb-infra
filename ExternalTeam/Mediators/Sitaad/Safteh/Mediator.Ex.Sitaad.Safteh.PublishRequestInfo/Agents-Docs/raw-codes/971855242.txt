@@ -1,0 +1,26 @@
+using System;
+using System.Collections.Generic;
+
+namespace Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Models
+{
+    public class Result
+    {
+        public int RsCode { get; set; }
+        public bool IsSuccess { get; set; }
+        public string Message { get; set; }
+        public ResultData ResultData { get; set; }
+        public List<string> ErrorList { get; set; }
+
+        public static Result Create(int rsCode, bool isSuccess, string message, ResultData resultData, List<string> errorList = null)
+        {
+            return new Result
+            {
+                RsCode = rsCode,
+                IsSuccess = isSuccess,
+                Message = message,
+                ResultData = resultData,
+                ErrorList = errorList ?? new List<string>()
+            };
+        }
+    }
+}

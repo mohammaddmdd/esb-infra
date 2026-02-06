@@ -1,0 +1,788 @@
+﻿@using Newtonsoft.Json
+@using Newtonsoft.Json.Linq
+@using System.Text
+@using System.Web
+@inject IJSRuntime jsRuntime
+@inject UITools uiTools
+
+<div class="json-compare-container">
+    <!-- Compare JSON Button -->
+    <button @onclick="@ToggleCompare" class="btn btn-sm btn-light mb-2 me-2" title="Compare JSON">
+        <i class="fas fa-code-compare"></i>
+    </button>
+
+    <!-- Compare JSON Modal -->
+    @if (showCompareModal)
+    {
+        <div class="modal-backdrop show" @onclick="@CloseCompareModal"></div>
+        <div class="modal show d-block" tabindex="-1" style="background: transparent;">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Compare JSON</h5>
+                        <button type="button" class="btn-close" @onclick="@CloseCompareModal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Original JSON</label>
+                                <textarea class="form-control compare-textarea" @bind="originalJson" rows="10"
+                                          placeholder="Original JSON content"
+                                          style="text-align: left; direction: ltr; font-family: Consolas, monospace;"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">JSON to Compare</label>
+                                <textarea class="form-control compare-textarea" @bind="compareJson" rows="10"
+                                          placeholder="JSON to compare with"
+                                          style="text-align: left; direction: ltr; font-family: Consolas, monospace;"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+                            <button @onclick="@ClearCompare" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Clear
+                            </button>
+
+                            <div class="d-flex gap-2">
+                                <button @onclick="@CompareJson" class="btn btn-primary">
+                                    <i class="fas fa-code-compare"></i> Compare
+                                </button>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(compareResult))
+                        {
+                            <div class="compare-result mt-3">
+                                <label class="form-label">Comparison Result</label>
+                                <div class="compare-result-content p-3 border rounded" style="background-color: #f8f9fa;">
+                                    @((MarkupString)compareResult)
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string CurrentJson { get; set; } = "";
+
+    private bool showCompareModal = false;
+    private string originalJson = "";
+    private string compareJson = "";
+    private string compareResult = "";
+
+    protected override void OnParametersSet()
+    {
+        if (showCompareModal && string.IsNullOrEmpty(originalJson) && !string.IsNullOrEmpty(CurrentJson))
+        {
+            originalJson = CurrentJson;
+        }
+    }
+
+    private void ToggleCompare()
+    {
+        showCompareModal = !showCompareModal;
+        if (showCompareModal)
+        {
+            originalJson = CurrentJson ?? "";
+            compareJson = "";
+            compareResult = "";
+        }
+    }
+
+    private void CloseCompareModal()
+    {
+        showCompareModal = false;
+        originalJson = "";
+        compareJson = "";
+        compareResult = "";
+    }
+
+    private void ClearCompare()
+    {
+        compareJson = "";
+        compareResult = "";
+    }
+
+    private async Task CompareJson()
+    {
+        if (string.IsNullOrEmpty(originalJson) || string.IsNullOrEmpty(compareJson))
+        {
+            await uiTools.Notification(UITools.MessageType.Warning, "Please provide both JSON contents to compare");
+            return;
+        }
+
+        try
+        {
+            var originalToken = JToken.Parse(originalJson);
+            var compareToken = JToken.Parse(compareJson);
+
+            compareResult = GenerateEnhancedComparisonResult(originalToken, compareToken);
+
+            await uiTools.Notification(UITools.MessageType.Success, "Comparison completed");
+        }
+        catch (JsonReaderException ex)
+        {
+            compareResult = $"<div class='text-danger'>Invalid JSON format: {ex.Message}</div>";
+            await uiTools.Notification(UITools.MessageType.Error, "Invalid JSON format");
+        }
+        catch (Exception ex)
+        {
+            compareResult = $"<div class='text-danger'>Error: {ex.Message}</div>";
+            await uiTools.Notification(UITools.MessageType.Error, "Comparison failed");
+        }
+    }
+
+    private string GenerateEnhancedComparisonResult(JToken original, JToken compare)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("<div class='comparison-summary'>");
+
+        if (JToken.DeepEquals(original, compare))
+        {
+            sb.AppendLine("<div class='text-success mb-3'><i class='fas fa-check-circle'></i> JSON structures are identical</div>");
+
+            // Show the formatted JSON with line numbers
+            sb.AppendLine("<div class='complete-json-view'>");
+            sb.AppendLine("<h6>Complete JSON:</h6>");
+            var formattedJson = original.ToString(Formatting.Indented);
+            sb.AppendLine(GenerateJsonWithLineNumbers(formattedJson, false));
+            sb.AppendLine("</div>");
+        }
+        else
+        {
+            sb.AppendLine("<div class='text-warning mb-3'><i class='fas fa-exclamation-triangle'></i> JSON structures differ</div>");
+
+            // Generate the complete JSON with changes highlighted
+            sb.AppendLine("<div class='complete-json-view'>");
+            sb.AppendLine("<h6>Complete JSON with Changes Highlighted:</h6>");
+
+            // Generate the final JSON with proper formatting
+            var finalJson = GenerateFinalJsonWithChanges(original, compare);
+            sb.AppendLine(GenerateJsonWithLineNumbers(finalJson, true));
+
+            sb.AppendLine("</div>");
+
+            // Also show summary of changes
+            sb.AppendLine("<div class='change-summary mt-3'>");
+            sb.AppendLine("<h6>Change Summary:</h6>");
+            var changeSummary = GenerateChangeSummary(original, compare);
+            sb.AppendLine(changeSummary);
+            sb.AppendLine("</div>");
+        }
+
+        sb.AppendLine("</div>");
+        return sb.ToString();
+    }
+
+    private string GenerateFinalJsonWithChanges(JToken original, JToken compare)
+    {
+        // This method creates a properly formatted JSON string with change markers
+        var sb = new StringBuilder();
+        GenerateJsonWithChanges(original, compare, sb, 0);
+        return sb.ToString();
+    }
+
+    private void GenerateJsonWithChanges(JToken original, JToken compare, StringBuilder sb, int indentLevel)
+    {
+        if (original == null && compare == null) return;
+
+        string indent = new string(' ', indentLevel * 2);
+
+        if (original == null || compare == null || original.Type != compare.Type)
+        {
+            // Type mismatch or null values
+            if (original != null)
+            {
+                AppendWithChangeMarker(sb, original.ToString(Formatting.None), "removed", indentLevel);
+            }
+            if (compare != null)
+            {
+                if (original != null) sb.Append(" → ");
+                AppendWithChangeMarker(sb, compare.ToString(Formatting.None), "added", indentLevel);
+            }
+            return;
+        }
+
+        switch (original.Type)
+        {
+            case JTokenType.Object:
+                var originalObj = (JObject)original;
+                var compareObj = (JObject)compare;
+
+                sb.AppendLine("{");
+
+                // Process properties in original order
+                foreach (var originalProp in originalObj.Properties())
+                {
+                    var propName = originalProp.Name;
+                    var compareProp = compareObj.Property(propName);
+
+                    sb.Append($"{indent}  \"{propName}\": ");
+
+                    if (compareProp == null)
+                    {
+                        // Property removed
+                        AppendWithChangeMarker(sb, originalProp.Value.ToString(Formatting.None), "removed", indentLevel);
+                    }
+                    else if (!JToken.DeepEquals(originalProp.Value, compareProp.Value))
+                    {
+                        // Property changed
+                        sb.Append("<span class='diff-changed'>");
+                        GenerateJsonWithChanges(originalProp.Value, compareProp.Value, sb, indentLevel + 1);
+                        sb.Append("</span>");
+                    }
+                    else
+                    {
+                        // Property unchanged
+                        GenerateJsonWithChanges(originalProp.Value, compareProp.Value, sb, indentLevel + 1);
+                    }
+
+                    sb.AppendLine(",");
+                }
+
+                // Check for added properties
+                foreach (var compareProp in compareObj.Properties())
+                {
+                    if (originalObj.Property(compareProp.Name) == null)
+                    {
+                        // Property added
+                        sb.Append($"{indent}  \"{compareProp.Name}\": ");
+                        AppendWithChangeMarker(sb, compareProp.Value.ToString(Formatting.None), "added", indentLevel);
+                        sb.AppendLine(",");
+                    }
+                }
+
+                // Remove trailing comma if exists
+                if (sb.Length > 2 && sb[sb.Length - 2] == ',')
+                {
+                    sb.Remove(sb.Length - 2, 1);
+                }
+
+                sb.Append($"{indent}}}");
+                break;
+
+            case JTokenType.Array:
+                var originalArray = (JArray)original;
+                var compareArray = (JArray)compare;
+
+                sb.AppendLine("[");
+
+                for (int i = 0; i < Math.Max(originalArray.Count, compareArray.Count); i++)
+                {
+                    sb.Append($"{indent}  ");
+
+                    if (i >= originalArray.Count)
+                    {
+                        // Item added
+                        AppendWithChangeMarker(sb, compareArray[i].ToString(Formatting.None), "added", indentLevel);
+                    }
+                    else if (i >= compareArray.Count)
+                    {
+                        // Item removed
+                        AppendWithChangeMarker(sb, originalArray[i].ToString(Formatting.None), "removed", indentLevel);
+                    }
+                    else if (!JToken.DeepEquals(originalArray[i], compareArray[i]))
+                    {
+                        // Item changed
+                        sb.Append("<span class='diff-changed'>");
+                        GenerateJsonWithChanges(originalArray[i], compareArray[i], sb, indentLevel + 1);
+                        sb.Append("</span>");
+                    }
+                    else
+                    {
+                        // Item unchanged
+                        GenerateJsonWithChanges(originalArray[i], compareArray[i], sb, indentLevel + 1);
+                    }
+
+                    sb.AppendLine(",");
+                }
+
+                // Remove trailing comma if exists
+                if (sb.Length > 2 && sb[sb.Length - 2] == ',')
+                {
+                    sb.Remove(sb.Length - 2, 1);
+                }
+
+                sb.Append($"{indent}]");
+                break;
+
+            default:
+                // Primitive values
+                var originalValue = original.ToString();
+                var compareValue = compare.ToString();
+
+                if (originalValue != compareValue)
+                {
+                    sb.Append("<span class='diff-value-changed'>");
+                    sb.Append($"<span class='diff-removed'>\"{HttpUtility.HtmlEncode(originalValue)}\"</span>");
+                    sb.Append(" → ");
+                    sb.Append($"<span class='diff-added'>\"{HttpUtility.HtmlEncode(compareValue)}\"</span>");
+                    sb.Append("</span>");
+                }
+                else
+                {
+                    if (original.Type == JTokenType.String)
+                    {
+                        sb.Append($"\"{HttpUtility.HtmlEncode(originalValue)}\"");
+                    }
+                    else
+                    {
+                        sb.Append(HttpUtility.HtmlEncode(originalValue));
+                    }
+                }
+                break;
+        }
+    }
+
+    private void AppendWithChangeMarker(StringBuilder sb, string value, string changeType, int indentLevel)
+    {
+        string indent = new string(' ', indentLevel * 2);
+        string cssClass = changeType == "added" ? "diff-added" : "diff-removed";
+
+        sb.Append($"<span class='{cssClass}'>");
+
+        // Try to format the value if it's JSON
+        try
+        {
+            var token = JToken.Parse(value);
+            if (token.Type == JTokenType.Object || token.Type == JTokenType.Array)
+            {
+                sb.Append(token.ToString(Formatting.Indented).Replace("\n", $"\n{indent}  "));
+            }
+            else
+            {
+                sb.Append(HttpUtility.HtmlEncode(value));
+            }
+        }
+        catch
+        {
+            sb.Append(HttpUtility.HtmlEncode(value));
+        }
+
+        sb.Append("</span>");
+    }
+
+    private string GenerateJsonWithLineNumbers(string jsonContent, bool isDiff)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("<div class='json-with-line-numbers'>");
+        sb.AppendLine("<table class='json-line-table'>");
+        sb.AppendLine("<tbody>");
+
+        // Split the content into lines
+        var lines = jsonContent.Split('\n');
+        int lineNumber = 1;
+
+        foreach (var line in lines)
+        {
+            var lineContent = line.Replace("\r", "").TrimEnd();
+            if (string.IsNullOrWhiteSpace(lineContent) && lineNumber > 1)
+            {
+                continue; // Skip empty lines except the first one
+            }
+
+            sb.AppendLine("<tr class='json-line'>");
+            sb.AppendLine($"<td class='json-line-number' data-line-number='{lineNumber}'>{lineNumber}</td>");
+
+            if (isDiff && lineContent.Contains("class='diff-") && !lineContent.Contains("<span class='diff-value-changed'>"))
+            {
+                // For diff lines, we need to handle the HTML content properly
+                sb.AppendLine($"<td class='json-line-content'>{lineContent}</td>");
+            }
+            else
+            {
+                sb.AppendLine($"<td class='json-line-content'>{HttpUtility.HtmlEncode(lineContent)}</td>");
+            }
+
+            sb.AppendLine("</tr>");
+            lineNumber++;
+        }
+
+        sb.AppendLine("</tbody>");
+        sb.AppendLine("</table>");
+        sb.AppendLine("</div>");
+
+        return sb.ToString();
+    }
+
+    private string GenerateChangeSummary(JToken original, JToken compare)
+    {
+        var changes = new List<string>();
+        FindChanges(original, compare, "$", changes);
+
+        if (!changes.Any())
+        {
+            return "<div class='text-muted'>No changes detected</div>";
+        }
+
+        var sb = new StringBuilder();
+        sb.AppendLine("<ul class='list-group'>");
+
+        foreach (var change in changes.Take(10)) // Limit to 10 changes for summary
+        {
+            sb.AppendLine($"<li class='list-group-item'>{change}</li>");
+        }
+
+        if (changes.Count > 10)
+        {
+            sb.AppendLine($"<li class='list-group-item text-muted'>... and {changes.Count - 10} more changes</li>");
+        }
+
+        sb.AppendLine("</ul>");
+        return sb.ToString();
+    }
+
+    private void FindChanges(JToken original, JToken compare, string path, List<string> changes)
+    {
+        if (JToken.DeepEquals(original, compare)) return;
+
+        if (original.Type != compare.Type)
+        {
+            changes.Add($"Type changed at {path}: {original.Type} → {compare.Type}");
+            return;
+        }
+
+        switch (original.Type)
+        {
+            case JTokenType.Object:
+                var originalObj = (JObject)original;
+                var compareObj = (JObject)compare;
+
+                foreach (var property in originalObj.Properties())
+                {
+                    var newPath = $"{path}.{property.Name}";
+                    var compareProp = compareObj.Property(property.Name);
+
+                    if (compareProp == null)
+                    {
+                        changes.Add($"Property removed: {newPath}");
+                    }
+                    else
+                    {
+                        FindChanges(property.Value, compareProp.Value, newPath, changes);
+                    }
+                }
+
+                // Check for added properties
+                foreach (var property in compareObj.Properties())
+                {
+                    if (originalObj.Property(property.Name) == null)
+                    {
+                        changes.Add($"Property added: {path}.{property.Name}");
+                    }
+                }
+                break;
+
+            case JTokenType.Array:
+                var originalArray = (JArray)original;
+                var compareArray = (JArray)compare;
+
+                for (int i = 0; i < Math.Max(originalArray.Count, compareArray.Count); i++)
+                {
+                    var newPath = $"{path}[{i}]";
+
+                    if (i >= originalArray.Count)
+                    {
+                        changes.Add($"Array item added: {newPath}");
+                    }
+                    else if (i >= compareArray.Count)
+                    {
+                        changes.Add($"Array item removed: {newPath}");
+                    }
+                    else
+                    {
+                        FindChanges(originalArray[i], compareArray[i], newPath, changes);
+                    }
+                }
+                break;
+
+            default:
+                changes.Add($"Value changed at {path}: \"{original}\" → \"{compare}\"");
+                break;
+        }
+    }
+}
+
+<style>
+    /* JSON Compare Modal Styles */
+    .compare-textarea {
+        font-family: Consolas, 'Courier New', monospace !important;
+        font-size: 12px !important;
+    }
+
+    .compare-result-content {
+        max-height: 500px;
+        overflow: auto;
+        background-color: #f8f9fa !important;
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 12px;
+        line-height: 1.4;
+        padding: 0;
+    }
+
+    .complete-json-view {
+        direction: ltr;
+        text-align: left;
+    }
+
+    .json-diff-output {
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 12px;
+        line-height: 1.4;
+        background-color: #f8f9fa;
+    }
+
+    /* Enhanced JSON Comparison Styles */
+    .diff-removed {
+        background-color: #f8d7da;
+        color: #721c24;
+        padding: 1px 2px;
+        text-decoration: line-through;
+        border-radius: 2px;
+        border-left: 2px solid #dc3545;
+        display: inline;
+    }
+
+    .diff-added {
+        background-color: #d4edda;
+        color: #155724;
+        padding: 1px 2px;
+        border-radius: 2px;
+        border-left: 2px solid #28a745;
+        display: inline;
+    }
+
+    .diff-changed {
+        background-color: #fff3cd;
+        color: #856404;
+        padding: 1px 2px;
+        border-radius: 2px;
+        border-left: 2px solid #ffc107;
+        display: inline;
+    }
+
+    .diff-value-changed {
+        background-color: #e9ecef;
+        padding: 2px 4px;
+        border-radius: 3px;
+        display: inline-block;
+        border: 1px dashed #6c757d;
+    }
+
+    .diff-type-changed {
+        background-color: #d1ecf1;
+        color: #0c5460;
+        padding: 6px 10px;
+        border-radius: 3px;
+        border-left: 3px solid #17a2b8;
+        display: block;
+        margin: 4px 0;
+    }
+
+    .change-summary .list-group-item {
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+
+    .json-output {
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 12px;
+        line-height: 1.4;
+        background-color: #f8f9fa;
+        max-height: 400px;
+        overflow: auto;
+    }
+
+    /* Line Number Styles */
+    .json-with-line-numbers {
+        background-color: #f8f9fa;
+        border-radius: 4px;
+        overflow-x: auto;
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 12px;
+        line-height: 1.4;
+        margin: 0;
+        padding: 0;
+    }
+
+    .json-line-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    .json-line {
+        border: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .json-line-number {
+        width: 40px;
+        min-width: 40px;
+        padding: 0 8px;
+        text-align: right;
+        background-color: #e9ecef;
+        color: #6c757d;
+        border-right: 1px solid #dee2e6;
+        user-select: none;
+        font-size: 11px;
+        font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+        vertical-align: top;
+    }
+
+    .json-line-content {
+        width: calc(100% - 50px);
+        white-space: pre-wrap;
+        word-break: break-all;
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 12px;
+        padding: 0 8px;
+        vertical-align: top;
+    }
+
+        /* Ensure diff styles work within line content */
+        .json-line-content .diff-added,
+        .json-line-content .diff-removed,
+        .json-line-content .diff-changed,
+        .json-line-content .diff-value-changed {
+            display: inline;
+            padding: 1px 2px;
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+    /* Highlight current line on hover */
+    .json-line:hover .json-line-number {
+        background-color: #dee2e6;
+        color: #495057;
+    }
+
+    .json-line:hover .json-line-content {
+        background-color: #f8f9fa;
+    }
+
+    /* Dark theme adjustments for line numbers */
+    .dark-theme .json-with-line-numbers {
+        background-color: #2d3748;
+    }
+
+    .dark-theme .json-line-number {
+        background-color: #4a5568;
+        color: #a0aec0;
+        border-right-color: #4a5568;
+    }
+
+    .dark-theme .json-line-content {
+        background-color: #2d3748;
+        color: #e2e8f0;
+    }
+
+    .dark-theme .json-line:hover .json-line-number {
+        background-color: #4a5568;
+        color: #e2e8f0;
+    }
+
+    .dark-theme .json-line:hover .json-line-content {
+        background-color: #2d3748;
+    }
+
+    /* Dark theme adjustments for comparison */
+    .dark-theme .json-diff-output,
+    .dark-theme .json-output {
+        background-color: #2d3748;
+        color: #e2e8f0;
+    }
+
+    .dark-theme .diff-added {
+        background-color: #1f4a2a;
+        color: #9ae6b4;
+        border-left-color: #48bb78;
+    }
+
+    .dark-theme .diff-removed {
+        background-color: #4a1f1f;
+        color: #f8b4b4;
+        border-left-color: #f56565;
+    }
+
+    .dark-theme .diff-changed {
+        background-color: #553c0a;
+        color: #faf089;
+        border-left-color: #ecc94b;
+    }
+
+    .dark-theme .diff-value-changed {
+        background-color: #4a5568;
+        color: #e2e8f0;
+        border-color: #a0aec0;
+    }
+
+    .dark-theme .diff-type-changed {
+        background-color: #2c5282;
+        color: #bee3f8;
+        border-left-color: #4299e1;
+    }
+
+    .dark-theme .compare-result-content {
+        background-color: #2d3748 !important;
+        color: #e2e8f0;
+    }
+
+    /* Scrollbar styling for line numbers */
+    .json-with-line-numbers::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+    }
+
+    .json-with-line-numbers::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .json-with-line-numbers::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 6px;
+    }
+
+    .dark-theme .json-with-line-numbers::-webkit-scrollbar-track {
+        background: #2d3748;
+    }
+
+    .dark-theme .json-with-line-numbers::-webkit-scrollbar-thumb {
+        background: #4a5568;
+    }
+
+    /* Ensure proper alignment with JSON content */
+    .json-line-content {
+        text-align: left;
+        direction: ltr;
+    }
+
+    /* Fix for empty lines */
+    .json-line:empty {
+        height: 1em;
+    }
+
+    /* Selection styles */
+    .json-line-number::selection {
+        background: transparent;
+    }
+
+    .json-line-number::-moz-selection {
+        background: transparent;
+    }
+
+    /* Ensure proper JSON structure */
+    .json-diff-output .json-punctuation {
+        color: #000;
+        font-weight: normal;
+    }
+
+    .dark-theme .json-diff-output .json-punctuation {
+        color: #e2e8f0;
+    }
+</style>

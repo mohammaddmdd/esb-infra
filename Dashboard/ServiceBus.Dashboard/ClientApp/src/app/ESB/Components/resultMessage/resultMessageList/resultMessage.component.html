@@ -1,0 +1,147 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<esb-modal (onModalNoConfirmClicked)="fillRedisNoConfirmClicked()"
+           (onModalYesConfirmClicked)="fillRedisYesConfirmClicked()"
+           *ngIf="displayFillRedisConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">لیست پیام های سیستم<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onResultMessageSubmit(form)" *ngIf="HasCreateAccess">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">عنوان <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [ngClass]="{'mandatory-input-style':(form.submitted && !title.valid && title.touched)}" [(ngModel)]="addResultMessageModel.title"
+                 class="form-control" type="text" required name="title" id="title" #title="ngModel" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailModule" [errorProperty]="'title'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">کد <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [ngClass]="{'mandatory-input-style':(form.submitted && !rsCode.valid && rsCode.touched)}" [(ngModel)]="addResultMessageModel.rsCode"
+                 class="form-control" type="number" required name="rsCode" id="rsCode" #rsCode="ngModel" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailModule" [errorProperty]="'rsCode'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">پیام فارسی<span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [ngClass]="{'mandatory-input-style':(form.submitted && !faMessage.valid && faMessage.touched)}" [(ngModel)]="addResultMessageModel.faMessage"
+                 class="form-control" type="text" required name="faMessage"  id="faMessage" #faMessage="ngModel" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailModule" [errorProperty]="'faMessage'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">پیام انگلیسی<span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [ngClass]="{'mandatory-input-style':(form.submitted && !enMessage.valid && enMessage.touched)}" [(ngModel)]="addResultMessageModel.enMessage"
+                 class="form-control" type="text" required name="enMessage" id="enMessage" #enMessage="ngModel" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailModule" [errorProperty]="'enMessage'"></esb-serverMessageViewer>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>ثبت</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="row" style="direction: rtl">
+  <hr />
+  <div class="col-md-12" *ngIf="HasFillOnRedisAccess">
+    <h5 class="text-center">
+      جهت ثبت کلیه رکورد های مربوط به پیام های سیستم در دیتابیس ردیس می توانید از دکمه مقابل استفاده نمایید.
+      <button class="btn btn-danger" (click)="fillRedis()"><span class="glyphicon glyphicon-floppy-disk"></span>&nbsp;ثبت در ردیس</button>
+    </h5>
+  </div>
+</div>
+<div class="row">
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="ResultMessage.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="rsCode" title="کد" width="50">
+      </kendo-grid-column>
+      <kendo-grid-column field="title" title="عنوان" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.title}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.title" class="input-size" type="text" name="title"
+                 required #title="ngModel" [ngClass]="{'mandatory-input-style':(!title.valid && title.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditModule" [errorProperty]="'title'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="enMessage" title="پیغام انگلیسی" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.enMessage}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.enMessage" class="input-size" type="text" name="enMessage"
+                 required #enMessage="ngModel" [ngClass]="{'mandatory-input-style':(!enMessage.valid && enMessage.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditModule" [errorProperty]="'enMessage'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="faMessage" title="پیغام فارسی" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.faMessage}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.faMessage" class="input-size" type="text" name="faMessage"
+                 required #faMessage="ngModel" [ngClass]="{'mandatory-input-style':(!faMessage.valid && faMessage.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditModule" [errorProperty]="'faMessage'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+
+      <kendo-grid-command-column width="50">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+
+
+    </kendo-grid>
+  </div>
+</div>
+
+
+
+

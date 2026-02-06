@@ -1,0 +1,68 @@
+﻿@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inject UITools uiTools;
+
+<AV Policy="@AV_Policy">
+	<div class="modal fade" id="@Id" tabindex="-1" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered @(ModalSize == ModalSize.de ? "" : $"modal-{ModalSize.ToString()}")">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2 class="fw-bold">@Title</h2>
+					<div class="btn btn-icon btn-sm btn-active-icon-primary" data-kt-roles-modal-action="close" @onclick="Close">
+						<span class="svg-icon svg-icon-1">
+							<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+								<rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1" transform="rotate(-45 6 17.3137)" fill="currentColor" />
+								<rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)" fill="currentColor" />
+							</svg>
+						</span>
+					</div>
+				</div>
+				<div class="modal-body scroll-y mx-5 my-3">
+					@ChildContent
+				</div>
+			</div>
+		</div>
+	</div>
+</AV>
+
+@code {
+	private IJSObjectReference? _jsModule;
+
+	[Parameter] public string AV_Policy { get; set; }
+	[Parameter] public string Id { get; set; }
+	[Parameter] public string Title { get; set; }
+	[Parameter] public RenderFragment ChildContent { get; set; }
+	[Parameter] public ModalSize ModalSize { get; set; } = ModalSize.xl;
+	[Parameter] public Action? OnClose { get; set; }
+	[Inject] public IJSRuntime JSRuntime { get; set; }
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			try
+			{
+				_jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", new[] { "./Shared/Components/Modals/_Modal.razor.js" });
+				if (_jsModule is not null)
+				{
+					await _jsModule.InvokeVoidAsync("registerModalHiddenEvent", Id, DotNetObjectReference.Create(this));
+				}
+			}
+			catch (Exception)
+			{
+			}
+		}
+	}
+
+	private void Close()
+	{
+		uiTools.ModalHandler($"#{Id}", UITools.ModalState.Hide);
+		if (OnClose is not null)
+			OnClose();
+	}
+
+	[JSInvokable]
+	public void HandleModalHidden()
+	{
+		Close();
+	}
+}

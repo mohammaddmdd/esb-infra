@@ -1,0 +1,81 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Commands;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام صف",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام صف",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createQueueExecutorZone.QueueName"
+                             ValidationFor="@(()=>createQueueExecutorZone.QueueName)" />
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public CreateQueueExecutorZone? ZoneData { get; set; }
+    [Parameter] public int? ZoneId { get; set; }
+
+    private CreateQueueExecutorZone createQueueExecutorZone = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createQueueExecutorZone);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (ZoneData != null && ZoneId.HasValue)
+        {
+            createQueueExecutorZone.QueueName = ZoneData.QueueName;
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (ZoneData != null && ZoneId.HasValue)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/QueueExecutorZone/{ZoneId.Value}", createQueueExecutorZone);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "صف با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/QueueExecutorZone", createQueueExecutorZone);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "صف با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            createQueueExecutorZone.QueueName = null;
+            ZoneData = null;
+            ZoneId = null;
+        }
+    }
+}

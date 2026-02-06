@@ -1,0 +1,19 @@
+<kendo-dialog
+  title="Confirm Deletion"
+  (close)="close()"
+  [minWidth]="250"
+  [width]="570"
+>
+  <div>
+
+  </div>
+  <p class="txt-decoration txt-overflow">
+    <img src="assets/images/orange-error.png" class="error-img"> Are you sure you want to delete <strong>"{{recordName}}"</strong> {{controllerName}} ?
+  </p>
+  <kendo-dialog-actions>
+    <button kendoButton (click)="confirmDelete()">
+      Yes
+    </button>
+    <button kendoButton (click)="close()">No</button>
+  </kendo-dialog-actions>
+</kendo-dialog>

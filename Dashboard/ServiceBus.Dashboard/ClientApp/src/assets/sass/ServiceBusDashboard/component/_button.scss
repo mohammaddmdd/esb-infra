@@ -1,0 +1,39 @@
+.add-btn {
+  .btn {
+    margin: 15px 0;
+    padding: 8px 25px;
+  }
+}
+
+.refresh-button {
+  background-color: #6ea6cc;
+  padding: 8px 10px 9px;
+  border-radius: 3px;
+  border: 1px #6ea6cc solid;
+  vertical-align: middle;
+}
+
+.form-group {
+  .btn {
+    width: 138px;
+  }
+}
+
+.return-button {
+  border: 0px dashed #9cb6c7;
+  text-align: center;
+  background-color: #fafcff;
+  border-radius: 50px 5px 5px;
+  width: 90px;
+  cursor: pointer;
+  box-shadow: 3px 3px 5px 0px #88aac1;
+
+  &:hover, &:focus {
+    background-color: #ebf3f9;
+  }
+
+  a {
+    text-decoration: none;
+    cursor: pointer;
+  }
+}

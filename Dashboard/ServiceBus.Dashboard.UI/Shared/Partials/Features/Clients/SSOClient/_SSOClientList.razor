@@ -1,0 +1,194 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Commands;
+@using ServiceBus.Dashboard.Feature.Clients.Models;
+@using ServiceBus.ApiGateway.Core.Business.DashboardModels
+@inject IJSRuntime jsRuntime;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components;
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+@attribute [Authorize]
+
+
+
+<_Card Id="ssoClient_list" AV_Policy="@(Permission.Clients_Client.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="SSOClient لیست">
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" Data="ssoClientList"
+                     Pageable="false"
+                     Sortable="false"
+                     >
+                <GridToolBarTemplate>
+                </GridToolBarTemplate>
+            <GridColumns>
+                <GridColumn Field="ClientId" Title="کد کلاینت" />
+                <GridColumn Field="ClientName" Title="نام کلاینت" />
+                <GridColumn Field="SSOClientId" Title="کد SSO" />
+                <GridColumn Field="SSOClientName" Title="نام SSO" />
+
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            SSOClientDTO currItem = context as SSOClientDTO;
+                                if (string.IsNullOrEmpty(SSOClientId))
+                                {
+                                  <AV Policy="@(Permission.Clients_Client.GetAccessKey(AccessMode.Edit))">        
+                                    <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                                  </AV>
+                                }
+                                else
+                                {
+                                    <AV Policy="@(Permission.Clients_Client.GetAccessKey(AccessMode.Edit))">
+                                        <button type="button" class="btn btn-sm btn-primary"  @onclick="OnSave">ثبت</button>
+                                        <button type="button" class="btn btn-sm btn-danger" @onclick="OnCancel">انصراف</button>
+                                    </AV>
+                                }
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+
+    [Parameter] public int ClientId { get; set; }
+    [Parameter] public string? SSOClientId { get; set; }
+    [Parameter] public string? SSOClientName { get; set; }
+
+    private List<SSOClientDTO> ssoClientList = new();
+
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender  && (await accessManager.IsAccess(Permission.Clients_Client.GetAccessKey(AccessMode.View))))
+        {
+            if (ClientId == 0)
+            {
+                var clientId = await uiTools.GetFromStorageAsync<int?>("clientId");
+                if (clientId.HasValue && clientId.Value != 0 && !string.IsNullOrEmpty(SSOClientId))
+                {
+                    ClientId = clientId.Value;
+                    uiTools.RedirectTo(PageUrl.Clients_ClientOverviewUrl(ClientId) + $"/ssoclient?clientid={SSOClientId}&clientname={SSOClientName}", true);
+                    //StateHasChanged();
+                }
+            }
+            else
+                await LoadData();
+        }
+    }
+
+    private async Task LoadData()
+    {
+        var _client = await apiInvoker.ExecuteAsync<ClientDTO>(RestMethod.GET, $"/api/Clients/{ClientId}", htmlElement: "#ssoClient_list");
+        if (_client.IsSuccess && _client.Data != null)
+        {
+            ssoClientList = new List<SSOClientDTO>();
+            var ssoClient = new SSOClientDTO() { ClientId = _client.Data.Id, ClientName = _client.Data.Name, SSOClientId = _client.Data.SSOClientId };
+            if (!String.IsNullOrEmpty(SSOClientId))
+                ssoClient.SSOClientId = SSOClientId;
+
+            if (!String.IsNullOrEmpty(SSOClientName))
+                ssoClient.SSOClientName = SSOClientName;
+
+            ssoClientList.Add(ssoClient);
+            ssoClientList = ssoClientList.ToList();
+            StateHasChanged();
+
+        }
+    }
+
+
+    private async Task OnEdit(SSOClientDTO ssoClientDTO)
+    {
+        var oAuthRedirectUrl = uiTools.GetConfigValue("OAuthRedirectUrl");
+        if (string.IsNullOrEmpty(oAuthRedirectUrl))
+        {
+            uiTools.Notification(UITools.MessageType.Error, "OAuthRedirectUrl در تنظیمات تعریف نشده است");
+            return;
+        }
+
+
+        var responseModel = await apiInvoker.ExecuteAsync<OAuthResponseModel>(RestMethod.GET, $"/api/oauth/GetToken", htmlElement: "#clients_client_list");
+        if (responseModel.IsSuccess && responseModel.Data.IsSucceed && !string.IsNullOrEmpty(responseModel.Data.ResultData))
+        {
+            await uiTools.SetToStorage("clientId", ClientId);
+            //TODO Must Uncomment 
+            //uiTools.RedirectTo(oAuthRedirectUrl + responseModel.Data.ResultData);
+            uiTools.RedirectTo("/SSOClientReturn");
+            StateHasChanged();
+        }
+        else
+            uiTools.Notification(UITools.MessageType.Error, "خطا در هنگام دریافت توکن");
+    }
+
+
+
+    private async Task OnSave()
+    {
+        if (ClientId == 0)
+        {
+
+            var clientId = await uiTools.GetFromStorageAsync<int?>("clientId");
+            if (!clientId.HasValue || clientId.Value == 0)
+            {
+                uiTools.Notification(UITools.MessageType.Error, "خطا هنگام دریافت ClientId");
+                return;
+            }
+            else
+                ClientId = clientId.Value;
+        }
+
+        var client = await apiInvoker.ExecuteAsync<ClientDTO>(RestMethod.GET, $"​/api/clients/{ClientId}");
+        if (client.IsSuccess)
+        {
+            var updateClientCommand = new UpdateClientCommand()
+                {
+                    Name = client.Data.Name,
+                    ApiKey = client.Data.ApiKey,
+                    PublicKey = client.Data.PublicKey,
+                    CryptographyResponsePublicKey = client.Data.CryptographyResponsePublicKey,
+                    IsEnabled = client.Data.IsEnabled,
+                    Nickname = client.Data.Nickname,
+                    Password = client.Data.Password,
+                    ValidAccounts = client.Data.ValidAccounts,
+                    OrganizationCode = client.Data.OrganizationCode,
+                    SSOClientId = SSOClientId,
+                    MobileNumber = client.Data.MobileNumber,
+                    BasicAuthUsername = client.Data.BasicAuthUsername,
+                    BasicAuthPassword = client.Data.BasicAuthPassword,
+                    BasicAuthGateIndex = client.Data.BasicAuthGateIndex,
+                    BasicAuthGateType = client.Data.BasicAuthGateType,
+                    CifStaticPassword = client.Data.CIFStaticPassword,
+                };
+
+            var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/Clients/{ClientId}", updateClientCommand);
+            if (isOk)
+            {
+                uiTools.Notification(UITools.MessageType.Success, "کد SSOClient با موفقیت ویرایش شد");
+                SSOClientId = null;
+                SSOClientName = null;
+                await LoadData();
+                uiTools.RemoveFromStorage("clientId");
+                uiTools.RedirectTo($"{PageUrl.Clients_ClientOverviewUrl(ClientId)}/ssoclient");
+            }
+        }
+    }
+
+    private async Task OnCancel()
+    {
+        SSOClientId = null;
+        SSOClientName = null;
+        await LoadData();
+        uiTools.RemoveFromStorage("clientId");
+        uiTools.RedirectTo($"{PageUrl.Clients_ClientOverviewUrl(ClientId)}/ssoclient");
+
+    }
+
+
+}

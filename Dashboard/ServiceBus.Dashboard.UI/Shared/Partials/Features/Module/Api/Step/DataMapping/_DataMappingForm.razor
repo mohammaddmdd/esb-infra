@@ -1,0 +1,387 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@inject UITools uiTools
+@inject ApiInvoker apiInvoker
+
+<_Card Id="@componentViewId">
+    <_CardBody>
+        <table class="table table-rounded table-row-dashed table-row-gray-300 border gy-4 gs-5 mb-8">
+            <thead>
+                <tr>
+                    <th>کلید هدر</th>
+                    <th>مقدار هدر</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    <tr>
+                        <td><InputText class="form-control form-control-sm" @bind-Value="_keyHeder" /></td>
+                        <td><InputText class="form-control form-control-sm" @bind-Value="_valHeader" /></td>
+                        <td><button type="button" class="btn btn-sm btn-primary" @onclick="AddHeaderItem">افزودن</button></td>
+                    </tr>
+                }
+                @foreach (var item in command.Headers)
+                {
+                    <tr>
+                        <td>@item.Key</td>
+                        <td>@item.Value</td>
+                        <td><button type="button" class="btn btn-sm btn-danger" @onclick="@(()=>{ command.Headers.RemoveAll(m=>m.Key==item.Key); StateHasChanged();})">حذف</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <EditForm EditContext="editContext" OnSubmit="OnSave">
+            <DataAnnotationsValidator />
+            <div class="form-group row mb-6">
+                <div class="col-lg-4">
+                    <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="محدوده مقداردهی",
+                                    IsRequired=true,
+                                })"
+                              Items="mappingAreas"
+                              TValue="string"
+                              OnChange="OnAreaChange"
+                              @bind-Value="@command.MappingArea"
+                              ValidationFor="@(()=>command.MappingArea)" />
+                </div>
+                <div class="col-lg-3">
+                    <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="نوع محتوا",
+                                    IsLTR=true
+                                })"
+                                 @bind-Value="@command.ContentType"
+                                 ValidationFor="@(()=>command.ContentType)" />
+                </div>
+
+                @if (command.MappingArea?.ToLower() == "responsebody")
+                {
+                    <div class="col-lg-2">
+                        <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="کد وضعیت Http",
+                                    IsRequired=true,
+                                })"
+                                   @bind-Value="@command.HttpStatusCode"
+                                   ValidationFor="@(()=>command.HttpStatusCode)" />
+                    </div>
+                    <div class="col-lg-3">
+                        <SwitchKt SharedFiled="@(new ElementSharedFiled{
+                                    Description="در صورت فعال بودن، محتوا وارد شده با محتوای گام های قبل ادغام میگردد"
+                                })"
+                              Title="ادغام با محتوا"
+                              @bind-Value="@command.MergeContent" />
+                    </div>
+                }
+
+            </div>
+
+            @if (ModuleApiStepId == Guid.Empty)
+            {
+                <div class="form-group row mb-4">
+                    <div class="col-lg-12">
+                    <MultiSelectKt SharedFiled="@(new ElementSharedFiled {
+                            Title = "ذخیره‌سازی خروجی گام",
+                            IsRequired = false,
+                            Placeholder = "آیتم های مورد نظرتان را انتخاب کنید."
+                        })"
+                        Items="@recordStepData"
+                        @bind-SelectedValues="@command.ModuleApiStepRecordStepData"
+                        ValidationFor="@(() => command.ModuleApiStepRecordStepData)"
+                        ShowSelectAll="true" 
+                        InitialAllSelected="@(command.ModuleApiStepRecordStepData?.Count == recordStepData?.Count)"/>
+                    </div>
+                </div>
+
+            <Collapsible Title="وضعیت ثبت لاگ" Id="module_api_step_form_LogState" IsCollapsed="true">
+                <div class="form-group row mb-4">
+
+                    <div class="col-lg-6">
+                        <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                                IsRequired=false,
+                                                Title="نوع درج لاگ بدنه ی درخواست ",
+                                                IsLTR = true
+                                            })"
+                                  Items="@requestBodyLogState"
+                                  TValue="ServiceBus.ApiGateway.Core.Infra.Log.LogState"
+                                  @bind-Value="@command.RequestBodyLogState"
+                                  ValidationFor="@(()=>command.RequestBodyLogState)" />
+                    </div>
+
+                    <div class="col-lg-6">
+                        <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                                IsRequired=false,
+                                                Title="نوع درج لاگ بدنه ی پاسخ ",
+                                                IsLTR = true
+                                            })"
+                                  Items="@responseBodyLogState"
+                                  TValue="ServiceBus.ApiGateway.Core.Infra.Log.LogState"
+                                  @bind-Value="@command.ResponseBodyLogState"
+                                  ValidationFor="@(()=>command.ResponseBodyLogState)" />
+                    </div>
+
+                </div>
+            </Collapsible>
+            }          
+
+            @if (command.MappingArea?.ToLower() == "urlencodedparam")
+            {
+                <table class="table table-rounded table-row-dashed table-row-gray-300 border gy-4 gs-5 ">
+                    <thead>
+                        <tr>
+                            <th>کلید پارامتر</th>
+                            <th>مقدار پارامتر</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            <tr>
+                                <td><InputText class="form-control form-control-sm" @bind-Value="_keyParam" /></td>
+                                <td><InputText class="form-control form-control-sm" @bind-Value="_valParam" /></td>
+                                <td><button type="button" class="btn btn-sm btn-primary" @onclick="AddParamItem">افزودن</button></td>
+                            </tr>
+                        }
+                        @foreach (var item in command.EncodeParams)
+                        {
+                            <tr>
+                                <td>@item.Key</td>
+                                <td>@item.Value</td>
+                                <td><button type="button" class="btn btn-sm btn-danger" @onclick="@(()=>{ command.EncodeParams.RemoveAll(m=>m.Key==item.Key); StateHasChanged();})">حذف</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="notice bg-light-primary rounded border-primary border border-dashed p-6 mb-6">
+                    <div class="form-group row">
+                        <div class="col-lg-4">
+                            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                Title="متغیر",
+                                IsLTR=true
+                                })"
+                                  Items="props"
+                                  TValue="string"
+                                  @bind-Value="@propOp.Prop"
+                                  ValidationFor="@(()=>propOp.Prop)" />
+                        </div>
+                        <div class="col-lg-3">
+                            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                Title="نوع استفاده",
+                                })"
+                                  Items="propUsebales"
+                                  TValue="string"
+                                  @bind-Value="@propOp.Usable"
+                                  ValidationFor="@(()=>propOp.Usable)" />
+                        </div>
+                        @if (propOp.Usable != "Prop")
+                        {
+                            <div class="col-lg-3">
+                                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="منبع",
+                                    IsLTR=true
+                                    })"
+                                     @bind-Value="@propOp.Source"
+                                     ValidationFor="@(()=>propOp.Source)" />
+                            </div>
+                        }
+
+                        <div class="col-lg-2">
+                            <div class="form-group">
+                                <label class="form-control-label"></label>
+                                <div class="input-group">
+                                    <button type="button" class="btn btn-primary" @onclick="OnPropAddClick">افزودن به محتوا</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="form-group row mb-4">
+                    <div class="col-lg-12">
+                        <InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                    Id="txt_prop_content_data_mapping",
+                                    Title="محتوا",
+                                    IsLTR=true
+                                })"
+                                     Rows="15"
+                                     @bind-Value="@command.Content"
+                                     ValidationFor="@(()=>command.Content)" />
+                    </div>
+                </div>
+            }
+
+            <div class="d-flex justify-content-end mt-4">
+                <button type="submit" class="btn btn-success">ثبت</button>
+            </div>
+        </EditForm>
+    </_CardBody>
+</_Card>
+
+@code {
+    [Parameter] public int ModuleApiId { get; set; }
+    [Parameter] public Guid ModuleApiStepId { get; set; }
+    [Parameter] public Guid? ParentStepId { get; set; }
+    [Parameter] public ApiStepOperationKind OperationKind { get; set; } = ApiStepOperationKind.Standard;
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    string _keyHeder = "", _valHeader = "";
+    string _keyParam = "", _valParam = "";
+    PropAddingDto propOp = new() { Usable = "Prop" };
+
+    private List<KeyValuePair<string, string>> mappingAreas { get; set; } = new();
+    private List<KeyValuePair<string, string>> props { get; set; } = new();
+    private List<KeyValuePair<string, string>> propUsebales { get; set; } = new();
+    private List<KeyValuePair<int, string>> recordStepData { get; set; } = new();
+    private ModuleApiDataMappingDto command = new() { Headers = new(), EncodeParams = new(), MappingArea = "ResponseBody" };
+    private EditContext editContext;
+
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>> requestBodyLogState { get; set; } = new();
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>> responseBodyLogState { get; set; } = new();
+
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(command);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        recordStepData.AddRange(CommonTools.GetEnumLists<RecordStepData>().Select(m => new KeyValuePair<int, string>((int)m.Key, m.Value)).ToList());
+
+        requestBodyLogState.AddRange(CommonTools.GetEnumLists<ServiceBus.ApiGateway.Core.Infra.Log.LogState>().Select(m => new KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>(m.Key, m.Value)).ToList());
+        responseBodyLogState.AddRange(CommonTools.GetEnumLists<ServiceBus.ApiGateway.Core.Infra.Log.LogState>().Select(m => new KeyValuePair<ServiceBus.ApiGateway.Core.Infra.Log.LogState, string>(m.Key, m.Value)).ToList());
+
+        mappingAreas.Add(new KeyValuePair<string, string>("ResponseBody", "ResponseBody"));
+        mappingAreas.Add(new KeyValuePair<string, string>("BodyByte", "BodyByte"));
+        mappingAreas.Add(new KeyValuePair<string, string>("UrlEncodedParamString", "UrlEncodedParamString"));
+        mappingAreas.Add(new KeyValuePair<string, string>("UrlEncodedParam", "UrlEncodedParam"));
+        //mappingAreas.Add(new KeyValuePair<string, string>("QueueRequest", "درخواست صف"));
+        //mappingAreas.Add(new KeyValuePair<string, string>("DbRequest", "درخواست دیتابیس"));
+
+        propUsebales.Add(new KeyValuePair<string, string>("Prop", "متغیر"));
+        propUsebales.Add(new KeyValuePair<string, string>("MessageCode", "کد پیام"));
+        propUsebales.Add(new KeyValuePair<string, string>("MessageText", "متن پیام"));
+
+        props.Add(new KeyValuePair<string, string>("", ""));
+        var propList = await apiInvoker.ExecuteAsync<List<ModuleApiPropDto>>(RestMethod.GET, $"/api/moduleApis/{ModuleApiId}/GetModuleApiProps");
+        if (propList.IsSuccess)
+            props.AddRange(propList.Data.Select(m => new KeyValuePair<string, string>($"{m.Name}", $"@({m.Name})")));
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && ModuleApiStepId != Guid.Empty)
+        {
+            var result = await apiInvoker.ExecuteAsync<ModuleApiDataMappingDto?>(RestMethod.GET, $"api/moduleApis/{ModuleApiId}/GetModuleApiDataMapping/{ModuleApiStepId}", htmlElement: "#card_data_mapping_form");
+            if (result.IsSuccess && result.Data is not null)
+            {
+                command.MappingArea = result.Data.MappingArea;
+                if (result.Data.Headers is not null)
+                {
+                    command.Headers.Clear();
+                    command.Headers.AddRange(result.Data.Headers);
+                }
+                if (result.Data.EncodeParams is not null)
+                {
+                    command.EncodeParams.Clear();
+                    command.EncodeParams.AddRange(result.Data.EncodeParams);
+                }
+                command.ContentType = result.Data.ContentType;
+                command.HttpStatusCode = result.Data.HttpStatusCode;
+                command.MergeContent = result.Data.MergeContent;
+                command.Content = result.Data.Content;
+                command.Id = result.Data.Id;
+                command.ModuleApiStepId = result.Data.ModuleApiStepId;
+
+                StateHasChanged();
+            }
+        }
+    }
+
+    private void OnAreaChange(string val)
+    {
+        command.HttpStatusCode = null;
+        StateHasChanged();
+    }
+
+    private void AddHeaderItem()
+    {
+        if (string.IsNullOrWhiteSpace(_keyHeder))
+        {
+            uiTools.Notification(UITools.MessageType.Warning, "کلید هدر اجباری است");
+            return;
+        }
+        command.Headers.Add(new ModuleApiStepDataMappingKeyValue { Key = _keyHeder, Value = _valHeader });
+        _keyHeder = "";
+        _valHeader = "";
+        StateHasChanged();
+    }
+
+    private void AddParamItem()
+    {
+        if (string.IsNullOrWhiteSpace(_keyParam))
+        {
+            uiTools.Notification(UITools.MessageType.Warning, "کلید پارامتر اجباری است");
+            return;
+        }
+        command.EncodeParams.Add(new ModuleApiStepDataMappingKeyValue { Key = _keyParam, Value = _valParam });
+        _keyParam = "";
+        _valParam = "";
+        StateHasChanged();
+    }
+
+    private async void OnPropAddClick()
+    {
+        if (string.IsNullOrWhiteSpace(propOp.Prop))
+        {
+            uiTools.Notification(UITools.MessageType.Warning, "متغیر انتخاب نشده است");
+            return;
+        }
+
+        string txt = "";
+        if (propOp.Usable == "MessageCode")
+        {
+            if (string.IsNullOrWhiteSpace(propOp.Source))
+            {
+                uiTools.Notification(UITools.MessageType.Warning, "لطفا منبع پیام را وارد نمایید");
+                return;
+            }
+            txt = $"@msg(@({propOp.Source})::{propOp.Prop})";
+        }
+        else if (propOp.Usable == "MessageText")
+        {
+            if (string.IsNullOrWhiteSpace(propOp.Source))
+            {
+                uiTools.Notification(UITools.MessageType.Warning, "لطفا منبع پیام را وارد نمایید");
+                return;
+            }
+            txt = $"@msgc(@({propOp.Source})::{propOp.Prop})";
+        }
+        else
+            txt = $"@({propOp.Prop})";
+
+        var sss = await uiTools.InsertValueAtCursorByElementId("txt_prop_content_data_mapping", txt);
+    }
+
+    private async void OnSave()
+    {
+        command.ParentStepId = ParentStepId;
+        command.OperationKind = OperationKind;
+        command.ModuleApiStepId = ModuleApiStepId == Guid.Empty ? null : ModuleApiStepId;
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            var result = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/moduleApis/{ModuleApiId}/SaveModuleApiDataMapping", command, htmlElement: "#card_data_mapping_form");
+            if (result)
+            {
+                uiTools.Notification(UITools.MessageType.Success, "نگاشت متغیر با موفقیت ذخیره شد");
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+        }
+    }
+}

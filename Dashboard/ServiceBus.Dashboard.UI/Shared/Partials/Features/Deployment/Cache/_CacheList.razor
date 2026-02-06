@@ -1,0 +1,231 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.CacheTools.Models;
+@using static ServiceBus.Dashboard.Api.SharedModel.Feature.CacheTools.Models.CacheToolModels;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools
+@inject IJSRuntime jsRuntime;
+
+@* <script src="./assets/plugins/custom/jsonviewer/jsonviewer.js"></script> *@
+
+<_Modal Title="جزییات" Id="kt_modal_cacheKey_Detail" AV_Policy="@(Permission.Deployment_Cache.GetAccessKey(AccessMode.View))">
+    <_CacheForm @ref="cacheForm" />
+</_Modal>
+
+<_Alert @ref="deleteSelectedAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف انتخاب شده ها"
+        OnConfirm="DeleteSelectedKeys" />
+
+<_Alert @ref="deleteAllAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف همه"
+        OnConfirm="DeleteAllKeys" />
+
+<_Card Id="CacheKeyData-list-card" AV_Policy="@(Permission.Deployment_Cache.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="مدیریت کلید های کش بر اساس الگو">
+    </_CardHeader>
+    <_CardBody>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-4">
+                <div class="form-group">
+                    <label class="form-control-label">
+                        سرور ردیس
+                    </label>
+                    <select class="form-control ng-pristine ng-valid ng-touched" @bind="@filter.RedisType">
+                        @foreach (var item in @RedisServers)
+                        {
+                            <option value="@item.Key">@item.Value</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="form-group">
+                    <label class="form-control-label">
+                        الگو
+                    </label>
+                    <input @bind="@filter.Pattern" class="form-control ng-dirty ng-valid ng-touched" dir="ltr" name="pattern" required="" style="text-align: left;" tabindex="1" type="text">
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <SwitchKt Title="به همراه دیتا لود شود ؟" @bind-Value="@filter.IsFetchData"></SwitchKt>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-4 mb-8">
+            <button class="btn btn-danger fw-semibold mx-4" type="button" @onclick="DeleteExpiredKeys" disabled="@DisableRemoveExpiredKeys">حذف کلیدهای منقضی شده </button>
+            <button class="btn btn-success fw-semibold" type="button" @onclick="@(_=>GetKeyWithDatas(null))">نمایش</button>
+        </div>
+
+
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="@KeyWithData"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<KeyWithData> args) =>OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow"
+                     SelectionMode="@GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<KeyWithData> items)=>OnSelectedRow(items))"
+                     SelectedItems="@selectedKeysWithData">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <button class="btn btn-sm btn-warning" type="button" @onclick="OnRemoveSelectedKeys">حذف انتخاب شده ها</button>
+                <button class="btn btn-sm btn-danger" type="button" @onclick="OnRemoveAllKeys">حذف همه</button>
+            </GridToolBarTemplate>
+            <GridColumns>
+                <GridCheckboxColumn />
+                <GridColumn Field="Key" Title="کلید" />
+                <GridColumn Field="InsertDate" Title="زمان ایجاد" />
+                <GridColumn Field="ProviderType" Title="پروایدر" />
+                <GridColumn Field="" Title="دیتا">
+                    <Template>
+                        @{
+                            KeyWithData currItem = context as KeyWithData;
+                            <button type="button" class="btn btn-primary btn-sm" @onclick="(_=>OnCacheDetails(currItem))"> جزئیات </button>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+
+    </_CardBody>
+</_Card>
+
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private KeysAndDataResult CacheKeyData = new();
+    private List<KeyWithData> KeyWithData = new List<KeyWithData>();
+    private string? keyWithDataId;
+    GetKeysByPatternInputModel filter = new GetKeysByPatternInputModel();
+    private List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.RedisType, string>> RedisServers { get; set; } = new List<KeyValuePair<ServiceBus.ApiGateway.Core.Business.Enums.RedisType, string>>();
+    private List<KeyWithData> selectedKeysWithData = new();
+
+    private bool DisableRemoveExpiredKeys => filter.RedisType == RedisType.Infra;
+    private KeyWithData? curKeyWithData { get; set; } = new();
+    DelKeyModel delKeys = new DelKeyModel();
+    private _CacheForm? cacheForm;
+    private _Alert? deleteSelectedAlert;
+    private _Alert? deleteAllAlert;
+
+    protected override async Task OnInitializedAsync()
+    {
+        RedisServers.AddRange(CommonTools.GetEnumLists<ApiGateway.Core.Business.Enums.RedisType>().Select(m => new KeyValuePair<ApiGateway.Core.Business.Enums.RedisType, string>(m.Key, m.Value)).ToList());
+    }
+
+    private async Task GetKeyWithDatas(GetKeysByPatternInputModel filterData)
+    {
+        var CacheKeyDataList = await apiInvoker.ExecuteAsync<KeysAndDataResult>(RestMethod.POST, "/api/CacheTools/GetKeysByPattern", filterData ?? filter, htmlElement: "#CacheKeyData-list-card");
+        if (CacheKeyDataList.IsSuccess && CacheKeyDataList.Data is not null)
+        {
+            CacheKeyData = CacheKeyDataList.Data;
+            KeyWithData = CacheKeyData.KeyWithData;
+            delKeys = new DelKeyModel();
+            selectedKeysWithData = new();
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async void OnCacheDetails(KeyWithData data)
+    {
+        if (data.Value is null)
+        {
+            var CacheKeyDataList = await apiInvoker.ExecuteAsync<KeysAndDataResult>(
+                RestMethod.POST, 
+                "/api/CacheTools/GetKeysByPattern", 
+                new GetKeysByPatternInputModel { IsFetchData = true, Pattern = data.Key, RedisType = filter.RedisType }, 
+                htmlElement: "#CacheKeyData-list-card");
+            if (CacheKeyDataList.IsSuccess && CacheKeyDataList.Data is not null)
+            {
+                curKeyWithData = CacheKeyDataList.Data.KeyWithData.FirstOrDefault(x => x.Key.Equals(data.Key)); ;
+                
+            }
+        }
+        else
+            curKeyWithData = data;
+
+        cacheForm.LoadData(curKeyWithData);
+        uiTools.ModalHandler("#kt_modal_cacheKey_Detail", UITools.ModalState.Show);
+    }
+
+    private async Task DeleteExpiredKeys()
+    {
+        await apiInvoker.ExecuteAsync(RestMethod.DELETE, "/api/CacheTools/DeleteExpireRequestCaches", htmlElement: "#CacheKeyData-list-card");
+    }
+
+    private async void OnRemoveSelectedKeys()
+    {
+        if (!selectedKeysWithData.Any())
+        {
+            await uiTools.Alert(UITools.MessageType.Warning, $"حداقل یک سطر باید انتخاب گردد");
+            return;
+        }
+
+        deleteSelectedAlert.ShowAlert(description: "آیا از حذف کلیدهای انتخاب شده اطمینان دارید؟");
+    }
+
+    private async void OnRemoveAllKeys()
+    {
+        deleteAllAlert.ShowAlert(description: "آیا از حذف همه کلیدها اطمینان دارید؟");
+    }
+
+    private async void DeleteKeysFromFilter()
+    {
+        var CacheKeyDataList = await apiInvoker.ExecuteAsync<List<string>>(RestMethod.POST, "/api/CacheTools/DelKeys", delKeys, htmlElement: "#CacheKeyData-list-card");
+        if (CacheKeyDataList.IsSuccess && CacheKeyDataList.Data is not null)
+        {
+            await uiTools.Alert(UITools.MessageType.Success, $"کلیدهای متخب حذف شد");
+            StateHasChanged();
+
+            await GetKeyWithDatas(filter);
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async void DeleteSelectedKeys()
+    {
+        if (!selectedKeysWithData.Any())
+            return;
+
+        delKeys = new DelKeyModel() { RedisType = filter.RedisType, keys = selectedKeysWithData.Select(x => x.Key).AsEnumerable() };
+        DeleteKeysFromFilter();
+    }
+
+    private async void DeleteAllKeys()
+    {
+        delKeys = new DelKeyModel() { RedisType = filter.RedisType, keys = KeyWithData.Select(x => x.Key).AsEnumerable() };
+        DeleteKeysFromFilter();
+    }
+
+    private void OnSelectedRow(IEnumerable<KeyWithData> selectedKeyWithDatas)
+    {
+        selectedKeysWithData = selectedKeyWithDatas.ToList();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<KeyWithData> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+}

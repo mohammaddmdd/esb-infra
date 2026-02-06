@@ -1,0 +1,178 @@
+JobId: 3 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:  
+
+**Objective:**  
+Develop a mediator component for the provided Promissory Guarantee Request API, ensuring proper request handling, response processing, and error management based on the given OpenAPI specification and existing project structure.
+
+**Technical Requirements:**  
+- Implement the mediator logic within the `Mediator.cs` file, adhering to the `IMediator` interface.
+- Implement the logic in  `ResultData.cs`  class with create method that maps the external API response to the internal `ResultData` model, ensuring correct data transformation.
+- Utilize the `HeadersHelper.cs` and `CommonHelper.cs` files for header management and shared logic.
+- Use `MediatorConst` for keys and constants, and `RsCodeType` for result and error code definitions.
+- The mediator should validate the external service's response status codes against configured success codes.
+- Implement error handling for missing or invalid data, known error codes, and non-success status codes.
+- Ensure the final structured response (`Result`) includes `RsCode`, `IsSuccess`, `Message`, `ResultData`, and `ErrorList`.
+- Utilize the `Response` and `Result` classes to structure the communication with the external service and the final output.
+- Use a code search tool to explore implementation details as needed.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Guarantee Request API
+  description: Registers a guarantee request for a promissory note to ensure payment. The request is valid only until the end of the current day (12 AM).
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissoryGuaranteeRequest:
+    post:
+      summary: Submit Promissory Guarantee Request
+      operationId: submitPromissoryGuarantee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - guaranteeType
+                - guaranteeNN
+                - guaranteeSanaCheck
+                - guaranteeCellphone
+                - guaranteeAccountNumber
+                - guaranteeFullName
+                - guaranteeAddress
+                - paymentPlace
+                - nationalNumber
+                - promissoryId
+              properties:
+                guaranteeType:
+                  type: string
+                  description: Type of guarantor (legal or individual)
+                guaranteeNN:
+                  type: string
+                  description: National ID of the guarantor
+                guaranteeSanaCheck:
+                  type: boolean
+                  description: Whether the guarantor has a valid Sana judicial code
+                guaranteeCellphone:
+                  type: string
+                  description: Guarantor's mobile number
+                guaranteeAccountNumber:
+                  type: string
+                  description: Guarantor's IBAN (Shaba) number
+                guaranteeFullName:
+                  type: string
+                  description: Full name of the guarantor
+                guaranteeAddress:
+                  type: string
+                  minLength: 5
+                  maxLength: 200
+                  description: Address of the guarantor
+                paymentPlace:
+                  type: string
+                  minLength: 5
+                  maxLength: 200
+                  description: Place of payment
+                description:
+                  type: string
+                  maxLength: 200
+                  description: Optional description
+                nationalNumber:
+                  type: string
+                  description: National ID of the promissory note issuer
+                promissoryId:
+                  type: string
+                  description: Unique identifier of the promissory note
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code
+                          resMessage:
+                            type: string
+                            description: Response status message
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        example: 200
+                      message:
+                        type: string
+                        example: OK
+                  info:
+                    type: object
+                    description: Additional response info
+                    properties:
+                      requestId:
+                        type: string
+                        description: Request identifier
+                      unSignedPdf:
+                        type: string
+                        format: byte
+                        description: Base64-encoded unsigned PDF of the initial request

@@ -1,0 +1,28 @@
+.master-page footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  color: #444;
+  border-top: 1px solid #d2d6de;
+  font-size: 12px;
+}
+
+.master-page footer .sidebar-footer {
+  width: 300px;
+  float: right;
+  height: 43px;
+  background: #222d32;
+  margin-top: -1px;
+}
+
+.master-page footer .footer-content {
+  width: calc(100% - 300px);
+  float: right;
+  padding: 15px 27px;
+}
+
+.master-page footer .footer-content p span {
+  color: #3c8dbc;
+}

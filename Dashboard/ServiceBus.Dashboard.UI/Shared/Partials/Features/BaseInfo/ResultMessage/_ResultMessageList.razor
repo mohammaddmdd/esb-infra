@@ -1,0 +1,165 @@
+﻿﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.ResultMessage.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ResultMessage.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Title="@resultMessageModalText" Id="modal_create_resultMessage" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_ResultMessage.GetAccessKey(AccessMode.Create))">
+    <_ResultMessageForm OnSuccess="OnCreated" />
+</_Modal>
+
+<_Modal Title="@resultMessageModalText" Id="modal_edit_resultMessage" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_ResultMessage.GetAccessKey(AccessMode.Edit))">
+    <_ResultMessageForm @ref="resultMessageForm" OnSuccess="OnEdited" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف پیغام"
+        OnConfirm="ConfirmRemoveResultMessage" />
+
+<_Alert @ref="confirmRedisAlert"
+        AlertType="AlertType.Question"
+        Title="ثبت در ردیس"
+        OnConfirm="ConfirmFillResultMessageToRedis" />
+
+<_Card Id="base_info_resultMessage_list">
+    <_CardHeader Title="لیست پیام های سیستم">
+        <div class="card-toolbar">
+            <button type="button" class="btn btn-sm btn-success" style="margin-left:10px" @onclick="OnFillResultMessageToRedisAsync" data-bs-toggle="tooltip" title="جهت ثبت کلیه رکورد های مربوط به پیام های سیستم در دیتابیس ردیس می توانید از دکمه مقابل استفاده نمایید">ثبت در ردیس</button>
+            <_ModalButton Class="btn btn-sm btn-primary mr-4" Id="modal_create_resultMessage" AV_Policy="@(Permission.BaseInfo_ResultMessage.GetAccessKey(AccessMode.Create))"> ثبت پیام جدید</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="resultMessageList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="RsCode" Title="کد" FieldType="typeof(int)"/>
+                <GridColumn Field="Title" Title="عنوان" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="FaMessage" Title="پیغام فارسی" />
+                <GridColumn Field="EnMessage" Title="پیغام انگلیسی" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn>
+                    <Template>
+                        @{
+                            ResultMessageDTO currItem = context as ResultMessageDTO;
+                            <AV Policy="@(Permission.BaseInfo_ResultMessage.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.BaseInfo_ResultMessage.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<ResultMessageDTO> resultMessageList = new List<ResultMessageDTO>();
+    private InsertOrUpdateResultMessageCommand? ResultMessageData { get; set; }
+    private int? resultMessageRsCode;
+    private string resultMessageModalText => resultMessageRsCode.HasValue ? "ویرایش پیام" : "ثبت پیام";
+    private _ResultMessageForm? resultMessageForm;
+    private _Alert? deleteAlert;
+    private _Alert? confirmRedisAlert;
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_ResultMessage.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        ResultMessageData = null;
+        resultMessageRsCode = null;
+
+        var _resultMessageList = await apiInvoker.ExecuteAsync<List<ResultMessageDTO>>(RestMethod.POST, "/api/ResultMessage/GetResultMessage", htmlElement: "#base_info_resultMessage_list");
+        if (_resultMessageList.IsSuccess)
+        {
+            resultMessageList = _resultMessageList.Data;
+            StateHasChanged();
+        }
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_resultMessage", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_resultMessage", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(ResultMessageDTO ResultMessageDTO)
+    {
+        resultMessageForm.PassData(ResultMessageDTO);
+        uiTools.ModalHandler("#modal_edit_resultMessage", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(ResultMessageDTO ResultMessageDTO)
+    {
+        ResultMessageData = new InsertOrUpdateResultMessageCommand() { RsCode = ResultMessageDTO.RsCode };
+        resultMessageRsCode = ResultMessageDTO.RsCode;
+        deleteAlert.ShowAlert(description: $"آیا از حذف پیغام با کد {ResultMessageData.RsCode} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveResultMessage()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/ResultMessage/DeleteResultMessage?rsCode={resultMessageRsCode}", htmlElement: "#base_info_resultMessage_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"پیغام با کد {resultMessageRsCode} با موفقیت حذف شد");
+            await LoadData();
+        }
+
+        ResultMessageData = null;
+        resultMessageRsCode = null;
+    }
+
+    private void OnFillResultMessageToRedisAsync()
+    {
+        confirmRedisAlert.ShowAlert(description: $"آیا از ثبت تمام رکوردهای پیام های سیستم در ردیس اطمینان دارید؟");
+    }
+
+    private async void ConfirmFillResultMessageToRedis()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/ResultMessage/FillResultMessageOnRedis", htmlElement: "#base_info_resultMessage_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"عملیات ثبت با موفقیت انجام شد");
+            await LoadData();
+        }
+        ResultMessageData = null;
+        resultMessageRsCode = null;
+    }
+}

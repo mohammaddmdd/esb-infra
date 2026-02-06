@@ -1,0 +1,34 @@
+<div class="col-md-12 clearfix">
+  <div class="info-container">
+    <h5 class="title-info">دسترسی اطلاعات<span class="glyphicon glyphicon-info-sign"></span></h5>
+    <div class="form-horizontal read-only-style">
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:نام مشتری</label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{subscriptionModel.customerName}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:نام کلاینت</label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{subscriptionModel.clientName}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:نام ماژول</label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{subscriptionModel.moduleName}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:فعال</label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm">
+          <label disabled class="switch">
+            <input disabled [checked]="subscriptionModel.isActive" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

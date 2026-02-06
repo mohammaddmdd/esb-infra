@@ -1,0 +1,13 @@
+﻿@attribute [Route(PageUrl.Clients_CustomerClientList)]
+@attribute [Authorize]
+
+<PageTitle> لیست کلاینت‌های مشتری </PageTitle>
+
+<ServiceBus.Dashboard.UI.Shared.Partials.Features.Clients.Client._ClientList CustomerId="@CustomerId">
+</ServiceBus.Dashboard.UI.Shared.Partials.Features.Clients.Client._ClientList>
+
+
+@code {
+
+    [Parameter] public int CustomerId { get; set; }
+}

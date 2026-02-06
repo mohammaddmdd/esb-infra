@@ -1,0 +1,18 @@
+﻿using ServiceBus.ApiGateway.Core.Business.MessageQueue;
+
+namespace Mediator.Ex.IranianRanking.Gate.Helpers
+{
+    public static class CommonHelper
+    {
+        public static string GetConfig(this DispatcherMessage dispatcherMessage, string configName, string defaultValue = null)
+        {
+            if (dispatcherMessage.StaticValues.TryGetValue(configName, out var configValue) && !string.IsNullOrWhiteSpace(configValue))
+                return configValue;
+
+            if (dispatcherMessage.ApiOptions.TryGetValue(configName, out configValue) && !string.IsNullOrWhiteSpace(configValue))
+                return configValue;
+
+            return defaultValue;
+        }
+    }
+}

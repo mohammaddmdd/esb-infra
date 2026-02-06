@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Helpers;
+using Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Models;
+using Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Shared;
+
+namespace Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Mediator
+{
+    public interface IMediator
+    {
+        Task<Result> MediateInFlow(InputRequest input, IDictionary<string, string> headers);
+        Task<Result> MediateOutFlow(Response response);
+    }
+
+    public class Mediator : IMediator
+    {
+        private readonly HttpClient _httpClient;
+        private readonly IDictionary<string, string> _codeMessageMap;
+
+        public Mediator(HttpClient httpClient, IDictionary<string, string> codeMessageMap)
+        {
+            _httpClient = httpClient;
+            _codeMessageMap = codeMessageMap;
+        }
+
+        // InFlow: Receives InputRequest, transforms, sends to external API, processes response
+        public async Task<Result> MediateInFlow(InputRequest input, IDictionary<string, string> headers)
+        {
+            // 1. Transform InputRequest to OutputRequest
+            var outputRequest = new OutputRequest { NationalNumber = input.NationalNumber };
+
+            // 2. Build headers for external API
+            var apiHeaders = HeadersHelper.BuildHeaders(
+                headers[MediatorConst.ApiKeyHeader],
+                headers[MediatorConst.PidHeader],
+                headers[MediatorConst.TerminalIdHeader],
+                headers[MediatorConst.TokenHeader],
+                headers[MediatorConst.ClientInfoHeader]
+            );
+
+            // 3. Prepare HTTP request
+            var request = new HttpRequestMessage(HttpMethod.Post, "/PublishRequestInfo")
+            {
+                Content = new StringContent(JsonSerializer.Serialize(outputRequest), Encoding.UTF8, "application/json")
+            };
+            HeadersHelper.AddHeaders(request, apiHeaders);
+
+            // 4. Send request to external API
+            HttpResponseMessage httpResponse;
+            try
+            {
+                httpResponse = await _httpClient.SendAsync(request);
+            }
+            catch (Exception ex)
+            {
+                return Result.Create((int)RsCodeType.ExternalError, false, MediatorConst.DefaultErrorMessage, null, new List<string> { ex.Message });
+            }
+
+            // 5. Parse response
+            string responseContent = await httpResponse.Content.ReadAsStringAsync();
+            Response response = null;
+            try
+            {
+                response = JsonSerializer.Deserialize<Response>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            }
+            catch (Exception ex)
+            {
+                return Result.Create((int)RsCodeType.ExternalError, false, MediatorConst.DefaultErrorMessage, null, new List<string> { "Invalid response format", ex.Message });
+            }
+
+            // 6. Delegate to MediateOutFlow for final result
+            return await MediateOutFlow(response);
+        }
+
+        // OutFlow: Receives Response, validates, maps to Result
+        public async Task<Result> MediateOutFlow(Response response)
+        {
+            // 1. Check if status exists
+            var status = response?.Result?.Status ?? response?.Status;
+            if (status == null)
+            {
+                return Result.Create((int)RsCodeType.UnknownError, false, MediatorConst.DefaultErrorMessage, null);
+            }
+
+            // 2. Validate status code
+            if (!CommonHelper.IsSuccessStatusCode(status.StatusCode))
+            {
+                var errorMsg = status.Message ?? MediatorConst.DefaultErrorMessage;
+                return Result.Create((int)RsCodeType.ExternalError, false, errorMsg, null);
+            }
+
+            // 3. Evaluate response data
+            var data = response?.Result?.Data;
+            if (data == null || string.IsNullOrEmpty(data.ResCode))
+            {
+                return Result.Create((int)RsCodeType.ExternalError, false, MediatorConst.DefaultErrorMessage, null);
+            }
+
+            // 4. Handle success (ResponseCode == "1")
+            if (data.ResCode == MediatorConst.ResponseSuccessCode)
+            {
+                var resultData = ResultData.Create(data.Info);
+                return Result.Create((int)RsCodeType.Success, true, data.ResMessage, resultData);
+            }
+
+            // 5. Handle known error codes
+            var mappedMsg = CommonHelper.MapResponseCodeToMessage(data.ResCode, _codeMessageMap, data.ResMessage);
+            return Result.Create((int)RsCodeType.ExternalError, false, mappedMsg, null);
+        }
+    }
+}

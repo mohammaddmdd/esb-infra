@@ -1,0 +1,104 @@
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace Models
+{
+    /// <summary>
+    /// Represents the response model for the VEC Childbearing Loan API.
+    /// </summary>
+    public class Response
+    {
+        /// <summary>
+        /// Error code indicating the result of the operation (e.g., "0" for success, other values for errors).
+        /// </summary>
+        [JsonProperty("errorCode")]
+        public string ErrorCode { get; set; }
+
+        /// <summary>
+        /// Unique identifier for the request (for tracing/logging purposes).
+        /// </summary>
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+
+        /// <summary>
+        /// List of childbearing loan registration records returned by the API.
+        /// </summary>
+        [JsonProperty("result")]
+        public List<ResultData> Result { get; set; }
+    }
+
+    /// <summary>
+    /// Represents a single childbearing loan registration record in the response.
+    /// </summary>
+    public class ResultData
+    {
+        [JsonProperty("LName")]
+        public string LName { get; set; }
+
+        [JsonProperty("MarrDT")]
+        public string MarrDT { get; set; }
+
+        [JsonProperty("MobileNo")]
+        public string MobileNo { get; set; }
+
+        [JsonProperty("ModifyDT")]
+        public string ModifyDT { get; set; }
+
+        [JsonProperty("RegionCD")]
+        public string RegionCD { get; set; }
+
+        [JsonProperty("Rejects")]
+        public string Rejects { get; set; }
+
+        [JsonProperty("Sex")]
+        public int? Sex { get; set; }
+
+        [JsonProperty("ShbCD")]
+        public string ShbCD { get; set; }
+
+        [JsonProperty("ShbDate")]
+        public string ShbDate { get; set; }
+
+        [JsonProperty("ShbReceptionDT")]
+        public string ShbReceptionDT { get; set; }
+
+        [JsonProperty("StateCD")]
+        public string StateCD { get; set; }
+
+        [JsonProperty("StateName")]
+        public string StateName { get; set; }
+
+        [JsonProperty("Status")]
+        public int? Status { get; set; }
+
+        [JsonProperty("SuggShb")]
+        public string SuggShb { get; set; }
+
+        [JsonProperty("TelNo")]
+        public string TelNo { get; set; }
+
+        [JsonProperty("TraceCD")]
+        public string TraceCD { get; set; }
+
+        [JsonProperty("ZipCD")]
+        public string ZipCD { get; set; }
+
+        [JsonProperty("ErrorMsg")]
+        public string ErrorMsg { get; set; }
+    }
+}
+
+/*
+Comparison with code search result:
+- The code search result defines a Response class for a different API (CheckPersonRegisteration) with properties ResultValue, ErrorMessage, ErrorCode, ExceptionString, ExeptionResultType, ExceptionMessage.
+- Our implementation strictly follows the VEC Childbearing Loan API OpenAPI specification, which returns a list of CustomerInfoVC objects (here mapped as ResultData), and includes errorCode and requestId for tracing and error handling.
+- We use [JsonProperty] for serialization, matching best practices.
+- The code search result does not include a result array of registration records, which is required by our API spec.
+- Our model is more aligned with the OpenAPI spec, providing a strongly typed list of results and supporting extensibility for error handling.
+
+Potential Improvements:
+- If the API returns additional error or exception details, consider adding those properties (e.g., ErrorMessage, ExceptionString) as in the code search result.
+- Consider using inheritance or composition if error handling is standardized across multiple response models.
+- If using System.Text.Json, replace [JsonProperty] with [JsonPropertyName].
+*/

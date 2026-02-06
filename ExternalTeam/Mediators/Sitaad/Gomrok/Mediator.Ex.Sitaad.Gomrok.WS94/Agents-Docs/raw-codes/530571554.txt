@@ -1,0 +1,49 @@
+// HeadersHelper.cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+
+namespace Mediators.New.Sitaad.Helpers
+{
+    public static class HeadersHelper
+    {
+        /// <summary>
+        /// Adds or updates headers in the provided HttpRequestMessage.
+        /// </summary>
+        /// <param name="request">The HttpRequestMessage to update.</param>
+        /// <param name="headers">A dictionary of header key-value pairs to add.</param>
+        public static void AddHeaders(HttpRequestMessage request, Dictionary<string, string> headers)
+        {
+            if (request == null || headers == null) return;
+            foreach (var kvp in headers)
+            {
+                // Remove existing header if present (case-insensitive)
+                if (request.Headers.Contains(kvp.Key))
+                {
+                    request.Headers.Remove(kvp.Key);
+                }
+                request.Headers.Add(kvp.Key, kvp.Value);
+            }
+        }
+
+        /// <summary>
+        /// Extracts headers from a dictionary and returns only those relevant for the OpenAPI spec.
+        /// </summary>
+        /// <param name="headers">All available headers.</param>
+        /// <returns>Dictionary of filtered headers.</returns>
+        public static Dictionary<string, string> GetRelevantHeaders(Dictionary<string, string> headers)
+        {
+            var requiredHeaders = new[]
+            {
+                "pid",
+                "X_Authorization",
+                "API_KEY",
+                "Content-Type"
+            };
+            return headers
+                .Where(h => requiredHeaders.Contains(h.Key, StringComparer.OrdinalIgnoreCase))
+                .ToDictionary(h => h.Key, h => h.Value);
+        }
+    }
+}

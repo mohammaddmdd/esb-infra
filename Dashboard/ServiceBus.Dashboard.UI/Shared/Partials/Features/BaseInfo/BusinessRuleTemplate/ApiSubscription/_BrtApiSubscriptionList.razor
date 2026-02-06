@@ -1,0 +1,149 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Models;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Alert @ref="deleteAlert"
+		AlertType="AlertType.RemoveConfirm"
+		Title="حذف قانون"
+		OnConfirm="ConfirmRemoveBusinessRuleMap" />
+
+<_Card Id="business-rule-template-api-subscription" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates_ApiSubscription.GetAccessKey(AccessMode.View))">
+	<_CardHeader Title="سرویس ها و دسترسیهای قوانین">
+	</_CardHeader>
+	<_CardBody Id="business-rule-template-service-oriented">
+		<TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="gridData"
+					 Pageable="true"
+					 Sortable="true"
+					 FilterMode="@GridFilterMode.FilterRow">
+			<GridSettings>
+				<GridPagerSettings InputType="PagerInputType.Buttons"
+								   PageSizes="@PageSizes"
+								   ButtonCount="5"
+								   Adaptive="true"
+								   Position="PagerPosition.Bottom">
+				</GridPagerSettings>
+			</GridSettings>
+			<GridToolBarTemplate>
+				<GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+			</GridToolBarTemplate>
+			<GridExport>
+				<GridExcelExport FileName="export" AllPages="true" />
+			</GridExport>
+			<GridColumns>
+				<GridColumn Field="Title" Title="نام" />
+				<GridColumn Field="ModuleName" Title="نام ماژول" />
+
+				<GridColumn Field="ApiName" Title="نام سرویس">
+					<Template>
+						@{
+							var currItem = context as BusinessRuleMapDto;
+							if (int.TryParse(currItem.ModuleId, out int moduleId) && currItem.ApiId.HasValue) 
+							{
+								<a href="@PageUrl.Module_ModuleApiOverviewUrl(moduleId, currItem.ApiId.Value)">@currItem.ApiName</a>
+							}
+							else
+							{
+								@currItem.ApiName
+							}
+						}
+					</Template>
+				</GridColumn>
+				<GridColumn Field="ApiUrl" Title="آدرس سرویس">
+					<Template>
+						@{
+							var currItem = context as BusinessRuleMapDto;
+							if (int.TryParse(currItem.ModuleId, out int moduleId) && currItem.ApiId.HasValue)
+							{
+								<a href="@PageUrl.Module_ModuleApiOverviewUrl(moduleId, currItem.ApiId.Value)">@currItem.ApiName</a>
+							}
+							else
+							{
+								@currItem.ApiUrl
+							}
+						}
+					</Template>
+				</GridColumn>
+				<GridColumn Field="ProductionId" Title="شناسه سرویس" />
+				<GridColumn Field="ClientName" Title="نام کلاینت" />
+				<GridColumn Field="CustomerName" Title="نام مشتری" />
+				<GridColumn Field="IsActive" Title="وضعیت">
+					<Template>
+						@{
+							var currItem = context as BusinessRuleMapDto;
+							if (currItem.IsActive)
+							{
+								<div class="badge badge-light-success">فعال</div>
+							}
+							else
+							{
+								<div class="badge badge-light-danger">غیر فعال</div>
+							}
+						}
+					</Template>
+				</GridColumn>
+				<GridColumn Width="100px">
+					<Template>
+						@{
+							var currItem = context as BusinessRuleMapDto;
+							<AV Policy="@(Permission.ModuleApiBusinessRule.GetAccessKey(AccessMode.Delete))">
+								<button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_ => OnDelete(currItem))">حذف</button>
+							</AV>
+						}
+					</Template>
+				</GridColumn>
+			</GridColumns>
+		</TelerikGrid>
+	</_CardBody>
+</_Card>
+@code {
+	int PageSize { get; set; } = 10;
+	int CurrentPage { get; set; } = 1;
+	protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+	private _Alert? deleteAlert;
+	private Tuple<Guid,string> SelectedRemovingBusinessRuleMapItem;
+
+	[Parameter] public Guid? BusinessRuleTemplateId { get; set; }
+
+	private List<BusinessRuleMapDto> gridData = new();
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_BusinessRuleTemplates_ApiSubscription.GetAccessKey(AccessMode.View))))
+		{
+			await LoadData();
+		}
+	}
+
+	private async Task LoadData()
+	{
+		var maps = await apiInvoker.ExecuteAsync<List<BusinessRuleMapDto>>(RestMethod.GET, $"/api/BusinessRules/RuleMaps/{BusinessRuleTemplateId}", htmlElement: "#business-rule-template-api-subscription");
+		if (maps.IsSuccess)
+		{
+			gridData = new();
+			gridData = maps.Data;
+			StateHasChanged();
+		}
+	}
+
+	private void OnDelete(BusinessRuleMapDto businessRuleMapDto)
+	{
+		SelectedRemovingBusinessRuleMapItem = new (businessRuleMapDto.Id , businessRuleMapDto.Title);
+		deleteAlert.ShowAlert(description: $"آیا از حذف قانون {SelectedRemovingBusinessRuleMapItem.Item2} اطمینان دارید؟");
+	}
+
+	private async void ConfirmRemoveBusinessRuleMap()
+	{
+		var data = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BusinessRules/DeleteRuleMap/{SelectedRemovingBusinessRuleMapItem.Item1}");
+		if (data)
+		{
+			await uiTools.Notification(UITools.MessageType.Success, $"قانون {SelectedRemovingBusinessRuleMapItem.Item2} با موفقیت حذف شد");
+			await LoadData();
+		}
+		SelectedRemovingBusinessRuleMapItem = null;
+	}
+}

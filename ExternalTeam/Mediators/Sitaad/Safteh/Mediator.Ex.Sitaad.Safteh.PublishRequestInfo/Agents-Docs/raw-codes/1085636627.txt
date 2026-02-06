@@ -1,0 +1,10 @@
+using System;
+using System.Collections.Generic;
+
+namespace Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Models
+{
+    public class InputRequest
+    {
+        public string NationalNumber { get; set; }
+    }
+}

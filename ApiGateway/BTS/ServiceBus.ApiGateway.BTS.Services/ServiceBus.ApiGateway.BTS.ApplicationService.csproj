@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+	  <!--<PackageReference Include="NETStandard.Library" />-->
+	  <ProjectReference Include="..\..\BTMLogics\Domain\BTM.Domain\BTM.Domain.csproj" />
+	  <ProjectReference Include="..\..\BTM\BTM.ApplicationService.Temp\BTM.ApplicationService.Temp.csproj" />
+	  
+    <ProjectReference Include="..\ServiceBus.ApiGateway.BTS.Contracts\ServiceBus.ApiGateway.BTS.Contracts.csproj" />
+    <ProjectReference Include="..\SharedLibrary_Temp\SharedLibrary_Temp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Properties\" />
+  </ItemGroup>
+
+</Project>

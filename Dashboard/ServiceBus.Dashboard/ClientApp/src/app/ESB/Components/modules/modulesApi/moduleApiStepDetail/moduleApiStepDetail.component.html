@@ -1,0 +1,206 @@
+
+<div class="col-md-12" style="margin-top: 3vh;">
+  <input class="form-control" [(ngModel)]="ModuleApiStepItem.guid" type="hidden" />
+
+  <div class="col-md-12">
+    <div class="form-group col-md-4">
+      <label class="control-label col-md-5 col-md-push-7">آدرس سرویس</label>
+      <div class="col-md-7 col-md-pull-5">
+        <input [(ngModel)]="ModuleApiStepItem.stepAttachPath" class="form-control" type="text" />
+      </div>
+    </div>
+
+    <div class="form-group col-md-4">
+      <label class="control-label col-md-5 col-md-push-7">نام گام مدیاتور <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-7 col-md-pull-5">
+        <input [(ngModel)]="ModuleApiStepItem.stepName" class="form-control" type="text" />
+      </div>
+    </div>
+
+    <div class="form-group col-md-4">
+      <label class="control-label col-md-5 col-md-push-7">نوع گام مدیاتور <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-7 col-md-pull-5">
+        <select [(ngModel)]="ModuleApiStepItem.mediatorStepKind" class="form-control">
+          <option *ngFor="let mediatorStepEnum of MediatorStepEnum; let i = index" [value]="mediatorStepEnum.id">{{mediatorStepEnum.name}}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group col-md-4">
+      <label class="control-label col-md-5 col-md-push-7">بستر ارتباطی <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-7 col-md-pull-5">
+        <select [(ngModel)]="ModuleApiStepItem.stepZone" class="form-control">
+          <option *ngFor="let enumItem of zoneTypeList" [value]="enumItem">{{enumItem}}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group col-md-4">
+      <label class="control-label col-md-5 col-md-push-7">(ms) Timeout مدت زمان</label>
+      <div class="col-md-7 col-md-pull-5">
+        <input [(ngModel)]="ModuleApiStepItem.stepRequestTimeout" class="form-control" type="number" />
+
+      </div>
+    </div>
+
+    <div class="form-group col-md-4">
+      <label class="control-label col-md-5 col-md-push-7">سرویس‌دهنده</label>
+      <div class="col-md-7 col-md-pull-5">
+        <select [(ngModel)]="ModuleApiStepItem.stepEndpointAddressId" class="form-control">
+          <option *ngFor="let enumItem of endpointList" [value]="enumItem.guid">{{enumItem.name}}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group col-md-4">
+      <label class="control-label col-md-5 col-md-push-7">ترتیب <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-7 col-md-pull-5">
+        <input [(ngModel)]="ModuleApiStepItem.step" class="form-control" type="number" name="step" required />
+
+      </div>
+    </div>
+
+    <div class="form-group col-md-4">
+      <label class="control-label col-md-5 col-md-push-7">الگوریتم رمزنگاری صف</label>
+      <div class="col-md-7 col-md-pull-5">
+        <select [(ngModel)]="ModuleApiStepItem.cryptographyAlgorithm" class="form-control">
+          <option *ngFor="let enumItem of cryptographyAlgorithmList" [value]="enumItem.id">{{enumItem.name}}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group col-md-4">
+      <label class="control-label col-md-5 col-md-push-7">روش پردازش <span class="star-mandatory-field">*</span></label>
+      <div class="col-md-7 col-md-pull-5">
+        <select [(ngModel)]="ModuleApiStepItem.stepRunningKind" class="form-control">
+          <option *ngFor="let stepRunningEnum of StepRunningEnum; let i = index" [value]="stepRunningEnum.id">{{stepRunningEnum.name}}</option>
+        </select>
+      </div>
+    </div>
+
+
+    <div class="input-group col-md-12">
+      <div class="form-group col-md-4"></div>
+      <div class="form-group col-md-4"></div>
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-5 col-md-push-7">ورژن</label>
+        <div class="col-md-7 col-md-pull-5">
+          <input [(ngModel)]="ModuleApiStepItem.usingVersion" class="form-control" type="text" name="usingVersion" />
+        </div>
+      </div>
+    </div>
+
+
+    <div class="input-group col-md-12">
+      <div class="form-group col-md-4"></div>
+      <div class="form-group col-md-4"></div>
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-5 col-md-push-7">استراتژی تایید در صف</label>
+        <div class="col-md-7 col-md-pull-5">
+          <select [(ngModel)]="ModuleApiStepItem.sendAckBeforeProcessUI" class="form-control">
+            <option *ngFor="let enumItem of sendAckBeforeProcessUIList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="input-group col-md-12">
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-5 col-md-push-7">عدم خطای سرویس‌دهنده</label>
+        <div class="col-md-7 col-md-pull-5">
+          <label class="switch">
+            <input [(ngModel)]="ModuleApiStepItem.stepSkipProviderErrors" name="stepSkipProviderErrors" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-5 col-md-push-7">لاگ سرویس دهنده</label>
+        <div class="col-md-7 col-md-pull-5">
+          <label class="switch">
+            <input [(ngModel)]="ModuleApiStepItem.persistEndpointReq" name="persistEndpointReq" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-5 col-md-push-7">فعال</label>
+        <div class="col-md-7 col-md-pull-5">
+          <label class="switch">
+            <input [(ngModel)]="ModuleApiStepItem.isActive" name="isActive" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-5 col-md-push-7">عدم ارسال کوکی</label>
+        <div class="col-md-7 col-md-pull-5">
+          <label class="switch">
+            <input [(ngModel)]="ModuleApiStepItem.isIgnoreCookie" name="isIgnoreCookie" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-5 col-md-push-7">تراکنش برگشت‌ناپذیر</label>
+        <div class="col-md-7 col-md-pull-5">
+          <label class="switch">
+            <input [(ngModel)]="ModuleApiStepItem.stepReversible" name="stepReversible" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-5 col-md-push-7">شبیه سازی</label>
+        <div class="col-md-7 col-md-pull-5">
+          <label class="switch">
+            <input [(ngModel)]="ModuleApiStepItem.useSimulator" name="useSimulator" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group col-md-4">
+        <label class="control-label col-md-5 col-md-push-7">الزام ارسال درخواست به پروکسی</label>
+        <div class="col-md-7 col-md-pull-5">
+          <label class="switch">
+            <input [(ngModel)]="ModuleApiStepItem.useHttpRequestQueue" name="useHttpRequestQueue" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+      <!-- <div class="input-group col-md-12">
+
+
+    <span class="input-group-addon"></span>
+
+
+    <span class="input-group-addon"></span>
+
+
+    <span class="input-group-addon"></span>
+
+  </div> -->
+
+
+    </div>
+
+  </div>
+
+
+<div class="col-md-12">
+  <div class="form-group col-md-12">
+    <div class="col-md-12">
+      <input class="form-control btn btn-success btn-block" style="text-align: center; color: aliceblue;" type="button"
+        value="ذخیره" (click)="onSaveModuleApiDataMapping()" />
+    </div>
+  </div>
+</div>
+

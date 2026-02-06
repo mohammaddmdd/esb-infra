@@ -1,0 +1,27 @@
+.mandatory-input-style {
+  background-color: #fbeded;
+  border: 1px solid #ffdddd !important;
+  color: #da1e1e;
+  text-align: center;
+  display: inline-block;
+}
+
+.table td .mandatory-input-style {
+  float: none;
+}
+
+.star-mandatory-field {
+  color: #ef0d0d;
+  float: left;
+  padding: 0 3px;
+}
+
+.edit-input-style {
+  background-color: #fbede0 !important;
+}
+
+.server-mandatory-input-style {
+  color: #ea0606;
+  direction: rtl;
+  font-size: 11px;
+}

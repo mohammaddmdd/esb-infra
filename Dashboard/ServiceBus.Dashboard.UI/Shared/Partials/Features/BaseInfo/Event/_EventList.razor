@@ -1,0 +1,177 @@
+﻿@using ServiceBus.Dashboard.Feature.EventBusTopics.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.EventBusTopics.Commands;
+@using Telerik.Blazor
+@using Telerik.SvgIcons
+@using Telerik.FontIcons
+@using Telerik.Blazor.Components;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject IJSRuntime jsRuntime;
+@inject AccessManager accessManager;
+
+
+<_Modal Id="modal_create_event" Title="ثبت رویداد جدید" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_Event.GetAccessKey(AccessMode.Create))">
+    <_EventForm OnSuccess="OnCreated"></_EventForm>
+</_Modal>
+
+<_Modal Id="modal_edit_event" Title="ویرایش رویداد" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_Event.GetAccessKey(AccessMode.Edit))">
+    <_EventForm @ref="eventForm" OnSuccess="OnSaved"></_EventForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف رویداد"
+        OnConfirm="ConfirmRemoveEvent" />
+
+<_Card Id="base_info_event_list">
+    <_CardHeader Title="لیست رویدادها">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_event" AV_Policy="@(Permission.BaseInfo_Event.GetAccessKey(AccessMode.Create))"> ثبت رویداد</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="@EventList"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<EventBusTopicDTO> args) =>OnKendoChangeState(args)"
+                     
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="Name" Title="نام تاپیک" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="Address" Title="آدرس" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="UserName" Title="نام کاربر" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Field="Password" Title="رمز" TextAlign="ColumnTextAlign.Left" />
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            EventBusTopicDTO currItem = context as EventBusTopicDTO;
+
+                            <_SelectButton Title="عملیات" TItem="EventBusTopicDTO">
+
+                                <_SelectButtonItem TItem="EventBusTopicDTO" Title="جزئیات" Data="currItem" OnClick="OnEventDetailClick" AV_Policy="@(Permission.BaseInfo_EventDetail.GetAccessKey(AccessMode.View))" />
+                                <_SelectButtonItem TItem="EventBusTopicDTO" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.BaseInfo_Event.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="EventBusTopicDTO" Title="حذف" Data="currItem" OnClick="OnDelete" AV_Policy="@(Permission.BaseInfo_Event.GetAccessKey(AccessMode.Delete))" />
+
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private EventBusTopicDTO? selectedEventBusTopic { get; set; }
+    private UpdateEventBusTopicCommand updateEventBusTopicCommand { get; set; }
+    private Guid? eventBusTopicId;
+
+    private List<EventBusTopicDTO> EventList = new();
+    private _Alert? deleteAlert;
+    private _EventForm? eventForm;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_Event.GetAccessKey(AccessMode.View))))
+                await LoadData();
+        }
+    }
+
+
+    private async Task LoadData()
+    {
+        var _eventList = await apiInvoker.ExecuteAsync<List<EventBusTopicDTO>>(RestMethod.GET, "/api/EventBusTopics", htmlElement: "#base_info_event_list");
+        if (_eventList.IsSuccess)
+        {
+            EventList = _eventList.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async void OnSaved()
+    {
+        if (selectedEventBusTopic == null)
+            uiTools.ModalHandler("#modal_create_event", UITools.ModalState.Hide);
+        else
+        {
+            uiTools.ModalHandler("#modal_edit_event", UITools.ModalState.Hide);
+            selectedEventBusTopic = null;
+        }
+
+        await LoadData();
+    }
+
+    private void OnEdit(EventBusTopicDTO EventBusTopic)
+    {
+        selectedEventBusTopic = EventBusTopic;
+        eventForm.SetModel(EventBusTopic);
+        uiTools.ModalHandler("#modal_edit_event", UITools.ModalState.Show);
+    }
+
+    private async void OnEventDetailClick(EventBusTopicDTO eventBusTopicDTO)
+    {
+        uiTools.RedirectTo(PageUrl.Event_EventDetail.Replace("{eventBusTopicId:guid}", eventBusTopicDTO.Id.ToString()));
+    }
+
+    private void OnDelete(EventBusTopicDTO EventBusTopic)
+    {
+        selectedEventBusTopic = EventBusTopic;
+        deleteAlert.ShowAlert(description: $"آیا از حذف رویداد  {EventBusTopic.Name} اطمینان دارید؟");
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_event", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_event", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private async void ConfirmRemoveEvent()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/EventBusTopics/{selectedEventBusTopic.Id}", htmlElement: "#base_info_event_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"رویداد {selectedEventBusTopic.Name} با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedEventBusTopic = null;
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<EventBusTopicDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+}

@@ -1,0 +1,121 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Mediators.Fava.Save.Models;
+using Mediators.Fava.Save.Helpers;
+using Mediators.Fava.Save.Shared;
+
+namespace Mediators.Fava.Save.Mediator
+{
+    public class Mediator : IMediator
+    {
+        // InFlow: Prepare request for external service
+        public async Task MediateInFlow(
+            DispatcherMessage dispatcherMessage,
+            ILogger logger,
+            IRequestManager requestManager,
+            IBackendCacheService cacheService)
+        {
+            try
+            {
+                // Deserialize input
+                var inputRequest = dispatcherMessage.BodyBytes.ConvertToString().JsonDeserialize<List<InputRequest>>();
+                if (inputRequest == null || !inputRequest.Any())
+                {
+                    throw new MediatorException("InputNotValid", (int)RsCodeType.InvalidInput);
+                }
+
+                // Convert to output request
+                var outputRequestList = inputRequest.Select(OutputRequest.Create).ToList();
+
+                // Add headers if needed (example: Authorization)
+                var token = dispatcherMessage.GetExtraValue<string>("AuthorizationToken");
+                if (!string.IsNullOrEmpty(token))
+                {
+                    var headers = new Dictionary<string, string> { { "Authorization", token } };
+                    HeadersHelper.AddHeaders(dispatcherMessage, headers);
+                }
+
+                // Set HTTP method and content type
+                dispatcherMessage.HttpMethod = HttpMethodType.Post;
+                dispatcherMessage.ContentType = "application/json";
+                dispatcherMessage.SecondaryBodyBytes = outputRequestList.ToSafeJson().ConvertToBytes();
+            }
+            catch (MediatorException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                logger?.LogError(ex, "MediatorInFlow Exception: {Message}", ex.Message);
+                throw new MediatorException(ex.Message, (int)RsCodeType.InternalError);
+            }
+        }
+
+        // OutFlow: Handle response from external service
+        public async Task MediateOutFlow(
+            DispatcherMessage dispatcherMessage,
+            ILogger logger,
+            IRequestManager requestManager,
+            IBackendCacheService cacheService)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(dispatcherMessage.EndPointResponse))
+                {
+                    throw new MediatorException("ResponseIsEmpty", (int)RsCodeType.GenericError);
+                }
+
+                var response = dispatcherMessage.EndPointResponse.JsonDeserialize<Response>();
+                if (response == null || response.Status == null)
+                {
+                    throw new MediatorException("ResponseOrStatusIsNull", (int)RsCodeType.GenericError);
+                }
+
+                // Validate status code
+                var successCodes = CommonHelper.GetSuccessStatusCodes();
+                var statusCode = response.Status.StatusCode;
+                var isSuccess = successCodes.Contains(statusCode);
+
+                // Evaluate response data
+                ResultData resultData = null;
+                if (isSuccess && response.Data != null && response.Data.Any())
+                {
+                    var info = response.Data.First();
+                    resultData = ResultData.Create(info.Nationalcode, info.Grade, info.DateTime, info.Status);
+                }
+
+                // Map error message
+                string message = null;
+                int rsCode = isSuccess ? (int)RsCodeType.Success : (int)RsCodeType.GenericError;
+                List<string> errorList = null;
+
+                if (isSuccess)
+                {
+                    message = response.Status.Message ?? "Operation successful.";
+                }
+                else
+                {
+                    message = CommonHelper.MapErrorMessage(statusCode) ?? response.Status.Message ?? "Unknown error.";
+                    errorList = new List<string> { message };
+                }
+
+                // Finalize result
+                var result = Result.Create(rsCode, isSuccess, message, resultData, errorList);
+                dispatcherMessage.EndPointResponse = result.ToSafeJson();
+                dispatcherMessage.ContentType = "application/json";
+            }
+            catch (MediatorException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                logger?.LogError(ex, "MediatorOutFlow Exception: {Message}", ex.Message);
+                throw new MediatorException(ex.Message, (int)RsCodeType.InternalError);
+            }
+        }
+    }
+}

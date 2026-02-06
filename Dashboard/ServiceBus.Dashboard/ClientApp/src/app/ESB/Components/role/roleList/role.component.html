@@ -1,0 +1,128 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">لیست نقش‌ها<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div>
+  <div class="filter-table clearfix">
+    <form #form="ngForm" data-toggle="validator" (ngSubmit)="onRoleSubmit(form)" *ngIf="HasCreateAccess">
+      <div class="form-horizontal">
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> توضیحات</label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !roleDescription.valid && roleDescription.touched)}" [(ngModel)]="addRoleModel.description"
+                   class="form-control" type="text" name="roleDescription" #roleDescription="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailRole" [errorProperty]="'description'"></esb-serverMessageViewer>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> نام نقش<span class="star-mandatory-field">*</span></label>
+          <div class="col-md-9 col-md-pull-3">
+            <input [ngClass]="{'mandatory-input-style':(form.submitted && !roleName.valid && roleName.touched)}" [(ngModel)]="addRoleModel.name"
+                   class="form-control" type="text" required name="roleName" #roleName="ngModel" />
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailRole" [errorProperty]="'name'"></esb-serverMessageViewer>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> دسترسی به متدها</label>
+          <div class="col-md-9 col-md-pull-3">
+            <kendo-multiselect [data]="actions" (ngModelChange)="getSelectedActions($event)" name="actionAccess" #actionAccess="ngModel" [(ngModel)]="selectedActionValues" [textField]="'displayName'" [valueField]="'id'"></kendo-multiselect>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> دسترسی به کنترلرها</label>
+          <div class="col-md-9 col-md-pull-3">
+            <kendo-multiselect [data]="controllers" (ngModelChange)="getSelectedControllers($event)" name="controllerAccess" #controllerAccess="ngModel" [(ngModel)]="selectedControllerValues" [textField]="'id'" [valueField]="'id'"></kendo-multiselect>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="col-md-10 form-direction-elm">
+            <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="row">
+
+    <div class="table-section col-md-12 clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  (edit)="editHandler($event)"
+                  (cancel)="cancelHandler($event)"
+                  (save)="saveHandler($event)"
+                  (remove)="removeHandler($event)"
+                  [data]="gridData"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="dataStateChange($event)"
+                  [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                  (pageChange)="pageChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="RoleList.xlsx"></kendo-grid-excel>
+        <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="name" title=" نقش " width="170">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.name" class="input-size" type="text" name="name"
+                   required #name="ngModel" [ngClass]="{'mandatory-input-style':(!name.valid && name.touched)}" />
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditRole" [errorProperty]="'name'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="description" title=" توضیحات " width="170">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.description" class="input-size" type="text" name="description"
+                   required #description="ngModel" [ngClass]="{'mandatory-input-style':(!description.valid && description.touched)}" />
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditRole" [errorProperty]="'description'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="access" title="دسترسی‌ به کنترلرها" [filterable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <kendo-multiselect [data]="dataItem.controllers" [(ngModel)]="dataItem.controllers" [textField]="'id'" [valueField]="'id'"></kendo-multiselect>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <kendo-multiselect [data]="controllersInEdit"  (ngModelChange)="getSelectedControllersInEdit($event)" [(ngModel)]="dataItem.controllers" [textField]="'id'" [valueField]="'id'"></kendo-multiselect>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="access" title="دسترسی‌ به متدها" [filterable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <kendo-multiselect [data]="dataItem.actions" [(ngModel)]="dataItem.actions" [textField]="'displayName'" [valueField]="'id'"></kendo-multiselect>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <kendo-multiselect [data]="actionsInEdit" [(ngModel)]="dataItem.actions" [textField]="'displayName'" [valueField]="'id'"></kendo-multiselect>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-command-column width="100">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+            <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+            <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+            <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+    </div>
+  </div>
+</div>
+
+
+

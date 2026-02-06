@@ -1,0 +1,116 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="moduleApis"
+                     SelectionMode="GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<ModuleApiDTO> items)=>OnSelectedRow(items))"
+                     SelectedItems="@selectedItems"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<ModuleApiDTO> args) =>OnKendoChangeState(args)"
+                     
+                     FilterMode="@GridFilterMode.FilterRow">
+    <GridSettings>
+        <GridPagerSettings InputType="PagerInputType.Buttons"
+                           PageSizes="@PageSizes"
+                           ButtonCount="5"
+                           Adaptive="true"
+                           Position="PagerPosition.Bottom">
+        </GridPagerSettings>
+    </GridSettings>
+            <DetailTemplate>
+                @{
+                    var moduleApi = context as ModuleApiDTO;
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Module.Api.Elements._ApiGridView ModuleApi="moduleApi" />
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridCheckboxColumn />
+                <GridColumn Field="ModuleName" Title="ماژول">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiDTO;
+                            <a href="@PageUrl.Module_ModuleOverviewUrl(currItem.ModuleId)">@currItem.ModuleName</a>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="Name" Title="نام سرویس">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiDTO;
+                            <a href="@PageUrl.Module_ModuleApiOverviewUrl(currItem.ModuleId,currItem.Id)">@currItem.Name</a>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="OperationId" Title="شناسه سرویس" />
+                <GridColumn Field="Path" Title="آدرس سرویس" />
+                @*<GridColumn Field="MethodType" Title="نوع سرویس" />*@
+                <GridColumn Field="Zone" Title="بستر ارتباطی" />
+                <GridColumn Field="IsEnabled" Title="وضعیت">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiDTO;
+                            if (currItem.IsEnabled)
+                            {
+                                <div class="badge badge-light-success">فعال</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">غیر فعال</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+
+            </GridColumns>
+        </TelerikGrid>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    IEnumerable<ModuleApiDTO> selectedItems { get; set; } = new List<ModuleApiDTO>();
+    private List<ModuleApiDTO> moduleApis = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ModuleApiDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnSelectedRow(IEnumerable<ModuleApiDTO> apis)
+    {
+        selectedItems = apis;
+    }
+
+    private async Task LoadData()
+    {
+        var apis = await apiInvoker.ExecuteAsync<List<ModuleApiDTO>>(
+            RestMethod.GET,
+            $"/api/modules//apis",
+            htmlElement: "#module_api_list_card");
+        if (apis.IsSuccess)
+        {
+            moduleApis = apis.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+}

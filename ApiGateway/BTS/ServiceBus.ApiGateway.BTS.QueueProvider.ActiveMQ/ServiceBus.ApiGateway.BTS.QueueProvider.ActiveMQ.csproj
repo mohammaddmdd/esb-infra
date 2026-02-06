@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\BTM\ServiceBus.ApiGateway.BTM.ActiveMqHandler\ServiceBus.ApiGateway.BTM.ActiveMqHandler.csproj" />
+		<ProjectReference Include="..\ServiceBus.ApiGateway.BTS.Services\ServiceBus.ApiGateway.BTS.ApplicationService.csproj" />
+	</ItemGroup>
+
+</Project>

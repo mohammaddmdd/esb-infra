@@ -1,0 +1,58 @@
+<div class="container">
+  <kendo-dialog [width]="1000" [height]="300" (close)="activeModal.dismiss('Cross click')">
+    <kendo-dialog-titlebar>
+      <div [class.col-md-11]="active">Import Api
+      </div>
+    </kendo-dialog-titlebar>
+    <div *ngIf="currentFile" class="progress">
+      <div
+        class="progress-bar progress-bar-info progress-bar-striped"
+        role="progressbar"
+        attr.aria-valuenow="{{ progress }}"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [ngStyle]="{ width: progress + '%' }"
+      >
+        {{ progress }}%
+      </div>
+    </div>
+
+    <label class="btn btn-default">
+      <input type="file"  (change)="selectFile($event)" />
+    </label>
+
+    <button class="btn btn-success" [disabled]="!selectedFiles" (click)="upload()">
+      Upload
+    </button>
+
+    <div class="alert alert-light" role="alert">{{ message }}</div>
+    <kendo-dialog-actions>
+           <button class="k-button" (click)="activeModal.dismiss('Cross click')">Cancel</button>
+           <button class="k-button k-primary"  (click)="onSave($event)">Save</button>
+    </kendo-dialog-actions>
+<!--    <div class="card">-->
+<!--      <div class="card-header">List of Files</div>-->
+<!--      <ul class="list-group list-group-flush">-->
+<!--        <li *ngFor="let file of fileInfos | async" class="list-group-item">-->
+<!--          <a href="{{ file.url }}">{{ file.name }}</a>-->
+<!--        </li>-->
+<!--      </ul>-->
+<!--    </div>-->
+<!--    <form novalidate class="k-form" [formGroup]="uploadForm">-->
+<!--      <div class="row">-->
+<!--        <kendo-formfield class="col-md-12">-->
+<!--          <kendo-label text="Select the file">-->
+<!--            <span kendoButton icon="information" class="information-span"></span>-->
+<!--          </kendo-label>-->
+<!--&lt;!&ndash;          <kendo-upload ></kendo-upload>&ndash;&gt;-->
+<!--          <input type="file" class="file-upload" onchange="console.log(event.target.files)">-->
+<!--        </kendo-formfield>-->
+<!--      </div>-->
+<!--    </form>-->
+
+<!--    <kendo-dialog-actions>-->
+<!--      <button class="k-button" (click)="activeModal.dismiss('Cross click')">Cancel</button>-->
+<!--      <button class="k-button k-primary" [disabled]="!uploadForm.valid" (click)="onSave($event)">Save</button>-->
+<!--    </kendo-dialog-actions>-->
+  </kendo-dialog>
+</div>

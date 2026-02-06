@@ -1,0 +1,49 @@
+<div class="notify"><span id="notifyType"></span></div>
+<div class="alert alert-danger" role="alert" *ngIf="isError" id="isError">
+  {{errorMessage}}
+  <button type="button" class="close" data-dismiss="alert" aria-label="Close" (click)="changeError()">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<legend class="k-form-legend">
+  <div class="row header-position">
+    <app-header class="col-md-10"></app-header>
+  </div>
+  <div class="row">
+    <div class="col-md-10">
+      <kendo-breadcrumb
+        [items]="items"
+        (itemClick)="onItemClick($event)"
+      ></kendo-breadcrumb>
+      <module-name [simulatorState]="simulatorState"></module-name>
+    </div>
+    <h3 class="col-md-2 condition-title">Conditions</h3>
+  </div>
+</legend>
+<div id='myDiagramDiv' class="condition-grid">
+
+</div>
+<div class="col-md-12 condition-grid" style="margin-top: 20px"
+     *ngIf="showBtn=='1'">
+  <div class="row">
+    <div class="col-md-4">
+
+      <div class="row">
+        <div class="col-md-5" style="width: 12%;">
+          <button id="insert-button" class="btn save-btn" (click)="insertCondition()">Save conditions</button>
+        </div>
+        <div class="col-md-6" style="width: 12%;">
+          <button id="remove-condition" class="btn remove-condition-btn">Remove conditions</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="row">
+        <div class="offset-10 col-md-2">
+           </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dotin-footer id="condition-footer"></dotin-footer>

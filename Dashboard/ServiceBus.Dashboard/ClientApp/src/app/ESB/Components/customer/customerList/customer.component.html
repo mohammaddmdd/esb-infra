@@ -1,0 +1,122 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<h4 class="title-page">{{getLanguageManager().getPageTitle_CustomerList()}}<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="filter-table clearfix">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onCustomerSubmit(form)" *ngIf="HasCreateAccess">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">{{getLanguageManager().getIsActive()}} </label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input [(ngModel)]="addcustomerModel.isEnabled" name="addcustomerModelEnabled" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">مشتری <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [(ngModel)]="addcustomerModel.name" #customerName="ngModel" [ngClass]="{'mandatory-input-style':(form.submitted && !customerName.valid && customerName.touched)}"
+                 id="customerName" name="customerName" required type="text" class="form-control" />
+          <span><esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailCustomer" [errorProperty]="'name'"></esb-serverMessageViewer></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+  <!--<div class="form-group">
+    <div class="search-box">
+      <div class="col-md-7 col-md-push-5 input-group">
+        <span class="input-group-addon">
+          <i class="glyphicon glyphicon-search"></i>
+        </span>
+        <input type="text" class="form-control" (input)="searchOnTable()" placeholder="... جستجو" [(ngModel)]="searchInput" />
+      </div>
+    </div>
+  </div>-->
+</div>
+
+<div class="col-md-12">
+  <div class="form-group clearfix">
+    <!--<form novalidate #formEdit="ngForm">-->
+    <kendo-grid #grid class="k-rtl" id="kendo-gridId"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event, null)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="customer.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="150">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="name" title="نام" width="100">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input class="input-size x-large-input" name="customerEdit_{{dataItem.name}}"
+                 id="customerEdit_{{dataItem.id}}" required [ngClass]="{'mandatory-input-style':(!customerName.valid && customerName.touched)}"
+                 #customerName="ngModel" [(ngModel)]="dataItem.name" type="text" placeholder="نام" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditCustomer" [errorProperty]="'name'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="persianRegisteredDate" title="{{getLanguageManager().getRegisterDate()}}" [editable]="false" width="300" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.registerDate | jalali:'تاریخ YYYY/MM/DD ، ساعت HH:mm'}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="isEnabled" title="{{getLanguageManager().getIsActive()}}" width="100" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isEnabled" name="isEnabled" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isEnabled" kendoGridFocusable name="isEnabled" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>     
+
+
+      <kendo-grid-command-column width="250">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess"  kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess"  kendoGridEditCommand [icon]="'pencil'" [primary]="true" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          <button *ngIf="HasClientsAccess && !grid.isEditing()" kendoButton [icon]="'hyperlink-open-sm'" style="color: #3a6380;border: none;background: transparent;" [title]="getLanguageManager().getClient()" (click)="redirectToCustomerClients(dataItem)"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+    <!--</form>-->
+  </div>
+</div>
+

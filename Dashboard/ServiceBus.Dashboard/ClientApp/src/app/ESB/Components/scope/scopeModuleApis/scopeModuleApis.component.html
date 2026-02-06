@@ -1,0 +1,136 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<h4 class="title-page">سرویس های اسکوپ<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+
+<div class="col-md-12 clearfix">
+  <div class="filter-table clearfix">
+    <div class="info-container">
+      <h5 class="title-info">اطلاعات اسکوپ<span class="glyphicon glyphicon-info-sign"></span></h5>
+      <div class="form-horizontal read-only-style">
+        <div class="form-group">
+          <label class="control-label col-md-2 col-md-push-10">:نام </label>
+          <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+            {{scopeModel.name}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form #form="ngForm" data-toggle="validator" (ngSubmit)="onScopeModuleApisSubmit(form)" *ngIf="HasCreateAccess">
+      <div class="form-horizontal">
+        <div class="form-group col-md-6">
+        </div>
+        <div class="form-group col-md-6">
+          <div class="col-md-10 form-direction-elm">
+            <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="form-group col-md-12 clearfix">
+        <kendo-grid #grid class="k-rtl"
+                    [data]="resultModuleApiData"
+                    [selectable]="selectableSettings"
+                    kendoGridSelectBy="id"
+                    [selectedKeys]="selectedModuleApi"
+                    (selectedKeysChange)="onSelectedKeysChange($event)"
+                    [pageSize]="resultModuleApiState.take"
+                    [skip]="resultModuleApiState.skip"
+                    [sort]="resultModuleApiState.sort"
+                    [filter]="resultModuleApiState.filter"
+                    [sortable]="true"
+                    [filterable]="true"
+                    (dataStateChange)="resultModuleApiStateChange($event)"
+                    [pageable]="{
+                        buttonCount: resultModuleApikendoConsts.buttonCount,
+                        info: resultModuleApikendoConsts.info,
+                        type: resultModuleApikendoConsts.type,
+                        pageSizes: resultModuleApikendoConsts.pageSizes,
+                        previousNext: resultModuleApikendoConsts.previousNext
+                }"
+                    (pageChange)="resultModuleApipageChange($event)">
+
+          <kendo-grid-checkbox-column width="30">
+            <ng-template let-dataItem>
+              <input id="dataItem.id">
+              <label class="k-checkbox-label" for="dataItem.id"></label>
+            </ng-template>
+          </kendo-grid-checkbox-column>
+          <kendo-grid-column title="ردیف" width="20">
+            <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+              {{rowIndex + 1}}
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="moduleName" title="نام ماژول" width="100">
+          </kendo-grid-column>
+          <kendo-grid-column field="operationId" title="شناسه سرویس" width="100">
+          </kendo-grid-column>
+          <kendo-grid-column field="name" title="نام سرویس" width="100">
+          </kendo-grid-column>
+        </kendo-grid>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-md-12">
+    <div class="table-section clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  (remove)="removeHandler($event)"
+                  [data]="gridData"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="dataStateChange($event)"
+                  [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                  (pageChange)="pageChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="clientInfoServiceMapping.xlsx"></kendo-grid-excel>
+        <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="moduleName" title="نام ماژول" [editable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            {{dataItem.moduleName}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="operationId" title="شناسه سرویس" [editable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            {{dataItem.operationId}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="apiName" title="نام سرویس" [editable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            {{dataItem.apiName}}
+          </ng-template>
+        </kendo-grid-column>
+         <kendo-grid-command-column width="100">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+    </div>
+  </div>
+</div>
+
+
+
+

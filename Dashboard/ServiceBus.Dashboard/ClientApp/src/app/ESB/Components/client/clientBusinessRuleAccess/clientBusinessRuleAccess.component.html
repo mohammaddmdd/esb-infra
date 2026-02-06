@@ -1,0 +1,228 @@
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+<h4 class="title-page">لیست کلاینتهای تابعه<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<div class="col-md-12 clearfix">
+  <div class="info-container">
+    <h5 class="title-info">اطلاعات کلاینت<span class="glyphicon glyphicon-info-sign"></span></h5>
+    <div class="form-horizontal read-only-style">
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">: نام مشتری </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{clientModel.customerName}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">: نام کلاینت </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm label-content">
+          {{clientModel.name}}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label col-md-2 col-md-push-10">:فعال </label>
+        <div class="col-md-10 col-md-pull-2 form-direction-elm">
+          <label class="switch">
+            <input disabled type="checkbox" class="check-box" [checked]="clientModel.isEnabled" name="isActive" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="form-horizontal">
+    <form #form="ngForm" data-toggle="validator" (ngSubmit)="onClientBusinessRuleAccessSubmit(form)" *ngIf="HasCreateAccess">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">ایجاد ؟ </label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input [(ngModel)]="addClientBusinessRuleAccessModel.canCreate " name="canCreate" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">کلاینت</label>
+        <div class="col-md-9 col-md-pull-3">
+          <kendo-combobox [data]="clientListFiltered" [textField]="'name'" [valueField]="'apiKey'" [(ngModel)]="clientSelected"
+                          [suggest]="true"
+                          [placeholder]="'انتخاب کلاینت'" name="clientId" #clientId="ngModel" [filterable]="true" (filterChange)="handleClientFilter($event)"
+                          class="form-control" style="width: 100%"></kendo-combobox>
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">اصلاح ؟ </label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input [(ngModel)]="addClientBusinessRuleAccessModel.canUpdate " name="canUpdate" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">خواندن ؟ </label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input [(ngModel)]="addClientBusinessRuleAccessModel.canRead " name="canRead" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">حذف ؟ </label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input [(ngModel)]="addClientBusinessRuleAccessModel.canDelete " name="canDelete" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">اصلاح متادیتا ؟ </label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <label class="switch">
+            <input [(ngModel)]="addClientBusinessRuleAccessModel.canUpdateMetaData " name="canUpdateMetaData" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-md-12">
+    <div class="table-section clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  (edit)="editHandler($event)"
+                  (cancel)="cancelHandler($event)"
+                  (save)="saveHandler($event)"
+                  (remove)="removeHandler($event)"
+                  [data]="gridData"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="dataStateChange($event)"
+                  [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                  (pageChange)="pageChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="ClientBusinessRuleAccess.xlsx"></kendo-grid-excel>
+        <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="child.customerName" title="نام مشتری" [editable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            {{dataItem.child.customerName}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="child.name" title="نام کلاینت" [editable]="false">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            {{dataItem.child.name}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="canCreate" title="ایجاد؟" width="100" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.canCreate" name="canCreate" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.canCreate" kendoGridFocusable name="canCreate" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="canRead" title="خواندن؟" width="100" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.canRead" name="canRead" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.canRead" kendoGridFocusable name="canRead" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="canUpdate" title="اصلاح؟" width="100" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.canUpdate" name="canUpdate" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.canUpdate" kendoGridFocusable name="canUpdate" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="canUpdateMetaData" title="اصلاح متا دیتا؟" width="100" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.canUpdateMetaData" name="canUpdateMetaData" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.canUpdateMetaData" kendoGridFocusable name="canUpdateMetaData" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="canDelete" title="حذف؟" width="100" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.canDelete" name="canDelete" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.canDelete" kendoGridFocusable name="canDelete" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-command-column width="150">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+            <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+            <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+            <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+    </div>
+  </div>
+</div>

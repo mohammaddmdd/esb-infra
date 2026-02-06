@@ -1,0 +1,95 @@
+﻿@page "/fetchdata"
+
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.UI.Data
+@using ServiceBus.Dashboard.UI.Infra;
+@using ServiceBus.Dashboard.UI._keenthemes.libs;
+@inject WeatherForecastService ForecastService
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject IJSRuntime JSRuntime
+@inject IKTTheme IKTTheme
+
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+
+<h1>Weather forecast</h1>
+
+<p>This component demonstrates fetching data from a service.</p>
+
+@*@if (forecasts == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{*@
+    @*<table dir="rtl" class="table table-rounded table-striped border gy-7 gs-7" id="example">
+        <thead>
+            <tr class="fw-bold fs-6 text-gray-800 border-bottom border-gray-200">
+                <th style="text-align:right">Date</th>
+                <th style="text-align:right">Temp. (C)</th>
+                <th style="text-align:right">Temp. (F)</th>
+                <th style="text-align:right">Summary</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var forecast in forecasts)
+            {
+                <tr>
+                    <td>@forecast.Date.ToShortDateString()</td>
+                    <td>@forecast.TemperatureC</td>
+                    <td>@forecast.TemperatureF</td>
+                    <td>@forecast.Summary</td>
+                </tr>
+            }
+        </tbody>
+    </table>*@
+    <div id="eerrtt">
+        <TelerikRootComponent>
+            <TelerikGrid Resizable="true" Data="@forecasts"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+                <GridColumns>
+                    <GridColumn Field="Date" />
+                    <GridColumn Field="TemperatureC" />
+                    <GridColumn Field="Summary" />
+
+                </GridColumns>
+            </TelerikGrid>
+        </TelerikRootComponent>
+    </div>
+@*}
+*@
+@code {
+    private WeatherForecast[] forecasts;
+
+    private IJSObjectReference module { get; set; }
+    protected override async Task OnInitializedAsync()
+    {
+
+
+        //await JSRuntime.InvokeAsync<IJSObjectReference>("import", IKTTheme.getAssetPath("plugins/custom/datatables/datatables.bundle.js"));
+        //await JSRuntime.InvokeAsync<IJSObjectReference>("import", IKTTheme.getAssetPath("plugins/custom/datatables/datatables.bundle.js"));
+
+        module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./Pages/FetchData.razor.js");
+
+        //module.InvokeAsync<object>("showPrompt");
+
+        //module.InvokeAsync<object>("TestDataTablesAdd", "#example");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            uiTools.BlockUI("#eerrtt");
+            uiTools.UnBlockUI("#eerrtt");
+            forecasts = await ForecastService.GetForecastAsync(DateTime.Now);
+            StateHasChanged();
+        }
+        
+    }
+}

@@ -1,0 +1,67 @@
+input, select, textarea{
+  max-width: none !important;
+}
+
+.modal {
+    display: block;
+  }
+  
+  .modal-body {
+    position: relative;
+    padding: 15px;
+    padding: 15px;
+  }
+  
+  .modal .modal-dialog .modal-content .modal-footer {
+    padding: 0;
+    border-top: 0;
+  }
+  
+  .modal-footer {
+    padding: 15px;
+    text-align: right;
+    border-top: 1px solid #e5e5e5;
+  }
+  
+  .modal .modal-dialog .modal-content .modal-body {
+    text-align: center;
+    font-size: 13px;
+    color: #585858;
+  }
+  
+  .modal .modal-dialog .modal-content .modal-header {
+    padding: 10px;
+    border-radius: 0 !important;
+    border-bottom: 1px dashed #efefef !important;
+    background-color: #fafafa;
+  }
+  
+  .delete-modal {
+    background-color: white;
+    border: 1px solid #d8d8d8;
+    position: absolute;
+    top: 100px;
+    left: 300px;
+    min-width: 500px;
+    min-height: 150px;
+    padding: 30px;
+    direction: rtl;
+  }
+  
+  .modal-footer .btn + .btn {
+    margin: 0 !important;
+  }
+  
+  .close {
+    float: left;
+    padding: 4px 10px;
+  }
+  
+  .modal-dialog {
+    margin: 8% 25%;
+  }
+  
+  .fade.in {
+    opacity: 1;
+  }
+  

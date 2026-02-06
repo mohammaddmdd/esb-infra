@@ -1,0 +1,11 @@
+﻿namespace Mediator.Ex.BusinessAccount.Proxy.Shares
+{
+    public enum RsCodeType
+    {
+        UnknownError = 300,
+        SuccessResult = 1,
+        WrongInputParameters = 1038,
+        NoValueHasBeenSent = 30,
+        InvalidFormat = 11
+    }
+}

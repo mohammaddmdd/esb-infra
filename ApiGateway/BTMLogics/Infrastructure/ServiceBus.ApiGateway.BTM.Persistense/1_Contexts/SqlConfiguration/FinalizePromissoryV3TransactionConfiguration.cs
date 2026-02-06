@@ -1,0 +1,71 @@
+﻿using BTM.Domain.FinalizePromissoryV3Transactions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace ServiceBus.ApiGateway.BTM.Persistense.EF._1_Contexts.SqlConfiguration
+{
+    public class FinalizePromissoryV3TransactionConfiguration : IEntityTypeConfiguration<FinalizePromissoryV3Transaction>
+    {
+        public void Configure(EntityTypeBuilder<FinalizePromissoryV3Transaction> builder)
+        {
+           
+            #region FinalizePromissoryV3Transaction
+
+            builder
+               .HasIndex(a => new { a.TransactionId })
+               .HasName("IX_FinalizePromissoryV3Transaction_TransactionId");
+
+            builder
+               .HasIndex(a => new { a.IsSuccess })
+               .HasName("IX_FinalizePromissoryV3Transaction_IsSuccess");
+
+            builder
+               .HasIndex(a => new { a.CreateDateTime })
+               .HasName("IX_FinalizePromissoryV3Transaction_CreateDateTime");
+
+            builder
+               .HasIndex(a => new { a.InsertDate })
+               .HasName("IX_FinalizePromissoryV3Transaction_InsertDate");
+
+            builder
+               .HasIndex(a => new { a.RequestId })
+               .HasName("IX_FinalizePromissoryV3Transaction_RequestId");
+
+            builder
+               .HasIndex(a => new { a.BaseDateTime })
+               .HasName("IX_FinalizePromissoryV3Transaction_BaseDateTime");
+
+            builder
+               .HasIndex(a => new { a.TransactionType })
+               .HasName("IX_FinalizePromissoryV3Transaction_TransactionType");
+
+            builder
+               .HasIndex(a => new { a.RsCode })
+               .HasName("IX_FinalizePromissoryV3Transaction_RsCode");
+
+            builder
+              .HasIndex(a => new { a.SaftehRequestId })
+              .HasName("IX_FinalizePromissoryV3Transaction_SaftehRequestId");
+
+            builder
+             .HasIndex(a => new { a.PromissoryId })
+             .HasName("IX_FinalizePromissoryV3Transaction_PromissoryId");
+
+            builder
+           .HasIndex(a => new { a.PaymentId })
+           .HasName("IX_FinalizePromissoryV3Transaction_PaymentId");
+
+
+            builder.Property(p => p.TransactionId).HasMaxLength(450);
+            builder.Property(p => p.Message).HasMaxLength(4000);
+            builder.Property(p => p.RequestId).HasMaxLength(500);
+            builder.Property(p => p.SaftehRequestId).HasMaxLength(500);
+            builder.Property(p => p.ClientInfo).HasMaxLength(4000);
+            builder.Property(p => p.PromissoryId).HasMaxLength(500);
+            builder.Property(p => p.EndPointAddress).HasMaxLength(250);
+            builder.Property(p => p.DestinationZone).HasMaxLength(25);
+
+            #endregion
+        }
+    }
+}

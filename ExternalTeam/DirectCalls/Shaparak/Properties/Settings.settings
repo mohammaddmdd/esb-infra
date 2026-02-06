@@ -1,0 +1,66 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="Shaparak.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="txt_Headers" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">{"ApiKey":"",
+"ClientId:"",
+"Authorization":""
+}</Value>
+    </Setting>
+    <Setting Name="txt_BodyCardInfo" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">
+					{"TransactionId": "",
+					"CardId": "",
+					"DestinationPAN": "",
+					"Amount": 0,
+					"SourceAddress": "",
+					"Localization": null,
+					"AcceptorCode": "",
+					"SpecialNumber": "",
+					"TerminalNumber": "",
+					"TerminalType": null
+					}
+				</Value>
+    </Setting>
+    <Setting Name="txt_BodyOtp" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">
+					{ "trackingNumber": "987654321",
+					"cardId": [
+					"4024351300118468466"
+					],
+					"destinationPAN": "5022291309503108",
+					"amount": 10000,
+					"transactionType": 0,
+					"accessAddress": "1.1.1.1",
+					"acceptorCode": "123456789012345",
+					"acceptorName": "پذیرنده تستی",
+					"terminalNumber": "12345678",
+					"terminalType": 7,
+					"approvalCode": "",
+					"Iin": ""
+					}
+				</Value>
+    </Setting>
+    <Setting Name="txt_Shaparak" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">
+					http://
+				</Value>
+    </Setting>
+    <Setting Name="txt_esb" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">
+					http://
+				</Value>
+    </Setting>
+    <Setting Name="txt_PkShaparak" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">
+					txt_PkShaparak
+				</Value>
+    </Setting>
+    <Setting Name="txt_PkEsb" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">
+					txt_PkEsb
+				</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

@@ -1,0 +1,242 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.InfraAppSettings.Models;
+@using Telerik.Blazor
+@using Telerik.SvgIcons
+@using Telerik.FontIcons
+@using Telerik.Blazor.Components;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject IJSRuntime jsRuntime;
+@inject AccessManager accessManager;
+
+@if (InfraAppSetting != null)
+{
+    <_Card Id="base_info_infraAppSetting_info">
+        <_CardBody>
+            <div class="form-group row mb-4">
+                <div class="col-lg-12">
+                    <span>نام برنامه: </span> <label style="font-weight:bold;">@InfraAppSetting.App_Name</label>
+                </div>
+            </div>
+
+            <div class="form-group row mb-4">
+                <div class="col-lg-12">
+                    <span>مسیر: </span> <label style="font-weight:bold;">@InfraAppSetting.Path</label>
+                </div>
+            </div>
+        </_CardBody>
+    </_Card>
+}
+
+
+<_Modal Id="modal_create_infraAppSettingValue" Title="ثبت مقدار تنظیمات زیرساخت جدید" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_InfraAppSettingValue.GetAccessKey(AccessMode.Create))">
+    <_InfraAppSettingValueForm OnSuccess="OnCreated" InfraAppSettingId="InfraAppSettingId"></_InfraAppSettingValueForm>
+</_Modal>
+
+<_Modal Id="modal_edit_infraAppSettingValue" Title="ویرایش مقدار تنظیمات زیرساخت" ModalSize="ModalSize.lg" AV_Policy="@(Permission.BaseInfo_InfraAppSettingValue.GetAccessKey(AccessMode.Edit))">
+    <_InfraAppSettingValueForm @ref="infraAppSettingValueForm" OnSuccess="OnSaved" InfraAppSettingValueId="infraAppSettingValueId"></_InfraAppSettingValueForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف تنظیمات"
+        OnConfirm="ConfirmRemoveInfraAppSettingValue" />
+
+<_Card Id="base_info_infraAppSettingValue_list">
+    <_CardHeader Title="لیست تنظیمات اختصاصی به ازای هر نود">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_infraAppSettingValue" AV_Policy="@(Permission.BaseInfo_InfraAppSetting_Update.GetAccessKey(AccessMode.View))"> ثبت تنظیمات</_ModalButton>
+            <AV Policy="@(Permission.BaseInfo_InfraAppSettingValue.GetAccessKey(AccessMode.View))">
+                <button type="button" class="btn btn-info btn-sm mx-1" @onclick="OnUpdateChange">ارسال بروزرسانی تنظیمات به برنامه</button>
+            </AV>
+            <button type="button" class="btn btn-danger btn-sm mx-1" @onclick="OnReturnToList"> بازگشت به لیست</button>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="@InfraAppSettingValueList"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<InfraAppSettingValueDto> args) => OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <DetailTemplate>
+                @{
+                    InfraAppSettingValueDto currItem = context as InfraAppSettingValueDto;
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.InfraAppSettings.Elements._InfraAppSettingsValueGridView InfraAppSettingsValueSelect="currItem" HiddenTag="false" />
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridColumn Field="Bank_Name" Title="نام بانک" TextAlign="ColumnTextAlign.Left" Width="250px"></GridColumn>
+                <GridColumn Field="Value" Title="مقدار" TextAlign="ColumnTextAlign.Left" Width="100px"></GridColumn>
+                <GridColumn Field="Node_Key" Title="نود" TextAlign="ColumnTextAlign.Left" Width="100px"></GridColumn>
+                <GridColumn Field="IsEnabled" Title="فعال" TextAlign="ColumnTextAlign.Left" Width="75px">
+                    <Template>
+                        @{
+                            InfraAppSettingValueDto currItem = context as InfraAppSettingValueDto;
+                            if (currItem.IsEnabled)
+                            {
+                                <div class="badge badge-light-success">فعال</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">غیر فعال</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="تاریخ ایجاد" Width="100px">
+                    <Template>
+                        @{
+                            InfraAppSettingValueDto currItem = context as InfraAppSettingValueDto;
+                            <div class="ltr">@currItem.InsertDate.ToShamsiDateTime()</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            InfraAppSettingValueDto currItem = context as InfraAppSettingValueDto;
+
+                            <_SelectButton Title="عملیات" TItem="InfraAppSettingValueDto">
+                                <_SelectButtonItem TItem="InfraAppSettingValueDto" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.BaseInfo_InfraAppSettingValue.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="InfraAppSettingValueDto" Title="حذف" Data="currItem" OnClick="OnDelete" AV_Policy="@(Permission.BaseInfo_InfraAppSettingValue.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+<_Modal Id="@($"kt_node_list_modal")" Title="لیست نودها" AV_Policy="@(Permission.BaseInfo_InfraAppSetting_Update.GetAccessKey(AccessMode.View))">
+    <_NodeList OnAfterSend="@OnChangeNode"></_NodeList>
+</_Modal>
+
+@code {
+
+    [Parameter] public Guid InfraAppSettingId { get; set; }
+
+
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+    private InfraAppSettingValueDto? selectedInfraAppSettingValue { get; set; }
+    private InfraAppSettingValueCreateDto updateInfraAppSettingValueCommand { get; set; }
+    private List<InfraAppSettingValueDto> InfraAppSettingValueList = new();
+    private InfraAppSettingDto InfraAppSetting = new();
+    private _Alert? deleteAlert;
+    private _InfraAppSettingValueForm? infraAppSettingValueForm;
+    private Guid? infraAppSettingValueId;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_InfraAppSettingValue.GetAccessKey(AccessMode.View))))
+                await LoadData();
+        }
+    }
+
+    private async Task LoadData()
+    {
+        var _infraAppSettingValueList = await apiInvoker.ExecuteAsync<InfraAppSettingsDto>(RestMethod.GET, $"/api/InfraAppSettings/InfraAppSettingValues/{InfraAppSettingId}", htmlElement: "#base_info_infraAppSettingValue_list");
+        if (_infraAppSettingValueList.IsSuccess)
+        {
+            InfraAppSettingValueList = _infraAppSettingValueList.Data.InfraAppSettingValues;
+            InfraAppSetting = _infraAppSettingValueList.Data.InfraAppSetting;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async void OnSaved()
+    {
+        if (selectedInfraAppSettingValue == null)
+            uiTools.ModalHandler("#modal_create_infraAppSettingValue", UITools.ModalState.Hide);
+        else
+        {
+            uiTools.ModalHandler("#modal_edit_infraAppSettingValue", UITools.ModalState.Hide);
+            selectedInfraAppSettingValue = null;
+        }
+
+        await LoadData();
+    }
+
+    private void OnEdit(InfraAppSettingValueDto infraAppSettingValue)
+    {
+        selectedInfraAppSettingValue = infraAppSettingValue;
+        infraAppSettingValueId = infraAppSettingValue.Id;
+        infraAppSettingValueForm.SetModel(infraAppSettingValue);
+        uiTools.ModalHandler("#modal_edit_infraAppSettingValue", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(InfraAppSettingValueDto infraAppSettingValue)
+    {
+        selectedInfraAppSettingValue = infraAppSettingValue;
+        deleteAlert.ShowAlert(description: $"آیا از حذف تنظیم اطمینان دارید؟");
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_infraAppSettingValue", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_infraAppSettingValue", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private async void ConfirmRemoveInfraAppSettingValue()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/InfraAppSettings/{InfraAppSettingId}/InfraAppSettingValues/{selectedInfraAppSettingValue.Id}", htmlElement: "#base_info_infraAppSettingValue_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"تنظیم با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedInfraAppSettingValue = null;
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<InfraAppSettingValueDto> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+
+    private void OnUpdateChange()
+    {
+        uiTools.ModalHandler("#kt_node_list_modal", UITools.ModalState.Show);
+        StateHasChanged();
+    }
+
+    private void OnReturnToList()
+    {
+        uiTools.RedirectTo(PageUrl.InfaAppSetting_InfaAppSettingOverview.Replace("{appName}", InfraAppSetting.App_Name).Replace("{version}", InfraAppSetting.Using_Version).Replace("{firstRender}", "false"));
+    }
+
+    private void OnChangeNode()
+    {
+        uiTools.ModalHandler("#kt_node_list_modal", UITools.ModalState.Hide);
+    }
+
+}

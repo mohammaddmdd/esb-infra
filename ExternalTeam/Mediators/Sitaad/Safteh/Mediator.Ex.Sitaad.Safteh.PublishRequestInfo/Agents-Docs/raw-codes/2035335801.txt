@@ -1,0 +1,43 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Extensions.Configuration;
+
+namespace Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Helpers
+{
+    public static class CommonHelper
+    {
+        private static IConfiguration _configuration;
+
+        public static void Initialize(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        public static string GetConfigValue(string key, string defaultValue = null)
+        {
+            if (_configuration == null)
+                throw new InvalidOperationException("CommonHelper is not initialized with configuration.");
+            return _configuration[key] ?? defaultValue;
+        }
+
+        public static bool IsSuccessStatusCode(int statusCode)
+        {
+            return statusCode.ToString() == Shared.MediatorConst.SuccessCode ||
+                   statusCode.ToString() == Shared.MediatorConst.SuccessCodeAlt;
+        }
+
+        public static string MapResponseCodeToMessage(string resCode, Dictionary<string, string> codeMessageMap, string fallbackMessage = null)
+        {
+            if (codeMessageMap != null && codeMessageMap.TryGetValue(resCode, out var message))
+                return message;
+            return fallbackMessage ?? Shared.MediatorConst.DefaultErrorMessage;
+        }
+
+        public static List<string> ExtractErrorList(object errorObj)
+        {
+            if (errorObj == null) return new List<string>();
+            if (errorObj is List<string> errors) return errors;
+            return new List<string> { errorObj.ToString() };
+        }
+    }
+}

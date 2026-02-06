@@ -1,0 +1,33 @@
+using System.Collections.Generic;
+using System.Linq;
+using System;
+using System.Net.Http;
+
+namespace Mediator.Ex.Sitaad.Safteh.RoleInquiry.Helpers
+{
+    public static class HeadersHelper
+    {
+        // Adds headers to an HttpRequestMessage
+        public static void AddHeaders(HttpRequestMessage request, Dictionary<string, string> keyValues)
+        {
+            foreach (var kvp in keyValues)
+            {
+                AddHeader(request, kvp.Key, kvp.Value);
+            }
+        }
+
+        private static void AddHeader(HttpRequestMessage request, string headerKey, string headerValue)
+        {
+            // Avoid duplicate headers
+            if (!request.Headers.Contains(headerKey))
+            {
+                request.Headers.Add(headerKey, headerValue);
+            }
+            else
+            {
+                request.Headers.Remove(headerKey);
+                request.Headers.Add(headerKey, headerValue);
+            }
+        }
+    }
+}

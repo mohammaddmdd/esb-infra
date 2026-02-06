@@ -1,0 +1,412 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.DashboardModels.GridDataModels
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BulkUpdateEnabledField
+@using ServiceBus.Dashboard.Feature.Clients.Models
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Commands
+@using ServiceBus.ApiGateway.Core.Business.DashboardModels
+@using System.Text
+@using ServiceBus.Dashboard.UI.SharedModels
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@using Telerik.Blazor.Extensions
+@using Telerik.DataSource
+@using ServiceBus.ApiGateway.Core.Business.Mediator
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+
+<_Modal Id="modal_create_client" Title="ثبت کلاینت" ModalSize="ModalSize.xl" AV_Policy="@(Permission.Clients_Client.GetAccessKey(AccessMode.Create))">
+	<_ClientForm OnSuccess="OnSuccess" @ref="createClientForm" SmsAlert="smsAlert"></_ClientForm>
+</_Modal>
+
+<_Modal Id="modal_edit_client" Title="ویرایش کلاینت" ModalSize="ModalSize.xl" AV_Policy="@(Permission.Clients_Client.GetAccessKey(AccessMode.Edit))">
+	<_ClientForm OnSuccess="OnSuccess" @ref="editClientForm" IsEdit="true"></_ClientForm>
+</_Modal>
+
+<_Modal Id="modal_select_file_key" Title="انتخاب کلید" OnClose="SwitchModalSelectKey">
+	<_OfflineFile IsEditableContent="true" OnLoaded="OnKeyFileLoaded" />
+</_Modal>
+
+<_Alert @ref="smsAlert"
+		AlertType="AlertType.Question"
+		Title="ارسال پیامک"
+		OnConfirm="ConfirmSendSms" OnCancel="ConfirmDontSendSms" />
+
+<_Alert @ref="deleteAlert"
+		AlertType="AlertType.RemoveConfirm"
+		Title="حذف کلاینت"
+		OnConfirm="ConfirmRemoveClient" />
+
+
+<_Card Id="@cardId" AV_Policy="@(Permission.Clients_Client.GetAccessKey(AccessMode.View))">
+	<_CardHeader Title="لیست کلاینت‌‌ها">
+		<div class="card-toolbar">
+			<_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_client" AV_Policy="@(Permission.Clients_Client.GetAccessKey(AccessMode.Create))"> ثبت کلاینت</_ModalButton>
+		</div>
+	</_CardHeader>
+	<_CardBody>
+		<TelerikGrid Resizable="true"
+					 TItem="@ClientDTO"
+					 @ref="Grid"
+					 OnRead="@OnReadData"
+					 EnableLoaderContainer="false"
+					 Pageable="true"
+					 Sortable="true"
+					 SelectionMode="@GridSelectionMode.Multiple"
+					 SelectedItemsChanged="@((IEnumerable<ClientDTO> items) => OnSelectedRowsChanged(items))"
+					 SelectedItems="@selectedRows"
+					 FilterRowDebounceDelay="300"
+					 @bind-PageSize="@pageSize"
+					 FilterMode="@GridFilterMode.FilterRow">
+			<GridSettings>
+				<GridPagerSettings InputType="PagerInputType.Buttons"
+								   PageSizes="@pageSizes"
+								   ButtonCount="5"
+								   Adaptive="true"
+								   Position="PagerPosition.Bottom">
+				</GridPagerSettings>
+			</GridSettings>
+			<GridToolBarTemplate>
+				<GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+				<TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+				/
+				<TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+				رکورد‌های انتخابی
+			</GridToolBarTemplate>
+			<GridExport>
+				<GridExcelExport FileName="export" AllPages="false" />
+			</GridExport>
+			<DetailTemplate>
+				@{
+					var client = context as ClientDTO;
+					<ServiceBus.Dashboard.UI.Shared.Partials.Features.Clients.Client.Elements._ClientGridView Client="client" />
+				}
+			</DetailTemplate>
+			<GridColumns>
+				<GridCheckboxColumn Width="50px" />
+				<GridColumn Field="Name" Title="نام" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators">
+					<Template>
+						@{
+							ClientDTO currItem = context as ClientDTO;
+							<a href="@PageUrl.Clients_ClientOverviewUrl(currItem.Id)">@currItem.Name</a>
+						}
+					</Template>
+				</GridColumn>
+				<GridColumn Field="CustomerName" Title="مشتری" Sortable="false" Filterable="false" />
+				<GridColumn Field="ApiKey" Title="شناسه" Width="200px" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators" />
+				<GridColumn Field="Nickname" Title="شماره مشتری" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators" />
+				<GridColumn Field="OrganizationCode" Title="کد سازمان" Sortable="false" Filterable="true" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators" />
+				<GridColumn Field="ValidAccounts" Title="حسابهای مجاز" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators" />
+				<GridColumn Field="MobileNumber" Title="شماره موبایل" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators" />
+				<GridColumn Field="BasicAuthGateType" Title="نوع درگاه" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators" />
+				<GridColumn Field="BasicAuthGateIndex" Title="شاخص درگاه" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators" />
+				<GridColumn Field="IsEnabled" Title="فعال">
+					<Template>
+						@{
+							ClientDTO currItem = context as ClientDTO;
+							
+							var themeColor = currItem.IsEnabled ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+							<TelerikToggleButton Selected="@currItem.IsEnabled" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+							if (currItem.IsEnabled)
+							{
+								<span style="margin-right:5px" class="badge badge-light-success">فعال</span>
+							}
+							else
+							{
+								<span style="margin-right:5px" class="badge badge-light-danger">غیر فعال</span>
+							}
+						}
+					</Template>
+					<FilterCellTemplate>
+						<TelerikDropDownList
+							DefaultText="همه"
+							TValue="@string"
+							TItem="@string"
+							Data="@isEnabledColumnFilterOptions"
+							Value="@isEnabledColumnFilterValue"
+							ValueChanged="OnIsEnabledFilterValueChange">
+
+						</TelerikDropDownList>
+					</FilterCellTemplate>
+				</GridColumn>
+				<GridColumn Width="9rem">
+					<Template>
+						@{
+							ClientDTO currItem = context as ClientDTO;
+							<_SelectButton Title="عملیات" TItem="ClientDTO">
+								<_SelectButtonItem TItem="ClientDTO" Title="مشاهده" Data="currItem" OnClick="@(_=>{uiTools.RedirectTo(PageUrl.Clients_ClientOverviewUrl(currItem.Id));})" />
+								<_SelectButtonItem TItem="ClientDTO" Title="ویرایش" Data="currItem" OnClick="@(_=> OnEdit(currItem))" AV_Policy="@(Permission.Clients_Client.GetAccessKey(AccessMode.Edit))" />
+								<_SelectButtonItem TItem="ClientDTO" Title="حذف" Data="currItem" OnClick="@(_=> OnDelete(currItem))" AV_Policy="@(Permission.Clients_Client.GetAccessKey(AccessMode.Delete))" />
+							</_SelectButton>
+						}
+					</Template>
+				</GridColumn>
+			</GridColumns>
+		</TelerikGrid>
+	</_CardBody>
+</_Card>
+
+@code {
+	private string cardId = "client_list_465D6B53-40B6-4C93-B9F4-74F147BF67F0";
+	[Parameter] public int? CustomerId { get; set; }
+	public TelerikGrid<ClientDTO>? Grid { get; set; }
+	private bool isGridinitialized = false;
+	private List<int?> pageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+	private int pageSize { get; set; } = 10;
+	private List<ClientDTO> clientList = new();
+
+	private _Alert smsAlert;
+	private _Alert deleteAlert;
+
+	private ClientDTO selectedClientData = new();
+	private _ClientForm? createClientForm;
+	private _ClientForm? editClientForm;
+	private bool isEditForm = false;
+	private List<string> isEnabledColumnFilterOptions = new List<string> { "فعال", "غیرفعال" };
+	private string isEnabledColumnFilterValue;
+
+	private IEnumerable<ClientDTO> selectedRows = Enumerable.Empty<ClientDTO>();
+	private bool isEnableSelectedRecordsButtonEnabled;
+	private bool isDisableSelectedRecordsButtonEnabled;
+	private BulkUpdateEnabledFieldCommand<int> bulkUpdateEnabledCommand = new();
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender && Grid != null)
+		{
+			isGridinitialized = true;
+
+			Grid.Rebind();
+		}
+	}
+
+	private async Task OnReadData(GridReadEventArgs args)
+	{
+		if (!isGridinitialized)
+			return;
+
+		var clientsListResponse = await apiInvoker.ExecuteAsync<GridPageResult<ClientDTO>>(RestMethod.GET, $"/api/Clients/GetClientsV2?{CreateQueryString(args.Request)}", htmlElement: $"#{cardId}");
+		if (clientsListResponse.IsSuccess)
+		{
+			var clientsList = clientsListResponse.Data?.Items?.ToList();
+
+			args.Data = clientsList;
+			args.Total = clientsListResponse?.Data?.TotalCount ?? 0;
+
+			StateHasChanged();
+
+			uiTools.RefreshKT();
+		}
+	}
+
+	private string CreateQueryString(DataSourceRequest args)
+	{
+		var gridState = Grid?.GetState();
+
+		var queryStringSb = new StringBuilder();
+
+		queryStringSb.Append($"page={args.Page}&pageSize={args.PageSize}");
+
+		if (gridState?.SortDescriptors?.Any() ?? false)
+		{
+			if (args.Sorts[0].Member == nameof(ClientDTO.Nickname))
+			{
+				queryStringSb.Append($"&SortModel.Field={nameof(ServiceBus.ApiGateway.Core.Business.Entities.Client.CIFAuthNickname)}&SortModel.Direction={args.Sorts[0].SortDirection}");
+			}
+			else if (args.Sorts[0].Member == nameof(ClientDTO.IsEnabled))
+			{
+				queryStringSb.Append($"&SortModel.Field={nameof(ServiceBus.ApiGateway.Core.Business.Entities.Client.Enabled)}&SortModel.Direction={args.Sorts[0].SortDirection}");
+			}
+			else
+			{
+				queryStringSb.Append($"&SortModel.Field={args.Sorts[0].Member}&SortModel.Direction={args.Sorts[0].SortDirection}");
+			}
+		}
+
+		int filtersCount = gridState?.FilterDescriptors.Count ?? 0;
+
+		if (gridState?.FilterDescriptors?.Any() ?? false)
+		{
+			for (int i = 0; i < filtersCount; i++)
+			{
+				var comFilterDes = args.Filters[i] as CompositeFilterDescriptor;
+				var filterDes = comFilterDes?.FilterDescriptors[0] as FilterDescriptor;
+
+				if (filterDes != null)
+				{
+					if (filterDes.Member == nameof(ClientDTO.Nickname))
+					{
+						queryStringSb.Append($"&Filters[{i}].Field={nameof(ServiceBus.ApiGateway.Core.Business.Entities.Client.CIFAuthNickname)}");
+					}
+					else
+					{
+						queryStringSb.Append($"&Filters[{i}].Field={filterDes.Member}");
+					}
+
+					queryStringSb.Append($"&Filters[{i}].Operator={filterDes.Operator}");
+					queryStringSb.Append($"&Filters[{i}].Value={filterDes.Value}");
+				}
+			}
+		}
+
+		if (CustomerId.HasValue)
+		{
+			queryStringSb.Append($"&Filters[{filtersCount}].Field={nameof(ClientDTO.CustomerId)}");
+			queryStringSb.Append($"&Filters[{filtersCount}].Operator={GridFilterOperator.IsEqualTo}");
+			queryStringSb.Append($"&Filters[{filtersCount}].Value={CustomerId.Value}");
+
+			filtersCount++;
+		}
+
+		if (isEnabledColumnFilterValue != null && isEnabledColumnFilterValue != "همه")
+		{
+			queryStringSb.Append($"&Filters[{filtersCount}].Field={nameof(ServiceBus.ApiGateway.Core.Business.Entities.Client.Enabled)}");
+			queryStringSb.Append($"&Filters[{filtersCount}].Operator={GridFilterOperator.IsEqualTo}");
+			queryStringSb.Append($"&Filters[{filtersCount}].Value={isEnabledColumnFilterValue == "فعال": true:false}");
+
+			filtersCount++;
+		}
+
+		return queryStringSb.ToString();
+	}
+
+	private void OnEdit(ClientDTO clientDTO)
+	{
+		//clientDTO.CustomerId = clientDTO.CustomerId == 0 ? 6 : clientDTO.CustomerId; //TODO Must be delete
+		isEditForm = true;
+		editClientForm.SetModel(clientDTO);
+		uiTools.ModalHandler("#modal_edit_client", UITools.ModalState.Show);
+	}
+
+	private void OnDelete(ClientDTO clientDTO)
+	{
+		selectedClientData = clientDTO;
+		deleteAlert.ShowAlert(description: $"آیا از حذف کلاینت  {clientDTO.Name} اطمینان دارید؟");
+	}
+
+	private async void ConfirmRemoveClient()
+	{
+		var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/Clients/{selectedClientData.Id}", htmlElement: "#clients_client_list");
+		if (isOk)
+		{
+			uiTools.Notification(UITools.MessageType.Success, $"کلاینت {selectedClientData.Name} با موفقیت حذف شد");
+			StateHasChanged();
+		}
+		selectedClientData = new();
+	}
+
+	private void SwitchModalSelectKey()
+	{
+		uiTools.ModalHandler("#modal_select_file_key", UITools.ModalState.Hide);
+		if (isEditForm)
+			uiTools.ModalHandler("#modal_edit_client", UITools.ModalState.Show);
+		else
+			uiTools.ModalHandler("#modal_create_client", UITools.ModalState.Show);
+	}
+
+	private void OnKeyFileLoaded(string file)
+	{
+		uiTools.ModalHandler("#modal_select_file_key", UITools.ModalState.Hide);
+		if (isEditForm)
+		{
+			editClientForm.SetUpLoadModel(file);
+			uiTools.ModalHandler("#modal_edit_client", UITools.ModalState.Show);
+		}
+		else
+		{
+			createClientForm.SetUpLoadModel(file);
+			uiTools.ModalHandler("#modal_create_client", UITools.ModalState.Show);
+		}
+
+		StateHasChanged();
+	}
+
+	private void ConfirmSendSms()
+	{
+		createClientForm.ConfirmSendSms(true);
+	}
+
+	private void ConfirmDontSendSms()
+	{
+		createClientForm.ConfirmSendSms(false);
+	}
+
+	public void OnSuccess()
+	{
+		isEditForm = false;
+		uiTools.ModalHandler("#modal_create_client", UITools.ModalState.Hide);
+		uiTools.ModalHandler("#modal_edit_client", UITools.ModalState.Hide);
+		StateHasChanged();
+	}
+
+	private void OnIsEnabledFilterValueChange(string newValue)
+	{
+		isEnabledColumnFilterValue = newValue;
+
+		Grid?.Rebind();
+	}
+
+	private void OnSelectedRowsChanged(IEnumerable<ClientDTO> items)
+	{
+		selectedRows = items;
+
+		if (items == null)
+			return;
+
+		AdaptToolbarEnableDisableButtonsStates();
+	}
+
+	private string GetBulkUpdateApiUrl()
+	{
+		return CustomerId == null ?
+		$"/api/Clients/BulkUpdateEnabledField"
+		: $"/api/Clients/{CustomerId}/BulkUpdateEnabledField";
+	}
+
+	private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+	{
+		var itemsToBeChanged = selectedRows.Where(x => x.IsEnabled == !enabled);
+
+		bulkUpdateEnabledCommand.Enabled = enabled;
+		bulkUpdateEnabledCommand.Ids = itemsToBeChanged.Select(x => x.Id);
+
+		var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, GetBulkUpdateApiUrl(), bulkUpdateEnabledCommand, htmlElement: $"#{cardId}");
+		if (result.IsSuccess)
+		{
+			foreach (var item in itemsToBeChanged)
+				item.IsEnabled = enabled;
+
+			RefreshStates();
+		}
+	}
+
+	private async Task EnableToggleChanged(bool selected, ClientDTO item)
+	{
+		bulkUpdateEnabledCommand.Enabled = selected;
+		bulkUpdateEnabledCommand.Ids = [item.Id];
+		var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, GetBulkUpdateApiUrl(), bulkUpdateEnabledCommand, htmlElement: $"#{cardId}");
+		if (result.IsSuccess)
+		{
+			item.IsEnabled = selected;
+
+			RefreshStates();
+		}
+	}
+
+	private void AdaptToolbarEnableDisableButtonsStates()
+	{
+		isDisableSelectedRecordsButtonEnabled = selectedRows.Any(x => x.IsEnabled);
+		isEnableSelectedRecordsButtonEnabled = selectedRows.Any(x => !x.IsEnabled);
+	}
+
+	private void RefreshStates()
+	{
+		AdaptToolbarEnableDisableButtonsStates();
+
+		uiTools.RefreshKT();
+		StateHasChanged();
+	}
+}

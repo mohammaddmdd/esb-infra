@@ -1,0 +1,192 @@
+<h4 class="title-page">انتخاب نوع ورودی برای سرویس<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<esb-apiViewer [notifier]="apiNotifier" [apiId]="apiIdFromUrl"></esb-apiViewer>
+<div class="row">
+  <div class="filter-table clearfix">
+    <form #form="ngForm" data-toggle="validator" (ngSubmit)="onApiInputTypeSubmit(form)" *ngIf="HasCreateAccess">
+      <div class="form-horizontal">
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">توضیحات</label>
+          <div class="col-md-9 col-md-pull-3">
+            <input name="description" class="form-control" type="text" [(ngModel)]="apiInputOutputTypeViewModel.description" />
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> بانک</label>
+          <div class="col-md-9 col-md-pull-3">
+            <select name="banks" class="form-control" [(ngModel)]="apiInputOutputTypeViewModel.bankId">
+              <option *ngFor="let bank of bankList" [value]="bank.id"> {{bank.name}}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9">فعال </label>
+          <div class="col-md-9 col-md-pull-3 form-direction-elm">
+            <label class="switch">
+              <input [(ngModel)]="apiInputOutputTypeViewModel.isActive"
+                     name="addApiEnabled" class="form-control"
+                     type="checkbox" #addApiEnabled="ngModel" />
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label class="control-label col-md-3 col-md-push-9"> نوع</label>
+          <div class="col-md-9 col-md-pull-3">
+            <select name="kinds" class="form-control" [(ngModel)]="apiInputOutputTypeViewModel.isOutput">
+              <option [value]="false">ورودی سرویس</option>
+              <option [value]="true">خروجی سرویس</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group col-md-12">
+          <label class="control-label col-md-3 col-md-push-10">
+            کد ورودی
+            <span class="star-mandatory-field">*</span>
+          </label> 
+          <div class="col-md-9 col-md-pull-2">
+            <textarea [ngClass]="{'mandatory-input-style':(form.submitted && !cs.valid && cs.touched)}" [(ngModel)]="apiInputOutputTypeViewModel.cs"
+                      class="form-control" type="text" required name="cs" #cs="ngModel" style="width:96%;max-width: 100%;text-align: left; resize:vertical"
+                      rows="10" spellcheck="false"></textarea>
+            <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailapiInputType" [errorProperty]="'cs'"></esb-serverMessageViewer>
+            <div class="fileUpload glyphicon glyphicon-open-file" title="بارگذاری کد ورودی">
+              <input tabindex="4" type="file" class="upload"
+                     name="csNew" ngFileSelect
+                     typeOutput="Txt, cs" accept=".Txt, .cs" (outPutFile)=outPutCs(apiInputOutputTypeViewModel,$event) />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="col-md-10 form-direction-elm">
+            <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row">
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+
+      <kendo-grid-excel fileName="apiSteps.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="bankName" title="نام بانک" width="100" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.bankName}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.bankId" class="input-size"
+                  name="bank_{{dataItem.id}}" #bank="ngModel">
+            <option *ngFor="let enumItem of bankList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="isOutput" title="نوع" width="150" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{!dataItem.isOutput?"ورودی سرویس":"خروجی سرویس"}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <select [(ngModel)]="dataItem.isOutput" class="input-size" 
+            [(ngModel)]="dataItem.isOutput">
+                <option [value]="false">ورودی سرویس</option>
+                <option [value]="true" selected="true">خروجی سرویس</option>
+              </select>         
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="cs" title="کد ورودی" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <!--<span class="glyphicon glyphicon-duplicate" title="بارگذاری کد ورودی" (click)="copy(dataItem.cs)"></span>-->
+          <textarea [(ngModel)]="dataItem.cs"
+                    class="form-control" type="text" required name="cs" #cs="ngModel" style="    width: 96%;
+                          max-width: 100%;
+                          text-align: initial;
+                          direction: ltr;
+                          resize: vertical
+                      "
+                    rows="3" spellcheck="false" resize="vertical" readonly></textarea>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <textarea [ngClass]="{'mandatory-input-style':(!cs.valid && cs.touched)}" [(ngModel)]="dataItem.cs"
+                    class="form-control" type="text" required name="cs" #cs="ngModel" style="    width: 96%;
+                        max-width: 100%;
+                        text-align: initial;
+                        direction: ltr;
+                        resize: vertical
+                    "
+                    rows="15" spellcheck="false" resize="vertical"></textarea>
+
+          <div class="fileUpload glyphicon glyphicon-open-file" title="بارگذاری کد ورودی">
+            <input type="file" class="upload" name="editCS" ngFileSelect typeOutput="Txt, cs" accept=".Txt, .cs" (outPutFile)=outUpdatePutFileCs(dataItem,$event) />
+          </div>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditClient" [errorProperty]="'cs'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column [hidden]="false" field="description" width="300" title="توضیحات">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.description" class="input-size" type="text" name="description"
+                 required #description="ngModel" [ngClass]="{'mandatory-input-style':(!description.valid && description.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="isActive" title="فعال" width="100" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isActive" name="isActive" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isActive" kendoGridFocusable name="isActive" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </div>
+</div>
+<div class="row" style="display:none">
+</div>

@@ -1,0 +1,15 @@
+// IMediator.cs
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using ServiceBus.ApiGateway.Core.Business.MessageQueue;
+using ServiceBus.ApiGateway.Core.Business.RequestHandler;
+using ServiceBus.ApiGateway.Core.Business.Cache;
+
+namespace Mediator.Ex.Sitaad.Gomrok.WS95
+{
+    public interface IMediator
+    {
+        Task MediateInFlow(DispatcherMessage dispatcherMessage, ILogger logger, IRequestManager requestManager, IBackendCacheService cacheService);
+        Task MediateOutFlow(DispatcherMessage dispatcherMessage, ILogger logger, IRequestManager requestManager, IBackendCacheService cacheService);
+    }
+}

@@ -1,0 +1,757 @@
+<h4 class="title-page">سرویس های ماژول<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<esb-moduleViewer [notifier]="moduleNotifier" [moduleId]="moduleIdFromUrl"></esb-moduleViewer>
+
+<div class="col-md-6" *ngIf="moduleModel.moduleType==moduleStateRestful">
+  <div class="row form-horizontal separated-part" style="height: 250px;">
+    <form #formImportRest="ngForm" data-toggle="validator" (ngSubmit)="importRest(formImportRest)" *ngIf="HasImportSwaggerUrlAccess && HasImportSwaggerFileAccess">
+      <div class="clearfix">
+        <div class="form-group col-md-12" *ngIf="HasImportSwaggerUrlAccess">
+          <div class="radio-container">
+            <input type="radio" name="SwaggerJsonFile" [checked]="this.isSelectedRestFile" (change)="changeRadioRestFile()" />
+            <div class="radioCheckmark">
+              <div class="radioButtonTitle">Swagger Json File</div>
+            </div>
+          </div>
+          <div class="radioButtonContent">
+            <div class="fileUpload glyphicon glyphicon-open-file">
+              <input #file name="file" type="file" (change)="uploadRest(file.files)" class="upload" />
+            </div>
+            <input class="form-control upload-show" readonly [required]="isSelectedRestFile" id="jsonFile"
+                   #jsonFile="ngModel" name="jsonFile" [(ngModel)]="compareServiceModel.name"
+                   [ngClass]="{'mandatory-input-style':(formImportRest.submitted && isSelectedRestFile && !jsonFile.valid && jsonFile.touched)}" />
+          </div>
+        </div>
+        <div class="col-md-12" *ngIf="HasImportSwaggerUrlAccess && HasImportSwaggerFileAccess && HasCompareAccess">
+          <button type="submit" class="compare-container" title="مقایسه"><i class="glyphicon glyphicon-random"></i></button>
+        </div>
+        <div class="form-group col-md-12" *ngIf="HasImportSwaggerFileAccess">
+          <div class="radio-container">
+            <input type="radio" name="SwaggerJsonUrl" [checked]="this.isSelectedRestUrl" (change)="unTouchForm(formImportRest);changeRadioRestUrl()" />
+            <div class="radioCheckmark">
+              <div class="radioButtonTitle">Swagger Json Url</div>
+            </div>
+          </div>
+          <div class="radioButtonContent">
+            <input class="form-control" type="text"
+                   id="jsonUrl" [ngClass]="{'mandatory-input-style':(formImportRest.submitted && isSelectedRestUrl && !jsonUrl.valid && jsonUrl.touched)}"
+                   [required]="isSelectedRestUrl" #jsonUrl="ngModel" [(ngModel)]="compareServiceModel.url" name="jsonUrl" />
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="col-md-6" *ngIf="moduleModel.moduleType==moduleStateSoap">
+  <div class="row form-horizontal separated-part" style="min-height: 250px;">
+    <form #formImportSoap="ngForm" data-toggle="validator">
+      <div class="clearfix">
+        <div class="form-group col-md-12" *ngIf="HasImportWsdlFileAccess">
+          <div class="radio-container">
+            <input type="radio" name="WsdlFile" [checked]="this.isSelectedSoapFile" (change)="changeRadioSoapFile()" />
+            <div class="radioCheckmark">
+              <div class="radioButtonTitle">Wsdl File</div>
+            </div>
+          </div>
+          <div class="radioButtonContent">
+            <div class="fileUpload glyphicon glyphicon-open-file">
+              <input #file name="file" type="file" (change)="uploadSoap(file.files)" class="upload" />
+            </div>
+            <input class="form-control upload-show" [required]="isSelectedSoapFile" readonly id="jsonFile" #wsdlFile="ngModel" name="jsonFile" [(ngModel)]="compareServiceModel.name"
+                   [ngClass]="{'mandatory-input-style':(formImportSoap.submitted && isSelectedRestFile && !wsdlFile.valid && wsdlFile.touched)}" />
+          </div>
+        </div>
+        <div class="col-md-12">
+          <div *ngIf="moduleModel.hasWsdl && HasDownloadWsdlAccess">
+            <span (click)="onDownloadWsdlClick()" class="download-container" title="wsdl دانلود"><i class="glyphicon glyphicon-download-alt"></i></span>
+          </div>
+          <div *ngIf="moduleModel.hasWsdl && HasDeleteWsdlAccess">
+            <span (click)="onDeleteWsdlClicked()" class="remove-container" title="wsdl حذف"><i class="glyphicon glyphicon-remove-circle"></i></span>
+          </div>
+          <span *ngIf="HasSaveWsdlAccess" (click)="onSaveWsdlClicked(formImportSoap)" class="register-container" title="wsdl ثبت"><i class="glyphicon glyphicon-floppy-disk"></i></span>
+          <div *ngIf="HasImportWsdlUrlAccess && HasImportWsdlFileAccess && HasCompareAccess && moduleModel.esbConnectionType!=passThroughEsbConnectionType">
+            <span (click)="importSoap(formImportSoap)" class="compare-container" title="مقایسه"><i class="glyphicon glyphicon-random"></i></span>
+          </div>
+        </div>
+        <div class="form-group col-md-12" *ngIf="HasImportWsdlUrlAccess">
+          <div class="radio-container">
+            <input type="radio" name="SwaggerJsonUrl" [checked]="this.isSelectedSoapUrl" (change)="unTouchForm(formImportSoap);changeRadioSoapUrl()" />
+            <div class="radioCheckmark">
+              <div class="radioButtonTitle">Wsdl Url</div>
+            </div>
+          </div>
+          <div class="radioButtonContent">
+            <input class="form-control" type="text"
+                   id="wsdlUrl" [ngClass]="{'mandatory-input-style':(formImportSoap.submitted  && isSelectedSoapUrl  && !wsdlUrl.valid && wsdlUrl.touched)}"
+                   [required]="isSelectedSoapUrl" #wsdlUrl="ngModel" [(ngModel)]="compareServiceModel.url" name="wsdlUrl" />
+          </div>
+        </div>
+      </div>
+      <!--<div class="form-group" *ngIf="moduleModel.esbConnectionType!=passThroughEsbConnectionType">
+        <div class="col-md-10 form-direction-elm">
+          <button (click)="importSoap(formImportSoap)" class="btn btn-success"><span class="glyphicon glyphicon-random"></span>مقایسه</button>
+        </div>
+      </div>-->
+    </form>
+  </div>
+</div>
+
+<div class="col-md-6">
+  <div class="row form-horizontal separated-part"  style="min-height: 250px;">
+    <form #formImportApi="ngForm" data-toggle="validator">
+      <div class="row clearfix">
+        <div class="form-group col-md-4">
+          <div *ngIf="HasUploadAccess">
+            <label class="control-label col-md-3 col-md-push-9">بارگذاری فایل  <span class="star-mandatory-field"></span></label>
+            <div class="col-md-9 col-md-pull-3">
+              <div class="fileUpload glyphicon glyphicon-open-file">
+                <input #apifile name="apifile" type="file" (change)="uploadApi(apifile.files)" class="upload" />
+              </div>
+              <input class="form-control upload-show" readonly id="jsonApiFile" #apiFile="ngModel" name="apiFile" [(ngModel)]="apiFileForImportServiceModel.name"
+                     [ngClass]="{'mandatory-input-style':(formImportApi.submitted && !apiFile.valid && apiFile.touched)}" />
+            </div>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div *ngIf="hasApiFile">
+            <div class="col-md-3">
+              <span (click)="compareApiForImportFile(formImportApi)" class="register-container" title=" مقایسه"><i class="glyphicon glyphicon-random"></i></span>
+            </div>
+            <div class="col-md-9">
+              <label class="control-label">  مقایسه و انتخاب برای بارگذاری </label>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3" *ngIf="HasDownloadAccess">
+          <div class="col-md-3 col-md-offset-6">
+            <span (click)="onDownloadApisClick()" class="download-container" title=" دانلود فایل"><i class="glyphicon glyphicon-download-alt"></i></span>
+          </div>
+          <div class="col-md-3">
+            <label class="control-label">دانلود فایل </label>
+          </div>
+        </div>
+      </div>
+      <br />
+      <br />
+      <div class="row" *ngIf="isSelectApiFileForImportClicked">
+        <div class="col-md-12">
+          <div class="col-md-3  col-md-push-9" style="left: 80%" *ngIf="selectItemsForImport">
+            <div class="col-md-3">
+              <span (click)="importSelectedApis()" class="register-container" title=" بارگذاری"><i class="glyphicon glyphicon-floppy-disk"></i></span>
+            </div>
+            <div class="col-md-9">
+              <label class="control-label">بارگذاری موارد انتخاب شده </label>
+            </div>
+          </div>
+          <div class="col-md-3  col-md-push-9" style="left: 15%" *ngIf="selectItemsForImport">
+            <div class="col-md-3">
+              <span (click)="cloneSelectedApis()" class="register-container" title=" clone"><i class="glyphicon glyphicon-floppy-disk"></i></span>
+            </div>
+            <div class="col-md-9">
+              <label class="control-label"> کلون از موارد انتخاب شده </label>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-12">
+          <div class="form-group clearfix">
+            <kendo-grid #grid class="k-rtl"
+                        [data]="apiForImportData"
+                        [selectable]="selectableSettings"
+                        kendoGridSelectBy="operationId"
+                        [selectedKeys]="selectedApisForImport"
+                        (selectedKeysChange)="onSelectedKeysChange($event)"
+                        [pageSize]="stateImport.take"
+                        [skip]="stateImport.skip"
+                        [sort]="stateImport.sort"
+                        [filter]="stateImport.filter"
+                        [sortable]="true"
+                        [resizable]="true"
+                        [filterable]="true"
+                        (dataStateChange)="apisForImportStateChange($event)"
+                        [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                        (pageChange)="apiForImportPageChange($event)">
+
+              <kendo-grid-column title="ردیف" width="50">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  {{rowIndex + 1}}
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-checkbox-column width="50" showSelectAll="true">
+                <ng-template let-dataItem>
+                  <input id="dataItem.operationId">
+                  <label class="k-checkbox-label" for="dataItem.operationId"></label>
+                </ng-template>
+              </kendo-grid-checkbox-column>
+              <kendo-grid-column width="300" field="operationId" title="شناسه سرویس">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  <span [title]="dataItem.operationId">{{dataItem.operationId | textDiplay: '15'}}</span>
+                  <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" rowIndex={{rowIndex}} [errorProperty]="'operationId'"></esb-serverMessageViewer>
+                </ng-template>
+              </kendo-grid-column>
+
+              <kendo-grid-column width="300" field="apiName" title="نام سرویس">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  <span [title]="dataItem.apiName">{{dataItem.apiName | textDiplay: '25'}}</span>
+                  <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" rowIndex={{rowIndex}} [errorProperty]="'apiName'"></esb-serverMessageViewer>
+                </ng-template>
+              </kendo-grid-column>
+
+              <kendo-grid-column width="300" field="apiUrl" title="آدرس سرویس">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  <span [title]="dataItem.apiUrl">{{dataItem.apiUrl | textDiplay: '25'}}</span>
+                  <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" rowIndex={{rowIndex}} [errorProperty]="'apiUrl'"></esb-serverMessageViewer>
+                </ng-template>
+              </kendo-grid-column>
+
+              <kendo-grid-column width="200" title="پارامترهای حساس" field="noLogItems">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                  {{dataItem.noLogItems | textDiplay: '25'}}
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column width="150" field="methodTypeText" title="نوع سرویس">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                  {{getMethodTypeName(dataItem.methodType)}}
+                </ng-template>
+              </kendo-grid-column>
+              <kendo-grid-column width="300" title="فضای نام مدیاتور" field="mediatorNamespace">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                  <span [title]="dataItem.mediatorNamespace">{{dataItem.mediatorNamespace | textDiplay: '25'}}</span>
+                </ng-template>
+              </kendo-grid-column>
+
+              <kendo-grid-column width="200" field="soapAction" title="فعالیت ماژول" *ngIf="moduleModel.moduleType==moduleStateSoap">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                  <span [title]="dataItem.soapAction">{{dataItem.soapAction | textDiplay: '25'}}</span>
+                  <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" rowIndex={{rowIndex}} [errorProperty]="'soapAction'"></esb-serverMessageViewer>
+                </ng-template>
+              </kendo-grid-column>
+
+            </kendo-grid>
+          </div>
+        </div>
+      </div>
+      <div class="row" *ngIf="hasNewAppSetting">
+        <div class="col-md-12">
+          <div class="col-md-3  col-md-push-9" style="left: 80%">
+            <div class="col-md-3">
+              <span (click)="redirectToAppSettings()" class="register-container" title="تنظیمات "><i class="glyphicon glyphicon-list-alt"></i></span>
+            </div>
+            <div class="col-md-9">
+              <label class="control-label">تنظیمات اضافه شده </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="col-md-12">
+  <div class="form-group clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [selectable]="selectableSettingsForApi"
+                [selectedKeys]="selectedApiGridIds"
+                kendoGridSelectBy="id"
+                (selectedKeysChange)="onSelectedKeysChangeApi($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [resizable]="true"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        <button type="button" (click)="onRedirectToCreate()" class="btn btn-success">افزودن api جدید</button>
+
+        <button type="button" (click)="onCopyCloneApis()" class="btn btn-link"><i class="glyphicon glyphicon-copy"></i> کپی سرویس</button>
+        <button type="button" (click)="onPasteCloneApis()" class="btn btn-link"><i class="glyphicon glyphicon-paste"></i> کلون سرویس</button>
+        <button type="button" (click)="onRestoreCloneApis()" class="btn btn-link" *ngIf="isCloneSelected"><i class="glyphicon glyphicon-repeat"></i> بازگردانی کلون</button>
+
+      </ng-template>
+      <kendo-grid-excel fileName="api.xlsx"></kendo-grid-excel>
+      <kendo-grid-checkbox-column width="40">
+        <ng-template let-dataItem>
+          <input id="dataItem.id">
+          <label class="k-checkbox-label" for="dataItem.id"></label>
+        </ng-template>
+      </kendo-grid-checkbox-column>
+      <kendo-grid-column title="ردیف/id" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+          <br/>{{dataItem.id}}
+          <br/>{{dataItem.cloneFromApiId?('کپی از '+dataItem.cloneFromApiId):''}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="250" field="operationId" title="شناسه سرویس">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          <span [title]="dataItem.operationId">{{dataItem.operationId | textDiplay: '15'}}</span>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" rowIndex={{rowIndex}} [errorProperty]="'operationId'"></esb-serverMessageViewer>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.operationId" class="input-size small-input" type="text" name="operationId" required #operationId="ngModel" placeholder="شناسه سرویس"
+                 [ngClass]="{'mandatory-input-style':(!operationId.valid && operationId.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="200" field="name" title="نام سرویس">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          <span [title]="dataItem.name">{{dataItem.name | textDiplay: '25'}}</span>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" rowIndex={{rowIndex}} [errorProperty]="'name'"></esb-serverMessageViewer>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.name" class="input-size small-input" type="text" name="name" required #name="ngModel" placeholder="نام سرویس"
+                 [ngClass]="{'mandatory-input-style':(!name.valid && name.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="250" field="path" title="آدرس سرویس">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          <span [title]="dataItem.path">{{dataItem.path | textDiplay: '25'}}</span>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" rowIndex={{rowIndex}} [errorProperty]="'path'"></esb-serverMessageViewer>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.path" class="input-size small-input" type="text" name="path" required #path="ngModel" placeholder="آدرس سرویس"
+                 [ngClass]="{'mandatory-input-style':(!path.valid && path.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+
+      <!--<kendo-grid-column width="150" title="پارامترهای حساس" field="noLogItems">
+    <ng-template kendoGridCellTemplate let-dataItem>
+      {{dataItem.noLogItems | textDiplay: '25'}}
+    </ng-template>
+    <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+      <input [(ngModel)]="dataItem.noLogItems" kendoGridFocusable name="noLogItems" class="k-textbox" required #noLogItems="ngModel" [ngClass]="{'mandatory-input-style':(!noLogItems.valid && noLogItems.touched)}"
+             (input)="onApiUpdateChange(dataItem)" />
+      <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'noLogItems'"></esb-serverMessageViewer>
+    </ng-template>
+  </kendo-grid-column>-->
+      <kendo-grid-column field="isEnabled" title="فعال" width="100" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isEnabled" name="isEnabled" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isEnabled" kendoGridFocusable name="isEnabled" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="methodTypeText" title="نوع سرویس" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getMethodTypeName(dataItem.methodType)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <!--<input [(ngModel)]="dataItem.methodType" kendoGridFocusable name="methodType" class="k-textbox" required [ngClass]="{'mandatory-input-style':(!path.valid && path.touched)}" />-->
+          <select [(ngModel)]="dataItem.methodType" class="input-size xx-small-input"
+                  name="methodType_{{api.id}}" #moduleType="ngModel">
+            <option *ngFor="let methodTypeEnum of MethodTypeEnum; let i = index" [value]="methodTypeEnum.id">{{methodTypeEnum.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column width="200" title="فضای نام مدیاتور" field="mediatorNamespace">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.mediatorNamespace">{{dataItem.mediatorNamespace | textDiplay: '25'}}</span>
+        </ng-template>
+        <!--<ng-template kendoGridEditTemplate let-dataItem="dataItem">
+      <input [(ngModel)]="dataItem.mediatorNamespace" kendoGridFocusable name="mediatorNamespace" class="k-textbox" required #mediatorNamespace="ngModel" [ngClass]="{'mandatory-input-style':(!mediatorNamespace.valid && mediatorNamespace.touched)}" />
+      <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'mediatorNamespace'"></esb-serverMessageViewer>
+    </ng-template>-->
+      </kendo-grid-column>
+      <kendo-grid-column field="zoneTypeText" title="بستر ارتباطی " width="100" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getZoneTypeName(dataItem.zone)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.zone" class="input-size"
+                  name="zoneType_{{api.id}}" #zone="ngModel">
+            <option *ngFor="let enumItem of zoneTypeList" [value]="enumItem">{{enumItem}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="requestTimeout" title="مدت زمان تایم اوت(ms)" width="150">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.requestTimeout" class="input-size" type="number" name="requestTimeout"
+                 #requestTimeout="ngModel" />
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="runningStrategyText" title="نحوه اجرا " width="100" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getRunningStrategyName(dataItem.runningStrategy)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.runningStrategy" class="input-size"
+                  name="runningStrategy_{{api.id}}" #runningStrategy="ngModel">
+            <option *ngFor="let enumItem of runningStrategyList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="lastIterationMediatorIndex" title="آخرین تکرار" width="150">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.lastIterationMediatorIndex" class="input-size" type="number" name="lastIterationMediatorIndex"
+                 #requestTimeout="ngModel" />
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="maxCountInGroupServices" title="حداکثر نعداد" width="150">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.maxCountInGroupServices" class="input-size" type="number" name="maxCountInGroupServices"
+                 #maxCountInGroupServices="ngModel" />
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="executeMode" title="گام های سرویس" width="100" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.executeMode" name="executeMode" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.executeMode" kendoGridFocusable name="executeMode" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="skipFailedReverse" title="برگشت تراکنش بدون اولویت" width="170" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.skipFailedReverse" name="skipFailedReverse" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.skipFailedReverse" kendoGridFocusable name="skipFailedReverse" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="200" field="soapAction" title="فعالیت ماژول" *ngIf="moduleModel.moduleType==moduleStateSoap">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          <span [title]="dataItem.soapAction">{{dataItem.soapAction | textDiplay: '25'}}</span>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" rowIndex={{rowIndex}} [errorProperty]="'soapAction'"></esb-serverMessageViewer>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.soapAction" class="input-size small-input" type="text" name="soapAction" required #soapAction="ngModel" placeholder="فعالیت ماژول"
+                 [ngClass]="{'mandatory-input-style':(!soapAction.valid && soapAction.touched)}" />
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column width="200" title="برگشت ناپذیرها" field="irreversibleMediator">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.irreversibleMediator | textDiplay: '25'}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.irreversibleMediator" kendoGridFocusable id="irreversibleMediator" name="irreversibleMediator" class="k-textbox" required #irreversibleMediator="ngModel" [ngClass]="{'mandatory-input-style':(!irreversibleMediator.valid && irreversibleMediator.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'irreversibleMediator'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="enableCaching" title="کشینگ" width="100" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enableCaching" name="enableCaching" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enableCaching" kendoGridFocusable name="enableCaching" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="200" title="اعتبارسنجی پاسخ" field="cacheValidResponse">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.cacheValidResponse | textDiplay: '25'}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.cacheValidResponse" placeholder="اعتبارسنجی پاسخ" kendoGridFocusable id="cacheValidResponse" name="cacheValidResponse" class="k-textbox" #cacheValidResponse="ngModel" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'cacheValidResponse'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="150" title="زمان انقضاء کش" field="cacheExpireTime">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.cacheExpireTime | textDiplay: '25'}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.cacheExpireTime" placeholder="زمان انقضاء کش" kendoGridFocusable id="cacheExpireTime" name="cacheExpireTime" class="k-textbox" #cacheExpireTime="ngModel" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'cacheExpireTime'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="200" title="کلید کشینگ" field="cacheId">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.cacheId | textDiplay: '25'}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.cacheId" placeholder="کلید کشینگ" kendoGridFocusable id="cacheId" name="cacheId" class="k-textbox" #cacheId="ngModel" />
+          <span class="refresh-button glyphicon glyphicon-refresh" title="CacheId تولید" (click)="onGenerateGuid(dataItem)"></span>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'cacheId'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="enableTransactionGroup" title="دسته بندی اجرا" width="100" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enableTransactionGroup" name="enableTransactionGroup" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enableTransactionGroup" kendoGridFocusable name="enableTransactionGroup" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="200" title="تعداد در هر دسته" field="countTransactionGroup">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.countTransactionGroup | textDiplay: '25'}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.countTransactionGroup" placeholder="تعداد در هر دسته" kendoGridFocusable id="countTransactionGroup" name="countTransactionGroup" class="k-textbox" #countTransactionGroup="ngModel"
+                 [required]="dataItem.enableTransactionGroup" [disabled]="!dataItem.enableTransactionGroup"/>
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'countTransactionGroup'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="enableTransactionReverseGroup" title="فعال سازی ریورس" width="100" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enableTransactionReverseGroup" name="enableTransactionReverseGroup" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.enableTransactionReverseGroup" kendoGridFocusable name="enableTransactionReverseGroup" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="reverseGroupConfigText" title="شرایط برگشت " width="150" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getReverseGroupConfigName(dataItem.reverseGroupConfig)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.reverseGroupConfig" class="input-size"
+                  name="reverseGroupConfig_{{api.id}}" #reverseGroupConfig="ngModel">
+            <option *ngFor="let enumItem of reverseGroupConfigList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-command-column name="changeApi" title="پارامترهای جایگزین" width="100" [hidden]="moduleModel.moduleType!=moduleStateSoap || moduleModel.esbConnectionType==passThroughEsbConnectionType">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button kendoButton [icon]="'hyperlink-open-sm'" style="color: #3a6380;border: none;background: transparent;" title="پارامترهای جایگزین" (click)="redirectTochange(dataItem)" *ngIf="!grid.isEditing()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+
+      <kendo-grid-column width="200" title="الگو SameSession" field="sameSessionPattern">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.sameSessionPattern | textDiplay: '25'}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.sameSessionPattern" kendoGridFocusable id="sameSessionPattern" name="sameSessionPattern" class="k-textbox" #sameSessionPattern="ngModel" placeholder="0:3,4:8"
+                 [ngClass]="{'mandatory-input-style':(!sameSessionPattern.valid && sameSessionPattern.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'sameSessionPattern'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="insertRequestBody" title="ثبت بدنه‌درخواست جهت لاگ" width="160" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.insertRequestBody" name="insertRequestBody" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.insertRequestBody" kendoGridFocusable name="insertRequestBody" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="insertResponseBody" title="ثبت بدنه‌پاسخ جهت لاگ" width="150" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.insertResponseBody" name="insertResponseBody" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.insertResponseBody" kendoGridFocusable name="insertResponseBody" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="isIgnoreCookie" title="عدم ارسال کوکی" width="150" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isIgnoreCookie" name="isIgnoreCookie" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isIgnoreCookie" kendoGridFocusable name="isIgnoreCookie" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="validateRequestByInputType" title="اعتبارسنجی درخواست بوسیله تایپ ورودی" width="250" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.validateRequestByInputType" name="validateRequestByInputType" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.validateRequestByInputType" kendoGridFocusable name="validateRequestByInputType" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="isCircuitBreakerActive" title="CircuitBreaker" width="150" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isCircuitBreakerActive" name="isCircuitBreakerActive" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.isCircuitBreakerActive" kendoGridFocusable name="isCircuitBreakerActive" class="table-input" type="checkbox" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column width="200" title="الگو CircuitBreaker" field="circuitBreakerFailingHttpStatusCodes">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.circuitBreakerFailingHttpStatusCodes | textDiplay: '25'}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.circuitBreakerFailingHttpStatusCodes" kendoGridFocusable id="circuitBreakerFailingHttpStatusCodes" name="circuitBreakerFailingHttpStatusCodes" class="k-textbox" #circuitBreakerFailingHttpStatusCodes="ngModel" placeholder="503:507,405:407,515"
+                 [ngClass]="{'mandatory-input-style':(!circuitBreakerFailingHttpStatusCodes.valid && circuitBreakerFailingHttpStatusCodes.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'circuitBreakerFailingHttpStatusCodes'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="200" title="تایم جهت اتصال مجدد" field="circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds | textDiplay: '25'}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds" kendoGridFocusable id="circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds" name="circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds" class="k-textbox" #circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds="ngModel"
+                 [ngClass]="{'mandatory-input-style':(!circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds.valid && circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="200" title="تعداد تلاش برای اتصال" field="circuitBreakerFailureTreshholdOnClosedState">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.circuitBreakerFailureTreshholdOnClosedState | textDiplay: '25'}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.circuitBreakerFailureTreshholdOnClosedState" kendoGridFocusable id="circuitBreakerFailureTreshholdOnClosedState" name="circuitBreakerFailureTreshholdOnClosedState" class="k-textbox" #circuitBreakerFailureTreshholdOnClosedState="ngModel"
+                 [ngClass]="{'mandatory-input-style':(!circuitBreakerFailureTreshholdOnClosedState.valid && circuitBreakerFailureTreshholdOnClosedState.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'circuitBreakerFailureTreshholdOnClosedState'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="200" title="کد خطا" field="rsCodePath">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.rsCodePath | textDiplay: '25'}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.rsCodePath" kendoGridFocusable id="rsCodePath" name="rsCodePath" class="k-textbox" #rsCodePath="ngModel"
+                 [ngClass]="{'mandatory-input-style':(!rsCodePath.valid && rsCodePath.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'rsCodePath'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="sendAckBeforeProcessText" title="استراتژی تایید در صف" width="150" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getSendAckBeforeProcessName1(dataItem.sendAckBeforeProcessUI)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.sendAckBeforeProcessUI" class="input-size" name="sendAckBeforeProcessUI">
+            <option *ngFor="let enumItem of sendAckBeforeProcessList" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column width="200" title="توضیحات" field="description">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.description | textDiplay: '25'}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <input [(ngModel)]="dataItem.description" kendoGridFocusable id="description" name="description" class="k-textbox" #description="ngModel" placeholder="توضیحات"
+                 [ngClass]="{'mandatory-input-style':(!description.valid && description.touched)}" />
+          <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailApiList" [rowIndex]="i" [errorProperty]="'description'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-command-column width="120">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          <button *ngIf="HasBrDetailAccess && !grid.isEditing()" kendoButton [icon]="'style-builder'" style="color: #3a6380;border: none;background: transparent;" title="قوانین" (click)="redirectToBrDetail(dataItem)"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+    <grid-context-menu [for]="grid" [menuItems]="menuItems" (select)="onSelect($event)"></grid-context-menu>
+  </div>
+</div>
+<div class="row" style="display:none">
+</div>
+<div class="form-group">
+  <div class="col-md-10 form-direction-elm">
+    <button *ngIf="HasCreateAccess" (click)="submitAll()" class="btn btn-success"><span class="glyphicon glyphicon-floppy-disk"></span>ثبت</button>
+  </div>
+</div>

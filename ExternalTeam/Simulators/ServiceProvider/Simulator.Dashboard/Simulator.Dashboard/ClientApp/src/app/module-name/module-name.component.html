@@ -1,0 +1,10 @@
+<span style="padding-right: 2px;">{{moduleName}}</span>
+<span *ngIf="simulatorState === 1 || simulatorState === 2" class="arrowSpan"> > </span>
+
+<span class="stateName" *ngIf="simulatorState === 1 || simulatorState === 2">{{apiName}}</span>
+<span class="arrowSpan"
+      *ngIf="simulatorState === 2"> > </span>
+<span *ngIf="simulatorState === 2"
+      class="stateName">
+  {{scenarioName}}
+</span>

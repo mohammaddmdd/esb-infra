@@ -1,0 +1,127 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Modal Id="modal_create_api_cache" ModalSize="ModalSize.sm" AV_Policy="@(Permission.ModuleApiCacheItem.GetAccessKey(AccessMode.Create))">
+    <_CacheForm ModuleApiId="ModuleApiId" OnSuccess="OnSuccess" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف آیتم کش"
+        OnConfirm="ConfirmRemoveApiCacheItem" />
+
+<_Card AV_Policy="@(Permission.ModuleApiCacheItem.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست آیتم‌های کش سرویس">
+        <div class="card-toolbar">
+            <_ModalButton Id="modal_create_api_cache" Class="btn btn-sm btn-primary">ثبت کش آیتم جدید</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="api_cacheitem_list_card">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="cacheItems"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<ApiCacheItemDTO> args) =>OnKendoChangeState(args)"
+                     
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="InputSelectorString" Title="پارامتر" />
+                <GridColumn Width="120px">
+                    <Template>
+                        @{
+                            var currItem = context as ApiCacheItemDTO;
+                            <AV Policy="@(Permission.ModuleApiCacheItem.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDeleteApiCacheItem(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleApiId { get; set; }
+
+    private List<ApiCacheItemDTO> cacheItems = new();
+    private ApiCacheItemDTO? selectedApiCacheItem;
+    private _Alert deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ApiCacheItemDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<List<ApiCacheItemDTO>>(
+            RestMethod.GET,
+            $"/api/moduleApis/{ModuleApiId}/apiCacheItems",
+            htmlElement: "#api_cacheitem_list_card");
+        if (data.IsSuccess)
+        {
+            cacheItems = data.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    public async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_api_cache", UITools.ModalState.Hide);
+
+        selectedApiCacheItem = null;
+        await LoadData();
+    }
+
+    private void OnDeleteApiCacheItem(ApiCacheItemDTO cache)
+    {
+        selectedApiCacheItem = cache;
+        deleteAlert.ShowAlert(description: $"آیا از حذف پارامتر {cache.InputSelectorString} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveApiCacheItem()
+    {
+        var data = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"api/moduleapis/{ModuleApiId}/ApiCacheItems/{selectedApiCacheItem.Guid}", htmlElement: "#api_cacheitem_list_card");
+        if (data)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"آیتم {selectedApiCacheItem.InputSelectorString} با موفقیت حذف شد");
+            selectedApiCacheItem = null;
+            await LoadData();
+        }
+    }
+}

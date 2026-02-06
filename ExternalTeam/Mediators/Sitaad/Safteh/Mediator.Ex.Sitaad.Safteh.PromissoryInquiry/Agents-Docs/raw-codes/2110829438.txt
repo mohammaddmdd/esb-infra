@@ -1,0 +1,16 @@
+using System.ComponentModel;
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.PromissoryInquiry.Models
+{
+    public class InputRequest
+    {
+        [Description("Issuer National ID/Number.")]
+        [JsonProperty(Required = Required.Always)]
+        public string IssuerNN { get; set; }
+
+        [Description("Unique promissory note identifier.")]
+        [JsonProperty(Required = Required.Always)]
+        public string PromissoryId { get; set; }
+    }
+}

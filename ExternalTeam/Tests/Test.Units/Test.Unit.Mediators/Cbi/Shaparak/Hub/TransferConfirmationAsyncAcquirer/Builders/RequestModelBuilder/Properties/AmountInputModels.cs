@@ -1,0 +1,30 @@
+﻿using Xunit;
+using Test.Unit.Shared.Models;
+using Test.Unit.Infrastructure;
+using Test.Unit.Shared.Helpers;
+using Test.Unit.Shared.Resources;
+using System.Collections.Generic;
+using Test.Unit.Mediators.Cbi.Shaparak.Hub.TransferConfirmationAsyncAcquirer.Models;
+
+namespace Test.Unit.Mediators.Cbi.Shaparak.Hub.TransferConfirmationAsyncAcquirer.Builders.RequestModelBuilder.Properties
+{
+    internal class AmountInputModels : BaseRequestModelBuilder
+    {
+        public static TheoryData<InputTest> InvalidModels
+        {
+            get
+            {
+                var theoryData = new TheoryData<InputTest>()
+                {
+                    InputTest.Set(new [] { RsCodeResource.WrongInputParameters.ToSafeInt() },
+                    DestructionHelper.DestructObject(ValidModel,new List<DestructionSetting>()
+                    {
+                         DestructionSetting.Set($"{nameof(InputRequestTest.Amount)}")
+                    }),new []{ nameof(InputRequestTest.Amount) }),                                      
+                };
+
+                return theoryData;
+            }
+        }
+    }
+}

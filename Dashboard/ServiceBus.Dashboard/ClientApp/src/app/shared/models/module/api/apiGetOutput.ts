@@ -1,0 +1,47 @@
+import { BaseModel } from "../../base.Model";
+
+export class ApiModel extends BaseModel {
+  name: string;
+  path: string;
+  soapAction: string;
+  operationId: string;
+  soapOutputTag: string;
+  isEnabled: boolean;
+  methodType: number;
+  noLogItems: string;
+  methodTypeText: string;
+  mediatorNamespace: string;
+  irreversibleMediator: string;
+  skipFailedReverse: boolean;
+  executeMode: number;
+  requestTimeout: string;
+  zone: string;
+  runningStrategy: number;
+  lastIterationMediatorIndex: number;
+  maxCountInGroupServices: number;
+  moduleId: string;
+  enableCaching: boolean;
+  cacheValidResponse: string;
+  cacheExpireTime: string;
+  cacheId: string;
+  sameSessionPattern: string;
+  enableTransactionGroup: boolean;
+  countTransactionGroup: number;
+  reverseGroupConfig: number;
+  enableTransactionReverseGroup: boolean;
+  description: string;
+  id: number;
+  moduleName: string;
+  insertRequestBody: boolean;
+  insertResponseBody: boolean;
+  isIgnoreCookie: Boolean;
+  isCircuitBreakerActive: boolean;
+  circuitBreakerFailingHttpStatusCodes: string;
+  circuitBreakerFailureTreshholdOnClosedState: number;
+  circuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds: number;
+  rsCodePath: string;
+  validateRequestByInputType: boolean;
+  sendAckBeforeProcess: boolean;
+  sendAckBeforeProcessUI: number;
+  cloneFromApiId: number;
+}

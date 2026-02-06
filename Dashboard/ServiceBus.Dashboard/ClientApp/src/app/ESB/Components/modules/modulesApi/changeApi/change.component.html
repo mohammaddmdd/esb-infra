@@ -1,0 +1,172 @@
+<h4 class="title-page">مسیرهای جایگزین<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<div class="form-horizontal">
+  <form #form="ngForm" data-toggle="validator" (ngSubmit)="onAddChange(form)">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">جایگزین نام <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <input [(ngModel)]="addSoapReplace.replaceName" required class="form-control"
+                 [ngClass]="{'mandatory-input-style':(form.submitted && !addReplaceName.valid && addReplaceName.touched)}"
+                 #addReplaceName="ngModel" name="addReplaceName" type="text" />
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">پارامتر مسیر <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3 form-direction-elm">
+          <input [(ngModel)]="addSoapReplace.itemRoute" required class="form-control"
+                 [ngClass]="{'mandatory-input-style':(form.submitted && !addItemRoute.valid && addItemRoute.touched)}"
+                 #addItemRoute="ngModel" name="addItemRoute" type="text" />
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button type="submit" class="btn btn-success"><span class="glyphicon glyphicon-plus"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="col-md-12">
+    <div class="form-group clearfix">
+      <kendo-grid #grid class="k-rtl"
+                  (edit)="editHandler($event)"
+                  (cancel)="cancelHandler($event)"
+                  (save)="saveHandler($event)"
+                  (remove)="removeHandler($event)"
+                  [data]="gridData"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="dataStateChange($event)"
+                  [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                  (pageChange)="pageChange($event)">
+        <ng-template kendoGridToolbarTemplate>
+          <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-excel fileName="change.xlsx"></kendo-grid-excel>
+        <kendo-grid-column title="ردیف">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="پارامتر مسیر" field="itemRoute">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            <span [title]="dataItem.itemRoute">{{dataItem.itemRoute}}</span>
+            <esb-serverMessageViewer [problemDetail]="problemDetailEdit" rowIndex={{rowIndex}} [errorProperty]="'itemRoute'"></esb-serverMessageViewer>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.itemRoute" class="table-input" type="text" name="itemRoute" required #itemRoute="ngModel" placeholder="پارامتر مسیر"
+                   [ngClass]="{'mandatory-input-style':(!itemRoute.valid && itemRoute.touched)}" />
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="پارامتر جایگزین" field="replaceName">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            <span [title]="dataItem.replaceName">{{dataItem.replaceName}}</span>
+            <esb-serverMessageViewer [problemDetail]="problemDetailEdit" rowIndex={{rowIndex}} [errorProperty]="'replaceName'"></esb-serverMessageViewer>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.replaceName" class="table-input" type="text" name="replaceName" required #replaceName="ngModel" placeholder="پارامتر جایگزین"
+                   [ngClass]="{'mandatory-input-style':(!replaceName.valid && replaceName.touched)}" />
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-command-column width="250">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <button kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+            <button kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+            <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+            <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getConfirm()"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+    </div>
+  </div>
+
+  <div class="table-section clearfix col-md-12">
+    <!--<form #editSoap="ngForm" data-toggle="validator" (ngSubmit)="onSaveChange(editSoap)">
+      <div class="form-group">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>پارامتر مسیر</th>
+              <th>پارامتر جایگزین</th>
+              <th></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody *ngIf="soapReplaceList; else noSoapReplace">
+            <tr *ngFor="let soapReplace of soapReplaceList | hideDeletedItems; let i = index" [ngClass]="{'bg-warning':(problemDetailSoapReplaceList && !problemDetailSoapReplaceList.isRowValid(i)), 'edit-input-style':(soapReplace.isEditMode)}">
+
+              <td>
+                {{i + 1}}
+              </td>
+
+              <td>
+                <div *ngIf="soapReplace.isEditMode">
+                  <input [(ngModel)]="editSoapReplace.itemRoute" class="table-input"
+                         type="text" name="itemRoute-{{i}}"
+                         required #itemRouteEdit="ngModel"
+                         placeholder="پارامتر مسیر" [ngClass]="{'mandatory-input-style':(editSoap.submitted && !itemRouteEdit.valid && itemRouteEdit.touched)}"
+                         (input)="onSoapReplaceUpdateChange(editSoapReplace)" />
+                </div>
+                <div *ngIf="!soapReplace.isEditMode">
+                  {{soapReplace.itemRoute}}
+                </div>
+                <esb-serverMessageViewer [problemDetail]="problemDetailsoapReplaceList" [rowIndex]="i" [errorProperty]="'itemRoute'"></esb-serverMessageViewer>
+              </td>
+
+
+              <td>
+                <div *ngIf="soapReplace.isEditMode">
+                  <input [(ngModel)]="editSoapReplace.replaceName" class="table-input"
+                         type="text" name="replaceName-{{i}}"
+                         required #name="ngModel"
+                         [ngClass]="{'mandatory-input-style':(editSoap.submitted && !name.valid && name.touched)}"
+                         placeholder="پارامتر جایگزین"
+                         (input)="onSoapReplaceUpdateChange(editSoapReplace)" />
+
+                </div>
+                <div *ngIf="!soapReplace.isEditMode">
+                  {{soapReplace.replaceName}}
+                </div>
+                <esb-serverMessageViewer [problemDetail]="problemDetailsoapReplaceList" [rowIndex]="i" [errorProperty]="'replaceName'"></esb-serverMessageViewer>
+              </td>
+              <td>
+
+                <div *ngIf="!soapReplace.isEditMode">
+                  <span class="glyphicon glyphicon-trash" (click)="onDeleteSoapReplace(soapReplace, i)"></span>
+                </div>
+                <div *ngIf="soapReplace.isEditMode"><span class="glyphicon glyphicon-remove" (click)="cancelEditSoapReplace(soapReplace)" title="انصراف"></span></div>
+              </td>
+
+              <td>
+
+                <div *ngIf="!soapReplace.isEditMode"><span (click)="gotoEditMode(soapReplace)" class="glyphicon glyphicon-pencil"></span></div>
+                <div *ngIf="soapReplace.isEditMode"><button class="transparent-element" type="submit"><span class="glyphicon glyphicon-ok" title="تایید"></span></button></div>
+
+              </td>
+            </tr>
+          </tbody>
+          <ng-template #noSoapReplace>
+            <tbody>{{getNoRecourdFoundMessage()}}</tbody>
+          </ng-template>
+        </table>
+      </div>
+    </form>-->
+    <div class="form-group">
+      <div class="col-md-10 form-direction-elm">
+        <button (click)="submitAll()" class="btn btn-success"><span class="glyphicon glyphicon-floppy-disk"></span>ثبت</button>
+      </div>
+    </div>
+  </div>
+</div>

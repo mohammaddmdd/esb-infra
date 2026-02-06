@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ApiGateway\BTMLogics\Infrastructure\ServiceBus.ApiGateway.BTM.Persistense\ServiceBus.ApiGateway.BTM.Persistense.EF.csproj" />
+    <ProjectReference Include="..\..\ApiGateway\BTS\ServiceBus.ApiGateway.BTS.Services\ServiceBus.ApiGateway.BTS.ApplicationService.csproj" />
+  </ItemGroup>
+
+</Project>

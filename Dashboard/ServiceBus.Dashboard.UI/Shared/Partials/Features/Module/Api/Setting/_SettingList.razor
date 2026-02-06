@@ -1,0 +1,195 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Command
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Models;
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.AppSetting;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject AccessManager accessManager
+@inject UITools uiTools
+
+@*<_Modal Id="modal_create_api_regex" AV_Policy="@(Permission.ModuleApiRegex.GetAccessKey(AccessMode.Create))">
+    <_RegexForm ModuleApiId="ModuleApiId" OnSuccess="OnSuccess" />
+</_Modal>*@
+
+<_Modal Id="modal_add_api_appsetting" AV_Policy="@(Permission.BaseInfo_AppSetting.GetAccessKey(AccessMode.View))">
+    <_SettingForm ModuleApiId="ModuleApiId" OnSuccess="OnSuccess" />
+</_Modal>
+
+<_Modal Id="modal_edit_appSetting" Title="@appSettingModalText" AV_Policy="@(Permission.BaseInfo_AppSetting.GetAccessKey(AccessMode.Edit))">
+    <_AppSettingForm OnSuccess="OnEdited" AppSettingData="AppSettingData" AppSettingId="AppSettingId"></_AppSettingForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف تنظیمات"
+        OnConfirm="ConfirmRemoveApiAppsetting" />
+
+<_Card AV_Policy="@(Permission.ModuleApiAppSetting.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست تنظیمات سرویس">
+        <div class="card-toolbar">
+            <_ModalButton Id="modal_add_api_appsetting" Class="btn btn-sm btn-primary">ثبت تنظیمات جدید</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="api_appsetting_list_card">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="appsettings"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<ApiAppSettingUIDTO> args) =>OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="AS_Key" Title="کلید" />
+                <GridColumn Field="AS_Value" Title="مقدار" />
+                <GridColumn Field="AS_Group" Title="گروه" />
+                <GridColumn Field="AS_Description" Title="توضیحات" />
+                <GridColumn Field="AS_IsEncrypted" Title="رمزنگاری">
+                    <Template>
+                        @{
+                            var currItem = context as ApiAppSettingUIDTO;
+                            <div class="badge badge-light-primary">@(currItem.AS_IsEncrypted ? "رمز شده" : "بدون رمز نگاری")</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="AS_ConfigType" Title="نوع کانفیگ">
+                    <Template>
+                        @{
+                            var currItem = context as ApiAppSettingUIDTO;
+                            <div>@(currItem.AS_ConfigType.ToDescriptionString())</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn>
+                    <Template>
+                        @{
+                            var currItem = context as ApiAppSettingUIDTO;
+                            <AV Policy="@(Permission.ModuleApiAppSetting.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDeleteApiAppsetting(currItem))">حذف</button>
+                            </AV>
+                            <AV Policy="@(Permission.BaseInfo_AppSetting.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnEdit(currItem))">ویرایش</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleApiId { get; set; }
+
+    private List<ApiAppSettingUIDTO> appsettings = new();
+    private ApiAppSettingUIDTO? selectedApiAppsetting;
+    private _Alert deleteAlert;
+
+    private CreateAppSettingCommand? AppSettingData { get; set; }
+    private Guid? AppSettingId { get; set; }
+    private string appSettingModalText = "ویرایش تنظیمات";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ApiAppSettingUIDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var apis = await apiInvoker.ExecuteAsync<List<ModuleApiAppSettingDTO>>(
+            RestMethod.GET,
+            $"/api/AppSettings/{ModuleApiId}/ApiAppSettings",
+            htmlElement: "#api_appsetting_list_card");
+        if (apis.IsSuccess)
+        {
+            appsettings = new();
+            var getappsettings = ApiAppSettingUIDTO.Build(apis.Data);
+
+            if (await accessManager.IsAccess(Permission.BaseInfo_AppSetting_Op.GetAccessKey(AccessMode.View)))
+            {
+                appsettings.AddRange(getappsettings.Where(m => m.AS_ConfigType == ApiGateway.Core.Business.Enums.ConfigType.Operation).ToList());
+            }
+            if (await accessManager.IsAccess(Permission.BaseInfo_AppSetting_Bu.GetAccessKey(AccessMode.View)))
+            {
+                appsettings.AddRange(getappsettings.Where(m => m.AS_ConfigType == ApiGateway.Core.Business.Enums.ConfigType.Business).ToList());
+            }
+
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    public async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_add_api_appsetting", UITools.ModalState.Hide);
+
+        selectedApiAppsetting = null;
+        await LoadData();
+    }
+
+    private void OnDeleteApiAppsetting(ApiAppSettingUIDTO appsetting)
+    {
+        selectedApiAppsetting = appsetting;
+        deleteAlert.ShowAlert(description: $"آیا از حذف کلید {appsetting.AS_Key} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveApiAppsetting()
+    {
+        var data = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"api/AppSettings/{selectedApiAppsetting.ModuleApiId}/ApiAppSettings/{selectedApiAppsetting.AppSettingId}", htmlElement: "#api_appsetting_list_card");
+        if (data)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"کلید {selectedApiAppsetting.AS_Key} با موفقیت حذف شد");
+            selectedApiAppsetting = null;
+            await LoadData();
+        }
+    }
+
+    private void OnEdit(ApiAppSettingUIDTO appSettingDto)
+    {
+        AppSettingData = new CreateAppSettingCommand()
+            {
+                Key = appSettingDto.AS_Key,
+                Value = appSettingDto.AS_Value,
+                Group = appSettingDto.AS_Group,
+                Description = appSettingDto.AS_Description,
+                IsEncrypted = appSettingDto.AS_IsEncrypted,
+                ConfigType = appSettingDto.AS_ConfigType
+            };
+        AppSettingId = appSettingDto.AS_Guid;
+        uiTools.ModalHandler("#modal_edit_appSetting", UITools.ModalState.Show);
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_appSetting", UITools.ModalState.Hide);
+        await LoadData();
+    }
+}

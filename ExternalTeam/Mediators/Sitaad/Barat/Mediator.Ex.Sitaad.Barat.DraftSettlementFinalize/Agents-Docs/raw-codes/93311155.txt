@@ -1,0 +1,202 @@
+// Models/InputRequest.cs
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Models
+{
+    public class InputRequest
+    {
+        [JsonProperty("requestId", Required = Required.Always)]
+        public string RequestId { get; set; }
+
+        [JsonProperty("signedPdf", Required = Required.Always)]
+        public string SignedPdf { get; set; }
+    }
+}
+
+// Models/OutputRequest.cs
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Models
+{
+    public class OutputRequest
+    {
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+
+        [JsonProperty("signedPdf")]
+        public string SignedPdf { get; set; }
+
+        public static OutputRequest Create(InputRequest input)
+        {
+            if (input == null) return null;
+            return new OutputRequest
+            {
+                RequestId = input.RequestId,
+                SignedPdf = input.SignedPdf
+            };
+        }
+    }
+}
+
+// Models/ResponseResult.cs
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Models
+{
+    public class ResponseResult
+    {
+        [JsonProperty("data")]
+        public Data Data { get; set; }
+
+        [JsonProperty("status")]
+        public Status Status { get; set; }
+    }
+}
+
+// Models/Data.cs
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Models
+{
+    public class Data
+    {
+        [JsonProperty("resCode")]
+        public string ResCode { get; set; }
+
+        [JsonProperty("resMessage")]
+        public string ResMessage { get; set; }
+
+        [JsonProperty("info")]
+        public Info Info { get; set; }
+    }
+}
+
+// Models/Info.cs
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Models
+{
+    public class Info
+    {
+        // Add fields as required by the business logic or API response
+        // For DraftSettlementFinalize, likely just requestId or other relevant fields
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+    }
+}
+
+// Models/Status.cs
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Models
+{
+    public class Status
+    {
+        [JsonProperty("statusCode")]
+        public int StatusCode { get; set; }
+
+        [JsonProperty("message")]
+        public string Message { get; set; }
+    }
+}
+
+// Models/Response.cs
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Models
+{
+    public class Response
+    {
+        [JsonProperty("result")]
+        public ResponseResult Result { get; set; }
+
+        [JsonProperty("status")]
+        public Status Status { get; set; }
+    }
+}
+
+// Models/ResultData.cs
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Models
+{
+    public class ResultData
+    {
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+
+        public static ResultData Create(Info info)
+        {
+            if (info == null) return null;
+            return new ResultData
+            {
+                RequestId = info.RequestId
+            };
+        }
+    }
+}
+
+// Models/Result.cs
+using Newtonsoft.Json;
+using System.Collections.Generic;
+
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Models
+{
+    public class Result
+    {
+        [JsonProperty("RsCode")]
+        public int RsCode { get; set; }
+
+        [JsonProperty("IsSuccess")]
+        public bool IsSuccess { get; set; }
+
+        [JsonProperty("Message")]
+        public string Message { get; set; }
+
+        [JsonProperty("ResultData", NullValueHandling = NullValueHandling.Ignore)]
+        public ResultData ResultData { get; set; }
+
+        [JsonProperty("ErrorList", NullValueHandling = NullValueHandling.Ignore)]
+        public List<string> ErrorList { get; set; }
+
+        public static Result Create(int rsCode, string message, Info info = null, List<string> errorList = null)
+        {
+            return new Result
+            {
+                RsCode = rsCode,
+                IsSuccess = rsCode == (int)RsCodeType.SuccessResult,
+                Message = message,
+                ResultData = ResultData.Create(info),
+                ErrorList = errorList
+            };
+        }
+    }
+}
+
+// Shared/MediatorConst.cs
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Shared
+{
+    public static class MediatorConst
+    {
+        public const string ContentType = "Content-Type";
+        public const string ApiKey = "API_KEY";
+        public const string Pid = "pid";
+        public const string TerminalId = "terminalId";
+        public const string Token = "token";
+        public const string ClientInfo = "clientInfo";
+        public const string JsonContentType = "application/json";
+        public const string SuccessCodes = "Sitaad-SuccessCodes";
+    }
+}
+
+// Shared/RsCodeType.cs
+namespace Mediator.Ex.Sitaad.Barat.DraftSettlementFinalize.Shared
+{
+    public enum RsCodeType
+    {
+        UnknownError = 0,
+        SuccessResult = 1,
+        WrongInputParameters = 1038,
+        InvalidServerResponse = 4129
+    }
+}

@@ -1,0 +1,356 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.DashboardModels
+@using ServiceBus.ApiGateway.Core.Business.DashboardModels.GridDataModels
+@using ServiceBus.ApiGateway.Core.Business.Models
+@using System.Text
+@using System.Text.Json
+@using ServiceBus.Dashboard.UI.SharedModels
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.DataSource
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+
+<_Card Id="@cardId" AV_Policy="@(Permission.History_List.GetAccessKey(AccessMode.View))">
+	<_CardBody>
+		<TelerikGrid Resizable="false"
+		TItem="@HistoryModel"
+		OnRead="@OnReadData"
+		Pageable="true"
+		@ref="gridRef"
+		EnableLoaderContainer="false"
+		Sortable="true"
+		Width="100%"
+		ScrollMode="GridScrollMode.Scrollable"
+		@bind-PageSize="@PageSize"
+		FilterRowDebounceDelay="300"
+		FilterMode="@GridFilterMode.FilterRow">
+			<GridSettings>
+				<GridPagerSettings InputType="PagerInputType.Buttons"
+				PageSizes="@PageSizes"
+				ButtonCount="5"
+				Adaptive="true"
+				Position="PagerPosition.Bottom">
+				</GridPagerSettings>
+			</GridSettings>
+			<GridToolBarTemplate>
+				<GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+			</GridToolBarTemplate>
+			<GridExport>
+				<GridExcelExport FileName="export" AllPages="false" />
+			</GridExport>
+			<GridColumns>
+				<GridColumn Sortable="false" Field="@nameof(HistoryModel.EntityId)" Title="شناسه" TextAlign="ColumnTextAlign.Left" Width="150px" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators">
+					<Template>
+						@{
+							var curentItem = context as HistoryModel;
+
+							if (!string.IsNullOrEmpty(curentItem.EntityId) && !curentItem.EntityId.StartsWith('-'))
+							{
+								<span style="font-size:small; direction:ltr; font-family: Arial, Verdana, Tahoma, sans-serif;">@curentItem.EntityId</span>
+							}
+						}
+					</Template>
+				</GridColumn>
+				<GridColumn Field="@nameof(HistoryModel.EntityType)" Title="نام جدول" TextAlign="ColumnTextAlign.Left" Width="200px" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators" />
+				<GridColumn Sortable="false" Field="@nameof(HistoryModel.OldData)" Title="مقدار قدیمی" TextAlign="ColumnTextAlign.Left" Width="250px" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators" />
+				<GridColumn Sortable="false" Field="@nameof(HistoryModel.NewData)" Title="مقدار جدید" TextAlign="ColumnTextAlign.Left" Width="250px" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators" />
+				<GridColumn Sortable="false" Field="@nameof(HistoryModel.UserId)" Title="شناسه کاربر" TextAlign="ColumnTextAlign.Left" Width="200px" FilterOperators="@TelerikGridFilterOperators.NumericFilterOperators" />
+				<GridColumn Sortable="false" Field="@nameof(HistoryModel.AuditDetail)" Title="کاربر" TextAlign="ColumnTextAlign.Left" Width="200px" FilterOperators="@TelerikGridFilterOperators.StringFilterOperators" />
+				<GridColumn Filterable="true" Sortable="@isActionFieldFilterSortable" Field="@nameof(HistoryModel.Action)" Title="عملیات" TextAlign="ColumnTextAlign.Left" Width="110px">
+					<FilterCellTemplate>
+						<TelerikDropDownList DefaultText="همه"
+						TValue="@string"
+						TItem="@string"
+						Data="@actions"
+						Value="@selectedActionFilter"
+						ValueChanged="OnActionFilterValueChange" />
+					</FilterCellTemplate>
+				</GridColumn>
+				<GridColumn Filterable="true" Field="@nameof(HistoryModel.DatePersian)" Title="تاریخ تغییر" Width="400px" OnCellRender="@((e) => e.Class = "date-time")">
+					<FilterCellTemplate>
+						<span>از:</span>
+						<PersianDatePicker @bind-Value="_dateFromPersian"
+						Visible="true"
+						Disabled="false"
+						CalendarType="Blazor.PersianDatePicker.Calendar.SingleModeJalali"
+						DigitType="DigitType.Persian"
+						DateFormat="DateFormat.yyyy_slash_MM_slash_dd"
+						MinDateSetOnToday="false"
+						Placeholder="از"
+						CssClass="form-control"
+						OnClear="OnDateFromClear"
+						OnChange="OnDateFromChanged" />
+						<br />
+						<span>تا:</span>
+						<PersianDatePicker @bind-Value="_dateUntilPersian"
+						Visible="true"
+						Disabled="false"
+						CalendarType="Blazor.PersianDatePicker.Calendar.SingleModeJalali"
+						DigitType="DigitType.Persian"
+						DateFormat="DateFormat.yyyy_slash_MM_slash_dd"
+						MinDateSetOnToday="false"
+						Placeholder="تا"
+						CssClass="form-control"
+						OnClear="OnDateUntilClear"
+						OnChange="OnDateUntilChanged" />
+
+						<TelerikButton OnClick="OnDateRangeApplyFilter">اعمال</TelerikButton>
+					</FilterCellTemplate>
+				</GridColumn>
+			</GridColumns>
+		</TelerikGrid>
+	</_CardBody>
+</_Card>
+
+<style>
+	.date-time {
+	direction: ltr
+	}
+
+	.grid-min-width .k-table {
+	min-width: 600px;
+	}
+	/* optional - reset the min-width for detail Grids */
+	.grid-min-width .k-table .k-table {
+	min-width: auto;
+	}
+</style>
+
+@code {
+	private string cardId = "history_list_F8024CD9-AA73-4C22-8F38-35E006E7E803";
+	private List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+	private int PageSize { get; set; } = 10;
+	private List<HistoryModel> historyList = new();
+	private string[] actions = ["Add", "Edit", "Delete"];
+	private string selectedActionFilter;
+	private bool isActionFieldFilterSortable = true;
+
+	private TelerikGrid<HistoryModel> gridRef;
+	private bool isGridinitialized = false;
+
+	private string _dateFromPersian;
+	private DateTime? _dateFrom;
+
+	private string _dateUntilPersian;
+	private DateTime? _dateUntil;
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender && gridRef != null)
+		{
+			isGridinitialized = true;
+
+			await SetGridInitStateAsync();
+		}
+	}
+
+	private async Task OnReadData(GridReadEventArgs args)
+	{
+		if (!isGridinitialized)
+			return;
+
+		var historyListResponse = await apiInvoker.ExecuteAsync<GridPageResult<HistoryModel>>(RestMethod.GET, $"/api/History?{CreateQueryString(args.Request)}", htmlElement: $"#{cardId}");
+		if (historyListResponse.IsSuccess)
+		{
+			historyList = historyListResponse.Data?.Items?.ToList();
+
+			historyList.ForEach(x => x.DatePersian = x.Date?.ToShamsiDateTime());
+
+			// historyList.Where(x => string.IsNullOrWhiteSpace(x.UserName)).ToList()
+			// .ForEach(x => x.UserName = "کاربر ناشناس");
+
+			args.Data = historyList;
+			args.Total = historyListResponse?.Data?.TotalCount ?? 0;
+
+			StateHasChanged();
+		}
+	}
+
+	private void OnDateFromClear()
+	{
+		_dateFrom = null;
+		_dateFromPersian = null;
+	}
+
+	private void OnDateUntilClear()
+	{
+		_dateUntil = null;
+		_dateUntilPersian = null;
+	}
+
+	private void OnDateRangeApplyFilter()
+	{
+		gridRef.Rebind();
+	}
+
+	private string CreateQueryString(DataSourceRequest args)
+	{
+		var gridState = gridRef?.GetState();
+
+		var queryStringSb = new StringBuilder();
+
+		queryStringSb.Append($"page={args.Page}&pageSize={args.PageSize}");
+
+		if (gridState?.SortDescriptors?.Any() ?? false)
+		{
+			if (args.Sorts[0].Member == nameof(HistoryModel.DatePersian))
+			{
+				queryStringSb.Append($"&SortModel.Field={nameof(HistoryModel.Date)}&SortModel.Direction={args.Sorts[0].SortDirection}");
+			}
+			else
+			{
+				queryStringSb.Append($"&SortModel.Field={args.Sorts[0].Member}&SortModel.Direction={args.Sorts[0].SortDirection}");
+			}
+		}
+
+		int filtersCount = gridState?.FilterDescriptors.Count ?? 0;
+
+		if (gridState?.FilterDescriptors?.Any() ?? false)
+		{
+			for (int i = 0; i < filtersCount; i++)
+			{
+				var comFilterDes = args.Filters[i] as CompositeFilterDescriptor;
+				var filterDes = comFilterDes?.FilterDescriptors[0] as FilterDescriptor;
+
+				if (filterDes != null)
+				{
+					// if (filterDes.Member == nameof(HistoryModel.UserNameDisplayName))
+					// {
+					// 	queryStringSb.Append($"&Filters[{i}].Field={nameof(HistoryModel.UserName)}");
+					// }
+					// else
+					// {
+					// }
+					queryStringSb.Append($"&Filters[{i}].Field={filterDes.Member}");
+					
+					queryStringSb.Append($"&Filters[{i}].Operator={filterDes.Operator}");
+					queryStringSb.Append($"&Filters[{i}].Value={filterDes.Value}");
+				}
+			}
+		}
+
+		if (_dateFrom.HasValue)
+		{
+			queryStringSb.Append($"&Filters[{filtersCount}].Field={nameof(HistoryModel.Date)}");
+			queryStringSb.Append($"&Filters[{filtersCount}].Operator={GridFilterOperator.IsGreaterThanOrEqualTo}");
+			queryStringSb.Append($"&Filters[{filtersCount}].Value={_dateFrom.Value}");
+
+			filtersCount++;
+		}
+
+		if (_dateUntil.HasValue)
+		{
+			queryStringSb.Append($"&Filters[{filtersCount}].Field={nameof(HistoryModel.Date)}");
+			queryStringSb.Append($"&Filters[{filtersCount}].Operator={GridFilterOperator.IsLessThanOrEqualTo}");
+			queryStringSb.Append($"&Filters[{filtersCount}].Value={_dateUntil.Value}");
+
+			filtersCount++;
+		}
+
+		if (!string.IsNullOrWhiteSpace(selectedActionFilter))
+		{
+			queryStringSb.Append($"&Filters[{filtersCount}].Field={nameof(HistoryModel.Action)}");
+			queryStringSb.Append($"&Filters[{filtersCount}].Operator={GridFilterOperator.IsEqualTo}");
+			queryStringSb.Append($"&Filters[{filtersCount}].Value={selectedActionFilter}");
+		}
+
+		return queryStringSb.ToString();
+	}
+
+	private void OnDateFromChanged(string date)
+	{
+		if (!string.IsNullOrWhiteSpace(date))
+		{
+			_dateFrom = date.ConvertPersianDateToDateTime().Value;
+
+			ValidateDateRange();
+		}
+		else
+		{
+			_dateFrom = null;
+		}
+	}
+
+	private void OnDateUntilChanged(string date)
+	{
+		if (!string.IsNullOrWhiteSpace(date))
+		{
+			_dateUntil = date.ConvertPersianDateToDateTime().Value.AddHours(24).AddMilliseconds(-1);
+
+			ValidateDateRange();
+		}
+		else
+		{
+			_dateUntil = null;
+		}
+	}
+
+	private void ValidateDateRange()
+	{
+		var today = DateOnly.FromDateTime(DateTime.Now);
+
+		if (_dateFrom.HasValue && DateOnly.FromDateTime(_dateFrom.Value) > today)
+		{
+			_dateFrom = null;
+			_dateFromPersian = null;
+
+			uiTools.Notification(UITools.MessageType.Error, "تاریخ شروع نباید در آینده باشد.");
+
+			return;
+		}
+
+		if (_dateUntil.HasValue && DateOnly.FromDateTime(_dateUntil.Value) > today)
+		{
+			_dateUntil = null;
+			_dateUntilPersian = null;
+
+			uiTools.Notification(UITools.MessageType.Error, "تاریخ پایان نباید در آینده باشد.");
+
+			return;
+		}
+
+		if (_dateFrom.HasValue && _dateUntil.HasValue && DateOnly.FromDateTime(_dateFrom.Value) > DateOnly.FromDateTime(_dateUntil.Value))
+		{
+			_dateFrom = null;
+			_dateFromPersian = null;
+
+			_dateUntil = null;
+			_dateUntilPersian = null;
+
+			uiTools.Notification(UITools.MessageType.Error, "تاریخ شروع باید قبل از تاریخ پایان باشد.");
+		}
+
+		return;
+	}
+
+	private async Task SetGridInitStateAsync()
+	{
+		var initSorts = new List<SortDescriptor>()
+			{
+				new SortDescriptor
+				{
+					Member = nameof(HistoryModel.Date),
+					SortDirection = ListSortDirection.Descending
+				}
+			};
+
+		await gridRef.SetStateAsync(new GridState<HistoryModel>
+			{
+				Page = 1,
+				SortDescriptors = initSorts
+			});
+	}
+
+	private void OnActionFilterValueChange(string newValue)
+	{
+		selectedActionFilter = newValue;
+
+		isActionFieldFilterSortable = string.IsNullOrWhiteSpace(newValue);
+
+		gridRef?.Rebind();
+	}
+}

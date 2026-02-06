@@ -1,0 +1,628 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BulkUpdateEnabledField
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command;
+@using ServiceBus.ApiGateway.Core.Business.DashboardModels;
+@using ServiceBus.ApiGateway.Business.Dashboard;
+@using SharedLibrary_Temp;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Modal Id="@selectMediatorComponentId" Title="انتخاب مدیاتور">
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Mediator._MediatorSelect ModuleApiId="ModuleApiId" OnSelected="OnSelectedStandardMediator" />
+</_Modal>
+
+<_Modal Id="@mediatorComponentId" Title="ویرایش تنظیمات گام">
+    <_StepForm @ref="stepFormComponent" ModuleApiId="ModuleApiId" OnSuccess="OnSuccess" />
+</_Modal>
+
+<_Modal Id="@propMappingComponentId" Title="ثبت نگاشت متغیر">
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Module.Api.Step.PropMapping._PropMappingForm ParentStepId="ParentStepId" OperationKind="OperationKind" ModuleApiId="ModuleApiId" OnSuccess="OnSuccessPropMapping" />
+</_Modal>
+
+<_Modal Id="@dataMappingComponentId" Title="ثبت نگاشت داده">
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Module.Api.Step.DataMapping._DataMappingForm ParentStepId="ParentStepId" OperationKind="OperationKind" ModuleApiId="ModuleApiId" OnSuccess="OnSuccessDataMapping" />
+</_Modal>
+
+<_Modal Id="@decisionComponentId" Title="ثبت تصمیمات">
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Module.Api.Step.Decision._DecisionForm ParentStepId="ParentStepId" OperationKind="OperationKind" ModuleApiId="ModuleApiId" OnSuccess="OnSuccessDecision" />
+</_Modal>
+
+<_Modal Id="@uploadComponentId" Title="انتخاب فایل " OnClose="OnStepFileClose">
+    <_OfflineFile IsHiddenContent="true" OnLoaded="OnStepFileLoaded" />
+</_Modal>
+
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف گام"
+        OnConfirm="ConfirmRemoveApiStep" />
+
+<_Card AV_Policy="@(Permission.ModuleApiStep.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="@cardTitle">
+        <div class="card-toolbar">
+
+            <_SelectButton Title="افزودن گام" TItem="string" Class="btn btn-sm btn-primary">
+                <_SelectButtonItem TItem="string" Title="استاندارد" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler($"#{selectMediatorComponentId}",UITools.ModalState.Show);})" AV_Policy="@(Permission.ModuleApiStep.GetAccessKey(AccessMode.Create))" />
+                <_SelectButtonItem TItem="string" Title="نگاشت متغیر" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler($"#{propMappingComponentId}",UITools.ModalState.Show);})" AV_Policy="@(Permission.ModuleApiStepPropMapping.GetAccessKey(AccessMode.Create))" />
+                <_SelectButtonItem TItem="string" Title="نگاشت داده" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler($"#{dataMappingComponentId}",UITools.ModalState.Show);})" AV_Policy="@(Permission.ModuleApiStepDataMapping.GetAccessKey(AccessMode.Create))" />
+                <_SelectButtonItem TItem="string" Title="تصمیمات" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler($"#{decisionComponentId}",UITools.ModalState.Show);})" AV_Policy="@(Permission.ModuleApiStepDecision.GetAccessKey(AccessMode.Create))" />
+                <_SelectButtonItem TItem="string" Title="بارگذاری گام‌ها از حافظه" Data="@("")" OnClick="@(_=>{OnUploadStepsFromMemory(ParentStepId, OperationKind);})" AV_Policy="@(Permission.ModuleApiStep.GetAccessKey(AccessMode.Create))" />
+                <_SelectButtonItem TItem="string" Title="بارگذاری فایل گام‌ها" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler($"#{uploadComponentId}",UITools.ModalState.Show);})" AV_Policy="@(Permission.ModuleApiStep.GetAccessKey(AccessMode.Create))" />
+            </_SelectButton>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="@componentId">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="apiSteps"
+                     SelectionMode="GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<ModuleApiStepDTO> items)=>OnSelectedRow(items))"
+                     SelectedItems="@SelectedItems"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateInit="@((GridStateEventArgs<ModuleApiStepDTO> args) => OnStateInitHandler(args))"
+                     OnStateChanged="(GridStateEventArgs<ModuleApiStepDTO> args) =>OnKendoChangeState(args)"
+                     OnRowRender="OnRowRenderHandler"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+                /
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+                رکورد‌های انتخابی
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <DetailTemplate>
+                @{
+                    var moduleApiStep = context as ModuleApiStepDTO;
+                    //<_StepGridView ModuleApiStep="moduleApiStep" />
+                    if (moduleApiStep.MediatorStepKind == MediatorStepKind.AutoServicePropMapping)
+                    {
+                        <ServiceBus.Dashboard.UI.Shared.Partials.Features.Module.Api.Step.PropMapping._PropMappingList ModuleApiId="ModuleApiId" ModuleApiStepId="moduleApiStep.Guid" />
+                    }
+                    else if (moduleApiStep.MediatorStepKind == MediatorStepKind.AutoServiceDataMapping)
+                    {
+                        <ServiceBus.Dashboard.UI.Shared.Partials.Features.Module.Api.Step.DataMapping._DataMappingForm ModuleApiId="ModuleApiId" ModuleApiStepId="moduleApiStep.Guid" />
+                    }
+                    else if (moduleApiStep.MediatorStepKind == MediatorStepKind.AutoServiceDecision)
+                    {
+                        <ServiceBus.Dashboard.UI.Shared.Partials.Features.Module.Api.Step.Decision._DecisionList ModuleApiId="ModuleApiId" ModuleApiStepId="moduleApiStep.Guid" />
+                    }
+                    else
+                    {
+                        <_StepGridView ModuleApiStep="@moduleApiStep"></_StepGridView>
+                        // <_Card>
+                        //     <_CardHeader Title="ویرایش گام" />
+                        //     <_CardBody>
+                        //         <_StepForm ModuleApiId="ModuleApiId" ModuleApiStep="moduleApiStep" OnSuccess="OnSuccess" />
+                        //     </_CardBody>
+                        // </_Card>
+                    }
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridCheckboxColumn Width="50px" />
+                @*<GridColumn Field="Step" Title="ترتیب" />*@
+                <GridColumn Field="MediatorStepKind" Title="نوع گام / روش پردازش">
+                    <Template>
+                        @{
+                            var moduleApi = context as ModuleApiStepDTO;
+                            <span>@moduleApi.MediatorStepKind.ToDescriptionString() / @moduleApi.StepRunningKind.ToDescriptionString()</span>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="StepName" Title="عنوان">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiStepDTO;
+                            <a style="cursor:pointer" class="btn-link" @onclick="@(()=>{RedirectToStepView(currItem.ModuleId,currItem.ModuleApiId,currItem.Guid);})">@currItem.StepName</a>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="سرویس دهنده/بستر ارتباطی(مدت انقضا)">
+                    <Template>
+                        @{
+                            var moduleApi = context as ModuleApiStepDTO;
+
+                            <span>@(moduleApi.StepEndpointAddressName?.Length > 0 ? $"{@moduleApi.StepEndpointAddressName} / " : " ")  @moduleApi.StepZone @(moduleApi.StepRequestTimeout > 0 ? $"({@moduleApi.StepRequestTimeout} ms) " : "(-) ")</span>
+
+                            @if (moduleApi.UseSimulator)
+                            {
+                                <i class="fas fa-hammer text-default mr-5" title="شبیه سازی شده"></i>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                @* <GridColumn Field="IsActive" Title="فعال">
+                <Template>
+                @{
+                var currItem = context as ModuleApiStepDTO;
+                <StateView IsTrue="currItem.IsActive" />
+                }
+                </Template>
+                </GridColumn>*@
+
+                @*<GridColumn Field="StepZone" Title="بستر ارتباطی" TextAlign="ColumnTextAlign.Left" />*@
+                <GridColumn Field="StepNameSpace" Title="فضای نام مدیاتور" TextAlign="ColumnTextAlign.Left">
+                    <Template>
+                        @{
+                            var item = context as ModuleApiStepDTO;
+                            <a href="@PageUrl.Mediator_MediatorOverviewUrl("service",item.StepNameSpace)">@item.StepNameSpace</a>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="IsActive" Title="فعال" Width="150px">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiStepDTO;
+
+                            var themeColor = currItem.IsActive ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+                            <TelerikToggleButton Selected="@currItem.IsActive" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+                            if (currItem.IsActive)
+                            {
+                                <div style="margin-right:5px" class="badge badge-light-success">فعال</div>
+                            }
+                            else
+                            {
+                                <div style="margin-right:5px" class="badge badge-light-danger">غیر فعال</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiStepDTO;
+                            <_SelectButton Title="عملیات" TItem="ModuleApiStepDTO">
+                                <_SelectButtonItem TItem="ModuleApiStepDTO" Title="هدر" Data="currItem" OnClick="@(_=>{RedirectToStepView(currItem.ModuleId,currItem.ModuleApiId,currItem.Guid,"header");})" />
+                                @if (currItem.MediatorStepKind == MediatorStepKind.Standard && !currItem.ParentStepId.HasValue)
+                                {
+                                    <_SelectButtonItem TItem="ModuleApiStepDTO" Title="عملیات پردازشی" Data="currItem" OnClick="@(_=>{RedirectToStepView(currItem.ModuleId,currItem.ModuleApiId,currItem.Guid,"operations");})" />
+                                }
+                                <_SelectButtonItem TItem="ModuleApiStepDTO" Title="ویرایش" Data="currItem" OnClick="OnEditItem" AV_Policy="@(Permission.ModuleApi.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="ModuleApiStepDTO" Title="حذف" Data="currItem" OnClick="OnDeleteItem" AV_Policy="@(Permission.ModuleApi.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private bool isEnableSelectedRecordsButtonEnabled;
+    private bool isDisableSelectedRecordsButtonEnabled;
+    private BulkUpdateEnabledFieldCommand<Guid> bulkUpdateEnabledCommand = new();
+    // protected void ChangePageSize(EventCallback<int> e)
+    // {
+    //     PageSize = e.;
+    // }
+
+    [Parameter] public int ModuleId { get; set; }
+    [Parameter] public int ModuleApiId { get; set; }
+    [Parameter] public ApiStepOperationKind OperationKind { get; set; } = ApiStepOperationKind.Standard;
+    [Parameter] public Guid? ParentStepId { get; set; }
+    [Parameter] public Action? RenderParent { get; set; }
+    [Parameter] public Action? RefreshCopyStep { get; set; }
+
+    public string componentId = Guid.NewGuid().ToString().Insert(0, "id_");
+    public string selectMediatorComponentId = Guid.NewGuid().ToString().Insert(0, "id_");
+    public string mediatorComponentId = Guid.NewGuid().ToString().Insert(0, "id_");
+    public string propMappingComponentId = Guid.NewGuid().ToString().Insert(0, "id_");
+    public string dataMappingComponentId = Guid.NewGuid().ToString().Insert(0, "id_");
+    public string decisionComponentId = Guid.NewGuid().ToString().Insert(0, "id_");
+    public string uploadComponentId = Guid.NewGuid().ToString().Insert(0, "id_");
+    public IEnumerable<ModuleApiStepDTO> SelectedItems { get; set; } = new List<ModuleApiStepDTO>();
+    public static string CopyStepKey = "CopyStep";
+
+    private string cardTitle;
+
+    private List<ModuleApiStepDTO> apiSteps = new();
+    private ModuleApiStepDTO selectedApiStep;
+    private _StepForm? stepFormComponent;
+    private _Alert? deleteAlert;
+
+    protected override async Task OnInitializedAsync()
+    {
+        cardTitle = $"لیست گام‌ها ({OperationKind.ToDescriptionString()})";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+
+    }
+
+    async Task OnStateInitHandler(GridStateEventArgs<ModuleApiStepDTO> args)
+    {
+        var state = new GridState<ModuleApiStepDTO>
+            {
+                SortDescriptors = new List<Telerik.DataSource.SortDescriptor>
+            {
+                new Telerik.DataSource.SortDescriptor{ Member = "Step", SortDirection = Telerik.DataSource.ListSortDirection.Ascending }
+            }
+            };
+
+        args.GridState = state;
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ModuleApiStepDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow(EventCallback<int> e)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnRowRenderHandler(GridRowRenderEventArgs args)
+    {
+        var item = args.Item as ModuleApiStepDTO;
+
+        args.Class = item.IsActive ? "" : "bg-light-danger text-danger";
+    }
+
+    private void RedirectToStepView(int moduleId, int moduleApiId, Guid apiStepId, string section = "")
+    {
+        if (RenderParent is not null)
+            RenderParent();
+
+        uiTools.RedirectTo(PageUrl.Module_ModuleApiStepOverviewUrl(moduleId, moduleApiId, apiStepId) + (section == "" ? "" : $"/{section}"));
+    }
+
+    public async Task LoadData()
+    {
+        var apis = await apiInvoker.ExecuteAsync<List<ModuleApiStepDTO>>(
+            RestMethod.GET,
+            $"/api/moduleapis/{ModuleApiId}/moduleApiSteps",
+            htmlElement: $"#{componentId}");
+        if (apis.IsSuccess)
+        {
+            apiSteps = apis.Data.Where(m => m.OperationKind == OperationKind && m.ParentStepId == ParentStepId).ToList();
+            SelectedItems = new List<ModuleApiStepDTO>();
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async Task<bool> AddStep(MediatorDTO data)
+    {
+        var command = new CreateModuleApiStepCommand
+            {
+                //CryptographyAlgorithm = data.CryptographyAlgorithm,
+                //IsActive = data.IsActive,
+                //IsIgnoreCookie = data.IsIgnoreCookie,
+                //MediatorId = data.MediatorId,
+                //MediatorStepKind = data.MediatorStepKind,
+                //PersistEndpointReq = data.PersistEndpointReq,
+                //SendAckBeforeProcess = data.SendAckBeforeProcess,
+                //SendAckBeforeProcessUI = data.SendAckBeforeProcessUI,
+                //Step = data.Step,
+                //StepAttachPath = data.StepAttachPath,
+                //StepEndpointAddressId = data.StepEndpointAddressId,
+                //StepName = data.StepName,
+                //StepNameSpace = data.StepNameSpace,
+                //StepRequestTimeout = data.Step,
+                //StepReversible = data.StepReversible,
+                //StepRunningKind = data.StepRunningKind,
+                //StepSkipProviderErrors = data.StepSkipProviderErrors,
+                //StepZone = data.StepZone,
+                //UseHttpRequestQueue = data.UseHttpRequestQueue,
+                //UseSimulator = data.UseSimulator,
+                //UsingVersion = data.UsingVersion,
+                MediatorId = data.Guid,
+                StepName = data.Name,
+                StepNameSpace = data.NameSpace,
+                StepAttachPath = data.AttachPath,
+                StepZone = data.Zone,
+                StepRequestTimeout = data.RequestTimeout,
+                StepSkipProviderErrors = data.SkipProviderErrors,
+                StepReversible = data.Reversible,
+                StepEndpointAddressId = data.EndpointAddressId,
+                UsingVersion = null,
+                IsActive = false,
+                ClientAccessKind = ClientAccessKind.BlackList,
+                MediatorStepKind = MediatorStepKind.Standard,
+                OperationKind = OperationKind,
+                IsServiceLevelTransaction = false,
+                ParentStepId = ParentStepId
+            };
+
+        var result = await apiInvoker.ExecuteAsync<ModuleApiStepDTO>(RestMethod.POST, $"api/moduleapis/{ModuleApiId}/moduleApiSteps", command, htmlElement: $"#{componentId}");
+        if (result.IsSuccess)
+        {
+            await uiTools.Notification(UITools.MessageType.Success, "گام با موفقیت اضافه گردید");
+            return true;
+        }
+        return false;
+    }
+
+    public async void OnSuccess()
+    {
+        uiTools.ModalHandler("#" + mediatorComponentId, UITools.ModalState.Hide);
+
+        await LoadData();
+    }
+
+    public async void OnSuccessPropMapping(ModuleApiPropMappingDto dto)
+    {
+        uiTools.ModalHandler($"#{propMappingComponentId}", UITools.ModalState.Hide);
+
+        if (RenderParent is not null)
+            RenderParent();
+
+        await LoadData();
+        //uiTools.RedirectTo(PageUrl.Module_ModuleApiStepOverviewUrl(ModuleId, ModuleApiId, dto.ModuleApiStepId.Value));
+    }
+
+    public async void OnSuccessDataMapping()
+    {
+        uiTools.ModalHandler($"#{dataMappingComponentId}", UITools.ModalState.Hide);
+
+        if (RenderParent is not null)
+            RenderParent();
+
+        //uiTools.RedirectTo(PageUrl.Module_ModuleApiStepOverviewUrl(ModuleId, ModuleApiId, dto.ModuleApiStepId.Value));
+        await LoadData();
+    }
+
+
+    public async void OnSuccessDecision(ModuleApiDecisionMappingDto dto)
+    {
+        uiTools.ModalHandler($"#{propMappingComponentId}", UITools.ModalState.Hide);
+
+        if (RenderParent is not null)
+            RenderParent();
+
+        await LoadData();
+        //uiTools.RedirectTo(PageUrl.Module_ModuleApiStepOverviewUrl(ModuleId, ModuleApiId, dto.ModuleApiStepId.Value));
+    }
+
+
+    private async void OnSelectedStandardMediator(List<MediatorDTO> mediators)
+    {
+        var added = await AddStep(mediators.FirstOrDefault());
+        if (added)
+        {
+            uiTools.ModalHandler("#" + selectMediatorComponentId, UITools.ModalState.Hide);
+            await LoadData();
+        }
+    }
+
+    private void OnEditItem(ModuleApiStepDTO item)
+    {
+        selectedApiStep = item;
+        stepFormComponent.SetData(item);
+        uiTools.ModalHandler("#" + mediatorComponentId, UITools.ModalState.Show);
+    }
+
+    private void OnDeleteItem(ModuleApiStepDTO item)
+    {
+        selectedApiStep = item;
+        deleteAlert.ShowAlert(description: $"آیا از حذف {item.StepName} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveApiStep()
+    {
+        var data = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"api/moduleapis/{ModuleApiId}/moduleApiSteps/{selectedApiStep.Guid}", htmlElement: $"#{componentId}");
+        if (data)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"گام {selectedApiStep.StepName} با موفقیت حذف شد");
+            selectedApiStep = null;
+            await LoadData();
+            if (RefreshCopyStep is not null)
+                RefreshCopyStep();
+        }
+    }
+    public async Task OnCopySteps(List<ModuleApiStepDTO> selectedItems)
+    {
+        var result = new List<Guid>();
+        result.AddRange(selectedItems.Select(m => m.Guid).ToList());
+
+        if (selectedItems.Count() > 0)
+        {
+            var newList = new StepDto
+                {
+                    ModuleId = ModuleId,
+                    ModuleApiId = ModuleApiId,
+                    OperationId = selectedItems.FirstOrDefault()?.OperationId,
+                    ApiUrl = selectedItems.FirstOrDefault()?.ApiUrl,
+                    SelectedSteps = selectedItems.Select(m => m.Guid).ToList(),
+                };
+            //This is necessary for step that has ParentStep
+            newList.SelectedSteps.AddRange(selectedItems.Where(s => s.ParentStepId.HasValue).Select(m => m.ParentStepId.Value).ToList());
+
+            var oldList = await uiTools.GetFromStorageAsync<StepDto>(CopyStepKey);
+            if (oldList != null && oldList.ModuleId == ModuleId && oldList.ModuleApiId == ModuleApiId)
+            {
+                newList.SelectedSteps.AddRange(oldList.SelectedSteps.Where(s => !newList.SelectedSteps.Contains(s)).ToList());
+            }
+            newList.SelectedSteps = newList.SelectedSteps.Distinct().ToList();
+            await uiTools.SetToStorage(CopyStepKey, newList);
+
+            if (RefreshCopyStep is not null)
+                RefreshCopyStep();
+
+        }
+        uiTools.Notification(UITools.MessageType.Info, "اطلاعات در حافظه کپی شد");
+
+    }
+
+
+
+    public async Task OnUploadSteps(string fileData, Guid? parentStepId = null, ApiStepOperationKind? apiStepOperationKind = null)
+    {
+        var apiModules = new List<ModuleApiCreateModel>();
+        apiModules.Add(new ModuleApiCreateModel
+            {
+                Id = ModuleApiId,
+                DestParentStepId = parentStepId,
+                DestStepOperationKind = apiStepOperationKind,
+                //OperationId = operationId,
+                //ApiUrl = apiUrl,
+            });
+
+        var import = await apiInvoker.ExecuteAsync(
+            RestMethod.POST,
+            $"/api/modules/0/importApisFromText",
+            new ImportTextCommand { isClone = false, fileContent = fileData, apiModules = apiModules.ToSafeJson() },
+        htmlElement: $"#{componentId}");
+        if (import)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "گام(های) مورد نظر با موفقیت اضافه شد");
+
+            if (RenderParent is not null)
+                RenderParent();
+
+            await LoadData();
+        }
+    }
+
+
+    private void OnSelectedRow(IEnumerable<ModuleApiStepDTO> steps)
+    {
+        SelectedItems = steps;
+        if (RefreshCopyStep is not null)
+            RefreshCopyStep();
+
+        AdaptToolbarEnableDisableButtonsStates();
+    }
+
+    public async void OnStepDownloadFile(string moduleName, string moduleApiName)
+    {
+        var cobj = await uiTools.GetFromStorageAsync<StepDto>(CopyStepKey);
+        if (cobj == null || (cobj != null && cobj.SelectedSteps.Count == 0))
+        {
+            uiTools.Notification(UITools.MessageType.Warning, "آیتمی کپی نشده است");
+            return;
+
+        }
+
+        var textApisFile = await apiInvoker.DownloadStreamAsync(
+        RestMethod.POST,
+        $"/api/Modules/{ModuleId}/DownloadApiStep/{ModuleApiId}", cobj.SelectedSteps,
+        htmlElement: "#module_api_list_card");
+        if (textApisFile.IsSuccess)
+        {
+            uiTools.DownloadFile($"{moduleName}_{moduleApiName}_Step", textApisFile.Data);
+        }
+
+    }
+
+
+    public async void OnUploadFile()
+    {
+        uiTools.ModalHandler($"#{uploadComponentId}", UITools.ModalState.Show);
+    }
+
+
+    public void OnStepFileClose()
+    {
+        uiTools.ModalHandler($"#{uploadComponentId}", UITools.ModalState.Hide);
+    }
+
+    public async void OnStepFileLoaded(string file)
+    {
+        if (string.IsNullOrEmpty(file))
+        {
+            uiTools.Notification(UITools.MessageType.Warning, "فایلی انتخاب نشده است");
+            return;
+        }
+
+        uiTools.ModalHandler($"#{uploadComponentId}", UITools.ModalState.Hide);
+        await OnUploadSteps(file, ParentStepId, OperationKind);
+
+        StateHasChanged();
+    }
+
+    public async Task OnUploadStepsFromMemory(Guid? parentStepId = null, ApiStepOperationKind? apiStepOperationKind = null)
+    {
+        var cobj = await uiTools.GetFromStorageAsync<StepDto>(CopyStepKey);
+        if (cobj is null)
+        {
+            uiTools.Notification(UITools.MessageType.Warning, "آیتمی کپی نشده است");
+            return;
+        }
+
+        var textApisFile = await apiInvoker.DownloadStreamAsync(
+        RestMethod.POST,
+        $"/api/Modules/{cobj.ModuleId}/DownloadApiStep/{cobj.ModuleApiId}", cobj.SelectedSteps,
+        htmlElement: "#module_api_list_card");
+        if (textApisFile.IsSuccess && textApisFile.Data != null)
+        {
+            var reader = new StreamReader(textApisFile.Data);
+            var text = reader.ReadToEnd();
+            if (!string.IsNullOrEmpty(text))
+            {
+                await OnUploadSteps(text, parentStepId, apiStepOperationKind);
+            }
+        }
+    }
+
+    private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+    {
+        var itemsToBeDisabled = SelectedItems.Where(x => x.IsActive == !enabled);
+
+        bulkUpdateEnabledCommand.Enabled = enabled;
+        bulkUpdateEnabledCommand.Ids = itemsToBeDisabled.Select(x => x.Guid);
+
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/moduleApis/{ModuleApiId}/BulkUpdateModuleApiStepsEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{componentId}");
+        if (result.IsSuccess)
+        {
+            foreach (var item in itemsToBeDisabled)
+                item.IsActive = enabled;
+
+            RefreshStates();
+        }
+    }
+
+    private async Task EnableToggleChanged(bool selected, ModuleApiStepDTO item)
+    {
+        bulkUpdateEnabledCommand.Enabled = selected;
+        bulkUpdateEnabledCommand.Ids = [item.Guid];
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/moduleApis/{ModuleApiId}/BulkUpdateModuleApiStepsEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{componentId}");
+        if (result.IsSuccess)
+        {
+            item.IsActive = selected;
+
+            RefreshStates();
+        }
+    }
+
+    private void AdaptToolbarEnableDisableButtonsStates()
+    {
+        isDisableSelectedRecordsButtonEnabled = SelectedItems.Any(x => x.IsActive);
+        isEnableSelectedRecordsButtonEnabled = SelectedItems.Any(x => !x.IsActive);
+    }
+
+    private void RefreshStates()
+    {
+        AdaptToolbarEnableDisableButtonsStates();
+
+        uiTools.RefreshKT();
+        StateHasChanged();
+    }
+}

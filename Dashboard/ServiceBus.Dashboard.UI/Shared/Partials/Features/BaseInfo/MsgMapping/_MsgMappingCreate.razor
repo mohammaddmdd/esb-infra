@@ -1,0 +1,139 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.MsgMapping.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ResultMessage.Models;
+@using Telerik.Blazor;
+@inject ApiInvoker apiInvoker;
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.ResultMessage.Command;
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject UITools uiTools
+@inject AccessManager accessManager;
+@attribute [Authorize]
+
+<EditForm EditContext="@editContext" OnSubmit="HandleSubmit" class="form" id="base-info-msg-mapping-create">
+    <DataAnnotationsValidator />
+
+    <div class="card-body p-9">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام منبع",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام منبع",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createCommand.SourceName"
+                             ValidationFor="@(()=>createCommand.SourceName)" />
+            </div>
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="کد منبع",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="کد منبع"
+                                })"
+                             @bind-Value="@createCommand.SourceRsCode"
+                             ValidationFor="@(()=>createCommand.SourceRsCode)" />
+            </div>
+            <div class="form-group row mb-4">
+                <div class="col-lg-12">
+                    <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="resultMessageList" 
+                        SelectionMode="@GridSelectionMode.Single" 
+                        SelectedItemsChanged="@((IEnumerable<ResultMessageDTO> items)=>OnSelectedRow(items))"
+                        SelectedItems="@selectedItems"
+                        Pageable="@(!IsEditable)"
+                        Sortable="@(!IsEditable)"
+                        FilterMode="@(IsEditable ?  GridFilterMode.None : GridFilterMode.FilterRow)">
+                        <GridSettings>
+                            <GridPagerSettings InputType="PagerInputType.Buttons"
+                                               PageSizes="@PageSizes"
+                                               ButtonCount="5"
+                                               Adaptive="true"
+                                               Position="PagerPosition.Bottom">
+                            </GridPagerSettings>
+                        </GridSettings>
+
+                        <GridColumns>
+                            <GridCheckboxColumn Visible="@(resultMessageList.Count>1)" />
+                            <GridColumn Field="RsCode" Title="کد" />
+                            <GridColumn Field="Title" Title="عنوان" TextAlign="ColumnTextAlign.Left" />
+                            <GridColumn Field="FaMessage" Title="پیغام فارسی" />
+                            <GridColumn Field="EnMessage" Title="پیغام انگلیسی" TextAlign="ColumnTextAlign.Left" />
+                        </GridColumns>
+                    </TelerikGrid>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end py-6 px-9">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public Action OnSave { get; set; }
+    [Parameter] public bool? IsEdit { get; set; }
+
+    private List<ResultMessageDTO> resultMessageList = new List<ResultMessageDTO>();
+    private EditContext editContext;
+    private MsgMappingCommand createCommand = new();
+    IEnumerable<ResultMessageDTO> selectedItems { get; set; } = new List<ResultMessageDTO>();
+
+    private bool IsEditable => IsEdit.HasValue && IsEdit.Value;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_ResultMessage.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        var _resultMessageList = await apiInvoker.ExecuteAsync<List<ResultMessageDTO>>(RestMethod.POST, "/api/ResultMessage/GetResultMessage", htmlElement: "#base-info-msg-mapping-create");
+        if (_resultMessageList.IsSuccess)
+        {
+            resultMessageList = _resultMessageList.Data;
+            StateHasChanged();
+        }
+    }
+
+    private void OnSelectedRow(IEnumerable<ResultMessageDTO> settings)
+    {
+        selectedItems = settings;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+        selectedItems = new List<ResultMessageDTO>();
+    }
+
+    private async void HandleSubmit()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (!editContext.Validate())
+            return;
+        if (!selectedItems.Any())
+        {
+            await uiTools.Notification(UITools.MessageType.Error, "از لیست پیام ها یک مورد را انتخاب نمایید");
+            return;
+        }
+        
+        createCommand.IPGRsCode = selectedItems.FirstOrDefault().RsCode;
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/MsgMapping/InsertMsgMapping", createCommand, htmlElement: "#base-info-msg-mapping-create");
+        createCommand = new();
+        selectedItems = new List<ResultMessageDTO>();
+
+        if (isOk && OnSave is not null)
+            OnSave();
+        
+    }
+
+
+}

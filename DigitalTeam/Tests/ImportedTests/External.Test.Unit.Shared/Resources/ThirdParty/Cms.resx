@@ -1,0 +1,348 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BusinessException" xml:space="preserve">
+    <value>1352</value>
+  </data>
+  <data name="BusinessException-Amount" xml:space="preserve">
+    <value>2318</value>
+  </data>
+  <data name="BusinessException-Card" xml:space="preserve">
+    <value>3178</value>
+  </data>
+  <data name="BusinessException-CardAccount" xml:space="preserve">
+    <value>1771</value>
+  </data>
+  <data name="BusinessException-CardAccountState" xml:space="preserve">
+    <value>3177</value>
+  </data>
+  <data name="BusinessException-CardAlreadyHot" xml:space="preserve">
+    <value>3174</value>
+  </data>
+  <data name="BusinessException-CardGroupId" xml:space="preserve">
+    <value>2320</value>
+  </data>
+  <data name="BusinessException-CardPAN" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="BusinessException-CardPrintingRequest" xml:space="preserve">
+    <value>3171</value>
+  </data>
+  <data name="BusinessException-CardState" xml:space="preserve">
+    <value>3176</value>
+  </data>
+  <data name="BusinessException-CardType" xml:space="preserve">
+    <value>1769</value>
+  </data>
+  <data name="BusinessException-DestDepositNumber" xml:space="preserve">
+    <value>1381</value>
+  </data>
+  <data name="BusinessException-ExpirationDate" xml:space="preserve">
+    <value>3175</value>
+  </data>
+  <data name="BusinessException-FileNumber" xml:space="preserve">
+    <value>3149</value>
+  </data>
+  <data name="BusinessException-General" xml:space="preserve">
+    <value>1651</value>
+  </data>
+  <data name="BusinessException-OrganizationCode" xml:space="preserve">
+    <value>1211</value>
+  </data>
+  <data name="BusinessException-OrganizationId" xml:space="preserve">
+    <value>2129</value>
+  </data>
+  <data name="BusinessException-PhysicalCard" xml:space="preserve">
+    <value>3173</value>
+  </data>
+  <data name="BusinessException-PhysicalCardState" xml:space="preserve">
+    <value>1213</value>
+  </data>
+  <data name="BusinessException-Pin2State" xml:space="preserve">
+    <value>1770</value>
+  </data>
+  <data name="BusinessException-printAuthority" xml:space="preserve">
+    <value>3172</value>
+  </data>
+  <data name="BusinessException-ReferenceNumber" xml:space="preserve">
+    <value>2166</value>
+  </data>
+  <data name="BusinessException-RoutingAccountType" xml:space="preserve">
+    <value>2128</value>
+  </data>
+  <data name="BusinessException-SrcIdentifier" xml:space="preserve">
+    <value>2311</value>
+  </data>
+  <data name="BusinessException-TransactionId" xml:space="preserve">
+    <value>1056</value>
+  </data>
+  <data name="CoreResponseException" xml:space="preserve">
+    <value>1773</value>
+  </data>
+  <data name="CustomerWithOutWithdrawRightWithCard-General" xml:space="preserve">
+    <value>2210</value>
+  </data>
+  <data name="CyberCardCountLimited-General" xml:space="preserve">
+    <value>2311</value>
+  </data>
+  <data name="DeprecatedCard-CardPAN" xml:space="preserve">
+    <value>2136</value>
+  </data>
+  <data name="InvalidInputData-Amount" xml:space="preserve">
+    <value>1685</value>
+  </data>
+  <data name="InvalidInputData-BankId" xml:space="preserve">
+    <value>2116</value>
+  </data>
+  <data name="InvalidInputData-CardAccountGroupCode" xml:space="preserve">
+    <value>1038</value>
+  </data>
+  <data name="InvalidInputData-CardGroupName" xml:space="preserve">
+    <value>1038</value>
+  </data>
+  <data name="InvalidInputData-CardMustBeHot" xml:space="preserve">
+    <value>1765</value>
+  </data>
+  <data name="InvalidInputData-CardPAN" xml:space="preserve">
+    <value>1675</value>
+  </data>
+  <data name="InvalidInputData-CardPANAndAmounts" xml:space="preserve">
+    <value>1020</value>
+  </data>
+  <data name="InvalidInputData-CardState" xml:space="preserve">
+    <value>1213</value>
+  </data>
+  <data name="InvalidInputData-CardType" xml:space="preserve">
+    <value>1768</value>
+  </data>
+  <data name="InvalidInputData-ClientType" xml:space="preserve">
+    <value>3151</value>
+  </data>
+  <data name="InvalidInputData-CustomerNumber" xml:space="preserve">
+    <value>2989</value>
+  </data>
+  <data name="InvalidInputData-Date" xml:space="preserve">
+    <value>1117</value>
+  </data>
+  <data name="InvalidInputData-DeactivateCard" xml:space="preserve">
+    <value>19</value>
+  </data>
+  <data name="InvalidInputData-DepositNumber" xml:space="preserve">
+    <value>1079</value>
+  </data>
+  <data name="InvalidInputData-DepositType" xml:space="preserve">
+    <value>1038</value>
+  </data>
+  <data name="InvalidInputData-DestinationIdentifier" xml:space="preserve">
+    <value>2115</value>
+  </data>
+  <data name="InvalidInputData-ExtendingCardType" xml:space="preserve">
+    <value>1038</value>
+  </data>
+  <data name="InvalidInputData-FileNumber" xml:space="preserve">
+    <value>3150</value>
+  </data>
+  <data name="InvalidInputData-General" xml:space="preserve">
+    <value>1136</value>
+  </data>
+  <data name="InvalidInputData-GreatAmount" xml:space="preserve">
+    <value>1772</value>
+  </data>
+  <data name="InvalidInputData-IfxType" xml:space="preserve">
+    <value>2114</value>
+  </data>
+  <data name="InvalidInputData-MainAccountNumber" xml:space="preserve">
+    <value>2329</value>
+  </data>
+  <data name="InvalidInputData-nationalId" xml:space="preserve">
+    <value>1676</value>
+  </data>
+  <data name="InvalidInputData-NewExpirationDate" xml:space="preserve">
+    <value>1207</value>
+  </data>
+  <data name="InvalidInputData-nin" xml:space="preserve">
+    <value>1676</value>
+  </data>
+  <data name="InvalidInputData-PagingParameter" xml:space="preserve">
+    <value>1134</value>
+  </data>
+  <data name="InvalidInputData-PhysicalCard" xml:space="preserve">
+    <value>1213</value>
+  </data>
+  <data name="InvalidInputData-Pin2" xml:space="preserve">
+    <value>2319</value>
+  </data>
+  <data name="InvalidInputData-PinValidationType" xml:space="preserve">
+    <value>1038</value>
+  </data>
+  <data name="InvalidInputData-ReferenceNumber" xml:space="preserve">
+    <value>1149</value>
+  </data>
+  <data name="InvalidInputData-ReverseChargeType" xml:space="preserve">
+    <value>2131</value>
+  </data>
+  <data name="InvalidInputData-RoutingAccountType" xml:space="preserve">
+    <value>1187</value>
+  </data>
+  <data name="InvalidInputData-SrcIdentifier" xml:space="preserve">
+    <value>2321</value>
+  </data>
+  <data name="InvalidInputData-SrcType" xml:space="preserve">
+    <value>2323</value>
+  </data>
+  <data name="InvalidInputData-TerminalId" xml:space="preserve">
+    <value>2112</value>
+  </data>
+  <data name="InvalidInputData-TerminalType" xml:space="preserve">
+    <value>2113</value>
+  </data>
+  <data name="InvalidInputData-TransactionDate" xml:space="preserve">
+    <value>1984</value>
+  </data>
+  <data name="InvalidInputData-TransactionId" xml:space="preserve">
+    <value>1644</value>
+  </data>
+  <data name="InvalidInputData-TransactionTime" xml:space="preserve">
+    <value>2118</value>
+  </data>
+  <data name="InvalidInputData-ViewDetailType" xml:space="preserve">
+    <value>2317</value>
+  </data>
+  <data name="LoginFailed-General" xml:space="preserve">
+    <value>1015</value>
+  </data>
+  <data name="MustBeEqual-CardPANAndAmounts" xml:space="preserve">
+    <value>2130</value>
+  </data>
+  <data name="RequestIsDone-General" xml:space="preserve">
+    <value>2119</value>
+  </data>
+  <data name="Success-General" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="UnsupportedService-DepositNumber" xml:space="preserve">
+    <value>2132</value>
+  </data>
+  <data name="UnsupportedService-DestDepositNumber" xml:space="preserve">
+    <value>2133</value>
+  </data>
+  <data name="UnsupportedService-General" xml:space="preserve">
+    <value>2134</value>
+  </data>
+</root>

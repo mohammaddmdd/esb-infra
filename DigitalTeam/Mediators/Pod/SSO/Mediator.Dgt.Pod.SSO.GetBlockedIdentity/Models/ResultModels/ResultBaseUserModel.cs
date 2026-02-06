@@ -1,0 +1,25 @@
+﻿namespace Mediator.Dgt.Pod.Sso.GetBlockedIdentity.Models.ResultModels
+{
+    public abstract class ResultBaseUser
+    {
+        public string PreferredUsername { get; set; }
+
+        public string GivenName { get; set; }
+
+        public string FamilyName { get; set; }
+
+        public bool? PhoneNumberVerified { get; set; }
+
+        public long? Id { get; set; }
+
+        public string Picture { get; set; }
+
+        public bool? EmailVerified { get; set; }
+
+        public bool? NationalCodeVerified { get; set; }
+
+        public bool? SerialVerified { get; set; }
+
+        public bool? HasPassword { get; set; }
+    }
+}

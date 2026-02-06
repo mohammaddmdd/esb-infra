@@ -1,0 +1,54 @@
+﻿@using ServiceBus.Dashboard.UI.Shared.Partials.Features.StaticValue;
+@page "/StaticValueList"
+@page "/StaticValue/StaticValueList"
+
+@*
+    This Page is for test and can be deleted  
+*@
+
+<PageTitle>لیست مقادیر ثابت</PageTitle>
+
+
+<button class="btn btn-sm btn-light btn-active-danger" @onclick="@OnClient">Client</button>
+<button class="btn btn-sm btn-light btn-active-danger" @onclick="@OnModule">Module</button>
+<button class="btn btn-sm btn-light btn-active-danger" @onclick="@OnModuleApi">ModuleApi</button>
+<button class="btn btn-sm btn-light btn-active-danger" @onclick="@OnSubscription">Subscription</button>
+
+<ServiceBus.Dashboard.UI.Shared.Partials.Features.StaticValue._StaticValueList StaticValueType="@StaticValueType" StaticValueTypeId = "@StaticValueTypeId"/>
+
+@code {
+    [Parameter]
+    public StaticValueType StaticValueType { get; set; } = StaticValueType.Module;
+    [Parameter]
+    public int StaticValueTypeId { get; set; } = 14341;
+
+    private void OnClient()
+    {
+        StaticValueType = StaticValueType.Client;
+        StaticValueTypeId = 5245;
+        StateHasChanged();
+    }
+    private void OnModule()
+    {
+        StaticValueType = StaticValueType.Module;
+        StaticValueTypeId = 14341;
+        StateHasChanged();
+    }
+    private void OnModuleApi()
+    {
+        StaticValueType = StaticValueType.ModuleApi;
+        StaticValueTypeId = 26327;
+        StateHasChanged();
+    }
+    private void OnSubscription()
+    {
+        StaticValueType = StaticValueType.Subscription;
+        StaticValueTypeId = 13849;
+        StateHasChanged();
+    }
+
+
+
+
+
+}

@@ -1,0 +1,15 @@
+using ServiceBus.ApiGateway.Core.Business.Helper;
+using System.ComponentModel;
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.GradualFinalize.Models
+{
+    public class InputRequest
+    {
+        [JsonProperty(Required = Required.Always)]
+        public string RequestId { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public string SignedPdf { get; set; }
+    }
+}

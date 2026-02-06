@@ -1,0 +1,313 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.DashboardModels;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Modal Id="modal_create_header_comp" Title="ثبت هدر" AV_Policy="@(GetHeaderAccesskey(AccessMode.Create))">
+	<_HeaderForm ModuleHeaders="moduleHeaders" HeaderComponentModuleId="HeaderComponentModuleId" HeaderComponentModuleApiId="HeaderComponentModuleApiId" HeaderComponentModuleApiStepId="HeaderComponentModuleApiStepId" OnSuccess="OnHeaderFormChanged">
+	</_HeaderForm>
+</_Modal>
+
+<_Modal Id="modal_edit_header_comp" Title="ویرایش هدر" AV_Policy="@(GetHeaderAccesskey(AccessMode.Edit))">
+	<_HeaderForm @ref="_HeaderFormComponent" ModuleHeaders="moduleHeaders" HeaderComponentModuleId="HeaderComponentModuleId" HeaderComponentModuleApiId="HeaderComponentModuleApiId" HeaderComponentModuleApiStepId="HeaderComponentModuleApiStepId" OnSuccess="OnHeaderFormChanged">
+	</_HeaderForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+		AlertType="AlertType.RemoveConfirm"
+		Title="حذف هدر"
+		OnConfirm="ConfirmRemoveHeader" />
+
+<_Card Class="mt-6" AV_Policy="@(GetHeaderAccesskey(AccessMode.View))">
+	<_CardHeader Title="لیست هدرها">
+		<div class="card-toolbar">
+			<_ModalButton Id="modal_create_header_comp" Class="btn btn-sm btn-primary" AV_Policy="@(GetHeaderAccesskey(AccessMode.Create))">ثبت هدر</_ModalButton>
+		</div>
+	</_CardHeader>
+	<_CardBody Id="@cardBodyId">
+		<TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="moduleHeaders"
+					 Pageable="true"
+					 Sortable="true"
+					 OnStateChanged="(GridStateEventArgs<HeaderUIDto> args) =>OnKendoChangeState(args)"
+					 SelectionMode="@GridSelectionMode.Multiple"
+					 SelectedItemsChanged="@((IEnumerable<HeaderUIDto> items) => OnSelectedRowsChanged(items))"
+					 SelectedItems="@selectedRows"
+					 FilterMode="@GridFilterMode.FilterRow">
+			<GridSettings>
+				<GridPagerSettings InputType="PagerInputType.Buttons"
+								   PageSizes="@PageSizes"
+								   ButtonCount="5"
+								   Adaptive="true"
+								   Position="PagerPosition.Bottom">
+				</GridPagerSettings>
+			</GridSettings>
+			<GridToolBarTemplate>
+				<GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+				<TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+				/
+				<TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+				رکورد‌های انتخابی
+			</GridToolBarTemplate>
+			<GridExport>
+				<GridExcelExport FileName="export" AllPages="true" />
+			</GridExport>
+			<GridColumns>
+				<GridCheckboxColumn Visible="@(moduleHeaders.Count>0)" Width="50px" />
+				<GridColumn Field="HeaderName" Title="نام هدر">
+					<Template>
+						@{
+							var curItem = context as HeaderUIDto;
+							if (curItem.HeaderUIType == HeaderUIType.System)
+							{
+								<i class="bi bi-arrow-down-up fs-4" data-bs-toggle="tooltip" title="هدر سیستم"></i>
+							}
+							else if (curItem.HeaderUIType == HeaderUIType.Static)
+							{
+								<i class="bi bi-arrow-bar-up fs-4" data-bs-toggle="tooltip" title="هدر ثابت"></i>
+							}
+							else if (curItem.HeaderUIType == HeaderUIType.Outgoing)
+							{
+								<i class="bi bi-arrow-90deg-up fs-4" data-bs-toggle="tooltip" title="هدر تبدیل خروجی"></i>
+							}
+							else if (curItem.HeaderUIType == HeaderUIType.Incoming)
+							{
+								<i class="bi bi-arrow-90deg-down fs-4" data-bs-toggle="tooltip" title="هدر تبدیل ورودی"></i>
+							}
+							<span class="px-6">@curItem.HeaderName</span>
+						}
+					</Template>
+				</GridColumn>
+				<GridColumn Field="HeaderNewName" Title="نام تبدیل" />
+				<GridColumn Field="Value" Title="مقدار" />
+				<GridColumn Field="IsActive" Title="وضعیت">
+					<Template>
+						@{
+							var currItem = context as HeaderUIDto;
+
+							var themeColor = currItem.IsActive ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+
+							<TelerikToggleButton Selected="@currItem.IsActive" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+							if (currItem.IsActive)
+							{
+								<span style="margin-right:5px" class="badge badge-light-success">فعال</span>
+							}
+							else
+							{
+								<span style="margin-right:5px" class="badge badge-light-danger">غیر فعال</span>
+							}
+						}
+					</Template>
+				</GridColumn>
+				<GridColumn Width="180px">
+					<Template>
+						@{
+							var currItem = context as HeaderUIDto;
+							<AV Policy="@(GetHeaderAccesskey(AccessMode.Edit))">
+								<button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEditHeader(currItem))">ویرایش</button>
+							</AV>
+							<AV Policy="@(GetHeaderAccesskey(AccessMode.Delete))">
+								<button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDeleteHeader(currItem))">حذف</button>
+							</AV>
+						}
+					</Template>
+				</GridColumn>
+			</GridColumns>
+		</TelerikGrid>
+	</_CardBody>
+</_Card>
+
+@code {
+	private string cardBodyId = "card_header_component_list";
+	int PageSize { get; set; } = 10;
+	int CurrentPage { get; set; } = 1;
+	protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+	[Parameter] public HeaderComponentType HeaderComponentType { get; set; }
+	[Parameter] public int? HeaderComponentModuleId { get; set; }
+	[Parameter] public int? HeaderComponentModuleApiId { get; set; }
+	[Parameter] public Guid? HeaderComponentModuleApiStepId { get; set; }
+
+	private List<HeaderUIDto> moduleHeaders = new();
+	private HeaderUIDto? selectedHeader;
+	private _HeaderForm? _HeaderFormComponent;
+	private _Alert? deleteAlert;
+
+	private IEnumerable<HeaderUIDto> selectedRows = Enumerable.Empty<HeaderUIDto>();
+	private bool isEnableSelectedRecordsButtonEnabled;
+	private bool isDisableSelectedRecordsButtonEnabled;
+	private BulkUpdateHeadersEnabledFieldCommand bulkUpdateEnabledCommand = new();
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+			await LoadData();
+	}
+
+	private void OnKendoChangeState(GridStateEventArgs<HeaderUIDto> args)
+	{
+		uiTools.RefreshKT();
+	}
+
+	private void OnKendoChangeRow()
+	{
+		uiTools.RefreshKT();
+	}
+
+	private async Task LoadData()
+	{
+		string url = "/api/modules/headers/all";
+		HeaderIdsModel body = new();
+		if (HeaderComponentType == HeaderComponentType.Module && HeaderComponentModuleId.HasValue)
+			body = new HeaderIdsModel
+				{
+					ModuleId = HeaderComponentModuleId.Value
+				};
+		else if (HeaderComponentType == HeaderComponentType.ModuleApi && HeaderComponentModuleApiId.HasValue)
+			body = new HeaderIdsModel
+				{
+					ModuleApiId = HeaderComponentModuleApiId.Value
+				};
+		else if (HeaderComponentType == HeaderComponentType.ModuleApiStep && HeaderComponentModuleApiStepId.HasValue)
+			body = new HeaderIdsModel
+				{
+					ModuleApiStepId = HeaderComponentModuleApiStepId.Value
+				};
+		else
+		{
+			uiTools.Notification(UITools.MessageType.Error, "خطا در مقادیر ارسالی برای هدر");
+			return;
+		}
+
+		var data = await apiInvoker.ExecuteAsync<ModuleHeaderDTO>(RestMethod.POST, url, body, htmlElement: $"#{cardBodyId}");
+		if (data.IsSuccess)
+		{
+			moduleHeaders = new();
+			moduleHeaders.AddRange(HeaderUIDtoTools.Convert(data.Data));
+
+			StateHasChanged();
+			uiTools.RefreshKT();
+		}
+	}
+
+	private async void OnHeaderFormChanged()
+	{
+		uiTools.ModalHandler("#modal_create_header_comp", UITools.ModalState.Hide);
+		uiTools.ModalHandler("#modal_edit_header_comp", UITools.ModalState.Hide);
+		await LoadData();
+	}
+
+
+	private void OnEditHeader(HeaderUIDto header)
+	{
+		if (_HeaderFormComponent is not null)
+		{
+			_HeaderFormComponent.PassData(header);
+			uiTools.ModalHandler("#modal_edit_header_comp", UITools.ModalState.Show);
+		}
+	}
+
+	private void OnDeleteHeader(HeaderUIDto header)
+	{
+		selectedHeader = header;
+		deleteAlert.ShowAlert(description: $"آیا از حذف هدر {header.HeaderName} اطمینان دارید؟");
+	}
+
+	private async void ConfirmRemoveHeader()
+	{
+		UpdateModuleHeadersCommand command = new();
+		command = HeaderUIDtoTools.Convert(HeaderComponentModuleId, HeaderComponentModuleApiId, HeaderComponentModuleApiStepId, moduleHeaders);
+
+		HeaderUIDtoTools.RemoveItem(command, selectedHeader);
+
+		var data = await apiInvoker.ExecuteAsync(RestMethod.POST, $"/api/modules/headers", command);
+		if (data)
+		{
+			await uiTools.Notification(UITools.MessageType.Success, $"هدر {selectedHeader.HeaderName} با موفقیت حذف شد");
+			await LoadData();
+		}
+		selectedHeader = null;
+	}
+
+	private string GetHeaderAccesskey(AccessMode accessMode)
+	{
+		if (HeaderComponentType == HeaderComponentType.Module)
+			return Permission.ModuleHeader.GetAccessKey(accessMode);
+		else if (HeaderComponentType == HeaderComponentType.ModuleApi)
+			return Permission.ModuleApiHeader.GetAccessKey(accessMode);
+		else if (HeaderComponentType == HeaderComponentType.ModuleApiStep)
+			return Permission.ModuleApiStepHeader.GetAccessKey(accessMode);
+		else return "";
+	}
+
+	private void OnSelectedRowsChanged(IEnumerable<HeaderUIDto> items)
+	{
+		selectedRows = items;
+
+		if (items == null)
+			return;
+
+		AdaptToolbarEnableDisableButtonsStates();
+	}
+
+	private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+	{
+		var itemsToBeDisabled = selectedRows.Where(x => x.IsActive == !enabled);
+
+		bulkUpdateEnabledCommand = GetBulkCommand(enabled, itemsToBeDisabled);
+
+		var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, "/api/modules/headers/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardBodyId}");
+		if (result.IsSuccess)
+		{
+			foreach (var item in itemsToBeDisabled)
+				item.IsActive = enabled;
+
+			RefreshStates();
+		}
+	}
+
+	private async Task EnableToggleChanged(bool selected, HeaderUIDto item)
+	{
+		bulkUpdateEnabledCommand = GetBulkCommand(selected, [item]);
+
+		var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, "/api/modules/headers/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardBodyId}");
+		if (result.IsSuccess)
+		{
+			item.IsActive = selected;
+
+			RefreshStates();
+		}
+	}
+
+	private void AdaptToolbarEnableDisableButtonsStates()
+	{
+		isDisableSelectedRecordsButtonEnabled = selectedRows.Any(x => x.IsActive);
+		isEnableSelectedRecordsButtonEnabled = selectedRows.Any(x => !x.IsActive);
+	}
+
+	private void RefreshStates()
+	{
+		AdaptToolbarEnableDisableButtonsStates();
+
+		uiTools.RefreshKT();
+		StateHasChanged();
+	}
+
+	private BulkUpdateHeadersEnabledFieldCommand GetBulkCommand(bool enabled, IEnumerable<HeaderUIDto> headers)
+	{
+		var headersDtoCommand = HeaderUIDtoTools.Convert(HeaderComponentModuleId, HeaderComponentModuleApiId, HeaderComponentModuleApiStepId, headers.ToList());
+
+		bulkUpdateEnabledCommand.Enabled = enabled;
+		bulkUpdateEnabledCommand.StaticHeadersIds = headersDtoCommand.Static.Select(x => x.Id);
+		bulkUpdateEnabledCommand.TransformHeadersIds = headersDtoCommand.Transform.Select(x => x.Id);
+		bulkUpdateEnabledCommand.SystemHeadersIds = headersDtoCommand.System.Select(x => x.Id);
+		bulkUpdateEnabledCommand.OwnerIds = headersDtoCommand.Ids;
+
+		return bulkUpdateEnabledCommand;
+	}
+}

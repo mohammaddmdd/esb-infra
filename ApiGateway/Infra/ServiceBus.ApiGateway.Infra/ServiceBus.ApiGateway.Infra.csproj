@@ -1,0 +1,42 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<Compile Remove="DI\**" />
+		<EmbeddedResource Remove="DI\**" />
+		<None Remove="DI\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Remove="Authentication\CIF\GateException.xml" />
+		<None Remove="Authentication\CIF\SepahCIFLoginResult.xml" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Content Include="Authentication\CIF\GateException.xml">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Content>
+		<Content Include="Authentication\CIF\SepahCIFLoginResult.xml">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNet.Identity.Core" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.Abstractions" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.Core" />
+		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
+		<PackageReference Include="System.Security.Cryptography.Cng" />
+		<PackageReference Include="ZooKeeperNetEx" />
+		<PackageReference Include="ZooKeeperNetEx.Recipes" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\Shared\DotNet.Extensions.Configuration.Zookeeper\DotNet.Extensions.Configuration.Zookeeper.csproj" />
+		<ProjectReference Include="..\..\..\Shared\ServiceBus.ORMProvider\ServiceBus.ORMProvider.csproj" />
+		<ProjectReference Include="..\..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+		<ProjectReference Include="..\..\ServiceBus.ApiGateway.Business\ServiceBus.ApiGateway.Business.csproj" />
+		<ProjectReference Include="..\ServiceBus.ApiGateway.Infra.DataContext.EF\ServiceBus.ApiGateway.Infra.DataContext.EF.csproj" />
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,132 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.CircuitBreaker.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+
+
+
+<_Card Id="circuitBreaker_currentcircuitbreakerstate" AV_Policy="@(Permission.CircuitBreaker_CurrentCircuitBreakerState.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="CircuitBreaker وضعیت جاری">
+
+    </_CardHeader>
+    <_CardBody>
+
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="subscriptionList"
+                     Pageable="true"
+                     OnStateChanged="(GridStateEventArgs<CurrentCircuitBreakerStateDto> args) =>OnKendoChangeState(args)"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <DetailTemplate>
+                @{
+                    var currItem = context as CurrentCircuitBreakerStateDto;
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.CircuitBreaker.Elements._CurrentCircuitBreakerStateGridView stateDto="currItem" />
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridColumn Field="CircuitId" Title="آدرس سرویس"></GridColumn>
+                <GridColumn Field="BrokenMediator" Title="مدیاتور باعث خطا"></GridColumn>
+                <GridColumn Field="CircuitState" Title="وضعیت"></GridColumn>
+                <GridColumn Field="FailureCode" Title="کدخطا"></GridColumn>
+                <GridColumn Title="متد سرویس">
+                    <Template>
+                        @{
+                            var currItem = context as CurrentCircuitBreakerStateDto;
+                            <div>@(currItem.circuitBreakerStateChanger.ToDescriptionString())</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="تاریخ ایجاد">
+                    <Template>
+                        @{
+                            var currItem = context as CurrentCircuitBreakerStateDto;
+                            <div class="ltr">@currItem.CreationDateTime.ToShamsiDateTime()</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="تاریخ آخرین تغییر">
+                    <Template>
+                        @{
+                            var currItem = context as CurrentCircuitBreakerStateDto;
+                            <div class="ltr">@currItem.LastUpdateDateTime.ToShamsiDateTime()</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="عملیات">
+                    <Template>
+                        @{
+                            CurrentCircuitBreakerStateDto currItem = context as CurrentCircuitBreakerStateDto;
+                            <AV Policy="@(Permission.CircuitBreaker_CurrentCircuitBreakerState.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=> OnChangeState(currItem))">تغییر وضعیت به صورت دستی</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+
+            </GridColumns>
+        </TelerikGrid>
+
+    </_CardBody>
+</_Card>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<CurrentCircuitBreakerStateDto> subscriptionList = new();
+    private CurrentCircuitBreakerStateDto? selectedCurrentCircuitBreakerState { get; set; }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.CircuitBreaker_CurrentCircuitBreakerState.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        selectedCurrentCircuitBreakerState = null;
+
+        var _currentCircuitBreakerStateList = await apiInvoker.ExecuteAsync<List<CurrentCircuitBreakerStateDto>>(RestMethod.GET, "/api/circuitBreaker/getCurrentCircuitBreakerStates", htmlElement: "#circuitBreaker_currentcircuitbreakerstate");
+        if (_currentCircuitBreakerStateList.IsSuccess)
+        {
+            subscriptionList = _currentCircuitBreakerStateList.Data;
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<CurrentCircuitBreakerStateDto> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async void OnChangeState(CurrentCircuitBreakerStateDto stateDto)
+    {
+        var _currentCircuitBreakerState = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/circuitBreaker/closeCircuitManually", stateDto, htmlElement: "#circuitBreaker_currentcircuitbreakerstate");
+        if (_currentCircuitBreakerState)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"وضعیت سیرکت برکر با مدیاتور {stateDto.BrokenMediator} با موفقیت بسته شد");
+            await LoadData();
+        }
+    }
+}

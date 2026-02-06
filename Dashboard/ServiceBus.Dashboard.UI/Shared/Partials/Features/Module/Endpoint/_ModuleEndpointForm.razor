@@ -1,0 +1,97 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleEndPoints.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="modal_form_module_endpoint">
+    <DataAnnotationsValidator />
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="آدرس",
+                                    Type="url",
+                                    IsRequired=true,
+                                    IsLTR=true
+                                })"
+                         @bind-Value="@moduleEndpoint.Url"
+                         ValidationFor="@(()=>moduleEndpoint.Url)" />
+        </div>
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="سیاست ssl"
+                                })"
+                      Items="@sslPolicies"
+                      TValue="ModuleEndpointSSLPolicy"
+                      @bind-Value="@moduleEndpoint.SSLPolicy"
+                      ValidationFor="@(()=>moduleEndpoint.SSLPolicy)" />
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public int ModuleId { get; set; }
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    private List<KeyValuePair<ModuleEndpointSSLPolicy, string>> sslPolicies { get; set; } = new();
+    private ModuleEndpointDTO moduleEndpoint = new() { SSLPolicy = ModuleEndpointSSLPolicy.NoCertificate };
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(moduleEndpoint);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        sslPolicies.AddRange(CommonTools.GetEnumLists<ModuleEndpointSSLPolicy>().Select(m => new KeyValuePair<ModuleEndpointSSLPolicy, string>(m.Key, m.Value)).ToList());
+    }
+
+    public void PassData(ModuleEndpointDTO moduleEndpointDto)
+    {
+        moduleEndpoint.SSLPolicy = moduleEndpointDto.SSLPolicy;
+        moduleEndpoint.HasCertificate = moduleEndpointDto.HasCertificate;
+        moduleEndpoint.Id = moduleEndpointDto.Id;
+        moduleEndpoint.Url = moduleEndpointDto.Url;
+        StateHasChanged();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (moduleEndpoint.Id == null || moduleEndpoint.Id == 0)
+            {
+                var data = await apiInvoker.ExecuteAsync<List<ModuleEndpointDTO>>(RestMethod.POST, $"/api/modules/{ModuleId}/endpoints", moduleEndpoint, htmlElement: "#modal_form_module_endpoint");
+                if (data.IsSuccess)
+                {
+                    await uiTools.Notification(UITools.MessageType.Success, "آدرس جدید با موفقیت ثبت شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+
+                    moduleEndpoint = new() { SSLPolicy = ModuleEndpointSSLPolicy.NoCertificate };
+                }
+            }
+            else
+            {
+                var command = new UpdateModuleEndpointCommand();
+                command.Url = moduleEndpoint.Url;
+                command.SSLPolicy = moduleEndpoint.SSLPolicy;
+
+                var data = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/moduleendpoints/{moduleEndpoint.Id}", command, htmlElement: "#modal_form_module_endpoint");
+                if (data)
+                {
+                    await uiTools.Notification(UITools.MessageType.Success, "آدرس جدید با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+
+                    moduleEndpoint = new() { SSLPolicy = ModuleEndpointSSLPolicy.NoCertificate };
+                    command = new();
+                }
+            }
+        }
+    }
+}

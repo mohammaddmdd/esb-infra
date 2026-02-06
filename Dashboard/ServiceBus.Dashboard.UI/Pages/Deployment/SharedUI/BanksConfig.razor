@@ -1,0 +1,47 @@
+﻿@page "/cp"
+@inject IConfiguration config
+@inject ExternalApiInvoker apiInvoker
+@inject UITools uiTools
+@attribute [Authorize]
+
+<PageTitle>مدیریت داشبوردها</PageTitle>
+
+<_Card Class="mb-6" Id="bank-config_detail_card">
+    <_CardBody>
+        <ul class="nav nav-stretch nav-line-tabs nav-line-tabs-2x border-transparent fs-5 fw-bold">
+            <li class="nav-item mt-2">
+                <a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(string.IsNullOrWhiteSpace(SectionName) || SectionName=="nexus"?"active":"")" @onclick="@(_=>SectionChange("nexus"))">مدیریت نکسوس</a>
+            </li>
+            <li class="nav-item mt-2">
+                <a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(SectionName=="nodes"?"active":"")" @onclick="@(_=>SectionChange("nodes"))">لیست نود‌ها</a>
+            </li>
+        </ul>
+    </_CardBody>
+</_Card>
+
+@if (string.IsNullOrWhiteSpace(SectionName) || SectionName == "nexus")
+{
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.SharedUI._NexusManager />
+}
+else if (SectionName == "nodes")
+{
+    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.NodeControlUnit._NodeAnalyticsList apiInvoker="@apiInvoker" />
+}
+@code {
+    string? SectionName { get; set; }
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (config.GetSection("BankName")?.Get<string>()?.ToLower() != "dotin")
+        {
+            uiTools.Signout();
+        }
+        return base.OnAfterRenderAsync(firstRender);
+    }
+
+    private void SectionChange(string section)
+    {
+        SectionName = section;
+        StateHasChanged();
+    }
+}

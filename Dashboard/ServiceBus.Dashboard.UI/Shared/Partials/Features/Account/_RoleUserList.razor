@@ -1,0 +1,158 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Account.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BulkUpdateEnabledField
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker;
+@inject IJSRuntime jsRuntime;
+@inject UITools uiTools;
+
+<TelerikGrid Id="@componentId" Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="@roleUsers"
+             Pageable="true"
+             Sortable="true"
+             SelectionMode="@GridSelectionMode.Multiple"
+             SelectedItemsChanged="@((IEnumerable<UserDTO> items)=>OnSelectedRow(items))"
+             SelectedItems="@SelectedItems"
+             FilterMode="@GridFilterMode.FilterRow">
+    <GridSettings>
+        <GridPagerSettings InputType="PagerInputType.Buttons"
+                           PageSizes="@PageSizes"
+                           ButtonCount="5"
+                           Adaptive="true"
+                           Position="PagerPosition.Bottom">
+        </GridPagerSettings>
+    </GridSettings>
+    <GridToolBarTemplate>
+        <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+        /
+        <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+        رکورد‌های انتخابی
+    </GridToolBarTemplate>
+    <GridColumns>
+        <GridCheckboxColumn Width="50px" />
+        <GridColumn Field="UserName" Title="نام کاربری" />
+        <GridColumn Field="Email" Title="ایمیل" />
+        <GridColumn Title="فعال" Field="Enable">
+            <Template>
+                @{
+                    UserDTO currItem = context as UserDTO;
+
+                    var themeColor = currItem.Enable ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+                    <TelerikToggleButton Selected="@currItem.Enable" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+                    if (currItem.Enable)
+                    {
+                        <span style="margin-right:5px" class="badge badge-light-success">فعال</span>
+                    }
+                    else
+                    {
+                        <span style="margin-right:5px" class="badge badge-light-danger">غیر فعال</span>
+                    }
+                }
+            </Template>
+        </GridColumn>
+        <GridColumn Title="تاریخ عضویت">
+            <Template>
+                @{
+                    UserDTO item = context as UserDTO;
+                    <div class="ltr">@item.JoinDate.ToShamsiDateTime()</div>
+                }
+            </Template>
+        </GridColumn>
+    </GridColumns>
+</TelerikGrid>
+
+<div class="card-footer d-flex justify-content-end py-2">
+    @*<button class="btn btn-success" @onclick="OnSaveRoleUsers">ذخیره</button>*@
+</div>
+
+@code {
+    private string componentId = "role-user-list";
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private bool isEnableSelectedRecordsButtonEnabled;
+    private bool isDisableSelectedRecordsButtonEnabled;
+    private BulkUpdateEnabledFieldCommand<int> bulkUpdateEnabledCommand = new();
+
+    [Parameter] public IEnumerable<UserDTO> SelectedItems { get; set; } = Enumerable.Empty<UserDTO>();
+    [Parameter] public string RoleId { get; set; }
+    [Parameter] public Action OnAfterSave { get; set; }
+
+    private List<UserDTO> roleUsers = new();
+    //private IEnumerable<UserDTO> selectedItems = Enumerable.Empty<UserDTO>();
+
+    private void OnSelectedRow(IEnumerable<UserDTO> roleUsers)
+    {
+        SelectedItems = roleUsers;
+
+        AdaptToolbarEnableDisableButtonsStates();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await GetRoleUsers();
+    }
+
+    private async Task GetRoleUsers()
+    {
+        var userList = await apiInvoker.ExecuteAsync<List<UserDTO>>(RestMethod.GET, "/api/accounts");
+        if (userList.IsSuccess)
+        {
+            roleUsers = userList.Data;
+            StateHasChanged();
+        }
+    }
+
+    private void OnSaveRoleUsers()
+    {
+
+    }
+
+    private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+    {
+        var itemsToBeChanged = SelectedItems.Where(x => x.Enable == !enabled);
+
+        bulkUpdateEnabledCommand.Enabled = enabled;
+        bulkUpdateEnabledCommand.Ids = itemsToBeChanged.Select(x => x.Id);
+
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Accounts/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{componentId}");
+        if (result.IsSuccess)
+        {
+            foreach (var item in itemsToBeChanged)
+                item.Enable = enabled;
+
+            RefreshStates();
+        }
+    }
+
+    private async Task EnableToggleChanged(bool selected, UserDTO item)
+    {
+        bulkUpdateEnabledCommand.Enabled = selected;
+        bulkUpdateEnabledCommand.Ids = [item.Id];
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, $"/api/Accounts/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{componentId}");
+        if (result.IsSuccess)
+        {
+            item.Enable = selected;
+
+            RefreshStates();
+        }
+    }
+
+    private void AdaptToolbarEnableDisableButtonsStates()
+    {
+        isDisableSelectedRecordsButtonEnabled = SelectedItems.Any(x => x.Enable);
+        isEnableSelectedRecordsButtonEnabled = SelectedItems.Any(x => !x.Enable);
+    }
+
+    private void RefreshStates()
+    {
+        AdaptToolbarEnableDisableButtonsStates();
+
+        uiTools.RefreshKT();
+        StateHasChanged();
+    }
+}

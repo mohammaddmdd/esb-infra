@@ -1,0 +1,382 @@
+﻿@using ServiceBus.ApiGateway.Dashboard.Feature.Deployment
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.VersionManagement.Models
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+@foreach (var name in Enum.GetNames(typeof(PublishStateStep)))
+{
+    Enum.TryParse(name, out PublishStateStep step);
+
+    <WizardStep Label="@(step.ToDescriptionString())" OnChange="@OnStepChange">
+        <Content>
+            @if (name == PublishStateStep.CurrentState.ToString())
+            {
+                <TelerikGrid Data="gridItems" FilterMode="@GridFilterMode.FilterRow" SelectionMode="@GridSelectionMode.Multiple"
+                             SelectedItemsChanged="@((IEnumerable<PublishResult> items)=>OnSelectedRow(items))" SelectedItems="@selecteds">
+                    <GridToolBarTemplate>
+                        <div class="row">
+                            <div class="col-sm">
+                                <InputText @bind-Value="@txtRepoPath"
+                                           AdditionalAttributes="@(new Dictionary<string,object>(){{"placeholder","مسیر ذخیره در ریپو"},{"class","form-control form-control-sm"}})" />
+                            </div>
+                            <div class="col-sm">
+                                <button type="button" class="btn btn-sm btn-primary mx-1" @onclick="SaveToNexus">ذخیره در نکسوس</button>
+                            </div>
+                            <div class="col-sm">
+                                <button type="button" class="btn btn-sm btn-primary mx-1" @onclick="SaveToDbFiles">ذخیره در دیتابیس</button>
+                            </div>
+                            <div class="col-sm">
+                                <button type="button" class="btn btn-sm btn-danger mx-1" @onclick="CleareNexusAndDbFiles">پاکسازی هردو</button>
+                            </div>
+                        </div>
+
+                        @* <button type="button" class="btn btn-sm btn-primary mx-1" @onclick="DownloadZip">دانلود در قالب زیپ</button> *@
+                    </GridToolBarTemplate>
+                    <GridColumns>
+                        <GridCheckboxColumn />
+                        <GridColumn Field="Filename" Title="نام فایل" />
+                        <GridColumn Field="CreateDate" Title="زمان ایجاد" />
+                    </GridColumns>
+                </TelerikGrid>
+            }
+            else if (name == PublishStateStep.SelectBranch.ToString())
+            {
+                <div class="form-group row mb-10">
+                    <_GetSelectedBranchForm2 @ref="selectedBranchForm2" OnSuccess="OnBranchSelected" SelectedBranchData="SelectedBranchData"></_GetSelectedBranchForm2>
+                </div>
+                <div class="form-group row mb-10">
+                    <div class="col-lg-3">
+                        <label class="form-control-label">
+                            انتخاب بانک
+                            <span class="text-danger">*</span>
+                        </label>
+                        <InputSelect @bind-Value="@publishModel.BankName" class="form-select form-control">
+                            <option value="dotin">داتین</option>
+                            <option value="karafarin">کارآفرین</option>
+                            <option value="refah">رفاه</option>
+                            <option value="pasargad">پاسارگاد</option>
+                            <option value="sepah">سپه</option>
+                            <option value="taavon">تعاون</option>
+                            <option value="resalat">رسالت</option>
+                            <option value="tourism">گردشگری</option>
+                        </InputSelect>
+                    </div>
+                </div>
+            }
+            else if (name == PublishStateStep.SelectAppForPublish.ToString())
+            {
+                <div class="form-group row mb-10">
+                    <div class="col-lg-2">
+                        <SwitchKt Title="ESB App" @bind-Value="@publishModel.AppEsb"></SwitchKt>
+                    </div>
+                    <div class="col-lg-2">
+                        <SwitchKt Title="Proxy App" @bind-Value="@publishModel.AppProxy"></SwitchKt>
+                    </div>
+                    <div class="col-lg-2">
+                        <SwitchKt Title="BTS App" @bind-Value="@publishModel.AppBts"></SwitchKt>
+                    </div>
+                    <div class="col-lg-2">
+                        <SwitchKt Title="BTM App" @bind-Value="@publishModel.AppBtm"></SwitchKt>
+                    </div>
+                    <div class="col-lg-2">
+                        <SwitchKt Title="DashboardUI App" @bind-Value="@publishModel.AppDashboardui"></SwitchKt>
+                    </div>
+                    <div class="col-lg-2">
+                        <SwitchKt Title="DashboardApi App" @bind-Value="@publishModel.AppDahboardapi"></SwitchKt>
+                    </div>
+                </div>
+
+                <div class="form-group row mb-10">
+                    <div class="col-lg-2">
+                        <SwitchKt Title="ESB Settings" @bind-Value="@publishModel.SettingEsb"></SwitchKt>
+                    </div>
+                    <div class="col-lg-2">
+                        <SwitchKt Title="Proxy Settings" @bind-Value="@publishModel.SettingProxy"></SwitchKt>
+                    </div>
+                    <div class="col-lg-2">
+                        <SwitchKt Title="BTS Settings" @bind-Value="@publishModel.SettingBts"></SwitchKt>
+                    </div>
+                    <div class="col-lg-2">
+                        <SwitchKt Title="BTM Settings" @bind-Value="@publishModel.SettingBtm"></SwitchKt>
+                    </div>
+                    <div class="col-lg-2">
+                        <SwitchKt Title="DashboardUI Settings" @bind-Value="@publishModel.SettingDashboardUi"></SwitchKt>
+                    </div>
+                    <div class="col-lg-2">
+                        <SwitchKt Title="DashboardApi Settings" @bind-Value="@publishModel.SettingDahboardApi"></SwitchKt>
+                    </div>
+                </div>
+            }
+            else if (name == PublishStateStep.Configs.ToString())
+            {
+                if (publishModel.AppEsb || publishModel.AppProxy || publishModel.AppBts || publishModel.AppBtm || publishModel.AppDashboardui || publishModel.AppDahboardapi)
+                {
+                    <div class="form-group row mb-10">
+                        <div class="col-lg-2">
+                            <SwitchKt Title="No Build" @bind-Value="@publishModel.NoBuild"></SwitchKt>
+                        </div>
+                        <div class="col-lg-2">
+                            <SwitchKt Title="No Restore" @bind-Value="@publishModel.NoRestore"></SwitchKt>
+                        </div>
+                        <div class="col-lg-2">
+                            <SwitchKt Title="Windows x86" @bind-Value="@publishModel.ArcWin86"></SwitchKt>
+                        </div>
+                        <div class="col-lg-2">
+                            <SwitchKt Title="Windows x64" @bind-Value="@publishModel.ArcWin64"></SwitchKt>
+                        </div>
+                        <div class="col-lg-2">
+                            <SwitchKt Title="Linux x86" @bind-Value="@publishModel.ArcLin86"></SwitchKt>
+                        </div>
+                        <div class="col-lg-2">
+                            <SwitchKt Title="Linux x64" @bind-Value="@publishModel.ArcLin64"></SwitchKt>
+                        </div>
+                    </div>
+                }
+
+                if (publishModel.SettingEsb)
+                {
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.Versioning._AppsettingsSelection AppName="Esb" publishModel="@publishModel" />
+                }
+                if (publishModel.SettingProxy)
+                {
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.Versioning._AppsettingsSelection AppName="Proxy" publishModel="@publishModel" />
+                }
+                if (publishModel.SettingBts)
+                {
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.Versioning._AppsettingsSelection AppName="Bts" publishModel="@publishModel" />
+                }
+                if (publishModel.SettingBtm)
+                {
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.Versioning._AppsettingsSelection AppName="Btm" publishModel="@publishModel" />
+                }
+                if (publishModel.SettingDashboardUi)
+                {
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.Versioning._AppsettingsSelection AppName="DashboardUI" publishModel="@publishModel" />
+                }
+                if (publishModel.SettingDahboardApi)
+                {
+                    <ServiceBus.Dashboard.UI.Shared.Partials.Features.Deployment.Versioning._AppsettingsSelection AppName="DashboardApi" publishModel="@publishModel" />
+                }
+            }
+            else if (name == PublishStateStep.Publishing.ToString())
+            {
+                if (gridItems.Count > 0)
+                {
+                    @*   <TelerikGrid Resizable="true" PageSize="100" Data="gridItems"
+        Pageable="true"
+        FilterMode="@GridFilterMode.FilterRow">
+        <GridToolBarTemplate>
+        <button type="button" class="btn btn-sm btn-primary mx-1">ذخیره در نکسوس</button>
+        <button type="button" class="btn btn-sm btn-primary mx-1">دانلود در قالب زیپ</button>
+        </GridToolBarTemplate>
+        <GridColumns>
+        <GridColumn Field="Filename" Title="نام فایل" />
+        <GridColumn Field="CreateDate" Title="زمان ایجاد" />
+        </GridColumns>
+        </TelerikGrid> *@
+                }
+                else
+                {
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <strong>در حال آماده سازی پابلیش!</strong> لطفا تا تولید خروجی صبر نمایید
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+            }
+        </Content>
+    </WizardStep>
+}
+
+@code {
+    [CascadingParameter] private _VersionManagementList2 _VersionManagement { get; set; }
+    [Parameter] public int wizardValue { get; set; }
+    [Parameter] public RequiredInput? SelectedPasswordData { get; set; } = new RequiredInput();
+    [Parameter] public SelectedBranches? SelectedBranchData { get; set; } = new SelectedBranches();
+
+    private PublishModel publishModel = new() { BankName = "dotin" };
+    private List<PublishResult> gridItems = new();
+    private List<PublishResult> selecteds = new();
+
+    private _GetGitPasswordForm2 gitPasswordForm2;
+    private _GetSelectedBranchForm2 selectedBranchForm2;
+
+    private string password = null;
+    private string sourceBranch = null;
+    private string destBranch = null;
+
+    private PublishStateStep publishStateStep = PublishStateStep.CurrentState;
+    private string txtRepoPath;
+
+    List<KeyValuePair<string, string>> banks = new();
+
+    protected override async void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && _VersionManagement is not null)
+        {
+            banks.Add(new KeyValuePair<string, string>("dotin", "داتین"));
+            banks.Add(new KeyValuePair<string, string>("karafarin", "کارآفرین"));
+            banks.Add(new KeyValuePair<string, string>("refah", "رفاه"));
+            banks.Add(new KeyValuePair<string, string>("pasargad", "پاسارگاد"));
+            banks.Add(new KeyValuePair<string, string>("sepah", "سپه"));
+            banks.Add(new KeyValuePair<string, string>("taavon", "تعاون"));
+            banks.Add(new KeyValuePair<string, string>("resalat", "رسالت"));
+            banks.Add(new KeyValuePair<string, string>("tourism", "گردشگری"));
+
+            //await _VersionManagement.GetBranches("***");
+            await GetPublishFiles();
+        }
+    }
+
+    private void OnSelectedRow(IEnumerable<PublishResult> selecteds)
+    {
+        this.selecteds = selecteds.ToList();
+    }
+
+
+    public async void OnStepChange(WizardStepChangeEventArgs args)
+    {
+        publishStateStep = (PublishStateStep)args.TargetIndex;
+        StateHasChanged();
+        if (wizardValue < args.TargetIndex)
+        {
+            if (publishStateStep == PublishStateStep.CurrentState)
+            {
+                //GetPublishFiles();
+            }
+            else if (publishStateStep == PublishStateStep.SelectBranch)
+            {
+                if (_VersionManagement is not null)
+                    await _VersionManagement.GetBranches("***");
+            }
+            else if (publishStateStep == PublishStateStep.SelectAppForPublish)
+            {
+                publishModel.BranchName = SelectedBranchData.Dest;
+            }
+            else if (publishStateStep == PublishStateStep.Configs)
+            {
+
+            }
+            else if (publishStateStep == PublishStateStep.Publishing)
+            {
+                gridItems.Clear();
+                await MakePublishCall();
+            }
+        }
+        else
+        {
+            //Prev();
+        }
+        //args.IsCancelled = true;
+    }
+
+
+
+    public async void OnGitPasswordFetched()
+    {
+        password = SelectedPasswordData.Text;
+        if (!string.IsNullOrEmpty(password))
+        {
+
+        }
+    }
+
+    public async void OnBranchSelected()
+    {
+        sourceBranch = SelectedBranchData.Source;
+        destBranch = SelectedBranchData.Dest;
+        if (!string.IsNullOrEmpty(destBranch))
+        {
+            //SetStep();
+        }
+    }
+
+    public async Task MakePublishCall()
+    {
+        var result = await apiInvoker.ExecuteAsync(
+            RestMethod.POST,
+            "/api/Deployment/make-publish",
+            publishModel,
+            "#version_management_list");
+
+        if (result)
+        {
+            await GetPublishFiles();
+            StateHasChanged();
+        }
+    }
+
+    public async Task GetPublishFiles()
+    {
+        var result = await apiInvoker.ExecuteAsync<List<PublishResult>>(
+            RestMethod.GET,
+            "/api/Deployment/get-publish-files",
+            publishModel,
+            "#version_management_list");
+        if (result.IsSuccess)
+        {
+            gridItems = new();
+            gridItems.AddRange(result.Data);
+            StateHasChanged();
+            _VersionManagement.StateChange();
+        }
+    }
+
+    public async void SaveToNexus()
+    {
+        if (selecteds.Count == 0)
+        {
+            uiTools.Notification(UITools.MessageType.Warning, "هیچ آیتمی انتخاب نشده است");
+            return;
+        }
+
+        var result = await apiInvoker.ExecuteAsync<List<PublishResult>>(
+            RestMethod.POST,
+            "/api/Deployment/import-to-nexus?path=" + txtRepoPath,
+            selecteds.ToList(),
+            "#version_management_list");
+        if (result.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "ذخیره در نکسوس با موفقیت انجام شد");
+        }
+    }
+
+    public async void SaveToDbFiles()
+    {
+        if (selecteds.Count == 0)
+        {
+            uiTools.Notification(UITools.MessageType.Warning, "هیچ آیتمی انتخاب نشده است");
+            return;
+        }
+
+        var result = await apiInvoker.ExecuteAsync<List<PublishResult>>(
+            RestMethod.POST,
+            "/api/Deployment/import-to-db-files?path=" + txtRepoPath,
+            selecteds.ToList(),
+            "#version_management_list");
+        if (result.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "ذخیره در دیتابیس با موفقیت انجام شد");
+        }
+    }
+
+    public async void CleareNexusAndDbFiles()
+    {
+        var result = await apiInvoker.ExecuteAsync<List<PublishResult>>(
+            RestMethod.POST,
+            "/api/Deployment/clear-db-and-nexus",
+            htmlElement: "#version_management_list");
+        if (result.IsSuccess)
+        {
+            uiTools.Notification(UITools.MessageType.Success, "پاکسازی با موفقیت انجام شد");
+        }
+    }
+
+    public void DownloadZip()
+    {
+
+    }
+}

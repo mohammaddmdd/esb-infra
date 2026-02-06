@@ -1,0 +1,28 @@
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.SettlementRequest.Models
+{
+    public class ResultData
+    {
+        [JsonProperty("requestId")]
+        public string RequestId { get; set; }
+        [JsonProperty("unSignedPdf")]
+        public string UnSignedPdf { get; set; }
+        [JsonProperty("clientName")]
+        public string ClientName { get; set; }
+        [JsonProperty("requestType")]
+        public string RequestType { get; set; }
+
+        public static ResultData Create(Info info)
+        {
+            if (info == null) return null;
+            return new ResultData
+            {
+                RequestId = info.RequestId,
+                UnSignedPdf = info.UnSignedPdf,
+                ClientName = info.ClientName,
+                RequestType = info.RequestType
+            };
+        }
+    }
+}

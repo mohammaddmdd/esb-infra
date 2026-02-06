@@ -1,0 +1,33 @@
+// Models/Result.cs
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using Mediator.Ex.Sitaad.Barat.PublishRequestInquiry.Models.SubModels;
+using Mediator.Ex.Sitaad.Barat.PublishRequestInquiry.Shared;
+
+namespace Mediator.Ex.Sitaad.Barat.PublishRequestInquiry.Models
+{
+    public class Result
+    {
+        public int RsCode { get; set; }
+
+        public bool IsSuccess { get; set; }
+
+        public string Message { get; set; }
+
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public ResultData ResultData { get; set; }
+
+        public List<string> ErrorList { get; set; }
+
+        public static Result Create(int rsCode, string message, Info response = null)
+        {
+            return new Result()
+            {
+                RsCode = rsCode,
+                IsSuccess = rsCode == (int)RsCodeType.SuccessResult,
+                Message = message,
+                ResultData = ResultData.Create(response)
+            };
+        }
+    }
+}

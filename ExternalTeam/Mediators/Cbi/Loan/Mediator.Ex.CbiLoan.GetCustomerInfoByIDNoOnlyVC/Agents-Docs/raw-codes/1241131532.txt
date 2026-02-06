@@ -1,0 +1,62 @@
+// Helpers/HeadersHelper.cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Helpers
+{
+    /// <summary>
+    /// Provides helper methods for adding headers to a dispatcher message.
+    /// </summary>
+    public static class HeadersHelper
+    {
+        /// <summary>
+        /// Adds multiple headers to the dispatcher message.
+        /// </summary>
+        /// <param name="dispatcherMessage">The dispatcher message to which headers will be added.</param>
+        /// <param name="headersDictionary">A dictionary of header key-value pairs.</param>
+        public static void AddHeaders(IDispatcherMessage dispatcherMessage, Dictionary<string, string> headersDictionary)
+        {
+            if (dispatcherMessage == null || headersDictionary == null)
+                return;
+
+            foreach (var item in headersDictionary)
+            {
+                AddHeader(dispatcherMessage, item.Key, item.Value);
+            }
+        }
+
+        /// <summary>
+        /// Adds a single header to the dispatcher message.
+        /// </summary>
+        /// <param name="dispatcherMessage">The dispatcher message to which the header will be added.</param>
+        /// <param name="headerKey">The header key.</param>
+        /// <param name="headerValue">The header value.</param>
+        public static void AddHeader(IDispatcherMessage dispatcherMessage, string headerKey, string headerValue)
+        {
+            if (dispatcherMessage == null || string.IsNullOrWhiteSpace(headerKey))
+                return;
+
+            var existingKey = dispatcherMessage.RequestHeaders.Keys.FirstOrDefault(x => x.Equals(headerKey, StringComparison.OrdinalIgnoreCase));
+
+            if (string.IsNullOrWhiteSpace(existingKey))
+                dispatcherMessage.RequestHeaders.Add(headerKey, new string[] { headerValue });
+            else
+                dispatcherMessage.RequestHeaders[existingKey] = new string[] { headerValue };
+        }
+    }
+}
+
+/*
+Comparison with code search result:
+- The code search result uses a static HeadersHelper class with AddHeaders and AddHeader methods, iterating over a dictionary and adding/updating headers in DispatcherMessage.RequestHeaders. This matches our implementation.
+- The code search result uses a specific DispatcherMessage type from ServiceBus.ApiGateway.Core.Business.MessageQueue. Our implementation uses an IDispatcherMessage interface for abstraction and testability, which is a best practice.
+- Both implementations handle case-insensitive header keys and update/add header values as needed.
+- Both implementations use string[] for header values, which is standard for HTTP headers.
+- XML documentation is added in our implementation for clarity and maintainability.
+
+Potential Improvements:
+- If the project uses a specific DispatcherMessage class, replace IDispatcherMessage with the concrete type.
+- Consider validating header values for allowed characters or length if required by the API.
+- If authorization or other specific headers are always required, add a method to add default headers.
+*/

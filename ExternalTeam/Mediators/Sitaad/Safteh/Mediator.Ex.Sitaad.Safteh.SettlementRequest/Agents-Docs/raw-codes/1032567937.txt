@@ -1,0 +1,12 @@
+using Newtonsoft.Json;
+
+namespace Mediator.Ex.Sitaad.Safteh.SettlementRequest.Models
+{
+    public class Data
+    {
+        [JsonProperty("resCode")]
+        public string ResCode { get; set; }
+        [JsonProperty("resMessage")]
+        public string ResMessage { get; set; }
+    }
+}

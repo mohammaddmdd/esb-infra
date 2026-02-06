@@ -1,0 +1,22 @@
+﻿namespace Mediator.Ex.Nix.SabteAhval.DeathInquiryDownload.Shared
+{
+    public static class MediatorConst
+    {
+        public const string UserKey = "USER_KEY";
+        public const string UserKeyValue = "Ex-Gsb-UserKey";
+
+        public const string BundleIdKey = "bundle-id";
+        public const string BundleIdValue = "Ex-Gsb-BundleId";
+
+        public const string JsonContentType = "application/json";
+        public const string ContentType = "Content-Type";
+        public const string TraceId = "x-trace-id";
+
+        public const string SourceName = "Nix";
+
+        public const string UserName = "Ex-Gsb-UserName";
+        public const string Password = "Ex-Gsb-Password";
+        public const string SuccessCodes = "Ex-Gsb-SuccessCodes";
+        public const string SuccessRscodes = "Ex-Nix-SuccessRscodes";
+    }
+}

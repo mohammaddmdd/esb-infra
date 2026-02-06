@@ -1,0 +1,123 @@
+
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<h4 class="title-page">آدرس های ماژول<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+
+<esb-moduleViewer [notifier]="moduleNotifier" [moduleId]="moduleId"></esb-moduleViewer>
+
+<div class="clearfix">
+  <form #addForm="ngForm" data-toggle="validator" (ngSubmit)="onAddSubmit(addForm)" *ngIf="HasCreateAccess">
+    <div class="form-horizontal">
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">آدرس <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <input [ngClass]="{'mandatory-input-style':(addForm.submitted && !addUrl.valid && addUrl.touched)}"
+                 [pattern]="urlRegex"
+                 [(ngModel)]="addEndpointModel.url" #addUrl="ngModel" id="addUrl" name="addUrl" required type="text" class="form-control" />
+          <esb-serverMessageViewer class="server-mandatory-input-style" [problemDetail]="problemDetailAddEndPoint" [errorProperty]="'url'"></esb-serverMessageViewer>
+
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="control-label col-md-3 col-md-push-9">SSL سیاست <span class="star-mandatory-field">*</span></label>
+        <div class="col-md-9 col-md-pull-3">
+          <select class="form-control" name="addSSLPolicy" required #addSSLPolicy="ngModel" [(ngModel)]="addEndpointModel.sslPolicy"
+                  [ngClass]="{'mandatory-input-style':(addForm.submitted && !addSSLPolicy.valid && addSSLPolicy.touched)}">
+            <option *ngFor="let item of certificateTypes; let i = index" [value]="item.id">{{item.name}}</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="col-md-12">
+  <div class="table-section form-group clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (edit)="editHandler($event)"
+                (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+      <ng-template kendoGridToolbarTemplate>
+        <button type="button" kendoGridExcelCommand icon="file-excel">Export to Excel</button>
+      </ng-template>
+      <kendo-grid-excel fileName="moduleEndPoint.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="url" title="آدرس" width="300">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.url">{{dataItem.url | textDiplay: '25'}}</span>
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-rowIndex="rowIndex">
+          <input [(ngModel)]="dataItem.url" class="input-size x-large-input" type="text" name="url" required #url="ngModel" placeholder="آدرس "
+                 [ngClass]="{'mandatory-input-style':(!url.valid && url.touched)}" />
+          <esb-serverMessageViewer [problemDetail]="problemDetailEndPoint" rowIndex={{rowIndex}} [errorProperty]="'url'"></esb-serverMessageViewer>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-column field="sslPolicyName" title="سیاست SSL" width="275" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getCertificateName(dataItem.sslPolicy)}}
+        </ng-template>
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+          <select [(ngModel)]="dataItem.sslPolicy" class="input-size medium-input"
+                  name="certificateType_{{dataItem.sslPolicy}}" #moduleType="ngModel">
+            <option *ngFor="let enumItem of certificateTypes" [value]="enumItem.id">{{enumItem.name}}</option>
+          </select>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column title="گواهی دیجیتال" [filterable]="false" width="300">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <div *ngIf=" HasUploadAccess &&!dataItem.isEditMode">
+            <div class="container-option" id="Menu_{{dataItem.id}}" [ngClass]="{'selectedSubFile': selectedEndpointId == dataItem.id}">
+              <input required name="fileUpload" class="fileUpload" #file type="file" accept="application/x-x509-ca-cert" (change)="uploadFileSelected(dataItem,file.files)" />
+              <span (click)="cancelFile()" class="glyphicon glyphicon-remove" title="انصراف"></span>
+              <span (click)="uploadFile(dataItem.id)" class="glyphicon glyphicon-ok-sign" title="ارسال"></span>
+            </div>
+          </div>
+          <span *ngIf="HasDownloadAccess && !dataItem.isEditMode" (click)="DownloadCertificate(dataItem.id)" [ngClass]="{'hiddenIcon': dataItem.hasCertificate==false}" title="دانلود فایل"
+                class="glyphicon glyphicon-circle-arrow-down"></span>
+          <span *ngIf="!dataItem.isEditMode" (click)="showFileUpload(dataItem)" class="glyphicon glyphicon-circle-arrow-up" title="بارگذاری فایل جدید"></span>
+        </ng-template>
+      </kendo-grid-column>
+
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+          <button *ngIf="HasUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+          <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+          <button kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </div>
+</div>
+

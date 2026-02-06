@@ -1,0 +1,211 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Model;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Clients.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Command
+
+@inject IJSRuntime jsRuntime;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components;
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+
+
+
+<_Modal Id="modal_create_moduleApiStepClient" Title="ثبت دسترسی کلاینت" ModalSize="ModalSize.lg" AV_Policy="@(Permission.ModuleApiStepClient.GetAccessKey(AccessMode.Create))">
+    <_ModuleApiStepClientForm OnSuccess="OnSuccess" ModuleApiStepId="@ModuleApiStepId"></_ModuleApiStepClientForm>
+</_Modal>
+
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف کلاینتها"
+        OnConfirm="ConfirmRemoveModuleApiStepClient" />
+
+
+<_Card Id="moduleApiStepClient_list" AV_Policy="@(Permission.ModuleApiStepClient.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="@($"لیست کلاینتها")">
+        <div class="card-toolbar">
+            <div class="mx-2"> لیست سفید </div>
+            <SwitchKt Value="@IsBlackList" ValueChanged="BlackListChanged" />
+            <div class="mx-2"> لیست سیاه </div>
+            <_ModalButton Class="btn btn-sm btn-primary mx-5" Id="modal_create_moduleApiStepClient" AV_Policy="@(Permission.ModuleApiStepClient.GetAccessKey(AccessMode.Create))"> ثبت کلاینت </_ModalButton>
+
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="moduleApiStepClientList"
+                     Pageable="true"
+                     Sortable="true">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridColumns>
+                <GridColumn Field="Client.CustomerName" Title="نام مشتری" />
+                <GridColumn Field="Client.Name" Title="نام کلاینت" />
+
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            ModuleApiStepClientDTO currItem = context as ModuleApiStepClientDTO;
+                            <AV Policy="@(Permission.ModuleApiStepClient.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_ => OnDelete(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+
+    </_CardBody>
+</_Card>
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleApiId { get; set; }
+    [Parameter] public Guid ModuleApiStepId { get; set; }
+    [Parameter] public ModuleApiStepDTO ModuleApiStep { get; set; }
+
+
+    private List<ModuleApiStepClientDTO> moduleApiStepClientList = new();
+    private ModuleApiStepClientDTO? currentModuleApiStepClientDTO { get; set; }
+
+    private UpdateModuleApiStepCommand command = new();
+    public bool IsBlackList { get; set; }
+
+    private _Alert deleteAlert;
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.ModuleApiStepClient.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        var _moduleApiStepClient = await apiInvoker.ExecuteAsync<List<ModuleApiStepClientDTO>>(RestMethod.GET, $"/api/ModuleApis/GetModuleApiStepClients/{ModuleApiStepId}", htmlElement: "#moduleApiStepClient_list");
+        if (_moduleApiStepClient.IsSuccess)
+        {
+            moduleApiStepClientList = _moduleApiStepClient.Data;
+            await LoadStepData(ModuleApiStep);
+            StateHasChanged();
+        }
+    }
+
+    public async Task LoadStepData(ModuleApiStepDTO? data)
+    {
+        if (data == null)
+        {
+            var moduleApiStep = await apiInvoker.ExecuteAsync<ModuleApiStepDTO>(RestMethod.GET, $"/api/ModuleApis/moduleApiStep/{ModuleApiStepId}", htmlElement: "#moduleApiStepClient_list");
+            if (moduleApiStep.IsSuccess)
+            {
+                data = moduleApiStep.Data;
+            }
+        }
+
+        if (data != null)
+        {
+            command = new UpdateModuleApiStepCommand
+            {
+                Guid = data.Guid,
+                CryptographyAlgorithm = data.CryptographyAlgorithm,
+                IsActive = data.IsActive,
+                IsIgnoreCookie = data.IsIgnoreCookie,
+                MediatorId = data.MediatorId,
+                MediatorStepKind = data.MediatorStepKind,
+                PersistEndpointReq = data.PersistEndpointReq,
+                SendAckBeforeProcess = data.SendAckBeforeProcess,
+                SendAckBeforeProcessUI = data.SendAckBeforeProcessUI,
+                Step = data.Step,
+                StepAttachPath = data.StepAttachPath,
+                RequestQueue = data.RequestQueue,
+                ResponseQueue = data.ResponseQueue,
+                StepEndpointAddressId = data.StepEndpointAddressId,
+                StepName = data.StepName,
+                StepNameSpace = data.StepNameSpace,
+                StepRequestTimeout = data.StepRequestTimeout,
+                StepReversible = data.StepReversible,
+                StepRunningKind = data.StepRunningKind,
+                StepSkipProviderErrors = data.StepSkipProviderErrors,
+                StepZone = data.StepZone,
+                UseHttpRequestQueue = data.UseHttpRequestQueue,
+                UseSimulator = data.UseSimulator,
+                UsingVersion = data.UsingVersion,
+                ClientAccessKind = data.ClientAccessKind,
+                RecordStepData = data.RecordStepData,
+                IsServiceLevelTransaction = data.IsServiceLevelTransaction,
+                RequestBodyLogState = data.RequestBodyLogState , 
+                ResponseBodyLogState = data.ResponseBodyLogState
+            };
+
+            IsBlackList = command.ClientAccessKind == ClientAccessKind.BlackList;
+            StateHasChanged();
+        }
+    }
+
+    private async void ConfirmRemoveModuleApiStepClient()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"api/ModuleApis/DeleteModuleApiStepClient/{currentModuleApiStepClientDTO?.ModuleApiStepId}/{currentModuleApiStepClientDTO?.ClientId}", htmlElement: "#moduleApiStepClient_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"کلاینت  {currentModuleApiStepClientDTO?.Client.Name} با موفقیت حذف شد");
+            await LoadData();
+        }
+        currentModuleApiStepClientDTO = new();
+    }
+
+
+    public async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_moduleApiStepClient", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+
+    private void OnDelete(ModuleApiStepClientDTO moduleApiStepClientDTO)
+    {
+
+        currentModuleApiStepClientDTO = moduleApiStepClientDTO;
+        deleteAlert.ShowAlert(description: $"آیا از حذف کلاینت {moduleApiStepClientDTO?.Client.Name} اطمینان دارید؟");
+    }
+
+    private async void BlackListChanged(bool value)
+    {
+        if (IsBlackList != value)
+        {
+            if (command.Guid == Guid.Empty)
+            {
+                await LoadStepData(ModuleApiStep);
+            }
+
+            IsBlackList = value;
+            command.ClientAccessKind = IsBlackList ? ClientAccessKind.BlackList : ClientAccessKind.WhiteList;
+            ModuleApiStep.ClientAccessKind = command.ClientAccessKind;
+
+            var data = await apiInvoker.ExecuteAsync(
+                RestMethod.PUT,
+                $"api/moduleApis/{ModuleApiId}/moduleApiSteps",
+                command,
+                htmlElement: $"#moduleApiStepClient_list");
+            if (data)
+            {
+                await uiTools.Notification(UITools.MessageType.Success, "گام با موفقیت ویرایش شد");
+                StateHasChanged();
+
+            }
+        }
+    }
+
+}

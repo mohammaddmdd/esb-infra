@@ -1,0 +1,48 @@
+﻿<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/">
+  <S:Header>
+    <WorkContext xmlns="http://oracle.com/weblogic/soap/workarea/">rO0ABXoAAAHFABp3ZWJsb2dpYy5hcHAuQVNBcHBsaWNhdGlvbgAAANYAAAAjd2VibG9naWMud29ya2FyZWEuU3RyaW5nV29ya0NvbnRleHQADDEzOTgwNDMxLjM3MAAhd2VibG9naWMuYXBwLkFTTWFuYWdlckFwcGxpY2F0aW9uAAAA1gAAACN3ZWJsb2dpYy53b3JrYXJlYS5TdHJpbmdXb3JrQ29udGV4dAAMMTM5NzA4MTIuODYyABt3ZWJsb2dpYy5hcHAuQ0lGQXBwbGljYXRpb24AAADWAAAAI3dlYmxvZ2ljLndvcmthcmVhLlN0cmluZ1dvcmtDb250ZXh0AAwxMzk4MDIwOS41NDYAIndlYmxvZ2ljLmFwcC5Mb2dTZXJ2aWNlQXBwbGljYXRpb24AAADWAAAAI3dlYmxvZ2ljLndvcmthcmVhLlN0cmluZ1dvcmtDb250ZXh0AAsxMzk3MTAwMi43NgAjd2VibG9naWMuYXBwLk1lcmNoYW50V2ViU2VydmljZV9lYXIAAADWAAAAI3dlYmxvZ2ljLndvcmthcmVhLlN0cmluZ1dvcmtDb250ZXh0AA5WMTM5NzEwMDUuMTAwMAAA</WorkContext>
+  </S:Header>
+  <S:Body>
+    <ns0:loginResponse xmlns:ns0="http://ws.sepah.com/">
+      <return>
+        <CId>218992688</CId>
+        <approverDate>20160721</approverDate>
+        <approverType>SABTASNAD</approverType>
+        <confirmList>
+          <code>0</code>
+          <description>رمز ثابت</description>
+          <name>Static</name>
+        </confirmList>
+        <confirmList>
+          <code>2</code>
+          <description>پیامک</description>
+          <name>SMS</name>
+        </confirmList>
+        <confirmList>
+          <code>4</code>
+          <description>دستگاه رمز ساز</description>
+          <name>OTP</name>
+        </confirmList>
+        <customerGateList>
+          <dateCreate>13950826</dateCreate>
+          <gate>
+            <code>5</code>
+            <latinName>INTERANET</latinName>
+            <name>اینترانت</name>
+          </gate>
+          <lockPasswordWrong>false</lockPasswordWrong>
+          <nickname>218992688</nickname>
+          <status>true</status>
+          <timeChangePassword>0</timeChangePassword>
+        </customerGateList>
+        <customerType>LegalCustomer</customerType>
+        <dateChangePassword>null</dateChangePassword>
+        <dateCreate>105802</dateCreate>
+        <fCustId>21329987</fCustId>
+        <sessionId>J4fUIxpZ4PEmEDlMMcmVG6IZLJos1GRvoKvPpxdxuxQFlgi5yT1X!-224561687!1571222133337</sessionId>
+        <timeCreate>105802</timeCreate>
+        <validateCustomer>VALID</validateCustomer>
+      </return>
+    </ns0:loginResponse>
+  </S:Body>
+</S:Envelope>

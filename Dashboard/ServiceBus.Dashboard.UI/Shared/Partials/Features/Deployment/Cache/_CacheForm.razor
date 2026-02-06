@@ -1,0 +1,24 @@
+﻿@using Newtonsoft.Json;
+@using static ServiceBus.Dashboard.Api.SharedModel.Feature.CacheTools.Models.CacheToolModels;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools
+@inject IJSRuntime jsRuntime;
+
+<div class="modal-body">
+    <JsonViewer 
+        JsonData="@formattedData" 
+        IsEditable="true"/>
+</div>
+
+@code {
+    public string formattedData { get; set; }
+
+    public void LoadData(KeyWithData data)
+    {
+        formattedData = (string.IsNullOrWhiteSpace(data?.Value))
+             ? string.Empty
+             : JsonConvert.SerializeObject(JsonConvert.DeserializeObject(data.Value), Formatting.Indented);
+
+        StateHasChanged();
+    }
+}

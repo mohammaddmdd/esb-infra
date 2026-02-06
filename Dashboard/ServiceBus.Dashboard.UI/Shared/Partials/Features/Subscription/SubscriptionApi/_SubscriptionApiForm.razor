@@ -1,0 +1,131 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Model;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" Id="edit_subscription_api">
+    <DataAnnotationsValidator />
+
+    <div class="card-body">
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="درگاه"
+                                })"
+                               @bind-Value="@subscriptionApiSelectDTO.SubscriptionApi.Port"
+                               ValidationFor="@(()=> subscriptionApiSelectDTO.SubscriptionApi.Port)" />
+            </div>
+            <div class="col-lg-6">
+                <SwitchKt Title="امضای پاسخ" @bind-Value="@subscriptionApiSelectDTO.SubscriptionApi.IsResponseSignMandatory"></SwitchKt>
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SwitchKt Title="رمزگذاری پاسخ" @bind-Value="@subscriptionApiSelectDTO.SubscriptionApi.IsResponseEncryptionMandatory"></SwitchKt>
+            </div>
+            <div class="col-lg-6">
+                <SwitchKt Title="رمزگشایی درخواست" @bind-Value="@subscriptionApiSelectDTO.SubscriptionApi.IsRequestEncryptionMandatory"></SwitchKt>
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SwitchKt Title="فعال" @bind-Value="@subscriptionApiSelectDTO.SubscriptionApi.IsActive"></SwitchKt>
+            </div>
+            <div class="col-lg-6">
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+
+@code {
+
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public int? SubscriptionId { get; set; }
+
+    private SubscriptionApiSelectDTO subscriptionApiSelectDTO = new SubscriptionApiSelectDTO
+        {
+            ModuleApi = new ModuleApiDTO(),
+            SubscriptionApi = new SubscriptionApiDTO()
+        };
+
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(subscriptionApiSelectDTO);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            var model = new UpdateSubscriptionApisCommand();
+            if (subscriptionApiSelectDTO.SubscriptionApi.SubscriptionApiId == 0 || subscriptionApiSelectDTO.SubscriptionApi.SubscriptionApiId == null)
+            {
+                model.AddSubscriptionApis.Add(new SubscriptionApiAddDTO
+                    {
+                        IsRequestEncryptionMandatory = subscriptionApiSelectDTO.SubscriptionApi.IsRequestEncryptionMandatory,
+                        IsResponseEncryptionMandatory = subscriptionApiSelectDTO.SubscriptionApi.IsResponseEncryptionMandatory,
+                        IsResponseSignMandatory = subscriptionApiSelectDTO.SubscriptionApi.IsResponseSignMandatory,
+                        Port = subscriptionApiSelectDTO.SubscriptionApi.Port,
+                        ModuleApiId = subscriptionApiSelectDTO.ModuleApi.Id
+                    });
+            }
+            else
+            {
+                model.UpdateSubscriptionApis.Add(new SubscriptionApiUpdateDTO
+                    {
+                        IsRequestEncryptionMandatory = subscriptionApiSelectDTO.SubscriptionApi.IsRequestEncryptionMandatory,
+                        IsResponseEncryptionMandatory = subscriptionApiSelectDTO.SubscriptionApi.IsResponseEncryptionMandatory,
+                        IsResponseSignMandatory = subscriptionApiSelectDTO.SubscriptionApi.IsResponseSignMandatory,
+                        Port = subscriptionApiSelectDTO.SubscriptionApi.Port,
+                        SubscriptionApiId = subscriptionApiSelectDTO.SubscriptionApi.SubscriptionApiId,
+                        IsActive = subscriptionApiSelectDTO.SubscriptionApi.IsActive
+                    });
+            }
+
+            var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/Subscriptions/{SubscriptionId.Value}/apis", model);
+            if (isOk)
+            {
+                if (subscriptionApiSelectDTO.SubscriptionApi.SubscriptionApiId == 0 || subscriptionApiSelectDTO.SubscriptionApi.SubscriptionApiId == null)
+                    uiTools.Notification(UITools.MessageType.Success, "سرویس ماژول با موفقیت ثبت شد");
+                else
+                    uiTools.Notification(UITools.MessageType.Success, "سرویس ماژول با موفقیت ویرایش شد");
+
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+
+            model = new();
+            subscriptionApiSelectDTO = new SubscriptionApiSelectDTO
+                {
+                    ModuleApi = new ModuleApiDTO(),
+                    SubscriptionApi = new SubscriptionApiDTO()
+                }; ;
+            SubscriptionId = null;
+        }
+    }
+
+    public void SetModel(SubscriptionApiSelectDTO subscriptionApiData)
+    {
+        if (subscriptionApiData is not null)
+        {
+            subscriptionApiSelectDTO.ModuleApi = subscriptionApiData.ModuleApi;
+            subscriptionApiSelectDTO.SubscriptionApi = subscriptionApiData.SubscriptionApi != null ? subscriptionApiData.SubscriptionApi : new SubscriptionApiDTO();
+            StateHasChanged();
+        }
+    }
+}
+

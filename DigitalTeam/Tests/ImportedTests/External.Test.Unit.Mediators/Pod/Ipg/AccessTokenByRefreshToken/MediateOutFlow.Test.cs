@@ -1,0 +1,46 @@
+﻿using Xunit;
+using Newtonsoft.Json;
+using System.Threading.Tasks;
+using Test.Unit.Shared.Models;
+using Test.Unit.Infrastructure;
+using Mediator.Ex.PodIpg.AccessTokenByRefreshToken.Models;
+using Test.Unit.Mediators.Pod.Ipg.AccessTokenByRefreshToken.Builders.ResponseModelBuilder;
+
+namespace Test.Unit.Mediators.Pod.Ipg.AccessTokenByRefreshToken
+{
+    public class MediateOutFlow : MediatorInitializer<Mediator.Ex.PodIpg.AccessTokenByRefreshToken.Mediator>
+    {
+        [Theory]
+        [MemberData(nameof(BaseResponseModelBuilder.SuccessModel), MemberType = typeof(ResponseModelBuilder))]
+        public async Task MediateOutFlow_SuccessfulResponseWithCode_SuccessfulResult(InputTest inputTest)
+        {
+            DispatcherMessage.IsSuccessStatusCode = true;
+
+            DispatcherMessage.EndPointResponse = inputTest.RequestBody;
+            await Mediator.MediateOutFlow(DispatcherMessage, Logger, RequestManager, CacheService);
+
+            var actual = JsonConvert.DeserializeObject<EsbStandardSuccessResponse<ResultData>>(DispatcherMessage.EndPointResponse);
+
+            Assert.True(actual.IsSuccess);
+            Assert.Null(actual.ErrorList);
+            Assert.NotNull(actual.ResultData);
+            Assert.Contains(actual.RsCode, inputTest.RsCode);
+        }
+
+        [Theory]
+        [MemberData(nameof(ResponseModelBuilder.UnsuccessModel), MemberType = typeof(ResponseModelBuilder))]
+        public async Task MediateOutFlow_UnSuccessfulResponse_UnSuccessfulResult(InputTest inputTest)
+        {
+            DispatcherMessage.IsSuccessStatusCode = false;
+
+            DispatcherMessage.EndPointResponse = inputTest.RequestBody;
+            await Mediator.MediateOutFlow(DispatcherMessage, Logger, RequestManager, CacheService);
+
+            var actual = JsonConvert.DeserializeObject<EsbStandardResponse>(DispatcherMessage.EndPointResponse);
+
+            Assert.Null(actual.ErrorList);
+            Assert.False(actual.IsSuccess);
+            Assert.Contains(actual.RsCode, inputTest.RsCode);
+        }
+    }
+}

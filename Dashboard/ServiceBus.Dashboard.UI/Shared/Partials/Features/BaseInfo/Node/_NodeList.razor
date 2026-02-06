@@ -1,0 +1,161 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Nodes.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Nodes.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_create_node" Title="@nodeModalText" ModalSize="ModalSize.sm" AV_Policy="@(Permission.BaseInfo_Node.GetAccessKey(AccessMode.Create))">
+    <_NodeForm OnSuccess="OnCreated"></_NodeForm>
+</_Modal>
+
+<_Modal Id="modal_edit_node" Title="@nodeModalText" ModalSize="ModalSize.sm" AV_Policy="@(Permission.BaseInfo_Node.GetAccessKey(AccessMode.Edit))">
+    <_NodeForm @ref="nodeForm" OnSuccess="OnEdited" NodeId="NodeId"></_NodeForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف نود"
+        OnConfirm="ConfirmRemoveNode" />
+
+<_Card Id="base_info_node_list" AV_Policy="@(Permission.BaseInfo_Node.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست نود‌ها">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_node" AV_Policy="@(Permission.BaseInfo_Node.GetAccessKey(AccessMode.Create))"> ثبت نود</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="nodeList"
+                     Pageable="true"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Title="آی پی" Field="Ip" />
+                <GridColumn Title="نام سیستم" Field="MachineName" />
+
+                <GridColumn Width="200px">
+                    <Template>
+                        @{
+                            var currItem = context as NodeDTO;
+                            <_SelectButton Title="عملیات" TItem="NodeDTO">
+                                <_SelectButtonItem TItem="NodeDTO" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.BaseInfo_Node.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="NodeDTO" Title="حذف" Data="currItem" OnClick="OnDelete" AV_Policy="@(Permission.BaseInfo_Node.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<NodeDTO> nodeList = new();
+
+    private UpdateNodeCommand? NodeData { get; set; }
+    private int? NodeId { get; set; }
+    private string nodeModalText => NodeId.HasValue ? "ویرایش نود" : "ثبت نود";
+    private _Alert? deleteAlert;
+    private _NodeForm? nodeForm;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_Node.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        NodeData = null;
+        NodeId = null;
+
+        var _nodeList = await apiInvoker.ExecuteAsync<List<NodeDTO>>(RestMethod.GET, "/api/Nodes", htmlElement: "#base_info_node_list");
+        if (_nodeList.IsSuccess)
+        {
+            nodeList = _nodeList.Data;
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<NodeDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_node", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_node", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnEdit(NodeDTO nodeDto)
+    {
+        nodeForm.SetModel(nodeDto);
+        uiTools.ModalHandler("#modal_edit_node", UITools.ModalState.Show);
+    }
+
+    private void OnDelete(NodeDTO nodeDto)
+    {
+        NodeData = new UpdateNodeCommand() { Ip = nodeDto.Ip, MachineName = nodeDto.MachineName };
+        NodeId = nodeDto.Id;
+
+        deleteAlert.ShowAlert(description: $"آیا از حذف نود {NodeData.MachineName} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveNode()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/Nodes/{NodeId}", htmlElement: "#base_info_node_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"نود {NodeData.MachineName} با موفقیت حذف شد");
+            await LoadData();
+        }
+        NodeData = null;
+        NodeId = null;
+    }
+
+    private async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_node", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#modal_edit_node", UITools.ModalState.Hide);
+
+        NodeData = null;
+        await LoadData();
+    }
+}

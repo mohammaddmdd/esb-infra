@@ -1,0 +1,17 @@
+﻿using ServiceBus.ApiGateway.Core.Business.Exceptions;
+using ServiceBus.ApiGateway.Core.Business.MessageQueue;
+using System.Collections.Generic;
+
+namespace Mediator.In.ModernBanking.SearchMandateTransaction.Helpers
+{
+    public class Validator
+    {
+        public static void ValidateToken(DispatcherMessage dispatcherMessage)
+        {
+            if (!dispatcherMessage.RequestHeaders.ContainsKey("AccessToken"))
+                throw new MediatorException("Invalid input", 1038, new List<ErrorItem> { new ErrorItem { Code = 2941, Desc = "", ParamName = "AccessToken", ParamPath = "Header" } });
+            else
+                dispatcherMessage.RequestHeaders["Authorization"] = new[] { dispatcherMessage.RequestHeaders["AccessToken"].GetValue(0).ToString() };
+        }
+    }
+}

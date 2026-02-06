@@ -1,0 +1,24 @@
+.ngx-pagination {
+  background-color: #f9f9f9;
+  padding: 10px;
+  text-align: center;
+  border: 1px dotted #d2d2d2;
+}
+
+.ngx-pagination a, .ngx-pagination button {
+  color: #677482;
+}
+
+.ngx-pagination .current {
+  background: #577c96 !important;
+  border-radius: 50%;
+}
+
+ngx-pagination li a:hover, ngx-pagination li a:focus {
+  text-decoration: none !important;
+}
+
+.ngx-pagination a:hover, .ngx-pagination button:hover {
+  background: #cfdde6;
+  border-radius: 50%;
+}

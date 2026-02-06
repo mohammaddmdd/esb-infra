@@ -1,0 +1,39 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Extensions.Configuration;
+
+namespace Mediator.Ex.Sitaad.Safteh.RoleInquiry.Helpers
+{
+    public static class CommonHelper
+    {
+        private static IConfiguration _configuration;
+
+        // Set configuration (should be called at startup)
+        public static void SetConfiguration(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        // Get configuration value by key
+        public static string GetConfig(string key)
+        {
+            if (_configuration == null)
+                throw new InvalidOperationException("Configuration not set.");
+            return _configuration[key];
+        }
+
+        // Get configuration value from a dictionary (for testability)
+        public static string GetConfig(Dictionary<string, string> config, string key)
+        {
+            if (config == null || !config.ContainsKey(key))
+                return null;
+            return config[key];
+        }
+
+        // Error handling utility
+        public static Exception CreateError(string message, Exception inner = null)
+        {
+            return new Exception(message, inner);
+        }
+    }
+}

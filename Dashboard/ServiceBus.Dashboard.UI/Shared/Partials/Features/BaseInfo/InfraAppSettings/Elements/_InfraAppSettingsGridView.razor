@@ -1,0 +1,85 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.InfraAppSettings.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.InfraAppSettings.Models;
+@inject ApiInvoker apiInvoker;
+
+<div class="d-flex flex-wrap py-5">
+    <!--begin::Col-->
+    <div class="flex-equal me-5">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">مقدار</td>
+                    <td class="text-gray-800">
+                        @if (InfraAppSettingsSelect != null && InfraAppSettingsSelect.IsEncrypted)
+                        {
+@*                             <button type="button" class="btn btn-primary btn-sm" @onclick="DecryptRsa">مشاهده مقدار</button>
+ *@
+                            <AV Policy="@(Permission.BaseInfo_InfraAppSettingValue.GetAccessKey(AccessMode.View))">
+                                <span class="badge badge-secondary" @onclick="DecryptRsa" title="مشاهده مقدار" hidden="@HiddenTag"><i class="bi bi-eye-fill"></i></span>
+                                &nbsp;&nbsp;&nbsp;
+                            </AV>
+                            @InfraAppSettingsSelect?.Default_Value
+                        }
+                        else
+                        {
+                            @InfraAppSettingsSelect?.Default_Value
+                        }
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">رمزنگاری</td>
+                    <td class="text-gray-800">
+                        @if (InfraAppSettingsSelect != null && InfraAppSettingsSelect.IsEncrypted)
+                        {
+                            <div class="badge badge-light-success">فعال</div>
+                        }
+                        else
+                        {
+                            <div class="badge badge-light-danger">غیر فعال</div>
+                        }
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">تاریخ ایجاد</td>
+                    <td class="text-gray-800">@InfraAppSettingsSelect?.InsertDate?.ToShamsiDateTime()</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">توضیحات</td>
+                    <td class="text-gray-800">@InfraAppSettingsSelect?.Description</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+    <!--begin::Col-->
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px"></td>
+                    <td class="text-gray-800"></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px"></td>
+                    <td class="text-gray-800"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!--end::Col-->
+</div>
+@code {
+    [Parameter] public InfraAppSettingDto InfraAppSettingsSelect { get; set; }
+    [Parameter] public bool HiddenTag { get; set; }
+
+    private async Task DecryptRsa()
+    {
+        var encryptRsa = await apiInvoker.ExecuteAsync<string>(RestMethod.POST, "Api/InfraAppSettings/DecryptRsa", new TextCommand { Text = InfraAppSettingsSelect.Default_Value });
+        if (encryptRsa.IsSuccess)
+        {
+            InfraAppSettingsSelect.Default_Value = encryptRsa.Data;
+            HiddenTag = true;
+            StateHasChanged();
+        }
+    }
+}

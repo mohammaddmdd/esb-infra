@@ -1,0 +1,127 @@
+<h4 class="title-page">وضعیت سیستم<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<form #form="ngForm">
+  <div class="form-horizontal">
+    <div class="form-group col-md-6">
+      <div class="col-md-12 col-md-pull-3 form-direction-elm">
+        <button class="btn btn-primary" (click)="getEsbStatuses()">بررسی وضعیت<span class="glyphicon glyphicon-search"></span></button>
+      </div>
+    </div>
+    <div class="form-group col-md-6">
+      <label class="control-label col-md-3 col-md-push-9" style="direction:rtl">زمان بروزرسانی</label>
+      <div class="col-md-9 col-md-pull-3 form-direction-elm">
+        <input type="text" class="form-control" id="lastTimeUpdate" name="lastTimeUpdate"
+               [(ngModel)]="lastTimeUpdate" readonly="readonly">
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="col-md-12">
+  <div class="form-group clearfix">
+    <kendo-grid #grid class="k-rtl"
+                [data]="gridData"
+                [pageSize]="state.take"
+                [skip]="state.skip"
+                [sort]="state.sort"
+                [filter]="state.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                    }"
+                (pageChange)="pageChange($event)">
+      <kendo-grid-column title="ردیف">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="name" title="نام">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.name}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="status" title="وضعیت" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <div *ngIf="dataItem.status != 'Healthy'">
+            <span class="glyphicon glyphicon-remove" title="ناسالم"> ناسالم </span>
+          </div>
+          <div *ngIf="dataItem.status == 'Healthy'">
+            <span class="glyphicon glyphicon-ok" title="سالم"> سالم </span>
+          </div>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="description" title="توضیحات" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.description}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="exception" title="پیغام خطا" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.exception}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="dataString" title="داده ها" [filterable]="false">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{dataItem.dataString}}
+        </ng-template>
+      </kendo-grid-column>
+    </kendo-grid>
+  </div>
+</div>
+
+<!--<div class="row" style="display: none">
+  <div class="table-section col-md-12 clearfix">
+    <div class="form-horizontal">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>ردیف</th>
+            <th>نام</th>
+            <th>وضعیت</th>
+            <th>توضیحات</th>
+            <th>پیغام خطا </th>
+            <th>داده ها</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="esbStatusItems;">
+          <tr *ngFor="let esbStatusItem of esbStatusItems; let i = index" [attr.data-index]="i">
+            <td>{{i+1}}</td>
+            <td>
+              <div>
+                {{esbStatusItem.name}}
+              </div>
+            </td>
+            <td *ngIf="esbStatusItem.status != 'Healthy'">
+              <span class="glyphicon glyphicon-remove" title="ناسالم"></span>
+            </td>
+            <td *ngIf="esbStatusItem.status == 'Healthy'">
+              <span class="glyphicon glyphicon-ok" title="سالم"></span>
+            </td>
+
+            <td>
+              <div>
+                {{esbStatusItem.description}}
+              </div>
+            </td>
+            <td>
+              <div>
+                {{esbStatusItem.exception}}
+              </div>
+            </td>
+            <td>
+              <div>
+                {{esbStatusItem.dataString}}
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>-->

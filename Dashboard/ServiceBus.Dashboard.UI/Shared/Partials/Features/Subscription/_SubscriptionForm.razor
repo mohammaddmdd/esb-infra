@@ -1,0 +1,228 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Model;
+@using ServiceBus.Dashboard.Feature.Clients.Models;
+@using ServiceBus.Dashboard.Feature.Customers.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@using Telerik.Blazor.Extensions
+@using Telerik.DataSource
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" Id="edit_subscription">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=true,
+                                    Title="مشتری",
+                                    Disabled = SubscriptionId.HasValue ? true : false
+                                })"
+                Items="@customers"
+                TValue="int"
+                OnChange="@(async (int value) => await OnSelectChange(value))"
+                @bind-Value="@customerId"
+                ValidationFor="@(()=>customerId)" />
+            </div>
+            <div class="col-lg-6">
+                @if (SubscriptionId.HasValue)
+                {
+                    <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=true,
+                                    Title="کلاینت",
+                                    Disabled = SubscriptionId.HasValue ? true : false
+                                })"
+                    Items="@clients"
+                    TValue="int"
+                    @bind-Value="@createSubscriptionCommand.ClientId"
+                    ValidationFor="@(()=>createSubscriptionCommand.ClientId)" />
+                }
+                else
+                {
+                    <label class="form-control-label">
+                        کلاینت 
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <TelerikComboBox @ref=telerikComboBox Data="@clientFilteredList" TextField="Value" ValueField="Key"
+                    @bind-Value="@createSubscriptionCommand.ClientId"
+                    OnRead="@ReadItems"
+                    ClearButton="true" Filterable="true"
+                    Placeholder="لطفا یک آیتم انتخاب نمایید"
+                    DebounceDelay="@DebounceDelay"
+                    TValue="int"
+                    TItem="KeyValuePair<int, string>">
+                    </TelerikComboBox>
+                }
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=true,
+                                    Title="ماژول",
+                                    Disabled = SubscriptionId.HasValue ? true : false
+                                })"
+                Items="@modules"
+                TValue="int"
+                @bind-Value="@createSubscriptionCommand.ModuleId"
+                ValidationFor="@(()=>createSubscriptionCommand.ModuleId)" />
+            </div>
+            <div class="col-lg-6">
+                <SwitchKt Title="فعال" @bind-Value="@createSubscriptionCommand.IsActive"></SwitchKt>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+
+@code {
+
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public int? SubscriptionId { get; set; }
+
+    private CreateSubscriptionCommand createSubscriptionCommand = new();
+
+    private EditContext editContext;
+    private List<KeyValuePair<int, string>> customers { get; set; } = new();
+    private List<KeyValuePair<int, string>> clients { get; set; } = new();
+    private List<KeyValuePair<int, string>> modules { get; set; } = new();
+    private int customerId { get; set; }
+    private List<KeyValuePair<int, string>> clientFilteredList = new();
+    private int DebounceDelay { get; set; } = 300;
+
+    private TelerikComboBox<KeyValuePair<int, string>,int>? telerikComboBox ;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        createSubscriptionCommand = new CreateSubscriptionCommand();
+        editContext = new EditContext(createSubscriptionCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        customers.Add(new KeyValuePair<int, string>(-1, "لطفا یک آیتم انتخاب نمایید"));
+        var customerList = await apiInvoker.ExecuteAsync<List<CustomerDTO>>(RestMethod.GET, "/api/customers");
+        if (customerList.IsSuccess)
+            customers.AddRange(customerList.Data.Select(m => new KeyValuePair<int, string>(m.Id, m.Name)));
+
+        modules.Add(new KeyValuePair<int, string>(-1, "لطفا یک آیتم انتخاب نمایید"));
+        var moduleList = await apiInvoker.ExecuteAsync<List<ModuleDTO>>(RestMethod.GET, "/api/modules");
+        if (moduleList.IsSuccess)
+            modules.AddRange(moduleList.Data.Select(m => new KeyValuePair<int, string>(m.Id, m.Name)));
+    }
+
+    private async Task OnSelectChange(int val)
+    {
+        if (!SubscriptionId.HasValue)
+        {
+            await GetPagedClientList("");
+            telerikComboBox?.Rebind();
+        }
+        StateHasChanged();
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (SubscriptionId.HasValue)
+            {
+                var updateSubscriptionCommand = new UpdateSubscriptionCommand()
+                    {
+                        IsActive = createSubscriptionCommand.IsActive,
+                        SubscriptionId = SubscriptionId.Value
+                    };
+
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/Subscriptions", updateSubscriptionCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "دسترسی با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+                updateSubscriptionCommand = new();
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/Subscriptions", createSubscriptionCommand);
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "دسترسی با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            createSubscriptionCommand = new();
+            SubscriptionId = null;
+        }
+    }
+
+    public void SetModel(SubscriptionDTO subscriptionData)
+    {
+        if (subscriptionData is not null)
+        {
+            SubscriptionId = subscriptionData.SubscriptionId;
+            createSubscriptionCommand.IsActive = subscriptionData.IsActive;
+            createSubscriptionCommand.ClientId = subscriptionData.ClientId;
+            createSubscriptionCommand.ModuleId = subscriptionData.ModuleId;
+            customerId = subscriptionData.CustomerId;
+            clients.Add(new KeyValuePair<int, string>(subscriptionData.ClientId, subscriptionData.ClientName));
+
+            StateHasChanged();
+        }
+    }
+    protected async Task ReadItems(ComboBoxReadEventArgs args)
+    {
+        if (customerId <= 0)
+            return;
+
+        if (args.Request.Filters != null && args.Request.Filters.Count > 0)
+        {
+            var filter = args.Request.Filters[0] as Telerik.DataSource.FilterDescriptor;
+            string userinput = filter.Value.ToString();
+            await GetPagedClientList(userinput);
+        }
+        else
+        {
+            if (clientFilteredList.Count == 0)
+                await GetPagedClientList("");
+        }
+
+        args.Data = clientFilteredList;
+    } 
+
+    public async Task GetPagedClientList(string value)
+    {
+         var queryString = $"?top=10&$orderby=name";
+        if (customerId > 0)
+            queryString += $"&CustomerId={customerId}";
+        if (!string.IsNullOrEmpty(value))
+            queryString += "&$filter=(contains(tolower(name),%27" + value.ToLower() + "%27))";
+
+        var _clientList = await apiInvoker.ExecuteAsync<MyPageResult>(RestMethod.GET, "/api/Clients/GetClients" + queryString, htmlElement: "edit_subscription");
+
+        if (_clientList.IsSuccess)
+        {
+            if (_clientList.Data?.Items != null)
+            {
+                clientFilteredList = new();
+                clientFilteredList.Add(new KeyValuePair<int, string>(-1, "لطفا یک آیتم انتخاب نمایید"));
+                clientFilteredList.AddRange(_clientList.Data?.Items.Select(m => new KeyValuePair<int, string>(m.Id, m.Name)));
+            }
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+}
+

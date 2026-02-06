@@ -1,0 +1,203 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.ModuleApis.Models;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<_Modal Id="@decisionComponentCreateId" Title="ثبت تصمیم گیری" AV_Policy="@(Permission.ModuleApiStepDecision.GetAccessKey(AccessMode.Create))">
+    <_DecisionForm ModuleApiId="ModuleApiId" ModuleApiStepId="ModuleApiStepId" OnSuccess="OnSuccess" />
+</_Modal>
+
+<_Modal Id="@decisionComponentEditId" Title="ویرایش تصمیم گیری" AV_Policy="@(Permission.ModuleApiStepDecision.GetAccessKey(AccessMode.Edit))">
+    <_DecisionForm @ref="decisionFormComponent" ModuleApiId="ModuleApiId" ModuleApiStepId="ModuleApiStepId" OnSuccess="OnSuccess" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف تصمیم"
+        OnConfirm="ConfirmRemoveItem" />
+
+<_Card AV_Policy="@(Permission.ModuleApiStepDecision.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست تصمیمات سرویس">
+        <div class="card-toolbar">
+            <_ModalButton Id="@decisionComponentCreateId" Class="btn btn-sm btn-primary" AV_Policy="@(Permission.ModuleApiStepDecision.GetAccessKey(AccessMode.Create))">ثبت تصمیم جدید</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody Id="@decisionComponentViewId">
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="gridItems"
+                     Pageable="true"
+                     OnStateChanged="(GridStateEventArgs<ModuleApiDecisionMappingDto> args) =>OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <DetailTemplate>
+                @{
+                    var currItem = context as ModuleApiDecisionMappingDto;
+                    <div class="d-flex flex-wrap py-5">
+                        <div class="flex-equal me-5">
+                            <table class="table table-flush fw-semibold gy-1">
+                                <tbody>
+                                    @if (currItem.Kind.ToLower() == "goto")
+                                    {
+                                        <tr>
+                                            <td class="text-muted min-w-135px w-135px">نتیجه</td>
+                                            <td class="text-gray-800"><div class="ltr">@($"GoTo mediator step [{currItem.GotoIndex}]")</div></td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td class="text-muted min-w-135px w-135px">نوع صحت مقایسه</td>
+                                            <td class="text-gray-800"><div class="ltr">@($"Return StatusCode {currItem.HttpStatusCode} ({currItem.ContentType})")</div></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted min-w-135px w-135px">نتیجه</td>
+                                            <td class="text-gray-800"><div class="ltr">@currItem.Response</div></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+            </DetailTemplate>
+            <GridColumns>
+                <GridColumn Field="Index" Title="ایندکس" />
+                <GridColumn Title="شرط تصمیم" TextAlign="ColumnTextAlign.Left">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiDecisionMappingDto;
+                            <div class="ltr">@($"@({currItem.Parameter}) [{currItem.ParamType}] {currItem.Condition} {currItem.Value}")</div>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Title="نتیجه" TextAlign="ColumnTextAlign.Left">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiDecisionMappingDto;
+                            if (currItem.Kind.ToLower() == "goto")
+                            {
+                                <div class="ltr">@($"GoTo mediator step [{currItem.GotoIndex}]")</div>
+                            }
+                            else
+                            {
+                                <div class="ltr">@($"Return StatusCode {currItem.HttpStatusCode} ({currItem.ContentType})")</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                @*<GridColumn Field="PropValuePaths" Title="مسیر مقدار دهی" TextAlign="ColumnTextAlign.Left" />*@
+                <GridColumn Width="250px">
+                    <Template>
+                        @{
+                            var currItem = context as ModuleApiDecisionMappingDto;
+                            <AV Policy="@(Permission.ModuleApiStepDecision.GetAccessKey(AccessMode.Edit))">
+                                <button class="btn btn-sm btn-light btn-active-light-warning" @onclick="@(_=>OnEditItem(currItem))">ویرایش</button>
+                            </AV>
+                            <AV Policy="@(Permission.ModuleApiStepDecision.GetAccessKey(AccessMode.Delete))">
+                                <button class="btn btn-sm btn-light btn-active-danger" @onclick="@(_=>OnDeleteItem(currItem))">حذف</button>
+                            </AV>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    [Parameter] public int ModuleApiId { get; set; }
+    [Parameter] public Guid ModuleApiStepId { get; set; }
+    [Parameter] public Action? StateChanged{ get; set; }
+
+    private List<ModuleApiDecisionMappingDto> gridItems = new();
+    private ModuleApiDecisionMappingDto? selectedItem;
+    private _DecisionForm? decisionFormComponent;
+    private _Alert deleteAlert;
+
+    private string decisionComponentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string decisionComponentCreateId = Guid.NewGuid().ToString().Insert(0, "id_");
+    private string decisionComponentEditId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadData();
+
+        if (StateChanged is not null)
+            StateChanged();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ModuleApiDecisionMappingDto> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        var data = await apiInvoker.ExecuteAsync<List<ModuleApiDecisionMappingDto>>(
+            RestMethod.GET,
+            $"/api/moduleApis/{ModuleApiId}/GetModuleApiDecisionMappings/{ModuleApiStepId}",
+            htmlElement: $"#{decisionComponentViewId}");
+        if (data.IsSuccess)
+        {
+            gridItems = data.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    public async void OnSuccess(ModuleApiDecisionMappingDto dto)
+    {
+        uiTools.ModalHandler($"#{decisionComponentCreateId}", UITools.ModalState.Hide);
+        uiTools.ModalHandler($"#{decisionComponentEditId}", UITools.ModalState.Hide);
+
+        selectedItem = null;
+        await LoadData();
+    }
+
+    private void OnEditItem(ModuleApiDecisionMappingDto item)
+    {
+        if (decisionFormComponent is not null)
+        {
+            decisionFormComponent.SetData(item);
+            uiTools.ModalHandler($"#{decisionComponentEditId}", UITools.ModalState.Show);
+        }
+    }
+
+    private void OnDeleteItem(ModuleApiDecisionMappingDto item)
+    {
+        selectedItem = item;
+        deleteAlert.ShowAlert(description: $"آیا از حذف تصمیم گیری {selectedItem.Parameter} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveItem()
+    {
+        var data = await apiInvoker.ExecuteAsync(
+            RestMethod.DELETE,
+            $"api/moduleapis/{ModuleApiId}/DeleteModuleApiDecisionMapping/{selectedItem.Id}",
+            htmlElement: $"#{decisionComponentViewId}");
+        if (data)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"تصمیم گیری {selectedItem.Parameter} با موفقیت حذف شد");
+            selectedItem = null;
+            await LoadData();
+        }
+    }
+}

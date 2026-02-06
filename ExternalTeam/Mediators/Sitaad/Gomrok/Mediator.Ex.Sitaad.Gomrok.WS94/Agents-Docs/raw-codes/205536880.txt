@@ -1,0 +1,29 @@
+// Models/Result.cs
+using Newtonsoft.Json;
+using Mediators.New.Sitaad.Models.Submodels;
+using Mediators.New.Sitaad.Shared;
+using System.Collections.Generic;
+
+namespace Mediators.New.Sitaad.Models
+{
+    public class Result
+    {
+        public int RsCode { get; set; }
+        public bool IsSuccess { get; set; }
+        public string Message { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public ResultData ResultData { get; set; }
+        public List<string> ErrorList { get; set; }
+
+        public static Result Create(int rsCode, string message, Info info = null)
+        {
+            return new Result
+            {
+                RsCode = rsCode,
+                IsSuccess = rsCode == (int)RsCodeType.SuccessResult,
+                Message = message,
+                ResultData = ResultData.Create(info)
+            };
+        }
+    }
+}

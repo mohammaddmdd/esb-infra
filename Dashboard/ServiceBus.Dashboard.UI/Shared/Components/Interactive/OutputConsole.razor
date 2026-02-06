@@ -1,0 +1,112 @@
+﻿@using Microsoft.AspNetCore.SignalR.Client
+@using System.IdentityModel.Tokens.Jwt
+@using System.Collections.Concurrent
+@inject IConfiguration configuration
+@inject UITools uiTools
+@implements IAsyncDisposable
+
+@* <div class="form-group">
+    <label>
+        User:
+        <input @bind="userInput" />
+    </label>
+</div>
+<div class="form-group">
+    <label>
+        Message:
+        <input @bind="messageInput" size="50" />
+    </label>
+</div>
+<button @onclick="Send" disabled="@(!IsConnected)">Send</button>
+
+<hr> *@
+
+@if (messages.Count > 0)
+{
+    <div id="@componentId" class="bg-dark text-light p-6" style="max-height:40vh;overflow:scroll" dir="ltr">
+        @lock (_obj)
+        {
+            foreach (var item in messages)
+            {
+                <span>- @item</span><br />
+                uiTools.ScrolToEnd(componentId);
+            }
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string ConsolKey { get; set; }
+
+    public string componentId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    private HubConnection? hubConnection;
+    private List<string> messages = new List<string>();
+    private string? username;
+    private string? messageInput;
+    private object _obj = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl($"{(configuration["DashboardApi:BaseUrl"]).TrimEnd('/')}/rc")
+            .Build();
+
+        hubConnection.On<string, string>(ConsolKey, (user, message) =>
+        {
+            var encodedMsg = $"{message}";
+            lock (_obj)
+            {
+                messages.Add(encodedMsg);
+            }
+            
+
+            InvokeAsync(() =>
+            {
+
+                StateHasChanged();
+                // lock (_obj)
+                // {
+                //     uiTools.ScrolToEnd(componentId);
+                // }
+                //messages.Clear();
+            });
+        });
+
+        await hubConnection.StartAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            string token = await uiTools.GetFromStorageAsync<string>("accessToken");
+            var jwt = new JwtSecurityToken(token);
+            username = jwt.Claims.First(c => c.Type == "unique_name").Value;
+
+            if (hubConnection is not null)
+            {
+                await hubConnection.SendAsync("RegisterUser", username);
+            }
+        }
+    }
+
+    private async Task Send()
+    {
+        if (hubConnection is not null)
+        {
+            //await hubConnection.SendAsync("RegisterUser", username);
+        }
+    }
+
+    public bool IsConnected =>
+        hubConnection?.State == HubConnectionState.Connected;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+        }
+    }
+}

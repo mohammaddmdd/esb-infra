@@ -1,0 +1,189 @@
+<h4 class="title-page">انتخاب تنظیمات برای سرویس<span class="glyphicon glyphicon-stop"></span></h4>
+<ngx-loading [show]="getIsLoading()" [config]="{ backdropBorderRadius: '2px' }"></ngx-loading>
+<esb-modal (onModalNoConfirmClicked)="onNoConfirmClicked()"
+           (onModalYesConfirmClicked)="onYesConfirmClicked()"
+           *ngIf="displayDeleteConfirmationBox">
+</esb-modal>
+
+<esb-apiViewer [notifier]="apiNotifier" [apiId]="apiIdFromUrl"></esb-apiViewer>
+<div class="col-md-12">
+  <div class="row form-horizontal">
+    <div>
+      <kendo-grid #grid class="k-rtl"
+                  (edit)="appSettingEditHandler($event)"
+                  (cancel)="appSettingCancelHandler($event)"
+                  (save)="appSettingSaveHandler($event)"
+                  [data]="appSetingsData"
+                  [selectable]="selectableSettings"
+                  kendoGridSelectBy="guid"
+                  [selectedKeys]="selectedAppSetting"
+                  [pageSize]="state.take"
+                  [skip]="state.skip"
+                  [sort]="state.sort"
+                  [filter]="state.filter"
+                  [sortable]="true"
+                  [filterable]="true"
+                  (dataStateChange)="appSetingDataStateChange($event)"
+                  [pageable]="{
+                        buttonCount: kendoConsts.buttonCount,
+                        info: kendoConsts.info,
+                        type: kendoConsts.type,
+                        pageSizes: kendoConsts.pageSizes,
+                        previousNext: kendoConsts.previousNext
+                }"
+                  (pageChange)="mediatorPageChange($event)">
+        <kendo-grid-column title="ردیف" width="50">
+          <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{rowIndex + 1}}
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-checkbox-column width="70">
+          <ng-template let-dataItem>
+            <input id="dataItem.guid">
+            <label class="k-checkbox-label" for="dataItem.guid"></label>
+          </ng-template>
+        </kendo-grid-checkbox-column>
+        <kendo-grid-column field="key" title="نام" width="170">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.key" class="input-size" type="text" name="key"
+                   required #key="ngModel" [ngClass]="{'mandatory-input-style':(!key.valid && key.touched)}" />
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAppSetting" [errorProperty]="'key'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="value" title="مقدار " width="170">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.value" class="input-size" type="text" name="value"
+                   required #value="ngModel" [ngClass]="{'mandatory-input-style':(!value.valid && value.touched)}" />
+            <span class="lock-button glyphicon glyphicon-lock" (click)="onEncrypt(dataItem)" title="رمزگذاری"></span>
+            <esb-serverMessageViewer class="server-kendo-validation" [problemDetail]="problemDetailEditAppSetting" [errorProperty]="'value'"></esb-serverMessageViewer>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="group" title="گروه" width="170">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.group" class="input-size" type="text" name="group"
+                   #group="ngModel" [ngClass]="{'mandatory-input-style':(!group.valid && group.touched)}" />
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column field="description" title="توضیحات" width="170">
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <input [(ngModel)]="dataItem.description" class="input-size" type="text" name="description"
+                   #description="ngModel" [ngClass]="{'mandatory-input-style':(!description.valid && description.touched)}" />
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="isEncrypted" title="رمز شده" width="120" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isEncrypted" name="isEncrypted" type="checkbox" [disabled]="true" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+            <label class="switch">
+              <input [(ngModel)]="dataItem.isEncrypted" kendoGridFocusable name="isEncrypted" type="checkbox" />
+              <span class="slider round"></span>
+            </label>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="configTypeText" title="نوع کانفیگ" width="120" filter="boolean">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            {{getConfigTypeName(dataItem.configType)}}
+          </ng-template>
+          <ng-template kendoGridEditTemplate let-dataItem="dataItem">
+            <select [(ngModel)]="dataItem.configType" class="input-size"
+                    name="configType_{{dataItem.id}}" #runningStrategy="ngModel">
+              <option *ngFor="let enumItem of configTypeList" [value]="enumItem.id">{{enumItem.name}}</option>
+            </select>
+          </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-command-column width="100">
+          <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+            <button *ngIf="HasAppSettingUpdateAccess" kendoGridEditCommand [icon]="'pencil'" style="color: #3a6380;border: none;background: transparent !important;" [title]="getLanguageManager().getEdit()"></button>
+            <button kendoGridCancelCommand [icon]="'close'" style="color: #cc2219; border: none; background: transparent;" [title]="getLanguageManager().getCancel()"></button>
+            <button *ngIf="HasAppSettingUpdateAccess" kendoGridSaveCommand [icon]="'check'" style="color: #00a65a;border: none;background: transparent;" [title]="getLanguageManager().getEdit()"></button>
+          </ng-template>
+        </kendo-grid-command-column>
+      </kendo-grid>
+    </div>
+    <div>
+    </div>
+    <form #form="ngForm" data-toggle="validator" (ngSubmit)="onApiAppSettingSubmit(form)">
+      <div class="form-group">
+        <div class="col-md-10 form-direction-elm">
+          <button *ngIf="HasCreateAccess" class="btn btn-success" type="submit"><span class="glyphicon glyphicon-floppy-disk"></span>افزودن</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row">
+  <div class="table-section col-md-12 clearfix">
+    <kendo-grid #grid class="k-rtl"
+                (remove)="removeHandler($event)"
+                [data]="gridData"
+                [pageSize]="apiAppSettingState.take"
+                [skip]="apiAppSettingState.skip"
+                [sort]="apiAppSettingState.sort"
+                [filter]="apiAppSettingState.filter"
+                [sortable]="true"
+                [filterable]="true"
+                (dataStateChange)="dataStateChange($event)"
+                [pageable]="{
+                        buttonCount: appSettingKendoConsts.buttonCount,
+                        info: appSettingKendoConsts.info,
+                        type: appSettingKendoConsts.type,
+                        pageSizes: appSettingKendoConsts.pageSizes,
+                        previousNext: appSettingKendoConsts.previousNext
+                }"
+                (pageChange)="pageChange($event)">
+
+      <kendo-grid-excel fileName="apiApiSettings.xlsx"></kendo-grid-excel>
+      <kendo-grid-column title="{{getLanguageManager().getRow()}}" width="50">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+          {{rowIndex + 1}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="appSetting.key" title="نام">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.appSetting.key">{{dataItem.appSetting.key}}</span>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="appSetting.value" title="مقدار">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.appSetting.value">{{dataItem.appSetting.value}}</span>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="appSetting.group" title="گروه">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.appSetting.group">{{dataItem.appSetting.group}}</span>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="appSetting.description" title="توضیحات">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          <span [title]="dataItem.appSetting.description">{{dataItem.appSetting.description}}</span>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="appSetting.isEncrypted" title="رمز شده" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+          <label class="switch">
+            <input [(ngModel)]="dataItem.appSetting.isEncrypted" name="appSetting.isEncrypted" type="checkbox" [disabled]="true" />
+            <span class="slider round"></span>
+          </label>
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-column field="configTypeText" title="نوع کانفیگ" width="120" filter="boolean">
+        <ng-template kendoGridCellTemplate let-dataItem>
+          {{getConfigTypeName(dataItem.appSetting.configType)}}
+        </ng-template>
+      </kendo-grid-column>
+      <kendo-grid-command-column width="100">
+        <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem let-isEditing="isEditing">
+          <button *ngIf="HasDeleteAccess" kendoGridRemoveCommand [icon]="'delete'" style="color: #cc2219;border: none;background: transparent;" [title]="getLanguageManager().getDeleteText()"></button>
+        </ng-template>
+      </kendo-grid-command-column>
+    </kendo-grid>
+  </div>
+</div>
+<div class="row" style="display:none">
+</div>

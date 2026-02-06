@@ -1,0 +1,38 @@
+$xx-small-input: 120px;
+$x-small-input: 125px;
+$small-input: 150px;
+$medium-input: 200px;
+$large-input: 220px;
+$x-large-input: 250px;
+
+.input-size {
+  border-radius: 5px;
+  border: 1px #dcd7d7 solid;
+  padding: 5px 5px;
+  height: 30px;
+  text-align: center;
+
+  &.xx-small-input {
+    width: $xx-small-input;
+  }
+
+  &.x-small-input {
+    width: $x-small-input;
+  }
+
+  &.small-input {
+    width: $small-input;
+  }
+
+  &.medium-input {
+    width: $medium-input;
+  }
+
+  &.large-input {
+    width: $large-input;
+  }
+
+  &.x-large-input {
+    width: $x-large-input;
+  }
+}

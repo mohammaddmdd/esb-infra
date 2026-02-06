@@ -1,0 +1,287 @@
+﻿@using ServiceBus.ApiGateway.Core.Business.Enums;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.AppSettings.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.InfraAppSettings.Models;
+@inject ApiInvoker apiInvoker
+@inject AccessManager accessManager
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave">
+	<DataAnnotationsValidator />
+	<div class="card-body">
+		@if (_isAdd)
+		{
+			@if (isPathElementVisible)
+			{
+				<div class="form-group row mb-2">
+				<div class="col-lg-12 mt-2">
+					<label style="direction:rtl; float:right">مسیر:</label>
+					<label style="float:left;direction:ltr; word-wrap:anywhere; max-width:100%;">@_path<span style="color:black; font-weight:800">@infraAppSettingCreateDto.Path</span></label>
+				</div>
+			</div>
+			}
+
+			<div class="form-group row mb-4">
+				<div class="col-lg-12">
+					<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="نام",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام",
+                                    IsLTR=true
+                                })"
+								 @bind-Value="@infraAppSettingCreateDto.Path"
+								 OnInputChanged="OnPathInputTextChanged"
+								 ValidationFor="@(()=>infraAppSettingCreateDto.Path)" />
+				</div>
+			</div>
+		}
+		else
+		{
+			<div class="form-group row mb-4">
+				<div class="col-lg-12">
+					<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="مسیر",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="مسیر",
+                                    IsLTR=true
+                                })"
+								 @bind-Value="@infraAppSettingCreateDto.Path"
+								 ValidationFor="@(()=>infraAppSettingCreateDto.Path)" />
+				</div>
+			</div>
+		}
+
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				<SwitchKt Title="بدون مقدار" @bind-Value="@infraAppSettingCreateDto.EnableDefault_Value"></SwitchKt>
+			</div>
+			<div class="col-lg-6">
+				<SwitchKt Title="رمز شده" @bind-Value="@infraAppSettingCreateDto.IsEncrypted"></SwitchKt>
+			</div>
+		</div>
+		<div class="form-group row mb-4">
+			<div class="col-lg-12">
+				<InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="مقدار",
+                                    Disabled=infraAppSettingCreateDto.EnableDefault_Value,
+                                    IsRequired=false,
+                                    Title="مقدار",
+                                    IsLTR=true,
+                                    ActionOnClick=(()=>{EncryptRSA();}),
+                                    ActionIcon="bi bi-lock-fill"
+                                })"
+								 @bind-Value="@infraAppSettingCreateDto.Default_Value"
+								 ValidationFor="@(()=>infraAppSettingCreateDto.Default_Value)" />
+			</div>
+		</div>
+
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+				<select class="form-select" @bind="@infraAppSettingCreateDto.App_Name">
+					@foreach (var item in @appNames)
+					{
+						<option value="@item.Key">@item.Value</option>
+					}
+				</select>
+			</div>
+			<div class="col-lg-6">
+				<SwitchKt Title="وارد کردن ورژن" @bind-Value="@infraAppSettingCreateDto.IsInputVersion"></SwitchKt>
+			</div>
+		</div>
+
+
+		<div class="form-group row mb-4">
+			<div class="col-lg-6">
+
+				<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="توضیحات",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    IsLTR=false,
+                                    Title="توضیحات"
+                                })"
+							 @bind-Value="@infraAppSettingCreateDto.Description"
+							 ValidationFor="@(()=>infraAppSettingCreateDto.Description)" />
+
+
+			</div>
+			<div class="col-lg-6">
+
+				<InputTextKt SharedFiled="@(new ElementSharedFiled{
+                Placeholder="ورژن را وارد نمایید. مثال: 7.0.0.0",
+                Disabled=!infraAppSettingCreateDto.IsInputVersion,
+                IsVisible=!infraAppSettingCreateDto.IsInputVersion,
+                IsRequired=false,
+                IsLTR=false,
+                Title="ورژن"
+                })"
+							 @bind-Value="@infraAppSettingCreateDto.Using_Version"
+							 ValidationFor="@(()=>infraAppSettingCreateDto.Using_Version)" />
+
+				<select class="form-select" @bind="@infraAppSettingCreateDto.Using_Version" disabled="@infraAppSettingCreateDto.IsInputVersion" hidden="@infraAppSettingCreateDto.IsInputVersion">
+					<option value="-1">لطفا ورژن را انتخاب نمایید</option>
+					@foreach (var item in @FileVersion)
+					{
+						<option value="@item">@item</option>
+					}
+				</select>
+
+			</div>
+		</div>
+
+		<div class="card-footer d-flex justify-content-end">
+			<button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+		</div>
+	</div>
+</EditForm>
+
+@code {
+	[Parameter] public Action OnSuccess { get; set; }
+	[Parameter] public Guid? InfraAppSettingId { get; set; }
+
+	private InfraAppSettingDto infraAppSettingCreateDto = new();
+	private EditContext editContext;
+	private string valuebeforeEncrypte;
+	public List<string> FileVersion = new();
+	private List<KeyValuePair<ApplicationName, string>> appNames { get; set; } = new List<KeyValuePair<ApplicationName, string>>();
+	private string _path;
+	private bool _isAdd;
+	private bool isPathElementVisible = true;
+
+	protected override async Task OnInitializedAsync()
+	{
+		editContext = new EditContext(infraAppSettingCreateDto);
+		editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+		var fileVersion = await apiInvoker.ExecuteAsync<List<string>>(RestMethod.GET, $"/api/InfraAppSettings/version");
+		if (fileVersion.IsSuccess)
+			FileVersion = fileVersion.Data.OrderBy(m => m).ToList();
+
+		appNames.Add(new KeyValuePair<ApplicationName, string>(0, "لطفا برنامه را انتخاب نمایید"));
+		appNames.AddRange(CommonTools.GetEnumLists<ApplicationName>().Select(m => new KeyValuePair<ApplicationName, string>(m.Key, m.Value)).ToList());
+	}
+
+	public async void SetModel(string key, string App_name, Guid? id)
+	{
+		if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(App_name))
+		{
+			var _infraAppSettingList = await apiInvoker.ExecuteAsync<InfraAppSettingDto>(RestMethod.GET, $"/api/InfraAppSettings/GetInfraAppSetting/{App_name}/{key}/{id}");
+			if (_infraAppSettingList.IsSuccess)
+			{
+				infraAppSettingCreateDto.Id = _infraAppSettingList.Data.Id;
+				infraAppSettingCreateDto.Path = _infraAppSettingList.Data.Path;
+				infraAppSettingCreateDto.Default_Value = _infraAppSettingList.Data.Default_Value;
+				infraAppSettingCreateDto.App_Name = _infraAppSettingList.Data.App_Name;
+				infraAppSettingCreateDto.Description = _infraAppSettingList.Data.Description;
+				infraAppSettingCreateDto.IsEncrypted = _infraAppSettingList.Data.IsEncrypted;
+				infraAppSettingCreateDto.Using_Version = _infraAppSettingList.Data.Using_Version;
+			}
+
+			StateHasChanged();
+		}
+	}
+
+	public void SetModelCreate(string key, string App_name, bool isAdd)
+	{
+		_path = string.Empty;
+		_isAdd = isAdd;
+		if (isAdd)
+			_path = key + ".";
+		else
+			infraAppSettingCreateDto.Path = key;
+
+		infraAppSettingCreateDto.App_Name = App_name;
+
+		isPathElementVisible = true;
+
+		StateHasChanged();
+	}
+
+	private async void OnSave()
+	{
+		if (string.IsNullOrWhiteSpace(infraAppSettingCreateDto.App_Name) || infraAppSettingCreateDto.App_Name == "0")
+		{
+			uiTools.Notification(UITools.MessageType.Warning, $"لطفا نام برنامه را انتخاب کنید!");
+			return;
+		}
+
+		if (string.IsNullOrWhiteSpace(infraAppSettingCreateDto.Using_Version) || infraAppSettingCreateDto.Using_Version == "0")
+		{
+			uiTools.Notification(UITools.MessageType.Warning, $"لطفا نام ورژن را انتخاب کنید!");
+			return;
+		}
+
+		if (infraAppSettingCreateDto.IsEncrypted && valuebeforeEncrypte != infraAppSettingCreateDto.Default_Value)
+		{
+			uiTools.Notification(UITools.MessageType.Error, "فیلد مقدار رمز نشده است");
+			return;
+		}
+
+		editContext.NotifyValidationStateChanged();
+		if (editContext.Validate())
+		{
+			if (infraAppSettingCreateDto != null && infraAppSettingCreateDto.Id != Guid.Empty)
+			{
+				var updateCommand = new InfraAppSettingDto()
+					{
+						Id = infraAppSettingCreateDto.Id,
+						Description = infraAppSettingCreateDto.Description,
+						Path = infraAppSettingCreateDto.Path,
+						IsEncrypted = infraAppSettingCreateDto.IsEncrypted,
+						App_Name = infraAppSettingCreateDto.App_Name,
+						Default_Value = infraAppSettingCreateDto.Default_Value,
+						Using_Version = infraAppSettingCreateDto.Using_Version
+					};
+				var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/InfraAppSettings", updateCommand);
+				if (isOk)
+				{
+					uiTools.Notification(UITools.MessageType.Success, "تنظیمات با موفقیت ویرایش شد");
+					if (OnSuccess is not null)
+						OnSuccess();
+				}
+			}
+			else
+			{
+				if (_isAdd)
+				{
+					isPathElementVisible = false;
+					infraAppSettingCreateDto.Path = _path + infraAppSettingCreateDto.Path;
+				}
+
+				var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/InfraAppSettings", infraAppSettingCreateDto);
+				if (isOk)
+				{
+					uiTools.Notification(UITools.MessageType.Success, "تنظیمات با موفقیت ایجاد شد");
+					if (OnSuccess is not null)
+						OnSuccess();
+				}
+			}
+			infraAppSettingCreateDto = new();
+			InfraAppSettingId = null;
+		}
+	}
+
+	public void ResetForm()
+	{
+		infraAppSettingCreateDto = new();
+	}
+
+	private async Task EncryptRSA()
+	{
+		valuebeforeEncrypte = infraAppSettingCreateDto.Default_Value;
+		var encryptRsa = await apiInvoker.ExecuteAsync<string>(RestMethod.POST, "Api/InfraAppSettings/EncryptRsa", new TextCommand { Text = infraAppSettingCreateDto.Default_Value });
+		if (encryptRsa.IsSuccess)
+		{
+			infraAppSettingCreateDto.Default_Value = encryptRsa.Data;
+			infraAppSettingCreateDto.IsEncrypted = true;
+			valuebeforeEncrypte = infraAppSettingCreateDto.Default_Value;
+			StateHasChanged();
+		}
+	}
+
+	private void OnPathInputTextChanged(string value)
+	{
+		infraAppSettingCreateDto.Path = value;
+	}
+}

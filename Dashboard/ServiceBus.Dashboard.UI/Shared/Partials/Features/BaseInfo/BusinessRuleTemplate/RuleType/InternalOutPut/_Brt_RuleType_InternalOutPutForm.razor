@@ -1,0 +1,113 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Commands;
+@using ServiceBus.Dashboard.Feature.BusinessRule.BusinessRuleTemplates.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="base-info-brt-internalOutPut_form">
+    <DataAnnotationsValidator />
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-12">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                            Title="نوع داده",
+                            IsRequired=true
+                         })"
+                          Items="@propTypes"
+                          TValue="Guid"
+                          @bind-Value="@command.PropTypeId"
+                          ValidationFor="@(() =>command.PropTypeId)" />
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    [Parameter] public BrtPropTypeMapDTO? Data { get; set; }
+    [Parameter] public Guid? BusinessRuleTemplateId { get; set; }
+
+    private List<KeyValuePair<Guid, string>> propTypes { get; set; } = new();
+    private BrtPropTypeMapCommand command = new();
+    private EditContext editContext;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(command);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        command.BrtId = BusinessRuleTemplateId ?? Guid.Empty;
+
+        if (Data != null)
+        {
+            command.PropTypeId = Data.PropTypeId;
+            command.Id = Data.Id;
+        }
+
+        return base.OnParametersSetAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await LoadComboBox();
+    }
+
+    private async Task LoadComboBox()
+    {
+        propTypes.Add(new KeyValuePair<Guid, string>(Guid.Empty, "لطفا یک آیتم انتخاب نمایید"));
+        var data = await apiInvoker.ExecuteAsync<List<BrtPropTypeDTO>>(RestMethod.GET, $"/api/BusinessRules/PropTypes");
+        if (data.IsSuccess)
+        {
+            propTypes.AddRange(data.Data.Select(m => new KeyValuePair<Guid, string>(m.Id, m.Name)).ToList());
+            StateHasChanged();
+        }
+
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+
+        if (!editContext.Validate())
+            return;
+
+        if (command.PropTypeId == Guid.Empty)
+        {
+            uiTools.Notification(UITools.MessageType.Error, "انتخاب نوع داده الزامی است");
+            return;
+        }
+
+
+        if (Data != null)
+        {
+            var isOk = await apiInvoker.ExecuteAsync<BrtPropTypeMapDTO>(RestMethod.PUT, $"/api/BusinessRules/PropTypeMaps/{BusinessRuleTemplateId}", command, htmlElement: "#base-info-brt-internalOutPut_form");
+            if (isOk.IsSuccess)
+            {
+                uiTools.Notification(UITools.MessageType.Success, "ویرایش با موفقیت انجام شد");
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+        }
+        else
+        {
+            var isOk = await apiInvoker.ExecuteAsync<BrtPropTypeMapDTO>(RestMethod.POST, $"/api/BusinessRules/PropTypeMaps/{BusinessRuleTemplateId}", command, htmlElement: "#base-info-brt-internalOutPut_form");
+            if (isOk.IsSuccess)
+            {
+                uiTools.Notification(UITools.MessageType.Success, "ثبت با موفقیت انجام شد");
+                if (OnSuccess is not null)
+                    OnSuccess();
+            }
+        }
+        command = new();
+        Data = null;
+
+    }
+}

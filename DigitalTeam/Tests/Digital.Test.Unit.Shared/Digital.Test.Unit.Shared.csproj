@@ -1,0 +1,216 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netcoreapp3.1</TargetFramework>
+		<Configurations>Debug;Release;MediatorPublish</Configurations>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="AutoFixture" Version="4.17.0" />
+		<PackageReference Include="Faker.Net" Version="1.5.138" />
+		<PackageReference Include="AutoMapper" Version="10.1.1" />
+		<PackageReference Include="EntityFramework" Version="6.4.4" />
+		<PackageReference Include="Fare" Version="2.2.1" />
+		<PackageReference Include="microsoft.extensions.caching.memory" Version="5.0.0" />
+		<PackageReference Include="microsoft.extensions.logging" Version="5.0.0" />
+		<PackageReference Include="Microsoft.Owin" Version="4.1.0" />
+		<PackageReference Include="moq" Version="4.14.4" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+		<PackageReference Include="Serilog" Version="2.10.1-dev-01343" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="4.0.1-dev-00874" />
+		<PackageReference Include="System.Configuration.ConfigurationManager" Version="5.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+	  <ProjectReference Include="..\..\..\ServiceBus.ApiGateway.Core.Infra\ServiceBus.ApiGateway.Core.Infra.csproj" />
+	  <ProjectReference Include="..\..\..\ServiceBus.ApiGateway.Infra.DataContext.EF\ServiceBus.ApiGateway.Infra.DataContext.EF.csproj" />
+	  <ProjectReference Include="..\..\..\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+	  <ProjectReference Include="..\..\..\ServiceBus.ApiGateway.NewWebApi\ServiceBus.ApiGateway.NewWebApi.csproj" />
+	  <ProjectReference Include="..\..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+	  <ProjectReference Include="..\..\..\ServiceBus.ApiGateway.Business\ServiceBus.ApiGateway.Business.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Compile Update="Resources\RsCodeResource.Designer.cs">
+	    <DependentUpon>RsCodeResource.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodNotinou2SourceDup.Designer.cs">
+	    <DependentUpon>DgtPodNotinou2SourceDup.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodiumAiProviderSource.Designer.cs">
+	    <DependentUpon>DgtPodiumAiProviderSource.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodPodiumSourceDup.Designer.cs">
+	    <DependentUpon>DgtPodPodiumSourceDup.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodSpaceSourceDup.Designer.cs">
+	    <DependentUpon>DgtPodSpaceSourceDup.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodSSOSource.Designer.cs">
+	    <DependentUpon>DgtPodSSOSource.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\PodNotinouDup.Designer.cs">
+	    <DependentUpon>PodNotinouDup.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodSSOSourceDup.Designer.cs">
+	    <DependentUpon>DgtPodSSOSourceDup.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\PodGetUserProfile.Designer.cs">
+	    <DependentUpon>PodGetUserProfile.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodCorePlatformSourceDup.Designer.cs">
+	    <DependentUpon>DgtPodCorePlatformSourceDup.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodCorePlatformSource.Designer.cs">
+	    <DependentUpon>DgtPodCorePlatformSource.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\PodSiaghDup.Designer.cs">
+	    <DependentUpon>PodSiaghDup.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodPodiumSource.Designer.cs">
+	    <DependentUpon>DgtPodPodiumSource.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodPodiumSource.Designer.cs">
+	    <DependentUpon>DgtPodPodiumSource.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodiumInsertVosoliSource.Designer.cs">
+	    <DependentUpon>DgtPodiumInsertVosoliSource.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\PodIpg.Designer.cs">
+	    <DependentUpon>PodIpg.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\DgtPodNotinou2Source.Designer.cs">
+	    <DependentUpon>DgtPodNotinou2Source.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\PodSiagh.Designer.cs">
+	    <DependentUpon>PodSiagh.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\PodSiagh.Designer.cs">
+	    <DependentUpon>PodSiagh.resx</DependentUpon>
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	  </Compile>
+	  <Compile Update="Resources\ThirdParty\PodNotinou.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>PodNotinou.resx</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Update="Resources\RsCodeResource.resx">
+	    <LastGenOutput>RsCodeResource.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\DgtPodNotinou2SourceDup.resx">
+	    <LastGenOutput>DgtPodNotinou2SourceDup.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\DgtPodiumAiProviderSource.resx">
+	    <LastGenOutput>DgtPodiumAiProviderSource.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\DgtPodPodiumSourceDup.resx">
+	    <LastGenOutput>DgtPodPodiumSourceDup.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\DgtPodSpaceSourceDup.resx">
+	    <LastGenOutput>DgtPodSpaceSourceDup.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\DgtPodSSOSource.resx">
+	    <LastGenOutput>DgtPodSSOSource.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\PodNotinouDup.resx">
+	    <LastGenOutput>PodNotinouDup.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\DgtPodSSOSourceDup.resx">
+	    <LastGenOutput>DgtPodSSOSourceDup.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\PodGetUserProfile.resx">
+	    <LastGenOutput>PodGetUserProfile.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\DgtPodCorePlatformSourceDup.resx">
+	    <LastGenOutput>DgtPodCorePlatformSourceDup.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\DgtPodCorePlatformSource.resx">
+	    <LastGenOutput>DgtPodCorePlatformSource.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\PodSiaghDup.resx">
+	    <LastGenOutput>PodSiaghDup.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\DgtPodPodiumSource.resx">
+	    <LastGenOutput>DgtPodPodiumSource.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\DgtPodiumInsertVosoliSource.resx">
+	    <SubType>Designer</SubType>
+	    <LastGenOutput>DgtPodiumInsertVosoliSource.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\PodIpg.resx">
+	    <LastGenOutput>PodIpg.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\DgtPodNotinou2Source.resx">
+	    <LastGenOutput>DgtPodNotinou2Source.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\PodSiagh.resx">
+	    <LastGenOutput>PodSiagh.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\PodSiagh.resx">
+	    <LastGenOutput>PodSiagh.Designer.cs</LastGenOutput>
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	  </EmbeddedResource>
+	  <EmbeddedResource Update="Resources\ThirdParty\PodNotinou.resx">
+	    <Generator>PublicResXFileCodeGenerator</Generator>
+	    <LastGenOutput>PodNotinou.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	</ItemGroup>
+</Project>

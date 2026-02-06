@@ -1,0 +1,365 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BulkUpdateEnabledField
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Models;
+@using Telerik.Blazor;
+@using Telerik.Blazor.Components;
+@using Telerik.FontIcons;
+@using Telerik.SvgIcons;
+@inject ApiInvoker apiInvoker;
+@inject UITools uiTools;
+@inject AccessManager accessManager;
+
+
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف"
+        OnConfirm="ConfirmRemove" />
+
+<_Modal Id="modal_create_businessRuleTemplate" Title="@addUpdateModalText" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates.GetAccessKey(AccessMode.Create))">
+    <_BusinessRuleTemplateForm OnSuccess="OnCreated"></_BusinessRuleTemplateForm>
+</_Modal>
+
+<_Modal Id="modal_edit_businessRuleTemplate" Title="@addUpdateModalText" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates.GetAccessKey(AccessMode.Edit))">
+    <_BusinessRuleTemplateForm OnSuccess="OnEdited" Data="selectedData" Id="Id"></_BusinessRuleTemplateForm>
+</_Modal>
+
+<_Modal Id="modal_upload_business_template_file" Title="انتخاب سرویس" AV_Policy="@(Permission.MediatorFileUpload.GetAccessKey(AccessMode.View))">
+    <_Upload @ref="uploadTemplateTxtFile"
+             ResultType="ImportBrtFileCommandResponse"
+             RestMethod="RestMethod.POST"
+             AcceptableExtentions=".txt"
+             FieldName="file"
+             OnUploaded="OnTemplateTxtFileOploaded" />
+</_Modal>
+
+<_Alert @ref="confirmOverrideAlert"
+        AlertType="AlertType.Question"
+        Title="بروزرسانی قالب قوانین"
+        Description="رکوردی با اطلاعات ارسالی یافت شد ! آیا میخواهید اطلاعات بروزرسانی گردد ؟"
+        OnConfirm="confirmOverrideAlertOnConfirm" />
+
+<_Card Id="@cardId" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست قالب های قوانین کسب و کار">
+        <div class="card-toolbar">
+            <_SelectButton Title="ثبت قالب جدید" TItem="string" Class="btn btn-sm btn-primary">
+                <_SelectButtonItem TItem="string" Title="دستی" Data="@("")" OnClick="@(_=>{uiTools.ModalHandler("#modal_create_businessRuleTemplate",UITools.ModalState.Show);})" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates.GetAccessKey(AccessMode.Create))" />
+                <_SelectButtonItem TItem="string" Title="بارگذاری فایل" Data="@("")" OnClick="@(_=>{OnTemplateTxtFileOpload();})" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates.GetAccessKey(AccessMode.Create))" />
+            </_SelectButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="gridDatat"
+                     Pageable="true"
+                     Sortable="true"
+                     SelectionMode="@GridSelectionMode.Multiple"
+                     SelectedItemsChanged="@((IEnumerable<BusinessRuleTemplateDTO> items) => OnSelectedRowsChanged(items))"
+                     SelectedItems="@selectedRows"
+                     OnStateChanged="(GridStateEventArgs<BusinessRuleTemplateDTO> args) =>OnKendoChangeState(args)"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+                /
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+                رکورد‌های انتخابی
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridCheckboxColumn Visible="@(gridDatat.Count>0)" Width="30px" />
+                <GridColumn Field="Title" Title="نام">
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleTemplateDTO;
+                            <a href="@PageUrl.BusinessRuleTemplates_Overview_Url(currItem.Id, (int)currItem.RuleType, currItem.Title, currItem.RuleType.ToDescriptionString())">@currItem.Title</a>
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="RuleType" Title="نوع کانفیگ">
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleTemplateDTO;
+                            <span>@currItem.RuleType.ToDescriptionString()</span>
+                        }
+                    </Template>
+                </GridColumn>
+
+                <GridColumn Field="IsActive" Title="فعال">
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleTemplateDTO;
+
+                            var themeColor = currItem.IsActive ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+                            <TelerikToggleButton Selected="@currItem.IsActive" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+                            if (currItem.IsActive)
+                            {
+                                <div style="margin-right:5px" class="badge badge-light-success">فعال</div>
+                            }
+                            else
+                            {
+                                <div style="margin-right:5px" class="badge badge-light-danger">غیر فعال</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Field="WebServiceAccess" Title="دسترسی وب سرویس">
+                    <Template>
+                        @{
+                            var currItem = context as BusinessRuleTemplateDTO;
+                            if (currItem.WebServiceAccess)
+                            {
+                                <div class="badge badge-light-success">دارد</div>
+                            }
+                            else
+                            {
+                                <div class="badge badge-light-danger">ندارد</div>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            BusinessRuleTemplateDTO currItem = context as BusinessRuleTemplateDTO;
+
+                            <_SelectButton Title="عملیات" TItem="BusinessRuleTemplateDTO">
+                                <_SelectButtonItem TItem="BusinessRuleTemplateDTO" Title="مشاهده" Data="currItem" OnClick="@(_=>{uiTools.RedirectTo(PageUrl.BusinessRuleTemplates_Overview_Url(currItem.Id, (int)currItem.RuleType, currItem.Title, currItem.RuleType.ToDescriptionString()));})" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates.GetAccessKey(AccessMode.View))" />
+                                <_SelectButtonItem TItem="BusinessRuleTemplateDTO" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="BusinessRuleTemplateDTO" Title="حذف" Data="currItem" OnClick="OnDelete" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates.GetAccessKey(AccessMode.Delete))" />
+                                <_SelectButtonItem TItem="BusinessRuleTemplateDTO" Title="دانلود" Data="currItem" OnClick="OnDownloadFileAsync" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates.GetAccessKey(AccessMode.View))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+    </_CardBody>
+</_Card>
+@code {
+    private string cardId = "card_buisiness_rule_list";
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+    private IEnumerable<BusinessRuleTemplateDTO> selectedRows = Enumerable.Empty<BusinessRuleTemplateDTO>();
+    private _Alert? deleteAlert;
+    private List<BusinessRuleTemplateDTO> gridDatat = new();
+    private BusinessRuleTemplateDTO? selectedData { get; set; }
+    private Guid? Id { get; set; }
+    private string addUpdateModalText => Id != null ? "ویرایش تنظیمات" : "ثبت تنظیمات";
+
+    private _Upload<ImportBrtFileCommandResponse>? uploadTemplateTxtFile;
+    private _Alert? confirmOverrideAlert;
+    private bool isEnableSelectedRecordsButtonEnabled;
+    private bool isDisableSelectedRecordsButtonEnabled;
+    private BulkUpdateEnabledFieldCommand<Guid> bulkUpdateEnabledCommand = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.BaseInfo_BusinessRuleTemplates.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<BusinessRuleTemplateDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private async Task LoadData()
+    {
+        selectedData = null;
+        Id = null;
+
+        var templates = await apiInvoker.ExecuteAsync<List<BusinessRuleTemplateDTO>>(RestMethod.GET, "/api/BusinessRules/Templates", htmlElement: "#card_buisiness_rule_list");
+        if (templates.IsSuccess)
+        {
+            gridDatat = new();
+            gridDatat = templates.Data;
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+
+    private async void OnDownloadFileAsync(BusinessRuleTemplateDTO dto)
+    {
+        var url = $"/api/BusinessRules/Templates/{dto.Id}/ExportBrtFile";
+        var data = await apiInvoker.DownloadBytesAsync(RestMethod.GET, url);
+        if (data.IsSuccess)
+        {
+            Stream stream = new MemoryStream(data.Data);
+            uiTools.DownloadFile($"template_{dto.Id}.txt", stream);
+        }
+    }
+
+    private void OnEdit(BusinessRuleTemplateDTO dto)
+    {
+        selectedData = null;
+        selectedData = new BusinessRuleTemplateDTO()
+            {
+                Id = dto.Id,
+                IsActive = dto.IsActive,
+                RuleType = dto.RuleType,
+                Title = dto.Title,
+                WebServiceAccess = dto.WebServiceAccess
+            };
+        Id = dto.Id;
+        StateHasChanged();
+        uiTools.ModalHandler("#modal_edit_businessRuleTemplate", UITools.ModalState.Show);
+    }
+
+    public async void OnCreated()
+    {
+        uiTools.ModalHandler("#modal_create_businessRuleTemplate", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    public async void OnEdited()
+    {
+        uiTools.ModalHandler("#modal_edit_businessRuleTemplate", UITools.ModalState.Hide);
+        await LoadData();
+    }
+
+    private void OnDelete(BusinessRuleTemplateDTO dto)
+    {
+        Id = dto.Id;
+        deleteAlert.ShowAlert(description: $"آیا از حذف قانون {dto.Title} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemove()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/BusinessRules/Templates/{Id}", htmlElement: "#card_buisiness_rule_list");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"عملیات حذف با موفقیت انجام شد");
+            await LoadData();
+        }
+        selectedData = null;
+        Id = null;
+    }
+
+    private void OnTemplateTxtFileOpload()
+    {
+        if (uploadTemplateTxtFile is not null)
+        {
+            uploadTemplateTxtFile.FileServiceUrl = $"/api/BusinessRules/Templates/ImportBrtFile";
+            uploadTemplateTxtFile.FormDataItems.Clear();
+            uiTools.ModalHandler("#modal_upload_business_template_file", UITools.ModalState.Show);
+        }
+    }
+
+
+    private bool firstTimeUpload = true;
+    private async void OnTemplateTxtFileOploaded(byte[] file, ImportBrtFileCommandResponse result)
+    {
+        uiTools.ModalHandler("#modal_upload_business_template_file", UITools.ModalState.Hide);
+
+        if (result.Result)
+            await HandleSuccess("عملیات با موفقیت انجام شد.");
+        else
+            await HandleFailure(result);
+
+        firstTimeUpload = true;
+        await LoadData();
+    }
+
+    private async Task HandleSuccess(string resultMessage)
+    {
+        uiTools.Notification(UITools.MessageType.Success, resultMessage);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleFailure(ImportBrtFileCommandResponse result)
+    {
+        if (result.DuplicatedRecordFound)
+            await HandleDuplicateScenario(result);
+        else
+            uiTools.Notification(UITools.MessageType.Error, "عملیات با شکست مواجه شد.");
+    }
+
+    private async Task HandleDuplicateScenario(ImportBrtFileCommandResponse result)
+    {
+        if (firstTimeUpload)
+            confirmOverrideAlert.ShowAlert();
+        else
+            uiTools.Notification(UITools.MessageType.Error, "جهت ویرایش رکورد موجود نیاز به مجوز کاربر وجود دارد .");
+            await InvokeAsync(StateHasChanged);
+    }
+
+    private void confirmOverrideAlertOnConfirm()
+    {
+        firstTimeUpload = false;
+        uploadTemplateTxtFile.FormDataItems.Clear();
+        uploadTemplateTxtFile.FormDataItems.Add("dublicate", "true");
+        uploadTemplateTxtFile.OnUpload();
+    }
+
+    private void OnSelectedRowsChanged(IEnumerable<BusinessRuleTemplateDTO> items)
+    {
+        selectedRows = items;
+
+        if (items == null)
+            return;
+
+        AdaptToolbarEnableDisableButtonsStates();
+    }
+
+    private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+    {
+        var itemsToBeDisabled = selectedRows.Where(x => x.IsActive == !enabled);
+
+        bulkUpdateEnabledCommand.Enabled = enabled;
+        bulkUpdateEnabledCommand.Ids = itemsToBeDisabled.Select(x => x.Id);
+
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, "/api/BusinessRules/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardId}");
+        if (result.IsSuccess)
+        {
+            foreach (var item in itemsToBeDisabled)
+                item.IsActive = enabled;
+
+            RefreshStates();
+        }
+    }
+
+    private async Task EnableToggleChanged(bool selected, BusinessRuleTemplateDTO item)
+    {
+        bulkUpdateEnabledCommand.Enabled = selected;
+        bulkUpdateEnabledCommand.Ids = [item.Id];
+        var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, "/api/BusinessRules/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardId}");
+        if (result.IsSuccess)
+        {
+            item.IsActive = selected;
+
+            RefreshStates();
+        }
+    }
+
+    private void AdaptToolbarEnableDisableButtonsStates()
+    {
+        isDisableSelectedRecordsButtonEnabled = selectedRows.Any(x => x.IsActive);
+        isEnableSelectedRecordsButtonEnabled = selectedRows.Any(x => !x.IsActive);
+    }
+
+    private void RefreshStates()
+    {
+        AdaptToolbarEnableDisableButtonsStates();
+
+        uiTools.RefreshKT();
+        StateHasChanged();
+    }
+}

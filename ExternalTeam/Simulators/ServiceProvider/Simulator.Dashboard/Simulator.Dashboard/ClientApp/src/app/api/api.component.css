@@ -1,0 +1,138 @@
+kendo-label {
+  margin-bottom: 5px;
+}
+
+kendo-dropdownlist, kendo-numerictextbox {
+  padding-left: 0;
+}
+
+td {
+  text-overflow: ellipsis;
+}
+
+kendo-breadcrumb {
+  background-color: #fff9e7;
+}
+
+.close-alert {
+  float: right;
+  padding-top: 0;
+}
+
+.hr-separator {
+  width: 100%;
+  text-align: left;
+  margin-left: 0;
+  margin-top: 40px;
+  margin-bottom: 60px;
+  color: #aba6a6
+}
+
+.kendo-grid-btn {
+  color: #3a6380;
+  border: none;
+  background: transparent;
+}
+
+.divTxtArea {
+  margin-top: 30px;
+}
+
+legend h1 {
+  margin-bottom: 25px
+}
+
+.active-label {
+  padding-top: 43px
+}
+
+.state-div {
+  padding-top: 32px
+}
+
+.kendoGridEditBg {
+  background: #3a6380;
+}
+
+.timeout-row {
+  padding-top: 1.25rem;
+}
+
+.api-form {
+  padding-bottom: 100px;
+}
+
+.k-breadcrumb {
+  border-color: rgb(254 243 213);
+  /*color: #424242;*/
+  /*background-color: #fef3d5;*/
+}
+
+
+main {
+  min-height: 75%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: 100%;
+}
+
+#success {
+  background: #03a679;
+  color: #f0f0f0;
+}
+
+#failure {
+  background: #ff3939;
+  color: #f0f0f0;
+}
+
+.notify {
+  position: absolute;
+  top: 0;
+  width: 93%;
+  height: 0;
+  color: white;
+  text-align: center;
+  background: rgba(0, 0, 0, .6);
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: height .7s;
+}
+
+#notifyType:before {
+  display: block;
+  margin-top: 15px;
+
+}
+
+.active {
+  height: 50px;
+}
+
+.success:before {
+  Content: "Success";
+}
+
+.failure:before {
+  Content: "Error !!";
+}
+
+module-name {
+  color: darkgray;
+  font-size: 13px;
+  padding-left: 30px;
+}
+.header-position {
+  position: relative;
+  z-index: 1;
+}
+
+.api-title {
+  text-align: right;
+  padding-right: 2%;
+  font-family: arvo;
+}
+.api-grid{
+  position: relative;font-family: arvo;
+}
+

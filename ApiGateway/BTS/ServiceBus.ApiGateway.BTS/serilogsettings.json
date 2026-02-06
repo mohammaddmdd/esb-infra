@@ -1,0 +1,55 @@
+{
+  "Serilog": {
+    "Using": [ "Serilog.Sinks.Async", "Serilog.Sinks.File", "Serilog.Sinks.Debug" ],
+    "MinimumLevel": {
+
+      "Override": {
+        "Default": "Information",
+        "OpenTelemetry.Diagnostics": "Debug",
+        "Microsoft": "Warning",
+        "System": "Warning"
+      }
+    },
+    "WriteTo": [
+
+      {
+        "Name": "Async",
+        "Args": {
+          "configure": [
+            {
+              "Name": "File",
+              "Args": {
+                "buffered": false,
+                "bufferSize": 100000,
+                "fileSizeLimitBytes": 324288000,
+                "flushToDiskInterval": null,
+                "outputTemplate": "- {Level:u3}- {Timestamp:yyyy-MM-dd HH:mm:ss.fff} - RId {TraceId} {RequestMessageId}  -> {Message:lj}{Properties} - TraceId={TraceId} SpanId={SpanId}{NewLine}",
+                "path": "D:\\Logs\\EndVersion\\BTS\\Commons\\Common.log",
+                "restrictedToMinimumLevel": "Verbose",
+                "retainedFileCountLimit": null,
+                "rollingInterval": "Hour",
+                "rollOnFileSizeLimit": true
+              }
+            },
+            {
+              "Name": "File",
+              "Args": {
+                "buffered": false,
+                "bufferSize": 100000,
+                "fileSizeLimitBytes": 324288000,
+                "flushToDiskInterval": null,
+                "outputTemplate": "- {Level:u3} - {Timestamp:yyyy-MM-dd HH:mm:ss.fff} - RId {TraceId}  -> {Message:lj}{NewLine}{Exception:lj} - TraceId={TraceId} SpanId={SpanId}{NewLine}",
+                "path": "D:\\Logs\\EndVersion\\BTS\\Errors\\Error.log",
+                "restrictedToMinimumLevel": "Error",
+                "retainedFileCountLimit": null,
+                "rollingInterval": "Hour",
+                "rollOnFileSizeLimit": true
+              }
+            }
+          ],
+          "blockWhenFull": true
+        }
+      }
+    ]
+  }
+}

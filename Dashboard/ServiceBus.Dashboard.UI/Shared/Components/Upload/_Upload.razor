@@ -1,0 +1,120 @@
+﻿@using System.Linq
+@using System.Net.Http.Headers
+@using System.Text.Json
+@using Microsoft.Extensions.Logging
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject ILogger<_Upload<ResultType>> Logger
+@typeparam ResultType
+
+@*
+<div class="fv-row mb-2">
+	<!--begin::Dropzone-->
+	<div class="dropzone" id="kt_ecommerce_add_product_media">
+		<!--begin::Message-->
+		<div class="dz-message needsclick">
+			<!--begin::Icon-->
+			<i class="bi bi-file-earmark-arrow-up text-primary fs-3x"></i>
+			<!--end::Icon-->
+			<!--begin::Info-->
+			<div class="ms-4">
+				<h3 class="fs-5 fw-bold text-gray-900 mb-1">Drop files here or click to upload.</h3>
+				<span class="fs-7 fw-semibold text-gray-400">Upload up to 10 files</span>
+			</div>
+			<!--end::Info-->
+		</div>
+	</div>
+	<!--end::Dropzone-->
+</div>
+<!--end::Input group-->
+<!--begin::Description-->
+<div class="text-muted fs-7">فایل مورد نظر را اینجا رها کنید</div>*@
+
+<div id="@componentId">
+    <div class="form-group row mb-4">
+        <div class="col-lg-12">
+            <div class="form-group">
+                <label class="form-control-label">
+                    فایل مورد نظر را انتخاب نمایید
+                </label>
+                <div class="input-group">
+                    <InputFile OnChange="@OnInputFileChange" accept="@AcceptableExtentions" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-success fw-semibold" @onclick="OnUpload">انتخاب</button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string FileServiceUrl { get; set; }
+    [Parameter] public RestMethod RestMethod { get; set; }
+    [Parameter] public string FieldName { get; set; }
+    [Parameter] public string AcceptableExtentions { get; set; } = "*";//.cer,.cert,.png
+    [Parameter] public Action? OnUploadedVoid { get; set; }
+    [Parameter] public Action<byte[]>? OnUploadedWithFile { get; set; }
+    [Parameter] public Action<byte[], ResultType>? OnUploaded { get; set; }
+    [Parameter] public Dictionary<string, object> FormDataItems { get; set; } = new Dictionary<string, object>();
+
+    public string componentId = Guid.NewGuid().ToString().Insert(0, "id_");
+    long maxFileSize = 1024 * 1024 * 1000;
+    private string fileName;
+    private int maxAllowedFiles = 1;
+    IBrowserFile uploadFile { get; set; }
+
+    private async Task OnInputFileChange(InputFileChangeEventArgs e)
+    {
+        using var content = new MultipartFormDataContent();
+        foreach (var file in e.GetMultipleFiles(maxAllowedFiles))
+        {
+            uploadFile = file;
+            fileName = file.Name;
+        }
+    }
+
+    public async void OnUpload()
+    {
+        if (uploadFile is null)
+        {
+            uiTools.Notification(UITools.MessageType.Warning, "فایلی انتخاب نشده است");
+            return;
+        }
+
+        using (var ms = new MemoryStream())
+        {
+            Stream stream = uploadFile.OpenReadStream(maxFileSize);
+            await stream.CopyToAsync(ms);
+
+            //await uploadFile.OpenReadStream(maxFileSize).ReadAsync(buffers);
+
+            //var tt = System.Text.UTF8Encoding.UTF8.GetString(ms.ToArray());
+
+            //var txt = Convert.ToBase64String(buffers);
+            //var txt2 = Convert.FromBase64String(txt);
+
+            byte[] _file = ms.ToArray();
+
+            if (OnUploaded is not null)
+            {
+                var result = await apiInvoker.UploadAsync<ResultType>(RestMethod, FileServiceUrl, FieldName, fileName, _file, FormDataItems, htmlElement: $"#{componentId}");
+                if (result.IsSuccess)
+                    OnUploaded(_file, result.Data);
+            }
+            else if (OnUploadedWithFile is not null)
+            {
+                var result = await apiInvoker.UploadVoidAsync(RestMethod, FileServiceUrl, FieldName, fileName, _file, FormDataItems, htmlElement: $"#{componentId}");
+                if (result)
+                    OnUploadedWithFile(_file);
+            }
+            else
+            {
+                var result = await apiInvoker.UploadVoidAsync(RestMethod, FileServiceUrl, FieldName, fileName, _file, FormDataItems, htmlElement: $"#{componentId}");
+                if (result && OnUploadedVoid is not null)
+                    OnUploadedVoid();
+            }
+        }
+
+    }
+}

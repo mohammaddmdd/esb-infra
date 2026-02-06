@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+using System.Net.Http;
+
+namespace Mediator.Ex.FavaCar.Token.Helpers
+{
+    /// <summary>
+    /// Helper for managing HTTP headers for outgoing requests.
+    /// </summary>
+    public static class HeadersHelper
+    {
+        /// <summary>
+        /// Adds or updates headers on the provided HttpRequestMessage.
+        /// </summary>
+        /// <param name="request">The HttpRequestMessage to update.</param>
+        /// <param name="headers">A dictionary of header key-value pairs.</param>
+        public static void ApplyHeaders(HttpRequestMessage request, IDictionary<string, string> headers)
+        {
+            if (request == null || headers == null)
+                return;
+
+            foreach (var header in headers)
+            {
+                // Try to add to request headers, otherwise add to content headers if content exists
+                if (!request.Headers.TryAddWithoutValidation(header.Key, header.Value))
+                {
+                    if (request.Content != null)
+                    {
+                        request.Content.Headers.Remove(header.Key);
+                        request.Content.Headers.Add(header.Key, header.Value);
+                    }
+                }
+            }
+        }
+    }
+}

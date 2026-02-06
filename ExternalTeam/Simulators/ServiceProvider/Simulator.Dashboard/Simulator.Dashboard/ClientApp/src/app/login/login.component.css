@@ -1,0 +1,104 @@
+
+footer {
+  margin-top: auto;
+  position: fixed;
+  bottom: 0;
+  left: 0
+}
+
+.form-simulator {
+  max-width: 100%;
+  /*background: rgba(29, 116, 83, 0.47);*/
+  background: rgb(116 161 144 / 47%);
+  padding: 5px 15px;
+  width: 350px;
+  margin: auto;
+  border-radius: 15px;
+
+}
+.dotin-tree{
+  width: 50px;
+}
+h1, h3, label {
+  color: #ffff;
+}
+
+label {
+  padding-bottom: 10px;
+}
+
+.logo {
+  /*padding-bottom: 5px;*/
+  padding-top: 20px;
+}
+
+.logo h1, h3 {
+  text-align: center;
+}
+
+.logo h1 a {
+  /*background-image: url('src\app\img\logo-fa.png');*/
+  background-size: 84px;
+  background-repeat: no-repeat;
+  background-position: top center;
+  height: 84px;
+  width: 84px;
+  text-indent: -9999px;
+  display: block;
+  margin: 0 auto 20px;
+}
+
+form {
+  padding-top: 20px;
+}
+
+.form-btn {
+  padding-top: 25px;
+  padding-bottom: 30px;
+}
+
+.form-group {
+  padding-bottom: 1.25rem;
+}
+
+#authentication-wrapper {
+  width: 300px;
+  text-align: center;
+  /*background: #c6cac6;*/
+  background: rgb(116 161 144 /47%);
+  margin-top: 0;
+}
+
+#wrap {
+  margin-bottom: 20px;
+}
+
+#wrap img {
+  width: 82px;
+  bottom: 65px;
+  padding-top: 20px;
+}
+
+#welcome-message {
+  margin: 20px;
+  padding: 20px 20px 0px;
+}
+
+.submit-btn {
+  width: 74%;
+  margin: 20px 0;
+}
+
+.div-form {
+  padding-bottom: 10px;
+  padding-top: 10px;
+}
+
+.alert-main {
+  height: 55px;
+  margin-bottom: 15px
+}
+.dotin-background{
+  width: 290px;
+  padding-left: 20px;
+}

@@ -1,0 +1,66 @@
+.wrapper {
+  display: flex;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden
+}
+
+main {
+  margin-right: 0;
+}
+
+.k-form {
+  overflow-x: hidden;
+  width: 85rem;
+  /*height: 650px;*/
+  overflow-y: auto;
+}
+
+.content {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.harim-btn {
+  margin-top: 25px;
+}
+
+.last-row {
+  margin-bottom: 30px;
+}
+
+h2 {
+  font-size: 4em;
+  font-weight: lighter;
+}
+
+h2 > span {
+  padding-left: 5px;
+  font-size: 0.3em;
+  vertical-align: top;
+}
+
+::placeholder {
+  color: gray;
+  opacity: .35;
+}
+
+.txt-input {
+  padding-left: 35px;
+  border-color: #ebebeb !important;
+  border-radius: 3px;
+
+}
+txt-input::placeholder{background-color: green;}
+
+.information-span {
+  background-color: white;
+  border-color: white;
+  background-image: none;
+  padding-top: 0
+}

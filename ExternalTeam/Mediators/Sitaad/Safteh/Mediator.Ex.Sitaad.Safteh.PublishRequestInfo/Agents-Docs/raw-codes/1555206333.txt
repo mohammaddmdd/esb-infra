@@ -1,0 +1,11 @@
+using System;
+
+namespace Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Models
+{
+    public class Data
+    {
+        public string ResCode { get; set; }
+        public string ResMessage { get; set; }
+        public Info Info { get; set; }
+    }
+}

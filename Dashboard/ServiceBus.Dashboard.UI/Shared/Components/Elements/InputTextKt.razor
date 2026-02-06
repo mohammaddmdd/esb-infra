@@ -1,0 +1,71 @@
+﻿@using System.Linq.Expressions
+@*@typeparam TValue*@
+
+@inherits InputBase<string>
+
+
+<div class="form-group">
+	<label class="form-control-label">
+		@SharedFiled.Title
+		@if (SharedFiled.IsRequired)
+		{
+			<span class="text-danger">*</span>
+		}
+	</label>
+	<div class="input-group">
+		<InputText type="@SharedFiled.Type" class='@($"form-control {(SharedFiled.IsLTR ? "ltr" : "")}")' placeholder="@SharedFiled.Placeholder" disabled="@SharedFiled.Disabled" Value="@CurrentValue" ValueChanged="OnInputValueChange" ValueExpression="ValidationFor" hidden="@SharedFiled.IsVisible" @oninput="OnInput" />
+
+		@if ((!string.IsNullOrWhiteSpace(SharedFiled.ActionText) || !string.IsNullOrWhiteSpace(SharedFiled.ActionIcon)) && SharedFiled.ActionOnClick is not null)
+		{
+			<div class="input-group-append">
+				<button class="btn btn-dark btn-icon" type="button" @onclick="SharedFiled.ActionOnClick" disabled="@SharedFiled.Disabled">
+					@if (SharedFiled.ActionIcon.Length > 0)
+					{
+						<i class="@SharedFiled.ActionIcon"></i>
+					}
+					else
+					{
+						@SharedFiled.ActionText
+					}
+				</button>
+			</div>
+		}
+		<ValidationMessage For="@ValidationFor" class="invalid-feedback"></ValidationMessage>
+	</div>
+	@if (SharedFiled.Description.Length > 0)
+	{
+		<span class="form-text text-muted">@SharedFiled.Description</span>
+	}
+</div>
+
+
+@code {
+	[Parameter] public ElementSharedFiled SharedFiled { get; set; } = new();
+	[Parameter, EditorRequired] public Expression<Func<string>> ValidationFor { get; set; } = default!;
+	[CascadingParameter] private EditContext EditContext { get; set; }
+	[Parameter] public EventCallback<string> OnInputChanged { get; set; }
+
+	protected override bool TryParseValueFromString(string? value, out string result, out string validationErrorMessage)
+	{
+		result = value;
+		validationErrorMessage = null;
+		return true;
+	}
+
+	private void OnInputValueChange(string value)
+	{
+		CurrentValue = value;
+		EditContext.NotifyValidationStateChanged();
+		EditContext.Validate();
+	}
+
+	private async Task OnInput(ChangeEventArgs args)
+	{
+		if (OnInputChanged.HasDelegate)
+		{
+			var value = args.Value?.ToString();
+
+			await OnInputChanged.InvokeAsync(value);
+		}
+	}
+}

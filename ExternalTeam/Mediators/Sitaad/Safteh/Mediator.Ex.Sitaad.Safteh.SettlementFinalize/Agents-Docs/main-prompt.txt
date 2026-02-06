@@ -1,0 +1,153 @@
+JobId: 1 
+ --------
+ SearchTag: Mediators.Sitaad 
+ --------
+  
+ ```text
+Build a project with these exact specifications:
+
+**Objective:**
+Implement a full settlement request API based on the provided OpenAPI specification, ensuring the correct handling of requests, responses, and error conditions as described in the workflow summary and project structure.
+
+**Technical Requirements:**
+- Use the provided OpenAPI 3.0.3 specification to define the API endpoints, request/response models, and data types.
+- Implement the `submitFullSettlement` operation, including request validation and response handling.
+- Ensure that the system correctly processes the `InputRequest`, transforms it into an `OutputRequest`, and handles the `Response` from the external service to produce a `Result` for the client.
+- Implement the Create method for ResultData and the Result.
+- Follow the `InFlow` and `OutFlow` summaries to handle success, known error codes, and non-success status codes.
+- Use the structure defined in the existing project, including the `Helpers`, `Models`, `Shared`, and `Mediator` components.
+- Implement the `Result` and `Response` classes.
+
+**Technical Document:**
+- The system must validate the incoming request, including required fields such as `ownerNN`, `promissoryId`, and `settlementAmount`.
+- The system must handle header parameters correctly.
+- The `Mediator` component will be responsible for orchestrating the request processing, including request transformation, external API interaction, and response handling.
+- The `Response` from the external service will be processed to determine the outcome of the request, and the `Result` will be constructed accordingly.
+- The system should handle different response codes from the external service, mapping them to appropriate error messages or success messages.
+- The system should ensure that the final `Result` includes the necessary information, such as the result code, success status, message, and any relevant data.
+```
+**Documents:**
+openapi: 3.0.3
+info:
+  title: Promissory Full Settlement Request API
+  description: Submits a request to fully settle a promissory note. The request is valid only until midnight of the current day.
+  version: 1.0.0
+servers:
+  - url: https://op1.pgsb.ir/b2b/client/apim/v1/eghtesadodarai/gwSafteNIX
+    description: Production server
+
+paths:
+  /PromissorySettlementRequest:
+    post:
+      summary: Submit Full Settlement Request
+      operationId: submitFullSettlement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ownerNN
+                - promissoryId
+              properties:
+                ownerNN:
+                  type: string
+                  description: National ID of the promissory note holder
+                settlementAmount:
+                  type: number
+                  description: Settlement amount (can be zero or exceed the promissory value)
+                promissoryId:
+                  type: string
+                  description: 16-digit unique identifier of the promissory note
+      parameters:
+        - name: Content-Type
+          in: header
+          required: true
+          schema:
+            type: string
+            example: application/json
+        - name: API_KEY
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: pid
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Identifier of the purchased package
+        - name: terminalId
+          in: header
+          required: true
+          schema:
+            type: number
+          description: Dedicated broker identifier
+        - name: token
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Token received from the web service
+        - name: clientInfo
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Broker information string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          resCode:
+                            type: string
+                            description: Response status code
+                          resMessage:
+                            type: string
+                            description: Response status message
+                      status:
+                        type: object
+                        properties:
+                          statusCode:
+                            type: integer
+                            example: 200
+                          message:
+                            type: string
+                            example: OK
+                  status:
+                    type: object
+                    properties:
+                      statusCode:
+                        type: integer
+                        example: 200
+                      message:
+                        type: string
+                        example: OK
+                  info:
+                    type: object
+                    description: Additional response info
+                    properties:
+                      requestId:
+                        type: string
+                        description: Request identifier
+                      unSignedPdf:
+                        type: string
+                        format: byte
+                        description: Base64-encoded unsigned PDF of the initial request
+                      clientName:
+                        type: string
+                        description: Name of the requesting broker
+                      requestType:
+                        type: string
+                        description: Type of request

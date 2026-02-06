@@ -1,0 +1,16 @@
+﻿@attribute [Route(PageUrl.Module_ModuleList)]
+@page "/"
+@inject UITools uiTools
+@inject NavigationManager navigationManager;
+
+@attribute [Authorize]
+@inject AuthenticationStateProvider GetAuthenticationStateAsync
+
+<PageTitle>لیست ماژول‌ها</PageTitle>
+
+<ServiceBus.Dashboard.UI.Shared.Partials.Features.Module._ModuleList />
+
+
+@code {
+
+}

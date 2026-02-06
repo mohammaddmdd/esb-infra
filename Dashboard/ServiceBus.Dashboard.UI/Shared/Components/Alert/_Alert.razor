@@ -1,0 +1,95 @@
+﻿@inject UITools uiTools
+
+@*<div class="modal" id="@id">*@
+<div class="modal fade" id="@id" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="@Title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">@Title</h5>
+                <button type="button" class="btn-close" aria-label="@ButtonCancelText" @onclick="CloseAlert"></button>
+            </div>
+            <div class="modal-body">
+                <p>@Description</p>
+            </div>
+            <div class="modal-footer">
+                @if (AlertType != AlertType.Alert)
+                {
+                    <button type="button" class="@ButtonCancelCss" @onclick="CloseAlert">@ButtonCancelText</button>
+                }
+                <button type="button" class="@ButtonConfirmCss" @onclick="ConfirmAlert">@ButtonConfirmText</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@code {
+    [Parameter] public AlertType AlertType { get; set; }
+    [Parameter] public string Title { get; set; }
+    [Parameter] public string Description { get; set; }
+
+    [Parameter] public string ButtonConfirmText { get; set; }
+    [Parameter] public string ButtonConfirmCss { get; set; }
+    [Parameter] public Action? OnConfirm { get; set; }
+
+    [Parameter] public string ButtonCancelText { get; set; }
+    [Parameter] public string ButtonCancelCss { get; set; }
+    [Parameter] public Action? OnCancel { get; set; }
+
+    private string id = Guid.NewGuid().ToString();
+
+    protected override Task OnInitializedAsync()
+    {
+        switch (AlertType)
+        {
+            case AlertType.Alert:
+                ButtonConfirmText = string.IsNullOrEmpty(ButtonConfirmText) ? "تایید" : ButtonConfirmText;
+                ButtonConfirmCss = string.IsNullOrEmpty(ButtonConfirmCss) ? "btn btn-primary" : ButtonConfirmCss;
+                break;
+            case AlertType.Question:
+                ButtonConfirmText = string.IsNullOrEmpty(ButtonConfirmText) ? "بله" : ButtonConfirmText;
+                ButtonConfirmCss = string.IsNullOrEmpty(ButtonConfirmCss) ? "btn btn-success" : ButtonConfirmCss;
+                ButtonCancelText = string.IsNullOrEmpty(ButtonCancelText) ? "خیر" : ButtonCancelText;
+                ButtonCancelCss = string.IsNullOrEmpty(ButtonCancelCss) ? "btn btn-secondary" : ButtonCancelCss;
+                break;
+            case AlertType.RemoveConfirm:
+                ButtonConfirmText = string.IsNullOrEmpty(ButtonConfirmText) ? "حذف" : ButtonConfirmText;
+                ButtonConfirmCss = string.IsNullOrEmpty(ButtonConfirmCss) ? "btn btn-danger" : ButtonConfirmCss;
+                ButtonCancelText = string.IsNullOrEmpty(ButtonCancelText) ? "بستن" : ButtonCancelText;
+                ButtonCancelCss = string.IsNullOrEmpty(ButtonCancelCss) ? "btn btn-secondary" : ButtonCancelCss;
+                break;
+            default:
+                break;
+        }
+
+
+        return base.OnInitializedAsync();
+    }
+
+    public void ShowAlert(string title = "", string description = "")
+    {
+        if (!string.IsNullOrWhiteSpace(title))
+            Title = title;
+        if (!string.IsNullOrWhiteSpace(description))
+            Description = description;
+        if (!string.IsNullOrWhiteSpace(title) || !string.IsNullOrWhiteSpace(description))
+            StateHasChanged();
+
+        uiTools.ModalHandler($"#{id}", UITools.ModalState.Show);
+    }
+
+    public void CloseAlert()
+    {
+        uiTools.ModalHandler($"#{id}", UITools.ModalState.Hide);
+        if (OnCancel is not null)
+            OnCancel();
+    }
+
+    private void ConfirmAlert()
+    {
+        uiTools.ModalHandler($"#{id}", UITools.ModalState.Hide);
+        if (OnConfirm is not null)
+            OnConfirm();
+    }
+}

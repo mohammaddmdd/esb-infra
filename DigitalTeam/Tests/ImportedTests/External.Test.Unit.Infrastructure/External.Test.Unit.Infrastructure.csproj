@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <Configurations>Debug;Release;MediatorPublish</Configurations>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="10.1.1" />
+    <PackageReference Include="EntityFramework" Version="6.4.4" />
+    <PackageReference Include="microsoft.extensions.caching.memory" Version="5.0.0" />
+    <PackageReference Include="microsoft.extensions.logging" Version="5.0.0" />
+    <PackageReference Include="Microsoft.Owin" Version="4.1.0" />
+    <PackageReference Include="moq" Version="4.14.4" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="Serilog" Version="2.10.1-dev-01343" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="4.0.1-dev-00874" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\ServiceBus.ApiGateway.Business\ServiceBus.ApiGateway.Business.csproj" />
+    <ProjectReference Include="..\..\..\..\ApiGateway\Core\ServiceBus.ApiGateway.Core.Business\ServiceBus.ApiGateway.Core.Business.csproj" />
+    <ProjectReference Include="..\..\..\..\ServiceBus.ApiGateway.Core.Infra\ServiceBus.ApiGateway.Core.Infra.csproj" />
+    <ProjectReference Include="..\..\..\..\ServiceBus.ApiGateway.Infra.DataContext.EF\ServiceBus.ApiGateway.Infra.DataContext.EF.csproj" />
+    <ProjectReference Include="..\..\..\..\ServiceBus.ApiGateway.Infra\ServiceBus.ApiGateway.Infra.csproj" />
+    <ProjectReference Include="..\..\..\..\ServiceBus.ApiGateway.NewWebApi\ServiceBus.ApiGateway.NewWebApi.csproj" />
+    <ProjectReference Include="..\..\..\..\Shared\ServiceBus.QueueProvider\ServiceBus.QueueProvider.csproj" />
+    <ProjectReference Include="..\External.Test.Unit.Shared\External.Test.Unit.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,16 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace ServiceBus.Dashboard.Api.SharedModel.Feature.Scopes.Commands
+{
+    public class CreateScopeCommand
+    {
+        [Required(ErrorMessage = "ValueIsRequied")]
+        [StringLength(100, ErrorMessage = "MaxLength")]
+        [Display(Name = "Name")]
+        public string Name { get; set; }
+        [StringLength(200, ErrorMessage = "MaxLength")]
+        [Display(Name = "Description")]
+        public string Description { get; set; }
+
+    }
+}

@@ -1,0 +1,80 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+@using ServiceBus.Dashboard.Feature.BusinessRule.BusinessRuleTemplates.Models;
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.Module;
+@using ServiceBus.Dashboard.UI.Shared.Partials.Features.StaticValue;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@attribute [Authorize]
+
+@attribute [Route(PageUrl.BusinessRuleTemplates_Overview)]
+
+
+<_Card Class="mb-6" Id="brt_overView" AV_Policy="@(Permission.BaseInfo_BusinessRuleTemplates_OverView.GetAccessKey(AccessMode.View))">
+	<_CardHeader Title="@($"قانون: {ruleName} ({ruleTypeName})")" />
+	<_CardBody>
+		<ul class="nav nav-stretch nav-line-tabs nav-line-tabs-2x border-transparent fs-5 fw-bold">
+			<li class="nav-item">
+				<a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(string.IsNullOrWhiteSpace(selectedSection) || selectedSection=="mediator-cycle"?"active":"")" @onclick="@(_=>SectionChange("mediator-cycle"))">چرخه مدیاتور</a>
+			</li>
+
+			<li class="nav-item" hidden="@hidden">
+				<a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(selectedSection=="rule-type"?"active":"")" @onclick="@(_=>SectionChange("rule-type"))">نوع داده</a>
+			</li>
+
+			<li class="nav-item">
+				<a style="cursor:pointer" class="nav-link text-active-primary ms-0 me-10 py-5 @(selectedSection=="api-subscription"?"active":"")" @onclick="@(_=>SectionChange("api-subscription"))">سرویس ها و دسترسی‌ها</a>
+			</li>
+		</ul>
+	</_CardBody>
+</_Card>
+
+@if (selectedSection == "api-subscription")
+{
+	<ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.BusinessRuleTemplate.ApiSubscription._BrtApiSubscriptionList BusinessRuleTemplateId="Id">
+	</ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.BusinessRuleTemplate.ApiSubscription._BrtApiSubscriptionList>
+
+}
+else if (selectedSection == "mediator-cycle" || string.IsNullOrWhiteSpace(selectedSection))
+{
+	<ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.BusinessRuleTemplate.MediatorCycle._BrtMediatorCycleList BusinessRuleTemplateId="Id" EditDto="EditDto">
+	</ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.BusinessRuleTemplate.MediatorCycle._BrtMediatorCycleList>
+}
+else if (selectedSection == "rule-type" && (RuleType == 0 || RuleType == 3))
+{
+	<ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.BusinessRuleTemplate.RuleType.InternalOutPut._Brt_RuleType_InternalOutPutList BusinessRuleTemplateId="Id">
+	</ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.BusinessRuleTemplate.RuleType.InternalOutPut._Brt_RuleType_InternalOutPutList>
+}
+else if (selectedSection == "rule-type" && RuleType == 1)
+{
+	<ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.BusinessRuleTemplate.RuleType.ServiceOriented._Brt_RuleType_ServiceOrientedList BusinessRuleTemplateId="Id">
+	</ServiceBus.Dashboard.UI.Shared.Partials.Features.BaseInfo.BusinessRuleTemplate.RuleType.ServiceOriented._Brt_RuleType_ServiceOrientedList>
+}
+
+@code {
+
+	[Parameter] public Guid? Id { get; set; }
+	[Parameter] public int? RuleType { get; set; }
+	[Parameter] public string? ruleName { get; set; } = "";
+	[Parameter] public string? ruleTypeName { get; set; } = "";
+	[Parameter] public BrtMediatorDTO? EditDto { get; set; }
+
+	public string selectedSection = "";
+	private bool hidden = false;
+
+	protected override void OnParametersSet()
+	{
+		if (RuleType != null && RuleType == 2)
+			hidden = true;
+
+		base.OnParametersSet();
+	}
+
+	private void SectionChange(string section)
+	{
+		selectedSection = section;
+		StateHasChanged();
+	}
+
+}

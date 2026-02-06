@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using System.Net.Http;
+
+namespace Mediator.Ex.Sitaad.Safteh.PublishRequestInfo.Helpers
+{
+    public static class HeadersHelper
+    {
+        /// <summary>
+        /// Builds a dictionary of HTTP headers required for the external API call.
+        /// </summary>
+        public static Dictionary<string, string> BuildHeaders(string apiKey, string pid, string terminalId, string token, string clientInfo)
+        {
+            return new Dictionary<string, string>
+            {
+                { Shared.MediatorConst.ContentTypeHeader, "application/json" },
+                { Shared.MediatorConst.ApiKeyHeader, apiKey },
+                { Shared.MediatorConst.PidHeader, pid },
+                { Shared.MediatorConst.TerminalIdHeader, terminalId },
+                { Shared.MediatorConst.TokenHeader, token },
+                { Shared.MediatorConst.ClientInfoHeader, clientInfo }
+            };
+        }
+
+        /// <summary>
+        /// Adds headers to an HttpRequestMessage.
+        /// </summary>
+        public static void AddHeaders(HttpRequestMessage request, Dictionary<string, string> headers)
+        {
+            foreach (var header in headers)
+            {
+                if (header.Key == Shared.MediatorConst.ContentTypeHeader)
+                {
+                    request.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(header.Value);
+                }
+                else
+                {
+                    request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                }
+            }
+        }
+    }
+}

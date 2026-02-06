@@ -1,0 +1,218 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Modules.Models;
+<div class="d-flex flex-wrap py-5">
+    <div class="flex-equal me-5">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نام</td>
+                    <td class="text-gray-800"><a href="@PageUrl.Module_ModuleApiOverviewUrl(ModuleApi.ModuleId,ModuleApi.Id)">@ModuleApi.Name</a></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">شناسه</td>
+                    <td class="text-gray-800">@ModuleApi.OperationId</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">آدرس</td>
+                    <td class="text-gray-800">@ModuleApi.Path</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نوع</td>
+                    <td class="text-gray-800">@ModuleApi.MethodType.ToString()</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">بستر ارتباطی</td>
+                    <td class="text-gray-800">@ModuleApi.Zone</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">وضعیت</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApi.IsEnabled" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">
+                        مدت زمان انقضا درخواست
+                        <i class="fas fa-exclamation-circle ms-2 fs-7" data-bs-toggle="popover" data-bs-trigger="hover" data-bs-html="true" data-bs-content="مدت زمانی که سرویس پس از آن timeout میگردد (ms)" data-kt-initialized="1"></i>
+                    </td>
+                    <td class="text-gray-800">@ModuleApi.RequestTimeout</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">فضای نام مدیاتور</td>
+                    <td class="text-gray-800">@ModuleApi.MediatorNamespace</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">پارامترهای حساس</td>
+                    <td class="text-gray-800">@ModuleApi.NoLogItems</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">فعالیت ماژول</td>
+                    <td class="text-gray-800">@ModuleApi.SoapAction</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">برگشت پذیرها</td>
+                    <td class="text-gray-800">@ModuleApi.IrreversibleMediator</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">توضیحات</td>
+                    <td class="text-gray-800">@ModuleApi.Description</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">الزام اجرای پس پردازش</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApi.ForceExecPostOperations" /></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">گام‌ها</td>
+                    <td class="text-gray-800"><StateView IsTrue="(ModuleApi.ExecuteMode==1)" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">
+                        اعتبارسنجی ورودی
+                        <i class="fas fa-exclamation-circle ms-2 fs-7" data-bs-toggle="popover" data-bs-trigger="hover" data-bs-html="true" data-bs-content="بر اساس تایپ ورودی تعریف شده اعتبارسنجی درخواست انجام میشود" data-kt-initialized="1"></i>
+                    </td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApi.ValidateRequestByInputType" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">برگشت تراکنش بدون اولویت</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApi.SkipFailedReverse" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">ارسال کوکی</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApi.IsIgnoreCookie" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">کد خطا</td>
+                    <td class="text-gray-800">@ModuleApi.RsCodePath</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">استراتژی تایید صف</td>
+                    <td class="text-gray-800">
+                        @ModuleApi.SendAckBeforeProcess
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">الگوی SameSession</td>
+                    <td class="text-gray-800">@ModuleApi.SameSessionPattern</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">سیرکت برکر: وضعیت</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApi.IsCircuitBreakerActive" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">سیرکت برکر: تعداد تلاش برای اتصال</td>
+                    <td class="text-gray-800">@ModuleApi.CircuitBreakerFailureTreshholdOnClosedState</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">سیرکت برکر: تایم جهت اتصال مجدد</td>
+                    <td class="text-gray-800">@ModuleApi.CircuitBreakerTimeToWaitToChangeStateAsHalfOpenInSeconds</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">سیرکت برکر: الگو</td>
+                    <td class="text-gray-800">@ModuleApi.CircuitBreakerFailingHttpStatusCodes</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">شیوه احراز هویت</td>
+                    <td class="text-gray-800">@(string.IsNullOrEmpty(ModuleApi.AuthenticationSchema) ? "انتخاب نشده" : ModuleApi.AuthenticationSchema)</td>
+                </tr>
+                
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">بافر فایل های بزرگ</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApi.BufferBigSizeReq" /></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="flex-equal">
+        <table class="table table-flush fw-semibold gy-1">
+            <tbody>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">درخواست گروهی: نحوه اجرا</td>
+                    <td class="text-gray-800">
+                        @{
+                            if (ModuleApi.RunningStrategy == 0)
+                            {
+                                <span>ساده</span>
+                            }
+                            else if (ModuleApi.RunningStrategy == 1)
+                            {
+                                <span>گروهی ترتیبی</span>
+                            }
+                            else if (ModuleApi.RunningStrategy == 2)
+                            {
+                                <span>گروهی همزمان</span>
+                            }
+                        }
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">درخواست گروهی: آخرین تکرار</td>
+                    <td class="text-gray-800">@ModuleApi.LastIterationMediatorIndex</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">درخواست گروهی: حداکثر تعداد</td>
+                    <td class="text-gray-800">@ModuleApi.MaxCountInGroupServices</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">درخواست گروهی: دسته بندی اجرا</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApi.EnableTransactionGroup" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">درخواست گروهی: تعداد در هر دسته</td>
+                    <td class="text-gray-800">@ModuleApi.CountTransactionGroup</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">درخواست گروهی: فعال سازی ریورس</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApi.EnableTransactionReverseGroup" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">درخواست گروهی:  شرایط برگشت</td>
+                    <td class="text-gray-800">
+                        @{
+                            if (ModuleApi.ReverseGroupConfig == 0)
+                            {
+                                <span>درخواست ناموفق</span>
+                            }
+                            else if (ModuleApi.ReverseGroupConfig == 1)
+                            {
+                                <span>خطای سرویس دهنده</span>
+                            }
+                        }
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">کشینگ سرویس: فعال</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApi.EnableCaching" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">کشینگ سرویس: زمان انقضاء</td>
+                    <td class="text-gray-800">@ModuleApi.CacheExpireTime</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">کشینگ سرویس: کلید</td>
+                    <td class="text-gray-800">@ModuleApi.CacheId</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">کشینگ سرویس: اعتبارسنجی پاسخ</td>
+                    <td class="text-gray-800">@ModuleApi.CacheValidResponse</td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">برگشت ناپذیر توسط کلاینت</td>
+                    <td class="text-gray-800"><StateView IsTrue="ModuleApi.IrReversibleByClient" /></td>
+                </tr>
+                <tr>
+                    <td class="text-muted min-w-135px w-135px">نام صف ارسال تراکنش</td>
+                    <td class="text-gray-800">@ModuleApi.TransactionQueue</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+
+</div>
+@code {
+    [Parameter] public ModuleApiDTO ModuleApi { get; set; }
+
+}

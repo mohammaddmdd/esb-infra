@@ -1,0 +1,241 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BulkUpdateEnabledField
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Subscriptions.Model;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+@inject AccessManager accessManager;
+
+<_Modal Id="modal_create_subscription" Title="ثبت دسترسی" ModalSize="ModalSize.lg" AV_Policy="@(Permission.Subscriptions_SubscriptionsList.GetAccessKey(AccessMode.Create))">
+    <_SubscriptionForm OnSuccess="OnSuccess"></_SubscriptionForm>
+</_Modal>
+
+<_Modal Id="modal_edit_subscription" Title="ویرایش دسترسی" ModalSize="ModalSize.lg" AV_Policy="@(Permission.Subscriptions_SubscriptionsList.GetAccessKey(AccessMode.Edit))">
+    <_SubscriptionForm @ref="subscriptionForm" OnSuccess="OnSuccess" SubscriptionId="SubscriptionId"></_SubscriptionForm>
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف دسترسی"
+        OnConfirm="ConfirmRemoveSubscription" />
+
+<_Card Id="@cardId" AV_Policy="@(Permission.Subscriptions_SubscriptionsList.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="لیست دسترسی">
+        <div class="card-toolbar">
+            <_ModalButton Class="btn btn-sm btn-primary" Id="modal_create_subscription" AV_Policy="@(Permission.Subscriptions_SubscriptionsList.GetAccessKey(AccessMode.Create))"> ثبت دسترسی</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="subscriptionList"
+                     Pageable="true"
+                     OnStateChanged="(GridStateEventArgs<SubscriptionDTO> args) =>OnKendoChangeState(args)"
+                     SelectionMode="@GridSelectionMode.Multiple"
+					 SelectedItemsChanged="@((IEnumerable<SubscriptionDTO> items) => OnSelectedRowsChanged(items))"
+					 SelectedItems="@selectedRows"
+                     Sortable="true"
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+                <TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(true))" Enabled="isEnableSelectedRecordsButtonEnabled">فعال‌سازی</TelerikButton>
+				/
+				<TelerikButton @onclick="@(() => ToggleSelectedRecordsEnabledAsync(false))" Enabled="isDisableSelectedRecordsButtonEnabled">غیرفعال‌سازی</TelerikButton>
+				رکورد‌های انتخابی
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridCheckboxColumn Visible="@(subscriptionList.Count>0)" Width="50px" />
+                <GridColumn Field="CustomerName" Title="مشتری"></GridColumn>
+                <GridColumn Field="ClientName" Title="کلاینت"></GridColumn>
+                <GridColumn Field="ModuleName" Title="ماژول"></GridColumn>
+
+                <GridColumn Field="IsActive" Title="فعال">
+                    <Template>
+                        @{
+                            SubscriptionDTO currItem = context as SubscriptionDTO;
+
+                            var themeColor = currItem.IsActive ? ThemeConstants.Button.ThemeColor.Success : ThemeConstants.Button.ThemeColor.Base;
+							<TelerikToggleButton Selected="@currItem.IsActive" SelectedChanged="@((bool selected) => EnableToggleChanged(selected, currItem))" ThemeColor="@themeColor" />
+
+                            if (currItem.IsActive)
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-success">فعال</span>
+                            }
+                            else
+                            {
+                                <span style="margin-right:5px" class="badge badge-light-danger">غیر فعال</span>
+                            }
+                        }
+                    </Template>
+                </GridColumn>
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            SubscriptionDTO currItem = context as SubscriptionDTO;
+                            <_SelectButton Title="عملیات" TItem="SubscriptionDTO">
+                                <_SelectButtonItem TItem="SubscriptionDTO" Title="لیست سرویس‌ها" Data="currItem" OnClick="@(_=>{uiTools.RedirectTo(PageUrl.Subscriptions_OverviewUrl(currItem.SubscriptionId));})" AV_Policy="@(Permission.Subscriptions_SubscriptionsList.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="SubscriptionDTO" Title="ویرایش" Data="currItem" OnClick="OnEditSubscription" AV_Policy="@(Permission.Subscriptions_SubscriptionsList.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="SubscriptionDTO" Title="حذف" Data="currItem" OnClick="OnDeleteSubscription" AV_Policy="@(Permission.Subscriptions_SubscriptionsList.GetAccessKey(AccessMode.Delete))" />
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+
+            </GridColumns>
+        </TelerikGrid>
+
+    </_CardBody>
+</_Card>
+
+
+@code {
+    private string cardId = "subscription_subscription_list";
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<SubscriptionDTO> subscriptionList = new();
+    private int? SubscriptionId { get; set; }
+    private SubscriptionDTO? selectedSubscription { get; set; }
+    private _SubscriptionForm? subscriptionForm;
+    private IEnumerable<SubscriptionDTO> selectedRows = Enumerable.Empty<SubscriptionDTO>();
+    private bool isEnableSelectedRecordsButtonEnabled;
+	private bool isDisableSelectedRecordsButtonEnabled;
+	private BulkUpdateEnabledFieldCommand<int> bulkUpdateEnabledCommand = new();
+
+    private _Alert deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && (await accessManager.IsAccess(Permission.Subscriptions_SubscriptionsList.GetAccessKey(AccessMode.View))))
+            await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        selectedSubscription = null;
+        SubscriptionId = null;
+
+        var _subscriptionList = await apiInvoker.ExecuteAsync<List<SubscriptionDTO>>(RestMethod.GET, "/api/Subscriptions", htmlElement: $"#{cardId}");
+        if (_subscriptionList.IsSuccess)
+        {
+            subscriptionList = _subscriptionList.Data;
+            uiTools.RefreshKT();
+            StateHasChanged();
+        }
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<SubscriptionDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnEditSubscription(SubscriptionDTO subscription)
+    {
+        selectedSubscription = subscription;
+        SubscriptionId = subscription.SubscriptionId;
+        subscriptionForm.SetModel(subscription);
+        uiTools.ModalHandler("#modal_edit_subscription", UITools.ModalState.Show);
+        StateHasChanged();
+    }
+
+    private async void OnSuccess()
+    {
+        uiTools.ModalHandler("#modal_create_subscription", UITools.ModalState.Hide);
+        uiTools.ModalHandler("#modal_edit_subscription", UITools.ModalState.Hide);
+
+        selectedSubscription = null;
+        await LoadData();
+    }
+
+    private void OnDeleteSubscription(SubscriptionDTO subscription)
+    {
+        selectedSubscription = subscription;
+        SubscriptionId = subscription.SubscriptionId;
+        deleteAlert.ShowAlert(description: $"آیا از حذف دسترسی اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveSubscription()
+    {
+        var isOk = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/Subscriptions/{SubscriptionId.Value}", htmlElement: $"#{cardId}");
+        if (isOk)
+        {
+            uiTools.Notification(UITools.MessageType.Success, $"دسترسی با موفقیت حذف شد");
+            await LoadData();
+        }
+        selectedSubscription = null;
+        SubscriptionId = null;
+    }
+
+    private void OnSelectedRowsChanged(IEnumerable<SubscriptionDTO> items)
+	{
+		selectedRows = items;
+
+		if (items == null)
+			return;
+
+		AdaptToolbarEnableDisableButtonsStates();
+	}
+
+	private async Task ToggleSelectedRecordsEnabledAsync(bool enabled)
+	{
+		var itemsToBeDisabled = selectedRows.Where(x => x.IsActive == !enabled);
+
+		bulkUpdateEnabledCommand.Enabled = enabled;
+		bulkUpdateEnabledCommand.Ids = itemsToBeDisabled.Select(x => x.SubscriptionId);
+
+		var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, "/api/Subscriptions/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardId}");
+		if (result.IsSuccess)
+		{
+			foreach (var item in itemsToBeDisabled)
+				item.IsActive = enabled;
+
+			RefreshStates();
+		}
+	}
+
+	private async Task EnableToggleChanged(bool selected, SubscriptionDTO item)
+	{
+		bulkUpdateEnabledCommand.Enabled = selected;
+		bulkUpdateEnabledCommand.Ids = [item.SubscriptionId];
+		var result = await apiInvoker.ExecuteAsync<bool>(RestMethod.PUT, "/api/Subscriptions/BulkUpdateEnabledField", bulkUpdateEnabledCommand, htmlElement: $"#{cardId}");
+		if (result.IsSuccess)
+		{
+			item.IsActive = selected;
+
+			RefreshStates();
+		}
+	}
+
+	private void AdaptToolbarEnableDisableButtonsStates()
+	{
+		isDisableSelectedRecordsButtonEnabled = selectedRows.Any(x => x.IsActive);
+		isEnableSelectedRecordsButtonEnabled = selectedRows.Any(x => !x.IsActive);
+	}
+
+	private void RefreshStates()
+	{
+		AdaptToolbarEnableDisableButtonsStates();
+
+		uiTools.RefreshKT();
+		StateHasChanged();
+	}
+}

@@ -1,0 +1,156 @@
+﻿@using ServiceBus.Dashboard.Feature.Scopes.Models;
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.Scopes.Commands;
+@inject ApiInvoker apiInvoker;
+@inject IJSRuntime jsRuntime;
+@inject UITools uiTools;
+@using Telerik.Blazor
+@using Telerik.Blazor.Components
+@using Telerik.FontIcons
+@using Telerik.SvgIcons
+
+<_Modal Title="@ScopeModalText" Id="kt_modal_create_scope" AV_Policy="@(Permission.BaseInfo_Scope.GetAccessKey(AccessMode.Create))">
+    <_ScopeForm OnSuccess="OnCreatedScope"/>
+</_Modal>
+
+<_Modal Title="@ScopeModalText" Id="kt_modal_edit_scope" AV_Policy="@(Permission.BaseInfo_Scope.GetAccessKey(AccessMode.Edit))">
+    <_ScopeForm @ref="scopeForm" OnSuccess="OnEditedScope" />
+</_Modal>
+
+<_Alert @ref="deleteAlert"
+        AlertType="AlertType.RemoveConfirm"
+        Title="حذف اسکوپ"
+        OnConfirm="ConfirmRemoveScope" />
+
+<_Card Id="scope-list-card" AV_Policy="@(Permission.BaseInfo_Scope.GetAccessKey(AccessMode.View))">
+    <_CardHeader Title="اسکوپ ها">
+        <div class="card-toolbar">
+            <_ModalButton Id="kt_modal_create_scope" Class="btn btn-sm btn-primary">ثبت اسکوپ</_ModalButton>
+        </div>
+    </_CardHeader>
+    <_CardBody>
+
+        <TelerikGrid Resizable="true" @bind-PageSize="@PageSize" @bind-Page="@CurrentPage" Data="@ScopeList"
+                     Pageable="true"
+                     Sortable="true"
+                     OnStateChanged="(GridStateEventArgs<ScopeDTO> args) =>OnKendoChangeState(args)"
+                     
+                     FilterMode="@GridFilterMode.FilterRow">
+            <GridSettings>
+                <GridPagerSettings InputType="PagerInputType.Buttons"
+                                   PageSizes="@PageSizes"
+                                   ButtonCount="5"
+                                   Adaptive="true"
+                                   Position="PagerPosition.Bottom">
+                </GridPagerSettings>
+            </GridSettings>
+            <GridToolBarTemplate>
+                <GridCommandButton Command="ExcelExport" Icon="@FontIcon.FileExcel">خروجی اکسل</GridCommandButton>
+            </GridToolBarTemplate>
+            <GridExport>
+                <GridExcelExport FileName="export" AllPages="true" />
+            </GridExport>
+            <GridColumns>
+                <GridColumn Field="Name" Title="نام اسکوپ" />
+                <GridColumn Field="Description" Title="توضیحات" />
+                
+                <GridColumn Width="9rem">
+                    <Template>
+                        @{
+                            ScopeDTO currItem = context as ScopeDTO;
+
+                            <_SelectButton Title="عملیات" TItem="ScopeDTO">
+
+                                <_SelectButtonItem TItem="ScopeDTO" Title="سرویس ها" Data="currItem" OnClick="OnScopeModuleApiClick" AV_Policy="@(Permission.BaseInfo_ScopeService.GetAccessKey(AccessMode.View))" />
+                                <_SelectButtonItem TItem="ScopeDTO" Title="ویرایش" Data="currItem" OnClick="OnEdit" AV_Policy="@(Permission.BaseInfo_Scope.GetAccessKey(AccessMode.Edit))" />
+                                <_SelectButtonItem TItem="ScopeDTO" Title="حذف" Data="currItem" OnClick="OnRemove" AV_Policy="@(Permission.BaseInfo_Scope.GetAccessKey(AccessMode.Delete))" />
+                            
+                            </_SelectButton>
+                        }
+                    </Template>
+                </GridColumn>
+            </GridColumns>
+        </TelerikGrid>
+
+    </_CardBody>
+</_Card>
+
+
+@code {
+    int PageSize { get; set; } = 10;
+    int CurrentPage { get; set; } = 1;
+    protected List<int?> PageSizes { get; set; } = new List<int?> { 10, 20, 30, 50, 100, null };
+
+    private List<ScopeDTO> ScopeList = new List<ScopeDTO>();
+    private int? scopeId;
+    private string ScopeModalText => scopeId.HasValue ? "ویرایش اسکوپ" : "ثبت اسکوپ";
+    private List<string> userAccessList = new();
+    private _ScopeForm? scopeForm;
+    private _Alert? deleteAlert;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            GetScopes();
+    }
+
+    private async void OnRemove(ScopeDTO scope)
+    {
+        scopeId = scope.Id;
+        deleteAlert.ShowAlert(description: $"آیا از حذف {scope.Name} اطمینان دارید؟");
+    }
+
+    private async void ConfirmRemoveScope()
+    {
+        var result = await apiInvoker.ExecuteAsync(RestMethod.DELETE, $"/api/Scopes/{scopeId}");
+        scopeId = null;
+        if (result)
+        {
+            await uiTools.Alert(UITools.MessageType.Success, $"حذف انجام شد");
+            await GetScopes();
+        }
+    }
+
+    private async Task GetScopes()
+    {
+        var scopeList = await apiInvoker.ExecuteAsync<List<ScopeDTO>>(RestMethod.GET, "/api/Scopes", htmlElement: "#scope-list-card");
+        if (scopeList.IsSuccess && scopeList.Data is not null)
+        {
+            ScopeList = scopeList.Data;
+            StateHasChanged();
+            uiTools.RefreshKT();
+        }
+    }
+
+    private async void OnScopeModuleApiClick(ScopeDTO scope)
+    {
+        uiTools.RedirectTo(PageUrl.Scope_ScopeService.Replace("{Id:int}", scope.Id.ToString()));
+    }
+
+    private async void OnEdit(ScopeDTO scopeDto)
+    {
+        scopeForm.PassData(scopeDto);
+        uiTools.ModalHandler("#kt_modal_edit_scope", UITools.ModalState.Show);
+    }
+
+    private async void OnCreatedScope()
+    {
+        uiTools.ModalHandler("#kt_modal_create_scope", UITools.ModalState.Hide);
+        await GetScopes();
+    }
+
+    public async void OnEditedScope()
+    {
+        uiTools.ModalHandler("#kt_modal_edit_scope", UITools.ModalState.Hide);
+        await GetScopes();
+    }
+
+    private void OnKendoChangeState(GridStateEventArgs<ScopeDTO> args)
+    {
+        uiTools.RefreshKT();
+    }
+
+    private void OnKendoChangeRow()
+    {
+        uiTools.RefreshKT();
+    }
+}

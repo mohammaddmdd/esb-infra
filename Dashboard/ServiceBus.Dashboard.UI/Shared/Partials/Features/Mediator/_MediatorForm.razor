@@ -1,0 +1,226 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.EndPoints.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Command;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.Mediators.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.QueueExecutorZone.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="frm_edit_mediator">
+    <DataAnnotationsValidator />
+
+    <div class="card-body">
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="عنوان مدیاتور",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="نام مدیاتور",
+                                })"
+                             @bind-Value="@createMediatorCommand.Name"
+                             ValidationFor="@(()=>createMediatorCommand.Name)" />
+            </div>
+
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="فضای نام",
+                                    Disabled=false,
+                                    IsRequired=true,
+                                    Title="فضای نام",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createMediatorCommand.NameSpace"
+                             ValidationFor="@(()=>createMediatorCommand.NameSpace)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="آدرس سرویس",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="آدرس سرویس",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createMediatorCommand.AttachPath"
+                             ValidationFor="@(()=>createMediatorCommand.AttachPath)" />
+            </div>
+
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=false,
+                                    Title="سرویس‌دهنده",
+                                    HasEmptyItem=true,
+                                    Placeholder="---"
+                                })"
+                          Items="@providers"
+                          TValue="Guid"
+                          EmptyValue="Guid.Empty"
+                          @bind-Value="@createMediatorCommand.EndpointAddressId"
+                          ValidationFor="@(()=>createMediatorCommand.EndpointAddressId)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="(ms)Timeout مدت زمان",
+                                    Title="(ms)Timeout مدت زمان"
+                                })"
+                               @bind-Value="@createMediatorCommand.RequestTimeout"
+                               ValidationFor="@(()=>createMediatorCommand.RequestTimeout)" />
+            </div>
+
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=false,
+                                    Title="بستر ارتباطی"
+                                })"
+                          Items="@zones"
+                          TValue="string"
+                          @bind-Value="@createMediatorCommand.Zone"
+                          ValidationFor="@(()=>createMediatorCommand.Zone)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <div class="col-lg-6">
+                <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    IsRequired=false,
+                                    Title="نوع مدیاتور"
+                                })"
+                          Items="@mediatorTypes"
+                          TValue="int"
+                          @bind-Value="@createMediatorCommand.MediatorType"
+                          ValidationFor="@(()=>createMediatorCommand.MediatorType)" />
+            </div>
+
+            <div class="col-lg-6">
+                <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Placeholder="ورژن",
+                                    Disabled=false,
+                                    IsRequired=false,
+                                    Title="ورژن",
+                                    IsLTR=true
+                                })"
+                             @bind-Value="@createMediatorCommand.UsingVersion"
+                             ValidationFor="@(()=>createMediatorCommand.UsingVersion)" />
+            </div>
+        </div>
+
+        <div class="form-group row mb-10">
+            <div class="col-lg-3">
+                <SwitchKt Title="تراکنش برگشت ناپذیر" @bind-Value="@createMediatorCommand.Reversible"></SwitchKt>
+            </div>
+            <div class="col-lg-3">
+                <SwitchKt Title="‌عدم خطا سرویس دهنده" @bind-Value="@createMediatorCommand.SkipProviderErrors"></SwitchKt>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+
+
+</EditForm>
+
+
+
+@code {
+    [Parameter] public Action OnSuccess { get; set; }
+    EditContext editContext;
+    private Guid? MediatorId { get; set; }
+    CreateMediatorCommand createMediatorCommand = new();
+    private List<KeyValuePair<Guid, string>> providers { get; set; } = new();
+    private List<KeyValuePair<string, string>> zones { get; set; } = new();
+    private List<KeyValuePair<int, string>> mediatorTypes { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(createMediatorCommand);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+
+        await LoadComboBoxes();
+    }
+
+    private async Task LoadComboBoxes()
+    {
+        var _providers = await apiInvoker.ExecuteAsync<List<EndpointDTO>>(RestMethod.GET, "/api/EndPoints");
+        if (_providers.IsSuccess)
+            providers = _providers.Data.Select(m => new KeyValuePair<Guid, string>(m.Guid, $"{m.Name} ({m.Address})")).ToList();
+
+
+        var zoneList = await apiInvoker.ExecuteAsync<List<QueueExecutorZoneDto>>(RestMethod.GET, "/api/QueueExecutorZone");
+        if (zoneList.IsSuccess)
+            zones.AddRange(zoneList.Data.Select(m => new KeyValuePair<string, string>(m.QueueName, m.QueueName)));
+
+        mediatorTypes.AddRange(CommonTools.GetEnumLists<ServiceBus.ApiGateway.Core.Business.Enums.MediatorType>().Select(m => new KeyValuePair<int, string>((int)m.Key, m.Value)).ToList());
+    }
+
+    public void PassData(MediatorDTO mediatorData)
+    {
+        if (mediatorData is not null)
+        {
+            this.MediatorId = mediatorData.Guid;
+            createMediatorCommand.NameSpace = mediatorData.NameSpace;
+            createMediatorCommand.Name = mediatorData.Name;
+            createMediatorCommand.AttachPath = mediatorData.AttachPath;
+            createMediatorCommand.EndpointAddressId = mediatorData.EndpointAddressId;
+            createMediatorCommand.Zone = mediatorData.Zone;
+            createMediatorCommand.MediatorType = mediatorData.MediatorType;
+            createMediatorCommand.RequestTimeout = mediatorData.RequestTimeout;
+            createMediatorCommand.Reversible = mediatorData.Reversible;
+            createMediatorCommand.SkipProviderErrors = mediatorData.SkipProviderErrors;
+            createMediatorCommand.UsingVersion = mediatorData.UsingVersion;
+
+            StateHasChanged();
+        }
+    }
+
+    private async void OnSave()
+    {
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            if (MediatorId.HasValue)
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.PUT, $"/api/mediators",
+                new UpdateMediatorCommand()
+                    {
+                        Guid = MediatorId.Value,
+                        NameSpace = createMediatorCommand.NameSpace,
+                        Name = createMediatorCommand.Name,
+                        AttachPath = createMediatorCommand.AttachPath,
+                        EndpointAddressId = createMediatorCommand.EndpointAddressId,
+                        Zone = createMediatorCommand.Zone,
+                        MediatorType = createMediatorCommand.MediatorType,
+                        RequestTimeout = createMediatorCommand.RequestTimeout,
+                        Reversible = createMediatorCommand.Reversible,
+                        SkipProviderErrors = createMediatorCommand.SkipProviderErrors,
+                        UsingVersion = createMediatorCommand.UsingVersion,
+                    }, htmlElement: "#frm_edit_mediator");
+
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "مدیاتور با موفقیت ویرایش شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            else
+            {
+                var isOk = await apiInvoker.ExecuteAsync(RestMethod.POST, "/api/mediators", createMediatorCommand, htmlElement: "#frm_edit_mediator");
+                if (isOk)
+                {
+                    uiTools.Notification(UITools.MessageType.Success, "مدیاتور با موفقیت ایجاد شد");
+                    if (OnSuccess is not null)
+                        OnSuccess();
+                }
+            }
+            createMediatorCommand = new();
+            MediatorId = null;
+        }
+    }
+}

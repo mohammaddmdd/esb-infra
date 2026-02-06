@@ -1,0 +1,72 @@
+/*Sub Men*/
+.main-container {
+  position: relative;
+  font-size: 13px;
+  font-weight: 500;
+  direction: rtl;
+}
+
+.container-option, .container-option-menu {
+  display: none;
+  box-shadow: 0px 0px 3px 0px rgba(50, 71, 97, 0.57);
+}
+
+.container-option {
+  border: 1px solid #b6bfc3;
+  background-color: #fbfafa;
+  color: #3a6380;
+}
+
+.container-option-menu {
+  border: 1px solid #3a6380;
+  background-color: #426d8c;
+  color: #ffffff;
+}
+
+.item-option {
+  display: inline-block;
+  border-left: 1px solid #eee;
+  padding: 10px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.last-item {
+  border-left: 0 !important;
+}
+
+.selectedSubMenu {
+  display: inline-block;
+  z-index: 100;
+  position: absolute;
+  top: 20%;
+  left: 7%;
+  min-width: 240px;
+}
+
+/**************************************************************************************/
+/*Sub File*/
+.selectedSubFile {
+  display: inline-block;
+  z-index: 100;
+  position: absolute;
+  left: 125px;
+  min-width: 320px;
+  height: 32px;
+  padding: 1px;
+
+  .fileUpload {
+    position: relative;
+    overflow: hidden;
+    padding: 5px 7px 5px;
+    background-color: #6ea6cc;
+    color: #fff;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin: 0px;
+  }
+}
+
+.hiddenIcon {
+  visibility: hidden;
+}

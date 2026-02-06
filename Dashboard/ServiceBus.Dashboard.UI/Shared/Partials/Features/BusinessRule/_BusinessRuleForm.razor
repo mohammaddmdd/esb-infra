@@ -1,0 +1,164 @@
+﻿@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.BusinessRuleTemplates.Models;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Commands;
+@using ServiceBus.Dashboard.Api.SharedModel.Feature.BusinessRule.Rule.Models;
+@inject ApiInvoker apiInvoker
+@inject UITools uiTools
+
+<EditForm EditContext="editContext" OnSubmit="OnSave" id="@componentViewId">
+    <DataAnnotationsValidator />
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <InputTextKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="نام قانون",
+                                    IsRequired=true,
+                                })"
+                         @bind-Value="@command.Title"
+                         ValidationFor="@(()=>command.Title)" />
+        </div>
+        <div class="col-lg-6">
+            <SelectKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="قالب قانون",
+                                    IsRequired=true,
+                                    Disabled=(command.Id != Guid.Empty)
+                                })"
+                      Items="templates"
+                      TValue="Guid"
+                      OnChange="OnTemplateChange"
+                      @bind-Value="@command.BrtId"
+                      ValidationFor="@(()=>command.BrtId)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-6">
+            <InputNumberKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="کد وضعیت Http",
+                                })"
+                           @bind-Value="@command.ErrorStatusCode"
+                           ValidationFor="@(()=>command.ErrorStatusCode)" />
+        </div>
+        <div class="col-lg-6">
+            <SwitchKt Title="فعال" @bind-Value="command.IsActive" />
+        </div>
+    </div>
+    <div class="form-group row mb-4">
+        <div class="col-lg-12">
+            <InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="متن خطای عمومی",
+                                })"
+                             @bind-Value="@command.GeneralError"
+                             ValidationFor="@(()=>command.GeneralError)" />
+        </div>
+    </div>
+    <div class="form-group row mb-4" hidden="@(!showSpecialError)">
+        <div class="col-lg-12">
+            <InputTextAreaKt SharedFiled="@(new ElementSharedFiled{
+                                    Title="متن خطای ویژه (قوانین سرویس محور)",
+                                })"
+                             @bind-Value="@command.SpecialError"
+                             ValidationFor="@(()=>command.SpecialError)" />
+        </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-success fw-semibold">ثبت</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public BusinessRuleEntity BusinessRuleEntityType { get; set; }
+    [Parameter] public int BusinessRuleEntityId { get; set; }
+    [Parameter] public Action? OnSuccess { get; set; }
+
+    private BusinessRuleMapCommand command = new();
+    private EditContext editContext;
+
+    private List<KeyValuePair<Guid, string>> templates { get; set; } = new();
+    private List<BusinessRuleTemplateDTO> templateFullData = new();
+    private bool showSpecialError = false;
+
+    private string componentViewId = Guid.NewGuid().ToString().Insert(0, "id_");
+
+    protected override async Task OnInitializedAsync()
+    {
+        ResetForm();
+
+        var templateList = await apiInvoker.ExecuteAsync<List<BusinessRuleTemplateDTO>>(RestMethod.GET, $"/api/BusinessRules/Templates/true");
+        if (templateList.IsSuccess)
+        {
+            templateFullData.Clear();
+            templateFullData.AddRange(templateList.Data);
+            templates.AddRange(templateList.Data.Select(m => new KeyValuePair<Guid, string>(m.Id, $"{m.Title}")));
+            command.BrtId = templates.FirstOrDefault().Key;
+        }
+    }
+
+    private void ResetForm()
+    {
+        command = new();
+        editContext = new EditContext(command);
+        editContext.SetFieldCssClassProvider(new MetronicValidationClassProvider());
+    }
+
+    public void SetData(BusinessRuleBaseDTO data)
+    {
+        if (data is not null)
+        {
+            command.ApiId = data.ApiId;
+            command.BrId = data.BrmId;
+            command.BrtId = data.BrtId;
+            command.ErrorStatusCode = data.ErrorStatusCode;
+            command.GeneralError = data.GeneralError;
+            command.Id = data.Id;
+            command.IsActive = data.IsActive;
+            command.SpecialError = data.SpecialError;
+            command.SubApiId = data.SubApiId;
+            command.Title = data.Title;
+            command.WebServiceAccess = data.WebServiceAccess;
+
+            OnTemplateChange(data.BrtId);
+            StateHasChanged();
+        }
+    }
+
+    private void OnTemplateChange(Guid val)
+    {
+        if (val != Guid.Empty)
+            showSpecialError = templateFullData.FirstOrDefault(m => m.Id == val).RuleType == ApiGateway.Core.Business.DashboardModels.RuleTemplateTypeDTO.ServiceOriented;
+    }
+
+    private async void OnSave()
+    {
+        bool isEdit = command.Id != Guid.Empty;
+        if (!isEdit)
+            command.IsOriginal = true;
+
+        if (BusinessRuleEntityType == BusinessRuleEntity.ModuleApi)
+            command.ApiId = BusinessRuleEntityId;
+        else if (BusinessRuleEntityType == BusinessRuleEntity.Subscription)
+            command.SubApiId = BusinessRuleEntityId;
+
+        editContext.NotifyValidationStateChanged();
+        if (editContext.Validate())
+        {
+            var data = await apiInvoker.ExecuteAsync<bool>(
+                RestMethod.PUT,
+                isEdit ? $"/api/BusinessRules/UpdateRuleMapWithRule" : $"/api/BusinessRules/InsertRuleMapWithRule",
+                command,
+                htmlElement: $"#{componentViewId}");
+            if (data.IsSuccess)
+            {
+                if (isEdit)
+                    await uiTools.Notification(UITools.MessageType.Success, "قانون با موفقیت ویرایش شد");
+                else
+                    await uiTools.Notification(UITools.MessageType.Success, "قانون جدید با موفقیت ثبت شد");
+
+                if (OnSuccess is not null)
+                    OnSuccess();
+
+                ResetForm();
+            }
+        }
+    }
+
+
+}
